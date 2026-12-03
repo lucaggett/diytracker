@@ -137,6 +137,12 @@ def create_app(config: Config | None = None) -> Flask:
         return {"current_locale": getattr(g, "locale", DEFAULT_LOCALE)}
 
     @app.context_processor
+    def _inject_seasonal_theme():
+        from diytracker.services.seasonal import seasonal_theme
+
+        return {"seasonal_theme": seasonal_theme()}
+
+    @app.context_processor
     def _inject_current_user():
         # Templates only see the session; the header needs the promoter/admin
         # flags to decide which nav links to render. Passed as the callable so

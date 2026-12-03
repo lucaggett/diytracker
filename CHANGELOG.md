@@ -7,6 +7,11 @@ retroactively. Versioning follows [Semantic Versioning](https://semver.org/):
 `MAJOR.MINOR.PATCH`, with the project still in its `0.x` initial-development
 phase (breaking changes can happen in a minor bump).
 
+## [0.71.0] - 2026-12-03
+
+- **The public pages get a Christmas look from 1 December to 6 January.** Paper-white flecks of snow fall over the dark header (the banner, or the hero on canton, genre, label and search pages), a string of red, green and white fairy lights hangs from the torn edge under it, and the blue second ink of the mis-registered headings turns fir green, so they print red and green. The theme switches on and off by itself each year, going by the Swiss local date, so nothing has to be deployed or reverted in January. The admin and promoter pages are never decorated. With reduced motion turned on, the snow stays still and the lights don't twinkle. The nav sits exactly where it does the rest of the year. The theme is part of the page-cache key, so a cached decorated page can't outlive the season by up to an hour.
+- **Server-side:** no schema change and no new configuration; a normal git pull and restart.
+
 ## [0.70.1] - 2026-11-05
 
 - **The admin pages carry less text.** The long note under the Traffic panel explaining how people are told apart from bots is gone, along with the "refreshes every 15 min" suffix next to "Last updated", the panel's "Traffic" heading and the "Drop us a line" remark in the scrape footer. The small label above each page title, which only repeated what the title and navigation already said ("Admin console", "Scraped event approval", "Possible duplicate", "Help us grow"), is gone too, as is the paragraph at the top of `/admin/scrape-suspects`. Nothing about how the numbers are counted has changed: the panel still leaves out bots, hits still means page views, and someone who opens a single page with no referrer still isn't counted. The explanation of those rules is now only in the 0.70.0 entry below.

@@ -33,7 +33,7 @@
   {% block json_ld %}{% endblock %}
   {% block head_extra %}{% endblock %}
 </head>
-<body class="bg-paper text-ink font-mono min-h-screen flex flex-col {% block body_class %}{% endblock %}">
+<body class="bg-paper text-ink font-mono min-h-screen flex flex-col {% if seasonal_theme %}theme-{{ seasonal_theme }} {% endif %}{% block body_class %}{% endblock %}">
 
   {% include '_partials/svg_defs.html' %}
 
@@ -48,7 +48,11 @@
   {# The header_hero block holds the dark zone above the torn edge: the
      banner image by default, or a page-specific hero (canton/genre/label). #}
   <header class="relative">
-    {% block header_hero %}{% include '_partials/header_banner.html' %}{% endblock %}
+    {# Seasonal snow only covers the dark hero zone, so it is wrapped with it. #}
+    <div class="relative">
+      {% block header_hero %}{% include '_partials/header_banner.html' %}{% endblock %}
+      {% if seasonal_theme == 'christmas' %}<div class="xmas-snow" aria-hidden="true"></div>{% endif %}
+    </div>
     {% include '_partials/header_nav.html' %}
   </header>
 

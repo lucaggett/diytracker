@@ -343,3 +343,87 @@
         transition: transform 120ms ease-out, background-color 120ms ease-out;
     }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Seasonal themes — <body class="theme-christmas"> is set by base_public.html
+   from services/seasonal.py (1 Dec – 6 Jan). Public pages only; nothing here
+   applies outside that class, so the rest of the year is untouched.
+   ───────────────────────────────────────────────────────────────────── */
+.theme-christmas {
+    /* Second ink goes fir green: the red/green mis-registration reads as
+       Christmas while staying a two-colour print job. */
+    --bleed-offset: #1d6b3a;
+}
+
+/* Snow over the dark header zone: paper-coloured flecks, one per gradient
+   layer, each layer on its own odd-sized tile so the field doesn't look
+   gridded. Two depths — ::before near and bright, ::after far and dim. */
+.xmas-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.xmas-snow::before,
+.xmas-snow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.xmas-snow::before {
+    opacity: 0.85;
+    background-image:
+        radial-gradient(circle at 23% 31%, var(--paper) 1.4px, transparent 2px),
+        radial-gradient(circle at 71% 64%, var(--paper) 1.1px, transparent 1.7px),
+        radial-gradient(circle at 48% 12%, var(--paper) 1.7px, transparent 2.4px);
+    background-size: 113px 113px, 89px 131px, 167px 149px;
+}
+.xmas-snow::after {
+    opacity: 0.45;
+    background-image:
+        radial-gradient(circle at 37% 58%, var(--paper) 0.8px, transparent 1.3px),
+        radial-gradient(circle at 82% 21%, var(--paper) 0.9px, transparent 1.4px),
+        radial-gradient(circle at 12% 77%, var(--paper) 0.7px, transparent 1.2px);
+    background-size: 61px 73px, 79px 57px, 103px 97px;
+}
+
+/* Fairy lights strung along the torn edge under the header. One 72px tile:
+   a sagging wire with red, green and paper bulbs. The negative margins hook
+   the wire into the torn edge and give back the strip's height, so the nav
+   below sits exactly where it does the rest of the year. */
+.xmas-lights {
+    height: 16px;
+    margin-top: -3px;
+    margin-bottom: -13px;
+    position: relative;
+    pointer-events: none;
+    background-repeat: repeat-x;
+    background-size: 72px 16px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='16' viewBox='0 0 72 16'><path d='M0 2 Q12 9 24 2 Q36 9 48 2 Q60 9 72 2' fill='none' stroke='%230a0a0a' stroke-width='1'/><g stroke='%230a0a0a' stroke-width='0.8'><rect x='10.5' y='5' width='3' height='2' fill='%230a0a0a'/><ellipse cx='12' cy='10' rx='2.6' ry='3.4' fill='%23c21a1a'/><rect x='34.5' y='5' width='3' height='2' fill='%230a0a0a'/><ellipse cx='36' cy='10' rx='2.6' ry='3.4' fill='%231d6b3a'/><rect x='58.5' y='5' width='3' height='2' fill='%230a0a0a'/><ellipse cx='60' cy='10' rx='2.6' ry='3.4' fill='%23ece7dc'/></g></svg>");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Each layer falls exactly one tile height per cycle, so the loop is
+       seamless; layers with taller tiles fall faster, which adds depth. */
+    .xmas-snow::before {
+        animation: xmas-snow-near 11s linear infinite;
+    }
+    .xmas-snow::after {
+        animation: xmas-snow-far 19s linear infinite;
+    }
+    .xmas-lights {
+        animation: xmas-twinkle 2.4s steps(2, jump-none) infinite;
+    }
+}
+@keyframes xmas-snow-near {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to { background-position: 0 113px, 0 131px, 0 149px; }
+}
+@keyframes xmas-snow-far {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to { background-position: 0 73px, 0 57px, 0 97px; }
+}
+@keyframes xmas-twinkle {
+    0%, 100% { filter: none; }
+    50% { filter: brightness(1.25) saturate(1.2); }
+}

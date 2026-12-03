@@ -54,6 +54,7 @@ from diytracker.services.search import (
     search_events,
     search_venues,
 )
+from diytracker.services.seasonal import seasonal_theme
 from diytracker.services.seo import (
     canonical_url,
     collection_json_ld,
@@ -130,7 +131,10 @@ def _calendar_cache_key():
     # Path AND locale: / and /fr/ hit the same endpoint but must not share a
     # cache entry (their canonical/hreflang self-URLs differ), while the bare
     # / still varies by session locale.
-    return f"calendar_view:{request.path}:{getattr(g, 'locale', DEFAULT_LOCALE)}"
+    # The seasonal theme is part of the key so a decorated page can't outlive
+    # its window by up to a cache TTL.
+    locale = getattr(g, "locale", DEFAULT_LOCALE)
+    return f"calendar_view:{request.path}:{locale}:{seasonal_theme()}"
 
 
 def _skip_calendar_cache():
@@ -142,9 +146,10 @@ def _skip_calendar_cache():
 
 def _path_locale_cache_key(*_args, **_kwargs):
     # flask-caching passes the view args through; the request path already
-    # encodes them, so the key only needs path + locale. Shared by the
-    # archive, help and label pages.
-    return f"page:{request.path}:{getattr(g, 'locale', DEFAULT_LOCALE)}"
+    # encodes them, so the key only needs path + locale (+ seasonal theme, as
+    # above). Shared by the archive, help and label pages.
+    locale = getattr(g, "locale", DEFAULT_LOCALE)
+    return f"page:{request.path}:{locale}:{seasonal_theme()}"
 
 
 @bp.after_request
