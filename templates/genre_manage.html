@@ -50,11 +50,6 @@
   {% include '_partials/help_link.html' %}
 </header>
 
-<p class="leading-relaxed mb-6 max-w-2xl">
-  {{ _("These genres feed the picker on the event form. Missing one? Add it below — it becomes available immediately. You can remove genres you added yourself; removing one never changes existing events.") }}
-  {% if is_admin %}{{ _('Parent genres are the calendar filter tags and the genre landing pages, in this order. Open one to see and move the genres filed under it. Genres without a parent count as "Other".') }}{% endif %}
-</p>
-
 <form method="POST" class="max-w-2xl mb-10">
   {{ form.hidden_tag() }}
   {{ form.name.label(class="block text-xs uppercase tracking-widest text-smudge mb-1") }}
