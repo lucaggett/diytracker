@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 21:51+0100\n"
+"POT-Creation-Date: 2026-12-07 22:07+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -297,7 +297,7 @@ msgid "Additional accessibility notes"
 msgstr "Weitere Hinweise zur Barrierefreiheit"
 
 #: diytracker/forms.py:358 templates/admin.html:115 templates/admin.html:144
-#: templates/admin_genre_detail.html:29 templates/venues.html:38
+#: templates/venues.html:38
 msgid "Name"
 msgstr "Name"
 
@@ -478,39 +478,29 @@ msgstr "%(n)d Verdächtige gelöscht."
 msgid "Page text saved."
 msgstr "Seitentext gespeichert."
 
-#: diytracker/blueprints/admin.py:774
+#: diytracker/blueprints/admin.py:731
 #, python-format
 msgid "Parent genre '%(name)s' added."
 msgstr "Obergenre «%(name)s» hinzugefügt."
 
-#: diytracker/blueprints/admin.py:793
+#: diytracker/blueprints/admin.py:750
 #, python-format
 msgid "Renamed '%(old)s' to '%(new)s'."
 msgstr "«%(old)s» in «%(new)s» umbenannt."
 
-#: diytracker/blueprints/admin.py:811
+#: diytracker/blueprints/admin.py:766
 #, python-format
 msgid "Parent genre '%(name)s' deleted; %(count)d genres are now unassigned."
 msgstr ""
 "Obergenre «%(name)s» gelöscht; %(count)d Genres sind jetzt nicht "
 "zugeordnet."
 
-#: diytracker/blueprints/admin.py:846 diytracker/blueprints/submissions.py:634
-#, python-format
-msgid "Genre '%(name)s' added."
-msgstr "Genre '%(name)s' hinzugefügt."
-
-#: diytracker/blueprints/admin.py:850
-#, python-format
-msgid "'%(name)s' already existed and now files under %(parent)s."
-msgstr "«%(name)s» existierte bereits und ist jetzt unter %(parent)s eingeordnet."
-
-#: diytracker/blueprints/admin.py:870
+#: diytracker/blueprints/admin.py:799 diytracker/blueprints/submissions.py:655
 #, python-format
 msgid "'%(name)s' now files under %(parent)s."
 msgstr "«%(name)s» ist jetzt unter %(parent)s eingeordnet."
 
-#: diytracker/blueprints/admin.py:916
+#: diytracker/blueprints/admin.py:841
 #, python-format
 msgid "%(count)d genres assigned."
 msgstr "%(count)d Genres zugeordnet."
@@ -681,48 +671,54 @@ msgstr "Venue existiert bereits. Bestehender Eintrag wird verwendet."
 msgid "Event submitted successfully!"
 msgstr "Event erfolgreich eingereicht!"
 
-#: diytracker/blueprints/submissions.py:629
+#: diytracker/blueprints/submissions.py:651
+#: diytracker/blueprints/submissions.py:670
+#, python-format
+msgid "Genre '%(name)s' added."
+msgstr "Genre '%(name)s' hinzugefügt."
+
+#: diytracker/blueprints/submissions.py:665
 #, python-format
 msgid "'%(name)s' is already in the list."
 msgstr "'%(name)s' ist bereits in der Liste."
 
-#: diytracker/blueprints/submissions.py:662
+#: diytracker/blueprints/submissions.py:732
 #, python-format
 msgid "Genre '%(name)s' removed."
 msgstr "Genre '%(name)s' entfernt."
 
-#: diytracker/services/genre_catalog.py:397
-#: diytracker/services/genre_catalog.py:523
+#: diytracker/services/genre_catalog.py:414
+#: diytracker/services/genre_catalog.py:540
 msgid "The name cannot be empty."
 msgstr "Der Name darf nicht leer sein."
 
-#: diytracker/services/genre_catalog.py:399
+#: diytracker/services/genre_catalog.py:416
 msgid "The name is too long (50 characters at most)."
 msgstr "Der Name ist zu lang (höchstens 50 Zeichen)."
 
-#: diytracker/services/genre_catalog.py:402
+#: diytracker/services/genre_catalog.py:419
 msgid "The name needs at least one letter or digit."
 msgstr "Der Name braucht mindestens einen Buchstaben oder eine Ziffer."
 
-#: diytracker/services/genre_catalog.py:404
+#: diytracker/services/genre_catalog.py:421
 msgid "\"Other\" is reserved for unassigned genres."
 msgstr "«Other» ist für nicht zugeordnete Genres reserviert."
 
-#: diytracker/services/genre_catalog.py:406
+#: diytracker/services/genre_catalog.py:423
 msgid "That name is reserved, please pick another."
 msgstr "Dieser Name ist reserviert, bitte wähle einen anderen."
 
-#: diytracker/services/genre_catalog.py:412
+#: diytracker/services/genre_catalog.py:429
 #, python-format
 msgid "A parent genre \"%(name)s\" already exists."
 msgstr "Ein Obergenre «%(name)s» existiert bereits."
 
-#: diytracker/services/genre_catalog.py:418
+#: diytracker/services/genre_catalog.py:435
 #, python-format
 msgid "The address /genre/%(slug)s/ still redirects to \"%(name)s\"."
 msgstr "Die Adresse /genre/%(slug)s/ leitet noch auf «%(name)s» weiter."
 
-#: diytracker/services/genre_catalog.py:525
+#: diytracker/services/genre_catalog.py:542
 msgid "The name is too long (100 characters at most)."
 msgstr "Der Name ist zu lang (höchstens 100 Zeichen)."
 
@@ -1016,8 +1012,8 @@ msgstr "Bearbeiten"
 msgid "Delete this event?"
 msgstr "Diesen Event löschen?"
 
-#: templates/admin.html:164 templates/admin_genres.html:55
-#: templates/event_queue.html:141 templates/genre_manage.html:55
+#: templates/admin.html:164 templates/event_queue.html:141
+#: templates/genre_manage.html:40 templates/genre_manage.html:144
 #: templates/promoter_dashboard.html:81 templates/venues.html:78
 #: templates/venues.html:84
 msgid "Delete"
@@ -1064,198 +1060,7 @@ msgstr "Scrape…"
 msgid "left"
 msgstr "verbleibend"
 
-#: templates/_partials/nav_backstage.html:17
-#: templates/admin_genre_detail.html:4 templates/admin_genres.html:4
-msgid "Genre Tree"
-msgstr "Genre-Baum"
-
-#: templates/admin_genre_detail.html:7 templates/admin_genre_detail.html:19
-msgid "Parent genre"
-msgstr "Obergenre"
-
-#: templates/admin_genre_detail.html:12
-msgid "unassigned (Other)"
-msgstr "nicht zugeordnet (Other)"
-
-#: templates/admin_genre_detail.html:21 templates/admin_genre_detail.html:48
-#: templates/admin_genre_orphans.html:45 templates/admin_genre_orphans.html:64
-#: templates/admin_genres.html:38 templates/admin_genres.html:67
-#, python-format
-msgid "Upcoming events: %(num)d"
-msgstr "Kommende Events: %(num)d"
-
-#: templates/admin_genre_detail.html:23 templates/admin_genre_orphans.html:32
-msgid "back to genre tree"
-msgstr "zurück zum Genre-Baum"
-
-#: templates/admin_genre_detail.html:35 templates/admin_genres.html:50
-msgid "Rename"
-msgstr "Umbenennen"
-
-#: templates/admin_genre_detail.html:38
-msgid ""
-"Renaming changes the landing-page address; the old address keeps "
-"redirecting and the page texts move along."
-msgstr ""
-"Umbenennen ändert die Adresse der Landingpage; die alte Adresse leitet "
-"weiter und die Seitentexte ziehen mit."
-
-#: templates/admin_genre_detail.html:42
-msgid "Genres filed here"
-msgstr "Hier eingeordnete Genres"
-
-#: templates/admin_genre_detail.html:53
-#, python-format
-msgid "Move %(name)s to"
-msgstr "%(name)s verschieben nach"
-
-#: templates/admin_genre_detail.html:54
-msgid "Move"
-msgstr "Verschieben"
-
-#: templates/admin_genre_detail.html:58
-msgid "No genres filed here yet."
-msgstr "Hier ist noch kein Genre eingeordnet."
-
-#: templates/admin_genre_detail.html:65
-#, python-format
-msgid "Add genre to %(name)s"
-msgstr "Genre zu %(name)s hinzufügen"
-
-#: templates/admin_genre_detail.html:67 templates/genre_manage.html:22
-msgid "e.g. Goregrind"
-msgstr "z.B. Goregrind"
-
-#: templates/admin_genre_detail.html:71 templates/admin_genres.html:80
-#: templates/genre_manage.html:25
-msgid "Add"
-msgstr "Hinzufügen"
-
-#: templates/admin_genre_detail.html:74
-msgid ""
-"If the genre is already in the catalog under another parent, it moves "
-"here."
-msgstr ""
-"Ist das Genre schon unter einem anderen Obergenre im Katalog, wird es "
-"hierher verschoben."
-
-#: templates/admin_genre_orphans.html:6
-msgid "Unassigned genres"
-msgstr "Nicht zugeordnete Genres"
-
-#: templates/admin_genre_orphans.html:29
-msgid "UNASSIGNED GENRES"
-msgstr "NICHT ZUGEORDNETE GENRES"
-
-#: templates/admin_genre_orphans.html:30
-msgid ""
-"Pick a parent for each genre and save once. Rows left on \"—\" stay "
-"unassigned and keep counting as \"Other\"."
-msgstr ""
-"Wähle für jedes Genre ein Obergenre und speichere einmal. Zeilen auf «—» "
-"bleiben nicht zugeordnet und zählen weiter als «Other»."
-
-#: templates/admin_genre_orphans.html:39
-msgid "Catalog genres without a parent"
-msgstr "Katalog-Genres ohne Obergenre"
-
-#: templates/admin_genre_orphans.html:48 templates/admin_genre_orphans.html:68
-#, python-format
-msgid "Parent for %(name)s"
-msgstr "Obergenre für %(name)s"
-
-#: templates/admin_genre_orphans.html:51
-msgid "Every catalog genre has a parent."
-msgstr "Jedes Katalog-Genre hat ein Obergenre."
-
-#: templates/admin_genre_orphans.html:57
-msgid "Genres on upcoming events that are not in the catalog"
-msgstr "Genres kommender Events, die nicht im Katalog sind"
-
-#: templates/admin_genre_orphans.html:58
-msgid "Picking a parent adds the genre to the catalog as written here."
-msgstr ""
-"Mit der Wahl eines Obergenres wird das Genre so wie hier geschrieben in "
-"den Katalog aufgenommen."
-
-#: templates/admin_genre_orphans.html:71
-msgid "None."
-msgstr "Keine."
-
-#: templates/admin_genre_orphans.html:79
-msgid "Save assignments"
-msgstr "Zuordnungen speichern"
-
-#: templates/admin_genres.html:8
-msgid "GENRE TREE"
-msgstr "GENRE-BAUM"
-
-#: templates/admin_genres.html:9
-msgid ""
-"Parent genres are the calendar filter tags and the genre landing pages, "
-"in this order. Open one to see and move the genres filed under it. Genres"
-" without a parent count as \"Other\"."
-msgstr ""
-"Obergenres sind die Filter-Tags im Kalender und die Genre-Landingpages, "
-"in dieser Reihenfolge. Öffne eines, um die darunter eingeordneten Genres "
-"zu sehen und zu verschieben. Genres ohne Obergenre zählen als «Other»."
-
-#: templates/admin_genres.html:15
-#, python-format
-msgid "Genres without a parent: %(num)d"
-msgstr "Genres ohne Obergenre: %(num)d"
-
-#: templates/admin_genres.html:15
-msgid "assign"
-msgstr "zuordnen"
-
-#: templates/admin_genres.html:28
-msgid "Move up"
-msgstr "Nach oben"
-
-#: templates/admin_genres.html:28
-msgid "Move down"
-msgstr "Nach unten"
-
-#: templates/admin_genres.html:37 templates/admin_genres.html:66
-#, python-format
-msgid "Genres: %(num)d"
-msgstr "Genres: %(num)d"
-
-#: templates/admin_genres.html:42
-msgid "Rename / delete"
-msgstr "Umbenennen / löschen"
-
-#: templates/admin_genres.html:48
-msgid "New name"
-msgstr "Neuer Name"
-
-#: templates/admin_genres.html:53
-#, python-format
-msgid ""
-"Delete %(name)s? Its genres (%(num)d) become unassigned and its page "
-"texts are removed."
-msgstr ""
-"%(name)s löschen? Seine Genres (%(num)d) werden nicht mehr zugeordnet und"
-" seine Seitentexte entfernt."
-
-#: templates/admin_genres.html:61
-msgid "No parent genres yet."
-msgstr "Noch keine Obergenres."
-
-#: templates/admin_genres.html:64
-msgid "Other"
-msgstr "Andere"
-
-#: templates/admin_genres.html:74
-msgid "Add parent genre"
-msgstr "Obergenre hinzufügen"
-
-#: templates/admin_genres.html:76
-msgid "e.g. Noise Rock"
-msgstr "z. B. Noise Rock"
-
-#: templates/_partials/nav_backstage.html:20 templates/admin_statistics.html:3
+#: templates/_partials/nav_backstage.html:19 templates/admin_statistics.html:3
 msgid "Statistics"
 msgstr "Statistik"
 
@@ -1757,11 +1562,29 @@ msgstr "Kantone"
 msgid "Manage genres"
 msgstr "Genres verwalten"
 
-#: templates/genre_manage.html:8
+#: templates/genre_manage.html:20
+msgid "unassigned (Other)"
+msgstr "nicht zugeordnet (Other)"
+
+#: templates/genre_manage.html:32 templates/genre_manage.html:108
+#: templates/genre_manage.html:164 templates/genre_manage.html:197
+#, python-format
+msgid "Upcoming events: %(num)d"
+msgstr "Kommende Events: %(num)d"
+
+#: templates/genre_manage.html:33
+msgid "added by you"
+msgstr "von dir hinzugefügt"
+
+#: templates/genre_manage.html:33
+msgid "added by a user"
+msgstr "von einem Mitglied hinzugefügt"
+
+#: templates/genre_manage.html:47
 msgid "MANAGE GENRES"
 msgstr "GENRES VERWALTEN"
 
-#: templates/genre_manage.html:15
+#: templates/genre_manage.html:54
 msgid ""
 "These genres feed the picker on the event form. Missing one? Add it below"
 " — it becomes available immediately. You can remove genres you added "
@@ -1772,25 +1595,142 @@ msgstr ""
 "hast, kannst du wieder entfernen; bestehende Events bleiben davon "
 "unberührt."
 
-#: templates/genre_manage.html:35
-msgid "Current genres"
-msgstr "Aktuelle Genres"
+#: templates/genre_manage.html:55
+msgid ""
+"Parent genres are the calendar filter tags and the genre landing pages, "
+"in this order. Open one to see and move the genres filed under it. Genres"
+" without a parent count as \"Other\"."
+msgstr ""
+"Obergenres sind die Filter-Tags im Kalender und die Genre-Landingpages, "
+"in dieser Reihenfolge. Öffne eines, um die darunter eingeordneten Genres "
+"zu sehen und zu verschieben. Genres ohne Obergenre zählen als «Other»."
 
-#: templates/genre_manage.html:44
-msgid "added by you"
-msgstr "von dir hinzugefügt"
+#: templates/genre_manage.html:62
+msgid "e.g. Goregrind"
+msgstr "z.B. Goregrind"
 
-#: templates/genre_manage.html:46
-msgid "added by a user"
-msgstr "von einem Mitglied hinzugefügt"
+#: templates/genre_manage.html:63
+msgid "Parent genre"
+msgstr "Obergenre"
 
-#: templates/genre_manage.html:51
+#: templates/genre_manage.html:66 templates/genre_manage.html:227
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: templates/genre_manage.html:73
+msgid ""
+"If the genre is already in the catalog under another parent, it moves "
+"here."
+msgstr ""
+"Ist das Genre schon unter einem anderen Obergenre im Katalog, wird es "
+"hierher verschoben."
+
+#: templates/genre_manage.html:80
+#, python-format
+msgid "Genres without a parent: %(num)d"
+msgstr "Genres ohne Obergenre: %(num)d"
+
+#: templates/genre_manage.html:80
+msgid "assign"
+msgstr "zuordnen"
+
+#: templates/genre_manage.html:96
+msgid "Move up"
+msgstr "Nach oben"
+
+#: templates/genre_manage.html:96
+msgid "Move down"
+msgstr "Nach unten"
+
+#: templates/genre_manage.html:107 templates/genre_manage.html:163
+#, python-format
+msgid "Genres: %(num)d"
+msgstr "Genres: %(num)d"
+
+#: templates/genre_manage.html:121
+#, python-format
+msgid "Move %(name)s to"
+msgstr "%(name)s verschieben nach"
+
+#: templates/genre_manage.html:122
+msgid "Move"
+msgstr "Verschieben"
+
+#: templates/genre_manage.html:129
+msgid "No genres filed here yet."
+msgstr "Hier ist noch kein Genre eingeordnet."
+
+#: templates/genre_manage.html:138
+msgid "New name"
+msgstr "Neuer Name"
+
+#: templates/genre_manage.html:139
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: templates/genre_manage.html:142
+#, python-format
+msgid ""
+"Delete %(name)s? Its genres (%(num)d) become unassigned and its page "
+"texts are removed."
+msgstr ""
+"%(name)s löschen? Seine Genres (%(num)d) werden nicht mehr zugeordnet und"
+" seine Seitentexte entfernt."
+
+#: templates/genre_manage.html:148
+msgid ""
+"Renaming changes the landing-page address; the old address keeps "
+"redirecting and the page texts move along."
+msgstr ""
+"Umbenennen ändert die Adresse der Landingpage; die alte Adresse leitet "
+"weiter und die Seitentexte ziehen mit."
+
+#: templates/genre_manage.html:161
+msgid "Other"
+msgstr "Andere"
+
+#: templates/genre_manage.html:171
+msgid ""
+"Pick a parent for each genre and save once. Rows left on \"—\" stay "
+"unassigned and keep counting as \"Other\"."
+msgstr ""
+"Wähle für jedes Genre ein Obergenre und speichere einmal. Zeilen auf «—» "
+"bleiben nicht zugeordnet und zählen weiter als «Other»."
+
+#: templates/genre_manage.html:179 templates/genre_manage.html:203
+#, python-format
+msgid "Parent for %(name)s"
+msgstr "Obergenre für %(name)s"
+
+#: templates/genre_manage.html:184
+msgid "Every catalog genre has a parent."
+msgstr "Jedes Katalog-Genre hat ein Obergenre."
+
+#: templates/genre_manage.html:190
+msgid "Genres on upcoming events that are not in the catalog"
+msgstr "Genres kommender Events, die nicht im Katalog sind"
+
+#: templates/genre_manage.html:191
+msgid "Picking a parent adds the genre to the catalog as written here."
+msgstr ""
+"Mit der Wahl eines Obergenres wird das Genre so wie hier geschrieben in "
+"den Katalog aufgenommen."
+
+#: templates/genre_manage.html:209
+msgid "Save assignments"
+msgstr "Zuordnungen speichern"
+
+#: templates/genre_manage.html:221
+msgid "Add parent genre"
+msgstr "Obergenre hinzufügen"
+
+#: templates/genre_manage.html:223
+msgid "e.g. Noise Rock"
+msgstr "z. B. Noise Rock"
+
+#: templates/genre_manage.html:238
 msgid "Remove this genre from the list?"
 msgstr "Dieses Genre aus der Liste entfernen?"
-
-#: templates/genre_manage.html:61
-msgid "No genres yet."
-msgstr "Noch keine Genres."
 
 #: templates/help.html:7 templates/help.html:14
 msgid "How to use diytracker"
@@ -1916,7 +1856,7 @@ msgstr "kommende Events"
 msgid "Venue page"
 msgstr "Venue-Seite"
 
-#: templates/_partials/nav_backstage.html:18 templates/page_texts.html:4
+#: templates/_partials/nav_backstage.html:17 templates/page_texts.html:4
 msgid "Page Texts"
 msgstr "Seitentexte"
 
@@ -2764,8 +2704,8 @@ msgid "Validation"
 msgstr "Validierung"
 
 #: templates/_partials/header_nav.html:11
-#: templates/_partials/nav_backstage.html:38
-#: templates/_partials/nav_backstage.html:50
+#: templates/_partials/nav_backstage.html:37
+#: templates/_partials/nav_backstage.html:49
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -2779,7 +2719,7 @@ msgid "Submit"
 msgstr "Einreichen"
 
 #: templates/_partials/header_nav.html:26
-#: templates/_partials/nav_backstage.html:30
+#: templates/_partials/nav_backstage.html:29
 msgid "Logout"
 msgstr "Logout"
 
@@ -2791,15 +2731,15 @@ msgstr "So funktioniert diese Seite"
 msgid "Help"
 msgstr "Hilfe"
 
-#: templates/_partials/nav_backstage.html:19
+#: templates/_partials/nav_backstage.html:18
 msgid "Analytics"
 msgstr "Analytics"
 
-#: templates/_partials/nav_backstage.html:21
+#: templates/_partials/nav_backstage.html:20
 msgid "Suspects"
 msgstr "Verdächtige"
 
-#: templates/_partials/nav_backstage.html:52
+#: templates/_partials/nav_backstage.html:51
 msgid "Menu"
 msgstr "Menü"
 
@@ -3038,4 +2978,48 @@ msgstr "Sicherung raus, Kabel kaputt, irgendwas zwischen Bühne und Mischpult."
 
 #~ msgid "Possible duplicate"
 #~ msgstr "Mögliches Duplikat"
+
+#~ msgid "'%(name)s' already existed and now files under %(parent)s."
+#~ msgstr ""
+#~ "«%(name)s» existierte bereits und ist "
+#~ "jetzt unter %(parent)s eingeordnet."
+
+#~ msgid "Genre Tree"
+#~ msgstr "Genre-Baum"
+
+#~ msgid "back to genre tree"
+#~ msgstr "zurück zum Genre-Baum"
+
+#~ msgid "Genres filed here"
+#~ msgstr "Hier eingeordnete Genres"
+
+#~ msgid "Add genre to %(name)s"
+#~ msgstr "Genre zu %(name)s hinzufügen"
+
+#~ msgid "Unassigned genres"
+#~ msgstr "Nicht zugeordnete Genres"
+
+#~ msgid "UNASSIGNED GENRES"
+#~ msgstr "NICHT ZUGEORDNETE GENRES"
+
+#~ msgid "Catalog genres without a parent"
+#~ msgstr "Katalog-Genres ohne Obergenre"
+
+#~ msgid "None."
+#~ msgstr "Keine."
+
+#~ msgid "GENRE TREE"
+#~ msgstr "GENRE-BAUM"
+
+#~ msgid "Rename / delete"
+#~ msgstr "Umbenennen / löschen"
+
+#~ msgid "No parent genres yet."
+#~ msgstr "Noch keine Obergenres."
+
+#~ msgid "Current genres"
+#~ msgstr "Aktuelle Genres"
+
+#~ msgid "No genres yet."
+#~ msgstr "Noch keine Genres."
 

@@ -15,7 +15,7 @@ from flask import (
 )
 
 from diytracker.forms import DeleteScrapedEventForm, EventForm, GenreForm
-from diytracker.models import Event, Genre, ScrapedEvent, Venue, db
+from diytracker.models import Event, Genre, ParentGenre, ScrapedEvent, Venue, db
 from diytracker.services import queue_review
 from diytracker.services.audit import record
 from diytracker.services.auth import admin_required, current_user, login_required
@@ -27,7 +27,7 @@ from diytracker.services.events import (
     normalise_event_status,
     resolve_venue_from_form,
 )
-from diytracker.services.genre_catalog import find_genre
+from diytracker.services.genre_catalog import find_genre, loose_key
 from diytracker.services.i18n import gettext as _
 from diytracker.services.ingest import parse_date, parse_time
 from diytracker.services.ingest_dedup import (
@@ -616,15 +616,51 @@ def submit_event_link():
 @bp.route("/genres", methods=["GET", "POST"])
 @login_required
 def manage_genres():
-    """The genre catalog page: any logged-in user can add a genre (it shows
-    up in the event form's picker immediately) and delete genres they added
-    themselves. Seed genres (added_by NULL) are deletable by admins only.
+    """The genre page: the parent genres with the catalog genres filed under
+    each, then "Other" (genres without a parent). Any logged-in user can add
+    a genre (it shows up in the event form's picker immediately, unassigned)
+    and delete genres they added themselves. Admins also manage the tree
+    here: their actions post to the admin blueprint's /admin/genres/... routes.
     """
+    from diytracker.services.genre_catalog import (
+        TaxonomyError,
+        add_genre,
+        upcoming_genre_counts,
+    )
+
     submitter = current_user()
     form = GenreForm()
     if form.validate_on_submit():
         name = " ".join(form.name.data.split())
+        parent_id = request.form.get("parent_id") if submitter.is_admin else None
         existing = find_genre(name)
+        if parent_id:
+            parent = (
+                db.session.get(ParentGenre, int(parent_id))
+                if parent_id.isdigit()
+                else None
+            )
+            if parent is None:
+                abort(400)
+            try:
+                genre, created = add_genre(name, parent, submitter)
+            except TaxonomyError as exc:
+                flash(str(exc))
+                return redirect(url_for("submissions.manage_genres"))
+            if created:
+                flash(_("Genre '%(name)s' added.", name=genre.name))
+            else:
+                flash(
+                    _(
+                        "'%(name)s' now files under %(parent)s.",
+                        name=genre.name,
+                        parent=parent.name,
+                    )
+                )
+            return redirect(
+                url_for("submissions.manage_genres", open=parent.slug)
+                + f"#g-{parent.slug}"
+            )
         if existing:
             flash(_("'%(name)s' is already in the list.", name=existing.name))
         elif name:
@@ -633,10 +669,39 @@ def manage_genres():
             bust_cache()
             flash(_("Genre '%(name)s' added.", name=name))
         return redirect(url_for("submissions.manage_genres"))
-    genres = sorted(Genre.query.all(), key=lambda g: g.name.lower())
-    return render_template(
-        "genre_manage.html", form=form, genres=genres, submitter=submitter
-    )
+
+    parents = ParentGenre.query.order_by(ParentGenre.position, ParentGenre.id).all()
+    by_parent_id = {}
+    for genre in sorted(Genre.query.all(), key=lambda g: g.name.lower()):
+        by_parent_id.setdefault(genre.parent_id, []).append(genre)
+    parent_events, genre_events = upcoming_genre_counts()
+    context = {
+        "form": form,
+        "submitter": submitter,
+        "parents": parents,
+        "genres_by_parent": by_parent_id,
+        "parent_events": parent_events,
+        "genre_events": {
+            g.id: genre_events.get(loose_key(g.name), 0)
+            for group in by_parent_id.values()
+            for g in group
+        },
+        "open_section": request.args.get("open"),
+        "unknown": [],
+    }
+    if submitter.is_admin:
+        from diytracker.services.events import upcoming_filter
+        from diytracker.services.genre_catalog import unknown_event_tokens
+
+        events = (
+            Event.query.filter(upcoming_filter(), Event.genre.isnot(None))
+            .order_by(Event.date.asc())
+            .all()
+        )
+        context["unknown"] = sorted(
+            unknown_event_tokens(events).items(), key=lambda kv: (-len(kv[1]), kv[0])
+        )
+    return render_template("genre_manage.html", **context)
 
 
 @bp.route("/genres/submit")
@@ -655,9 +720,14 @@ def delete_genre(genre_id):
         abort(404)
     if not submitter.is_admin and genre.added_by_id != submitter.id:
         abort(403)
-    name = genre.name
+    name, had_parent = genre.name, genre.parent_id is not None
     db.session.delete(genre)
     db.session.commit()
     bust_cache()
+    if had_parent:
+        # Its events fall back to "Other" (or an alias's parent).
+        from diytracker.services.genre_catalog import recompute_event_parents
+
+        recompute_event_parents()
     flash(_("Genre '%(name)s' removed.", name=name))
     return redirect(url_for("submissions.manage_genres"))

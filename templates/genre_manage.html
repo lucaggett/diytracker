@@ -2,6 +2,45 @@
 
 {% block title %}{{ _('Manage genres') }} · diytracker.ch{% endblock %}
 
+{#
+  One page for the whole genre catalog. Everyone logged in sees the tree,
+  can add a genre and can delete the genres they added. Admins also get the
+  tree controls (reorder / rename / delete parents, move genres, bulk-assign
+  the unassigned ones); those forms post to /admin/genres/... routes.
+
+  Delete buttons sit inside other forms (the bulk-assign one), so they use
+  form="..." to point at standalone delete forms rendered at the bottom.
+#}
+
+{% set is_admin = submitter.is_admin %}
+{% set orphans = genres_by_parent.get(None, []) %}
+{% set btn_small = 'text-xs uppercase tracking-widest border-2 border-ink px-3 hover:bg-ink hover:text-paper cursor-pointer' %}
+{% set input_small = 'border-2 border-ink bg-paper px-2 py-1 text-sm focus:outline-hidden focus:border-bleed' %}
+
+{% macro parent_select(name, selected_id=none, label='', blank='— ' ~ _('unassigned (Other)') ~ ' —') -%}
+  <select name="{{ name }}" aria-label="{{ label }}" class="{{ input_small }}">
+    {% for p in parents %}
+    <option value="{{ p.id }}" {% if p.id == selected_id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+    <option value="" {% if selected_id is none %}selected{% endif %}>{{ blank }}</option>
+  </select>
+{%- endmacro %}
+
+{% macro genre_label(genre) -%}
+  {{ genre.name }}
+  <span class="text-xs text-smudge">
+    · {{ _('Upcoming events: %(num)d', num=genre_events.get(genre.id, 0)) }}
+    {% if genre.added_by_id == submitter.id %}· {{ _('added by you') }}{% elif genre.added_by %}· {{ _('added by a user') }}{% endif %}
+  </span>
+{%- endmacro %}
+
+{% macro delete_button(genre) -%}
+  {% if is_admin or genre.added_by_id == submitter.id %}
+  <button type="submit" form="delete-genre-{{ genre.id }}"
+          class="text-xs uppercase tracking-widest text-bleed hover:underline cursor-pointer">{{ _('Delete') }}</button>
+  {% endif %}
+{%- endmacro %}
+
 {% block content %}
 <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
   <div>
@@ -11,15 +50,17 @@
   {% include '_partials/help_link.html' %}
 </header>
 
-<p class="leading-relaxed mb-6 max-w-xl">
+<p class="leading-relaxed mb-6 max-w-2xl">
   {{ _("These genres feed the picker on the event form. Missing one? Add it below — it becomes available immediately. You can remove genres you added yourself; removing one never changes existing events.") }}
+  {% if is_admin %}{{ _('Parent genres are the calendar filter tags and the genre landing pages, in this order. Open one to see and move the genres filed under it. Genres without a parent count as "Other".') }}{% endif %}
 </p>
 
-<form method="POST" class="max-w-xl mb-10">
+<form method="POST" class="max-w-2xl mb-10">
   {{ form.hidden_tag() }}
   {{ form.name.label(class="block text-xs uppercase tracking-widest text-smudge mb-1") }}
-  <div class="flex gap-2">
-    {{ form.name(class="border-2 border-ink bg-paper px-3 py-2 w-full text-sm focus:outline-hidden focus:border-bleed", placeholder=_('e.g. Goregrind')) }}
+  <div class="flex flex-wrap gap-2">
+    {{ form.name(class="border-2 border-ink bg-paper px-3 py-2 flex-1 min-w-40 text-sm focus:outline-hidden focus:border-bleed", placeholder=_('e.g. Goregrind')) }}
+    {% if is_admin %}{{ parent_select('parent_id', label=_('Parent genre')) }}{% endif %}
     <button type="submit"
             class="bg-ink text-paper uppercase tracking-widest text-sm px-6 py-2 hover:bg-bleed transition-colors whitespace-nowrap cursor-pointer">
       {{ _('Add') }} →
@@ -28,38 +69,175 @@
   {% if form.name.errors %}
     <p class="text-bleed text-xs mt-1">{{ form.name.errors[0] }}</p>
   {% endif %}
+  {% if is_admin %}
+    <p class="text-xs text-smudge mt-1">{{ _('If the genre is already in the catalog under another parent, it moves here.') }}</p>
+  {% endif %}
 </form>
 
-<section class="max-w-xl">
-  <h2 class="text-xs uppercase tracking-widest text-smudge mb-3">
-    {{ _('Current genres') }} ({{ genres|length }})
-  </h2>
+{% if is_admin and orphans %}
+<a href="{{ url_for('submissions.manage_genres', open='other') }}#g-other"
+   class="block mb-6 max-w-2xl border-2 border-bleed px-4 py-3 text-sm hover:bg-bleed hover:text-paper transition-colors">
+  {{ _('Genres without a parent: %(num)d', num=orphans|length) }} → {{ _('assign') }}
+</a>
+{% endif %}
+
+<section class="max-w-2xl mb-10">
   <ul class="divide-y divide-smudge border-2 border-ink">
-    {% for genre in genres %}
-      {% set own = genre.added_by_id == submitter.id %}
-      <li class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-        <span>
-          {{ genre.name }}
-          {% if own %}
-            <span class="text-xs text-smudge">· {{ _('added by you') }}</span>
-          {% elif genre.added_by %}
-            <span class="text-xs text-smudge">· {{ _('added by a user') }}</span>
-          {% endif %}
-        </span>
-        {% if own or submitter.is_admin %}
-          <form method="POST" action="{{ url_for('submissions.delete_genre', genre_id=genre.id) }}"
-                onsubmit="return confirm('{{ _('Remove this genre from the list?') }}');">
+    {% for parent in parents %}
+    {% set subgenres = genres_by_parent.get(parent.id, []) %}
+    <li id="g-{{ parent.slug }}" class="flex items-start gap-3 px-3 py-2 text-sm">
+      {% if is_admin %}
+      <div class="flex gap-1 pt-0.5">
+        {% for direction, arrow, disabled in [('up', '↑', loop.first), ('down', '↓', loop.last)] %}
+        <form method="POST" action="{{ url_for('admin.move_parent_genre', parent_id=parent.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="direction" value="{{ direction }}">
+          <button type="submit" {% if disabled %}disabled{% endif %}
+                  aria-label="{{ _('Move up') if direction == 'up' else _('Move down') }}"
+                  class="w-6 h-6 border border-ink {{ 'opacity-40' if disabled else 'hover:bg-ink hover:text-paper cursor-pointer' }}">{{ arrow }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <details class="flex-1" {% if open_section == parent.slug %}open{% endif %}>
+        <summary class="cursor-pointer list-none">
+          <span class="font-bold">{{ parent.name }}</span>
+          <span class="text-xs text-smudge uppercase tracking-widest">
+            · {{ _('Genres: %(num)d', num=subgenres|length) }}
+            · {{ _('Upcoming events: %(num)d', num=parent_events.get(parent.name, 0)) }}
+          </span>
+        </summary>
+
+        <ul class="mt-2 mb-2">
+          {% for genre in subgenres %}
+          <li class="flex flex-wrap items-center justify-between gap-2 pl-5 py-1">
+            <span>{{ genre_label(genre) }}</span>
+            <span class="flex items-center gap-3">
+              {% if is_admin %}
+              <form method="POST" action="{{ url_for('admin.set_genre_parent', genre_id=genre.id) }}" class="flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="back" value="{{ url_for('submissions.manage_genres', open=parent.slug) }}#g-{{ parent.slug }}">
+                {{ parent_select('parent_id', parent.id, _('Move %(name)s to', name=genre.name)) }}
+                <button type="submit" class="{{ btn_small }}">{{ _('Move') }}</button>
+              </form>
+              {% endif %}
+              {{ delete_button(genre) }}
+            </span>
+          </li>
+          {% else %}
+          <li class="pl-3 py-1 text-smudge">{{ _('No genres filed here yet.') }}</li>
+          {% endfor %}
+        </ul>
+
+        {% if is_admin %}
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-smudge">
+          <form method="POST" action="{{ url_for('admin.rename_parent_genre', parent_id=parent.id) }}" class="flex gap-2">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit"
-                    class="text-xs uppercase tracking-widest text-bleed hover:underline cursor-pointer">
-              {{ _('Delete') }}
-            </button>
+            <input name="name" value="{{ parent.name }}" maxlength="50" required
+                   aria-label="{{ _('New name') }}" class="{{ input_small }}">
+            <button type="submit" class="{{ btn_small }}">{{ _('Rename') }}</button>
           </form>
+          <form method="POST" action="{{ url_for('admin.delete_parent_genre', parent_id=parent.id) }}"
+                onsubmit="return confirm({{ _('Delete %(name)s? Its genres (%(num)d) become unassigned and its page texts are removed.', name=parent.name, num=subgenres|length)|tojson|forceescape }});">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="text-xs uppercase tracking-widest text-bleed hover:underline cursor-pointer">{{ _('Delete') }}</button>
+          </form>
+          <span class="text-xs text-smudge">/genre/{{ parent.slug }}/</span>
+        </div>
+        <p class="text-xs text-smudge mt-1">{{ _('Renaming changes the landing-page address; the old address keeps redirecting and the page texts move along.') }}</p>
         {% endif %}
-      </li>
-    {% else %}
-      <li class="px-3 py-2 text-sm text-smudge">{{ _('No genres yet.') }}</li>
+      </details>
+    </li>
     {% endfor %}
+
+    {# "Other": genres without a parent. For admins this is also the
+       TEMPORARY bulk-assign form (admin.genre_orphans); drop the form and
+       the unknown-token list once production has no unassigned genres. #}
+    <li id="g-other" class="flex items-start gap-3 px-3 py-2 text-sm">
+      {% if is_admin %}<div class="flex gap-1" aria-hidden="true"><span class="w-6"></span><span class="w-6"></span></div>{% endif %}
+      <details class="flex-1" {% if open_section == 'other' %}open{% endif %}>
+        <summary class="cursor-pointer list-none">
+          <span class="font-bold">{{ _('Other') }}</span>
+          <span class="text-xs text-smudge uppercase tracking-widest">
+            · {{ _('Genres: %(num)d', num=orphans|length) }}
+            · {{ _('Upcoming events: %(num)d', num=parent_events.get('Other', 0)) }}
+          </span>
+        </summary>
+
+        {% if is_admin %}
+        <form method="POST" action="{{ url_for('admin.genre_orphans') }}" class="mt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <p class="text-xs text-smudge mb-2">{{ _('Pick a parent for each genre and save once. Rows left on "—" stay unassigned and keep counting as "Other".') }}</p>
+        {% endif %}
+
+          <ul class="mb-2">
+            {% for genre in orphans %}
+            <li class="flex flex-wrap items-center justify-between gap-2 pl-5 py-1">
+              <span>{{ genre_label(genre) }}</span>
+              <span class="flex items-center gap-3">
+                {% if is_admin %}{{ parent_select('genre-%d' % genre.id, label=_('Parent for %(name)s', name=genre.name), blank='—') }}{% endif %}
+                {{ delete_button(genre) }}
+              </span>
+            </li>
+            {% else %}
+            <li class="pl-3 py-1 text-smudge">{{ _('Every catalog genre has a parent.') }}</li>
+            {% endfor %}
+          </ul>
+
+        {% if is_admin %}
+          {% if unknown %}
+          <h3 class="text-xs uppercase tracking-widest text-smudge mt-4 mb-1">{{ _('Genres on upcoming events that are not in the catalog') }} ({{ unknown|length }})</h3>
+          <p class="text-xs text-smudge mb-2">{{ _('Picking a parent adds the genre to the catalog as written here.') }}</p>
+          <ul class="mb-2">
+            {% for token, events in unknown %}
+            <li class="flex flex-wrap items-center justify-between gap-2 pl-5 py-1">
+              <span>
+                {{ token }}
+                <span class="text-xs text-smudge">· {{ _('Upcoming events: %(num)d', num=events|length) }}</span>
+                <span class="block text-xs text-smudge">
+                  {% for event in events[:2] %}{{ event.name }} ({{ event.date.strftime('%d.%m.') }}){% if not loop.last %} · {% endif %}{% endfor %}
+                </span>
+              </span>
+              <input type="hidden" name="token-name-{{ loop.index }}" value="{{ token }}">
+              {{ parent_select('token-%d' % loop.index, label=_('Parent for %(name)s', name=token), blank='—') }}
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if orphans or unknown %}
+          <button type="submit" class="{{ btn_small }} py-1">{{ _('Save assignments') }} →</button>
+          {% endif %}
+        </form>
+        {% endif %}
+      </details>
+    </li>
   </ul>
 </section>
+
+{% if is_admin %}
+<form method="POST" action="{{ url_for('admin.create_parent_genre') }}" class="max-w-2xl">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="new-parent" class="block text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Add parent genre') }}</label>
+  <div class="flex gap-2">
+    <input id="new-parent" name="name" maxlength="50" required placeholder="{{ _('e.g. Noise Rock') }}"
+           class="border-2 border-ink bg-paper px-3 py-2 w-full text-sm focus:outline-hidden focus:border-bleed">
+    <button type="submit"
+            class="border-2 border-ink uppercase tracking-widest text-sm px-6 py-2 hover:bg-ink hover:text-paper transition-colors whitespace-nowrap cursor-pointer">
+      {{ _('Add') }} →
+    </button>
+  </div>
+</form>
+{% endif %}
+
+{# Standalone delete forms, targeted by the delete buttons via form="..." #}
+{% for group in genres_by_parent.values() %}{% for genre in group %}
+  {% if is_admin or genre.added_by_id == submitter.id %}
+  <form id="delete-genre-{{ genre.id }}" method="POST" hidden
+        action="{{ url_for('submissions.delete_genre', genre_id=genre.id) }}"
+        onsubmit="return confirm('{{ _('Remove this genre from the list?') }}');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  </form>
+  {% endif %}
+{% endfor %}{% endfor %}
 {% endblock %}

@@ -670,34 +670,24 @@ def edit_page_text(kind, key):
 
 
 # --- Genre taxonomy ----------------------------------------------------------
+# The page itself is /genres (submissions.manage_genres), shared with every
+# logged-in user; these are its admin-only actions. Each one redirects back
+# to the section of /genres it was submitted from.
 
 
-def _genre_back(default_endpoint="admin.genres"):
-    """Where a genre form posts back to: its own page, never off-site."""
+def _genres_url(section=None):
+    """/genres, opened at one parent's section (its slug) or "other"."""
+    if section is None:
+        return url_for("submissions.manage_genres")
+    return url_for("submissions.manage_genres", open=section) + f"#g-{section}"
+
+
+def _genre_back():
+    """Where a genre form posts back to: /genres, never off-site."""
     back = request.form.get("back") or ""
-    if back.startswith("/admin/genres") and "//" not in back:
+    if back.startswith("/genres") and "//" not in back:
         return redirect(back)
-    return redirect(url_for(default_endpoint))
-
-
-def _genre_event_counts():
-    """({parent name: upcoming events}, {genre loose key: events}). Events
-    with several genres count once per genre.
-    """
-    from diytracker.services.events import upcoming_filter
-    from diytracker.services.genre_catalog import loose_key
-    from diytracker.utils import clean_genre_tokens
-
-    by_parent, by_genre = {}, {}
-    for genre, parents in db.session.query(Event.genre, Event.parent_genres).filter(
-        upcoming_filter()
-    ):
-        for name in (parents or "").strip(",").split(","):
-            if name:
-                by_parent[name] = by_parent.get(name, 0) + 1
-        for key in {loose_key(t) for t in clean_genre_tokens(genre or "")}:
-            by_genre[key] = by_genre.get(key, 0) + 1
-    return by_parent, by_genre
+    return redirect(_genres_url())
 
 
 def _parent_or_none(raw_id):
@@ -715,50 +705,17 @@ def _parent_or_none(raw_id):
     return parent
 
 
+# Addresses of the former standalone admin pages, kept for bookmarks.
 @bp.route("/admin/genres")
 @admin_required
 def genres():
-    from diytracker.models import Genre, ParentGenre
-
-    parents = ParentGenre.query.order_by(ParentGenre.position, ParentGenre.id).all()
-    by_parent, _by_genre = _genre_event_counts()
-    genre_counts = dict(
-        db.session.query(Genre.parent_id, func.count(Genre.id)).group_by(
-            Genre.parent_id
-        )
-    )
-    return render_template(
-        "admin_genres.html",
-        parents=parents,
-        genre_counts=genre_counts,
-        event_counts=by_parent,
-        unassigned=genre_counts.get(None, 0),
-    )
+    return redirect(_genres_url(), code=301)
 
 
 @bp.route("/admin/genres/<slug>")
 @admin_required
 def genre_detail(slug):
-    from diytracker.models import Genre, ParentGenre
-    from diytracker.services.genre_catalog import loose_key
-
-    parent = ParentGenre.query.filter_by(slug=slug).first_or_404()
-    subgenres = sorted(
-        Genre.query.filter_by(parent_id=parent.id), key=lambda g: g.name.lower()
-    )
-    by_parent, by_genre = _genre_event_counts()
-    return render_template(
-        "admin_genre_detail.html",
-        parent=parent,
-        subgenres=subgenres,
-        all_parents=ParentGenre.query.order_by(
-            ParentGenre.position, ParentGenre.id
-        ).all(),
-        event_count=by_parent.get(parent.name, 0),
-        genre_event_counts={
-            g.id: by_genre.get(loose_key(g.name), 0) for g in subgenres
-        },
-    )
+    return redirect(_genres_url(slug), code=301)
 
 
 @bp.route("/admin/genres/parents", methods=["POST"])
@@ -770,9 +727,9 @@ def create_parent_genre():
         parent = create_parent(request.form.get("name"), current_user())
     except TaxonomyError as exc:
         flash(str(exc))
-        return redirect(url_for("admin.genres"))
+        return redirect(_genres_url())
     flash(_("Parent genre '%(name)s' added.", name=parent.name))
-    return redirect(url_for("admin.genre_detail", slug=parent.slug))
+    return redirect(_genres_url(parent.slug))
 
 
 @bp.route("/admin/genres/parents/<int:parent_id>/rename", methods=["POST"])
@@ -788,13 +745,11 @@ def rename_parent_genre(parent_id):
     except TaxonomyError as exc:
         db.session.rollback()
         flash(str(exc))
-        return _genre_back()
+        return redirect(_genres_url(parent.slug))
     if parent.name != old_name:
         flash(_("Renamed '%(old)s' to '%(new)s'.", old=old_name, new=parent.name))
-    # The detail page's own URL changes with the slug.
-    if (request.form.get("back") or "").startswith("/admin/genres/"):
-        return redirect(url_for("admin.genre_detail", slug=parent.slug))
-    return redirect(url_for("admin.genres"))
+    # The section anchor follows the new slug.
+    return redirect(_genres_url(parent.slug))
 
 
 @bp.route("/admin/genres/parents/<int:parent_id>/delete", methods=["POST"])
@@ -813,7 +768,7 @@ def delete_parent_genre(parent_id):
             count=orphaned,
         )
     )
-    return redirect(url_for("admin.genres"))
+    return redirect(_genres_url("other"))
 
 
 @bp.route("/admin/genres/parents/<int:parent_id>/move", methods=["POST"])
@@ -827,39 +782,13 @@ def move_parent_genre(parent_id):
     if direction not in ("up", "down"):
         abort(400)
     move_parent(parent, direction)
-    return redirect(url_for("admin.genres"))
-
-
-@bp.route("/admin/genres/<slug>/add", methods=["POST"])
-@admin_required
-def add_subgenre(slug):
-    from diytracker.models import ParentGenre
-    from diytracker.services.genre_catalog import TaxonomyError, add_genre
-
-    parent = ParentGenre.query.filter_by(slug=slug).first_or_404()
-    try:
-        genre, created = add_genre(request.form.get("name"), parent, current_user())
-    except TaxonomyError as exc:
-        flash(str(exc))
-    else:
-        if created:
-            flash(_("Genre '%(name)s' added.", name=genre.name))
-        else:
-            flash(
-                _(
-                    "'%(name)s' already existed and now files under %(parent)s.",
-                    name=genre.name,
-                    parent=parent.name,
-                )
-            )
-    return redirect(url_for("admin.genre_detail", slug=parent.slug))
+    return redirect(_genres_url())
 
 
 @bp.route("/admin/genres/genre/<int:genre_id>/parent", methods=["POST"])
 @admin_required
 def set_genre_parent(genre_id):
     from diytracker.models import Genre
-    from diytracker.services.genre_catalog import OTHER
     from diytracker.services.genre_catalog import set_genre_parent as assign
 
     genre = db.get_or_404(Genre, genre_id)
@@ -875,66 +804,39 @@ def set_genre_parent(genre_id):
     return _genre_back()
 
 
-# TEMPORARY: one-off cleanup page for the genres that were added to the
-# catalog before parents were assignable. Remove this route and
-# templates/admin_genre_orphans.html once production has none left.
+# TEMPORARY: bulk assignment for the genres that were added to the catalog
+# before parents were assignable (the "Other" section of /genres). Remove
+# this route, together with that section's form, once production has none
+# left.
 @bp.route("/admin/genres/unassigned", methods=["GET", "POST"])
 @admin_required
 def genre_orphans():
-    from diytracker.models import Genre, ParentGenre
-    from diytracker.services.events import upcoming_filter
-    from diytracker.services.genre_catalog import (
-        add_genre,
-        loose_key,
-        recompute_event_parents,
-        unknown_event_tokens,
-    )
+    from diytracker.models import Genre
+    from diytracker.services.genre_catalog import add_genre, recompute_event_parents
     from diytracker.services.genre_catalog import set_genre_parent as assign
-    from diytracker.utils import clean_genre_tokens
 
-    if request.method == "POST":
-        actor = current_user()
-        assigned = 0
-        # Catalog rows without a parent: field "genre-<id>" = parent id.
-        for genre in Genre.query.filter(Genre.parent_id.is_(None)).all():
-            parent = _parent_or_none(request.form.get(f"genre-{genre.id}"))
-            if parent is not None:
-                assign(genre, parent, actor, recompute=False)
-                assigned += 1
-        db.session.commit()
-        # Event tokens missing from the catalog: "token-<n>" = parent id,
-        # "token-name-<n>" = the token, added to the catalog as written.
-        for key, value in request.form.items():
-            if not key.startswith("token-") or key.startswith("token-name-"):
-                continue
-            parent = _parent_or_none(value)
-            name = request.form.get(f"token-name-{key.removeprefix('token-')}")
-            if parent is not None and name:
-                add_genre(name, parent, actor)
-                assigned += 1
-        recompute_event_parents()
-        flash(_("%(count)d genres assigned.", count=assigned))
-        return redirect(url_for("admin.genre_orphans"))
+    if request.method == "GET":
+        return redirect(_genres_url("other"), code=301)
 
-    orphans = sorted(
-        Genre.query.filter(Genre.parent_id.is_(None)), key=lambda g: g.name.lower()
-    )
-    events = (
-        Event.query.filter(upcoming_filter(), Event.genre.isnot(None))
-        .order_by(Event.date.asc())
-        .all()
-    )
-    examples = {}
-    for event in events:
-        for token in clean_genre_tokens(event.genre):
-            examples.setdefault(loose_key(token), []).append(event)
-    unknown = sorted(
-        unknown_event_tokens(events).items(), key=lambda kv: (-len(kv[1]), kv[0])
-    )
-    return render_template(
-        "admin_genre_orphans.html",
-        orphans=orphans,
-        examples={g.id: examples.get(loose_key(g.name), []) for g in orphans},
-        unknown=unknown,
-        parents=ParentGenre.query.order_by(ParentGenre.position, ParentGenre.id).all(),
-    )
+    actor = current_user()
+    assigned = 0
+    # Catalog rows without a parent: field "genre-<id>" = parent id.
+    for genre in Genre.query.filter(Genre.parent_id.is_(None)).all():
+        parent = _parent_or_none(request.form.get(f"genre-{genre.id}"))
+        if parent is not None:
+            assign(genre, parent, actor, recompute=False)
+            assigned += 1
+    db.session.commit()
+    # Event tokens missing from the catalog: "token-<n>" = parent id,
+    # "token-name-<n>" = the token, added to the catalog as written.
+    for key, value in request.form.items():
+        if not key.startswith("token-") or key.startswith("token-name-"):
+            continue
+        parent = _parent_or_none(value)
+        name = request.form.get(f"token-name-{key.removeprefix('token-')}")
+        if parent is not None and name:
+            add_genre(name, parent, actor)
+            assigned += 1
+    recompute_event_parents()
+    flash(_("%(count)d genres assigned.", count=assigned))
+    return redirect(_genres_url("other"))

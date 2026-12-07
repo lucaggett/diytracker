@@ -145,23 +145,54 @@ class TestEdits:
         assert "noise-rock" in gc.genre_slugs()
 
 
-class TestAdminPages:
-    def test_requires_admin(self, client, make_user, login):
+class TestGenrePage:
+    """/genres: the tree for everyone, the tree controls for admins."""
+
+    def test_admin_actions_require_admin(self, client, make_user, login):
         login(make_user())
-        for url in ("/admin/genres", "/admin/genres/metal", "/admin/genres/unassigned"):
-            assert client.get(url).status_code == 403
+        genre = _genre("Emo")
+        assert (
+            client.post("/admin/genres/parents", data={"name": "X"}).status_code == 403
+        )
+        assert (
+            client.post(
+                f"/admin/genres/genre/{genre.id}/parent", data={"parent_id": ""}
+            ).status_code
+            == 403
+        )
+        assert client.post("/admin/genres/unassigned").status_code == 403
 
-    def test_index_lists_parents(self, client, admin, login):
-        login(admin)
-        html = client.get("/admin/genres").data.decode()
-        assert "Goth/Industrial" in html
-        assert "/admin/genres/goth-industrial" in html
+    def test_user_sees_tree_without_controls(self, client, make_user, login):
+        login(make_user())
+        html = client.get("/genres").data.decode()
+        assert "Goth/Industrial" in html and "Powerviolence" in html
+        assert "/admin/genres" not in html
+        assert 'name="parent_id"' not in html
 
-    def test_detail_lists_subgenres(self, client, admin, login):
+    def test_admin_sees_controls(self, client, admin, login):
         login(admin)
-        html = client.get("/admin/genres/hardcore").data.decode()
-        assert "Powerviolence" in html
-        assert client.get("/admin/genres/nope").status_code == 404
+        html = client.get("/genres").data.decode()
+        assert "/admin/genres/parents" in html
+        assert 'name="parent_id"' in html
+
+    def test_old_admin_urls_redirect(self, client, admin, login):
+        login(admin)
+        assert client.get("/admin/genres").headers["Location"].endswith("/genres")
+        loc = client.get("/admin/genres/metal").headers["Location"]
+        assert loc.endswith("/genres?open=metal#g-metal")
+        loc = client.get("/admin/genres/unassigned").headers["Location"]
+        assert loc.endswith("/genres?open=other#g-other")
+
+    def test_open_section_is_expanded(self, client, admin, login):
+        login(admin)
+        html = client.get("/genres?open=hardcore").data.decode()
+
+        def details_tag(slug):
+            after = html.split(f'id="g-{slug}"')[1]
+            return after[after.index("<details") :].split(">")[0]
+
+        assert "open" in details_tag("hardcore")
+        assert "open" not in details_tag("metal")
 
     def test_move_genre_via_form(self, client, admin, login, make_event):
         login(admin)
@@ -169,21 +200,24 @@ class TestAdminPages:
         genre = _genre("Emo")
         resp = client.post(
             f"/admin/genres/genre/{genre.id}/parent",
-            data={"parent_id": _parent("Rock").id, "back": "/admin/genres/hardcore"},
+            data={
+                "parent_id": _parent("Rock").id,
+                "back": "/genres?open=hardcore#g-hardcore",
+            },
         )
         assert resp.status_code == 302
-        assert resp.headers["Location"].endswith("/admin/genres/hardcore")
+        assert resp.headers["Location"].endswith("/genres?open=hardcore#g-hardcore")
         db.session.refresh(ev)
         assert ev.parent_genres == ",Rock,"
 
-    def test_back_param_cannot_leave_admin(self, client, admin, login):
+    def test_back_param_cannot_leave_site(self, client, admin, login):
         login(admin)
         genre = _genre("Emo")
         resp = client.post(
             f"/admin/genres/genre/{genre.id}/parent",
-            data={"parent_id": "", "back": "//evil.example/admin/genres"},
+            data={"parent_id": "", "back": "//evil.example/genres"},
         )
-        assert resp.headers["Location"].endswith("/admin/genres")
+        assert resp.headers["Location"].endswith("/genres")
         assert "evil" not in resp.headers["Location"]
 
     def test_invalid_parent_rejected(self, client, admin, login):
@@ -202,25 +236,38 @@ class TestAdminPages:
         assert "already exists" in resp.data.decode()
         assert ParentGenre.query.filter(ParentGenre.name.ilike("metal")).count() == 1
 
-    def test_rename_from_detail_follows_new_slug(self, client, admin, login):
+    def test_rename_returns_to_new_section(self, client, admin, login):
         login(admin)
         parent = _parent("Pop")
         resp = client.post(
-            f"/admin/genres/parents/{parent.id}/rename",
-            data={"name": "Popular", "back": "/admin/genres/pop"},
+            f"/admin/genres/parents/{parent.id}/rename", data={"name": "Popular"}
         )
-        assert resp.headers["Location"].endswith("/admin/genres/popular")
+        assert resp.headers["Location"].endswith("/genres?open=popular#g-popular")
 
-    def test_add_subgenre_reassigns_existing(self, client, admin, login):
+    def test_admin_add_with_parent(self, client, admin, login):
         login(admin)
-        client.post("/admin/genres/pop/add", data={"name": "shoegaze"})
-        assert _genre("Shoegaze").parent.name == "Pop"
-        client.post("/admin/genres/pop/add", data={"name": "Bubblegum"})
+        pop = _parent("Pop").id
+        client.post("/genres", data={"name": "shoegaze", "parent_id": pop})
+        assert _genre("Shoegaze").parent.name == "Pop"  # existing row moved
+        client.post("/genres", data={"name": "Bubblegum", "parent_id": pop})
         assert _genre("Bubblegum").parent.name == "Pop"
 
-    def test_orphan_page_assigns_rows_and_tokens(
+    def test_user_add_ignores_parent(self, client, make_user, login):
+        login(make_user())
+        client.post("/genres", data={"name": "Zeuhl", "parent_id": _parent("Pop").id})
+        assert _genre("Zeuhl").parent_id is None
+
+    def test_deleting_assigned_genre_recomputes_events(
         self, client, admin, login, make_event
     ):
+        login(admin)
+        ev = make_event(genre="Shoegaze")
+        assert ev.parent_genres == ",Rock,"
+        client.post(f"/genres/{_genre('Shoegaze').id}/delete")
+        db.session.refresh(ev)
+        assert ev.parent_genres == ",Other,"
+
+    def test_bulk_assign_rows_and_tokens(self, client, admin, login, make_event):
         login(admin)
         db.session.add(Genre(name="Polka"))
         db.session.commit()
@@ -228,9 +275,11 @@ class TestAdminPages:
         make_event(name="Oompah", genre="Polka")
         ev = make_event(name="Yodel Night", genre="Jodel")
 
-        html = client.get("/admin/genres/unassigned").data.decode()
-        assert "Polka" in html and "Jodel" in html and "Yodel Night" in html
-        assert "Powerviolence" not in html  # assigned genres aren't listed
+        html = client.get("/genres").data.decode()
+        other = html.split('id="g-other"')[1]
+        assert "Polka" in other and "Jodel" in other and "Yodel Night" in other
+        assert "Powerviolence" not in other  # assigned genres aren't listed
+        assert "Genres without a parent: 1" in html
 
         polka = _genre("Polka")
         folk = _parent("Folk").id
@@ -247,14 +296,9 @@ class TestAdminPages:
         assert _genre("Jodel").parent_id == folk
         db.session.refresh(ev)
         assert ev.parent_genres == ",Folk,"
-        html = client.get("/admin/genres/unassigned").data.decode()
+        html = client.get("/genres").data.decode()
         assert "Every catalog genre has a parent." in html
-
-    def test_index_shows_unassigned_banner(self, client, admin, login):
-        login(admin)
-        db.session.add(Genre(name="Polka"))
-        db.session.commit()
-        assert "Genres without a parent: 1" in client.get("/admin/genres").data.decode()
+        assert "Genres without a parent:" not in html
 
     def test_weekly_image_accepts_db_parent(self, client, admin, login):
         login(admin)

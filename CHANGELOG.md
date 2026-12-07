@@ -7,6 +7,15 @@ retroactively. Versioning follows [Semantic Versioning](https://semver.org/):
 `MAJOR.MINOR.PATCH`, with the project still in its `0.x` initial-development
 phase (breaking changes can happen in a minor bump).
 
+## [0.72.1] - 2026-12-07
+
+- **Genre management now lives on a single page, `/genres` (the "Genres" link).** The separate "Genre Tree", per-parent and unassigned pages from 0.72.0 are folded into it. The page shows every parent genre in calendar order, and each one opens to list the genres filed under it, with their upcoming-event counts. "Other" comes last and holds the genres without a parent.
+  - **Everyone logged in** can still add a genre and delete the ones they added, as before. Genres they add arrive unassigned.
+  - **Admins** get the tree controls inline: reorder, rename and delete parents, move genres between parents, and add a parent genre. When adding a genre, admins can pick its parent straight away. The "Other" section is the temporary bulk-assign form for unassigned genres and for genres on upcoming events that aren't in the catalog.
+  - **Old addresses redirect.** `/admin/genres`, `/admin/genres/<slug>` and `/admin/genres/unassigned` redirect to the matching section of `/genres`, and the "Genre Tree" nav link is gone.
+- **Deleting a genre that had a parent now reclassifies its events straight away.**
+- **Server-side:** no schema change and no new configuration; a normal git pull and restart.
+
 ## [0.72.0] - 2026-12-07
 
 - **Genres are managed from the admin now.** A new "Genre Tree" page at `/admin/genres` lists the parent genres, which are the calendar filter tags and the `/genre/<slug>/` landing pages, in their display order. From that page an admin can:

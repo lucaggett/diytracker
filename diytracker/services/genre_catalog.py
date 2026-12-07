@@ -334,6 +334,23 @@ def canonicalize_genre_string(raw):
     return ", ".join(out)
 
 
+def upcoming_genre_counts():
+    """({parent name: upcoming events}, {genre loose key: upcoming events}).
+    Events with several genres count once for each.
+    """
+    from diytracker.services.events import upcoming_filter
+
+    by_parent, by_genre = {}, {}
+    rows = db.session.query(Event.genre, Event.parent_genres).filter(upcoming_filter())
+    for genre, parents in rows:
+        for name in (parents or "").strip(",").split(","):
+            if name:
+                by_parent[name] = by_parent.get(name, 0) + 1
+        for key in {loose_key(t) for t in clean_genre_tokens(genre or "")}:
+            by_genre[key] = by_genre.get(key, 0) + 1
+    return by_parent, by_genre
+
+
 def unknown_event_tokens(events):
     """{token: [event, ...]} for genre tokens on *events* that match no
     catalog genre at all (case- and punctuation-insensitively).
