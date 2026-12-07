@@ -8,8 +8,6 @@ from sqlalchemy import event as sa_event
 from sqlalchemy.engine import Engine
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from diytracker.utils import parent_genres as _compute_parent_genres
-
 db = SQLAlchemy()
 
 
@@ -255,10 +253,56 @@ class Genre(db.Model):
     added_by = db.relationship(
         "Submitter", backref=db.backref("genres_added", lazy=True)
     )
+    # The parent genre this one files under on the calendar filter and the
+    # landing pages. NULL means unassigned: it resolves to "Other". Added to
+    # existing databases by scripts/migrate_genre_taxonomy.py.
+    parent_id = db.Column(
+        db.Integer,
+        db.ForeignKey("parent_genre.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    parent = db.relationship(
+        "ParentGenre", backref=db.backref("genres", lazy=True, passive_deletes=True)
+    )
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
     def __repr__(self):
         return f"<Genre {self.id}: {self.name}>"
+
+
+class ParentGenre(db.Model):
+    """A top-level genre: a calendar filter tag and a /genre/<slug>/ landing
+    page. Admin-managed (add, rename, delete, reorder). "Other" is not a row:
+    it is the fixed fallback for tokens without an assigned parent.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), nullable=False, unique=True)
+    slug = db.Column(db.String(60), nullable=False, unique=True)
+    position = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    def __repr__(self):
+        return f"<ParentGenre {self.id}: {self.name}>"
+
+
+class GenreSlugRedirect(db.Model):
+    """A landing-page slug a parent genre used before a rename; the genre
+    page 301s it to the parent's current slug.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(60), nullable=False, unique=True)
+    parent_id = db.Column(
+        db.Integer,
+        db.ForeignKey("parent_genre.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    parent = db.relationship(
+        "ParentGenre",
+        backref=db.backref("old_slugs", lazy=True, passive_deletes=True),
+    )
 
 
 class ScrapedEvent(db.Model):
@@ -440,12 +484,17 @@ class ActionLog(db.Model):
         return f"<ActionLog {self.action} {self.target_type}={self.target_id} by {self.actor}>"
 
 
-def _format_parent_genres(genre):
-    parents = _compute_parent_genres(genre)
+def format_parent_genres(genre, connection=None):
+    """The ',Metal,Punk,' sentinel string stored in Event.parent_genres."""
+    # Lazy import: genre_catalog imports these models.
+    from diytracker.services.genre_catalog import parent_genres
+
+    parents = parent_genres(genre, connection=connection)
     return "," + ",".join(parents) + "," if parents else None
 
 
 @sa_event.listens_for(Event, "before_insert")
 @sa_event.listens_for(Event, "before_update")
 def _sync_event_parent_genres(mapper, connection, target):  # noqa: ARG001 - SQLAlchemy listener signature
-    target.parent_genres = _format_parent_genres(target.genre)
+    # The listener's own connection: a session query here would run mid-flush.
+    target.parent_genres = format_parent_genres(target.genre, connection=connection)

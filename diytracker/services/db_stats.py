@@ -14,8 +14,9 @@ from dateutil.relativedelta import relativedelta
 
 from diytracker.models import Event, Venue, db
 from diytracker.services.cache import cache
+from diytracker.services.genre_catalog import parent_genre_names
 from diytracker.services.seo import parse_price
-from diytracker.utils import CANTONS, PARENT_GENRES_ORDER, resolve_canton
+from diytracker.utils import CANTONS, resolve_canton
 
 PRICE_BUCKETS = ((0, 10), (10, 20), (20, 30), (30, 50), (50, None))
 
@@ -56,7 +57,7 @@ def events_per_year():
 
 @cache.memoize()
 def events_by_parent_genre():
-    """[(genre_name, count)] in PARENT_GENRES_ORDER; events with several
+    """[(genre_name, count)] in parent genre display order; events with several
     parent genres count once per genre. Untagged events land in "Other".
     """
     totals = Counter()
@@ -64,11 +65,10 @@ def events_by_parent_genre():
         names = [name for name in (parents or "").strip(",").split(",") if name]
         for name in names or ["Other"]:
             totals[name] += 1
-    ordered = [(name, totals[name]) for name in PARENT_GENRES_ORDER if totals[name]]
+    order = parent_genre_names()
+    ordered = [(name, totals[name]) for name in order if totals[name]]
     ordered += sorted(
-        (name, count)
-        for name, count in totals.items()
-        if name not in PARENT_GENRES_ORDER
+        (name, count) for name, count in totals.items() if name not in order
     )
     return ordered
 

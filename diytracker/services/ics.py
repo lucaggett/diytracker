@@ -18,13 +18,14 @@ from datetime import datetime, timedelta, timezone
 
 from flask import url_for
 
+from diytracker.services.genre_catalog import parent_genres
 from diytracker.services.seo import (
     ZURICH,
     canonical_url,
     parse_acts,
     parse_swiss_coords,
 )
-from diytracker.utils import is_safe_link, parent_genres
+from diytracker.utils import is_safe_link
 
 PRODID = "-//diytracker.ch//diytracker//DE"
 TZID = "Europe/Zurich"

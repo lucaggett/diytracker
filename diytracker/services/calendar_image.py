@@ -5,7 +5,8 @@ from datetime import time as time_type
 from pathlib import Path
 
 from diytracker.models import Event
-from diytracker.utils import clean_genre_tokens, parent_for_token, parent_genres
+from diytracker.services.genre_catalog import parent_for_token, parent_genres
+from diytracker.utils import clean_genre_tokens
 
 _GENRE_PALETTE = [
     (239, 68, 68),

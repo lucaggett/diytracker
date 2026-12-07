@@ -7,6 +7,23 @@ retroactively. Versioning follows [Semantic Versioning](https://semver.org/):
 `MAJOR.MINOR.PATCH`, with the project still in its `0.x` initial-development
 phase (breaking changes can happen in a minor bump).
 
+## [0.72.0] - 2026-12-07
+
+- **Genres are managed from the admin now.** A new "Genre Tree" page at `/admin/genres` lists the parent genres, which are the calendar filter tags and the `/genre/<slug>/` landing pages, in their display order. From that page an admin can:
+  - add, rename and delete parent genres, and move them up or down
+  - open a parent to see the catalog genres filed under it
+  - move a catalog genre to another parent, or add a new one under it
+
+  Every change applies to existing events straight away: each event's parent genres are recomputed, so the calendar filter, landing pages, footer, ICS feeds and weekly image follow at once. Events' "last updated" time doesn't change.
+  - **Renaming** a parent moves its landing-page texts to the new address, and the old address returns a 301 to the new one.
+  - **Deleting** a parent leaves its genres without a parent. They count as "Other" until they are reassigned.
+- **A temporary page at `/admin/genres/unassigned` handles the backlog.** It lists the catalog genres that have no parent yet, which includes everything added by hand before this release. It also lists the genres on upcoming events that aren't in the catalog. Pick a parent for each and save once. Genres that users add on `/genres` also land on this page. It will be removed once production has no unassigned genres left.
+- **The taxonomy lives in the database instead of the code.** Parent genres are a new `parent_genre` table, and `genre.parent_id` files each catalog genre under one of them. The specific subgenres the old hardcoded map knew about (Black Metal, Death Metal, Grunge, Soul, Djent, …) are now catalog rows, so they also appear in the event form's picker.
+  - Matching ignores case and punctuation, so "hip-hop", "Hip Hop" and "HipHop" all count as the same genre.
+  - The startup seed now runs only on an empty parent table, so genres deleted in the admin no longer reappear on the next restart.
+- **Scraped genres are normalized for every source.** Before this release only konzibot's were. A short list of true spelling variants (`dnb` → Drum & Bass, `crust` → Crustpunk, …) now lives in `services/ingest_genres.py`. Every token that matches a catalog genre takes the catalog's spelling.
+- **Server-side: schema change, run the one-shot script before restarting.** Stop the app, take a database backup, and preview the result with `uv run python scripts/migrate_genre_taxonomy.py --dry-run`, which works on a copy. Then run the script without `--dry-run`, start the app, and assign the listed orphans on `/admin/genres/unassigned`. Delete the script afterwards. Starting this release without running the script fails, because the app reads `genre.parent_id` at startup.
+
 ## [0.71.0] - 2026-12-03
 
 - **The public pages get a Christmas look from 1 December to 6 January.** Paper-white flecks of snow fall over the dark header (the banner, or the hero on canton, genre, label and search pages), a string of red, green and white fairy lights hangs from the torn edge under it, and the blue second ink of the mis-registered headings turns fir green, so they print red and green. The theme switches on and off by itself each year, going by the Swiss local date, so nothing has to be deployed or reverted in January. The admin and promoter pages are never decorated. With reduced motion turned on, the snow stays still and the lights don't twinkle. The nav sits exactly where it does the rest of the year. The theme is part of the page-cache key, so a cached decorated page can't outlive the season by up to an hour.

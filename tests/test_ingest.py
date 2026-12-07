@@ -141,7 +141,7 @@ class TestIngestDedup:
     spells venues its own way — services.ingest_dedup records the collisions and
     ingest canonicalizes the venue name, whatever the source. A strong match
     (same title, or same venue and city) sets needs_review; a weak one only
-    writes review_reason. Genre canonicalization stays konzibot-only."""
+    writes review_reason. Genres are snapped onto the catalog for every source."""
 
     def test_flags_same_day_city_as_calendar_event(self, app, make_event, make_venue):
         venue = make_venue(name="Kasheme", city="Zürich")
@@ -336,6 +336,17 @@ class TestIngestDedup:
             _konzi(source_id="g", styles="hardcore, PUNK", start_date=_day_in(31))
         )
         assert res.record.styles == "Hardcore, Punk"
+
+    def test_normalizes_genre_aliases_for_any_source(self, app):
+        res = ingest_event(
+            _payload(
+                source="petzi",
+                source_id="alias-1",
+                styles="hiphop, Concert, DNB, post punk, Polka",
+                start_date=_day_in(32),
+            )
+        )
+        assert res.record.styles == "Hip Hop, Drum & Bass, Post-punk, Polka"
 
     def test_canonicalizes_venue_name_to_existing(self, app, make_venue):
         make_venue(name="Rote Fabrik", city="Zürich")

@@ -1,0 +1,83 @@
+{# TEMPORARY: one-off cleanup page, see admin.genre_orphans. Delete together
+   with that route once production has no unassigned genres left. #}
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'admin.genres' %}
+
+{% block title %}{{ _('Unassigned genres') }} · diytracker.ch{% endblock %}
+
+{% macro parent_select(name, label) -%}
+  <select name="{{ name }}" aria-label="{{ label }}"
+          class="border-2 border-ink bg-paper px-2 py-1 text-sm focus:outline-hidden focus:border-bleed">
+    <option value="">—</option>
+    {% for p in parents %}
+    <option value="{{ p.id }}">{{ p.name }}</option>
+    {% endfor %}
+  </select>
+{%- endmacro %}
+
+{% macro sample(events) -%}
+  {% if events %}
+  <span class="block text-xs text-smudge">
+    {% for event in events[:2] %}{{ event.name }} ({{ event.date.strftime('%d.%m.') }}){% if not loop.last %} · {% endif %}{% endfor %}
+  </span>
+  {% endif %}
+{%- endmacro %}
+
+{% block content %}
+<header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('UNASSIGNED GENRES') }}</h1>
+    <p class="text-sm text-smudge mt-2 max-w-2xl">{{ _('Pick a parent for each genre and save once. Rows left on "—" stay unassigned and keep counting as "Other".') }}</p>
+  </div>
+  <a href="{{ url_for('admin.genres') }}" class="text-xs uppercase tracking-widest text-smudge hover:text-bleed">← {{ _('back to genre tree') }}</a>
+</header>
+
+<form method="POST">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="max-w-2xl mb-10">
+    <h2 class="text-xs uppercase tracking-widest text-smudge mb-3">{{ _('Catalog genres without a parent') }} ({{ orphans|length }})</h2>
+    <ul class="divide-y divide-smudge border-2 border-ink">
+      {% for genre in orphans %}
+      <li class="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm">
+        <span>
+          {{ genre.name }}
+          <span class="text-xs text-smudge">· {{ _('Upcoming events: %(num)d', num=examples[genre.id]|length) }}</span>
+          {{ sample(examples[genre.id]) }}
+        </span>
+        {{ parent_select('genre-%d' % genre.id, _('Parent for %(name)s', name=genre.name)) }}
+      </li>
+      {% else %}
+      <li class="px-3 py-2 text-sm text-smudge">{{ _('Every catalog genre has a parent.') }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="max-w-2xl mb-8">
+    <h2 class="text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Genres on upcoming events that are not in the catalog') }} ({{ unknown|length }})</h2>
+    <p class="text-xs text-smudge mb-3">{{ _('Picking a parent adds the genre to the catalog as written here.') }}</p>
+    <ul class="divide-y divide-smudge border-2 border-ink">
+      {% for token, events in unknown %}
+      <li class="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm">
+        <span>
+          {{ token }}
+          <span class="text-xs text-smudge">· {{ _('Upcoming events: %(num)d', num=events|length) }}</span>
+          {{ sample(events) }}
+        </span>
+        <input type="hidden" name="token-name-{{ loop.index }}" value="{{ token }}">
+        {{ parent_select('token-%d' % loop.index, _('Parent for %(name)s', name=token)) }}
+      </li>
+      {% else %}
+      <li class="px-3 py-2 text-sm text-smudge">{{ _('None.') }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if orphans or unknown %}
+  <button type="submit"
+          class="bg-ink text-paper uppercase tracking-widest text-sm px-6 py-2 hover:bg-bleed transition-colors cursor-pointer">
+    {{ _('Save assignments') }} →
+  </button>
+  {% endif %}
+</form>
+{% endblock %}

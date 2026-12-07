@@ -9,8 +9,6 @@ from diytracker.utils import (
     clean_ticket_url,
     infer_canton_from_city,
     normalise_canton,
-    parent_for_token,
-    parent_genres,
     resolve_canton,
 )
 
@@ -59,29 +57,15 @@ class TestResolveCanton:
         assert resolve_canton("Atlantis", "Gotham") == "Atlantis"
 
 
-class TestGenreTaxonomy:
-    def test_maps_subgenres_to_parents(self):
-        assert parent_genres("Black Metal") == ["Metal"]
-        assert parent_for_token("metalcore") == "Hardcore"
-
+class TestGenreTokens:
+    # The parent mapping itself is DB-backed: see tests/test_genre_catalog.py.
     def test_strips_noise_descriptors(self):
-        assert parent_genres("Concert, Festival") == []
         assert clean_genre_tokens("Punk, Concert, Live") == ["Punk"]
-
-    def test_unknown_token_collapses_to_other(self):
-        assert parent_genres("Polka") == ["Other"]
-
-    def test_dedupes_and_orders_by_taxonomy(self):
-        # Punk before Electronic in PARENT_GENRES_ORDER; duplicates collapse.
-        result = parent_genres("Techno, Punk, House, Punk Rock")
-        assert result == ["Punk", "Electronic"]
 
     def test_handles_middot_separator(self):
         assert clean_genre_tokens("Metal · Hardcore") == ["Metal", "Hardcore"]
 
     def test_empty_input(self):
-        assert parent_genres("") == []
-        assert parent_genres(None) == []
         assert clean_genre_tokens(None) == []
 
 

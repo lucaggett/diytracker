@@ -273,13 +273,16 @@ class TestCantonPages:
 
 
 class TestGenrePages:
-    def test_genre_slugs_cover_parent_genres(self):
-        from diytracker.services.genres import GENRE_SLUGS
-        from diytracker.utils import PARENT_GENRES_ORDER
+    def test_genre_slugs_cover_parent_genres(self, app):
+        from diytracker.services.genre_catalog import genre_slugs, parent_genre_names
 
-        assert set(GENRE_SLUGS.values()) == set(PARENT_GENRES_ORDER) - {"Other"}
+        slugs = genre_slugs()
+        assert set(slugs.values()) == set(parent_genre_names())
+        assert "Other" not in slugs.values()
+        # The seeded slugs must match the URLs that were live before the
+        # taxonomy moved into the database.
         for slug in ("goth-industrial", "hip-hop", "jazz-blues", "reggae-ska"):
-            assert slug in GENRE_SLUGS
+            assert slug in slugs
 
     def test_genre_page_renders_events(self, client, make_event):
         ev = make_event(name="Doom Night", genre="Doom Metal, Punk")

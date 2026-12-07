@@ -1,0 +1,85 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'admin.genres' %}
+
+{% block title %}{{ _('Genre Tree') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('GENRE TREE') }}</h1>
+  <p class="text-sm text-smudge mt-2 max-w-2xl">{{ _('Parent genres are the calendar filter tags and the genre landing pages, in this order. Open one to see and move the genres filed under it. Genres without a parent count as "Other".') }}</p>
+</header>
+
+{% if unassigned %}
+<a href="{{ url_for('admin.genre_orphans') }}"
+   class="block mb-6 border-2 border-bleed px-4 py-3 text-sm hover:bg-bleed hover:text-paper transition-colors">
+  {{ _('Genres without a parent: %(num)d', num=unassigned) }} → {{ _('assign') }}
+</a>
+{% endif %}
+
+<ul class="divide-y divide-smudge border-2 border-ink mb-10">
+  {% for parent in parents %}
+  <li class="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
+    <div class="flex gap-1">
+      {% for direction, arrow, disabled in [('up', '↑', loop.first), ('down', '↓', loop.last)] %}
+      <form method="POST" action="{{ url_for('admin.move_parent_genre', parent_id=parent.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="direction" value="{{ direction }}">
+        <button type="submit" {% if disabled %}disabled{% endif %}
+                aria-label="{{ _('Move up') if direction == 'up' else _('Move down') }}"
+                class="w-6 h-6 border border-ink {{ 'opacity-40' if disabled else 'hover:bg-ink hover:text-paper cursor-pointer' }}">{{ arrow }}</button>
+      </form>
+      {% endfor %}
+    </div>
+
+    <a href="{{ url_for('admin.genre_detail', slug=parent.slug) }}"
+       class="font-bold text-bleed underline min-w-40">{{ parent.name }}</a>
+    <span class="text-xs text-smudge uppercase tracking-widest">
+      {{ _('Genres: %(num)d', num=genre_counts.get(parent.id, 0)) }}
+      · {{ _('Upcoming events: %(num)d', num=event_counts.get(parent.name, 0)) }}
+    </span>
+
+    <details class="ml-auto">
+      <summary class="cursor-pointer text-xs uppercase tracking-widest text-smudge hover:text-bleed list-none">{{ _('Rename / delete') }}</summary>
+      <div class="flex flex-wrap items-center gap-2 mt-2">
+        <form method="POST" action="{{ url_for('admin.rename_parent_genre', parent_id=parent.id) }}" class="flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="back" value="{{ url_for('admin.genres') }}">
+          <input name="name" value="{{ parent.name }}" maxlength="50" required
+                 aria-label="{{ _('New name') }}"
+                 class="border-2 border-ink bg-paper px-2 py-1 text-sm focus:outline-hidden focus:border-bleed">
+          <button type="submit" class="text-xs uppercase tracking-widest border-2 border-ink px-3 hover:bg-ink hover:text-paper cursor-pointer">{{ _('Rename') }}</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.delete_parent_genre', parent_id=parent.id) }}"
+              onsubmit="return confirm({{ _('Delete %(name)s? Its genres (%(num)d) become unassigned and its page texts are removed.', name=parent.name, num=genre_counts.get(parent.id, 0))|tojson|forceescape }});">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="text-xs uppercase tracking-widest text-bleed hover:underline cursor-pointer">{{ _('Delete') }}</button>
+        </form>
+      </div>
+    </details>
+  </li>
+  {% else %}
+  <li class="px-3 py-2 text-sm text-smudge">{{ _('No parent genres yet.') }}</li>
+  {% endfor %}
+  <li class="flex items-center gap-3 px-3 py-2 text-sm">
+    <div class="flex gap-1" aria-hidden="true"><span class="w-6"></span><span class="w-6"></span></div>
+    <a href="{{ url_for('admin.genre_orphans') }}" class="text-smudge underline min-w-40">{{ _('Other') }}</a>
+    <span class="text-xs text-smudge uppercase tracking-widest">
+      {{ _('Genres: %(num)d', num=unassigned) }}
+      · {{ _('Upcoming events: %(num)d', num=event_counts.get('Other', 0)) }}
+    </span>
+  </li>
+</ul>
+
+<form method="POST" action="{{ url_for('admin.create_parent_genre') }}" class="max-w-xl">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="new-parent" class="block text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Add parent genre') }}</label>
+  <div class="flex gap-2">
+    <input id="new-parent" name="name" maxlength="50" required placeholder="{{ _('e.g. Noise Rock') }}"
+           class="border-2 border-ink bg-paper px-3 py-2 w-full text-sm focus:outline-hidden focus:border-bleed">
+    <button type="submit"
+            class="bg-ink text-paper uppercase tracking-widest text-sm px-6 py-2 hover:bg-bleed transition-colors whitespace-nowrap cursor-pointer">
+      {{ _('Add') }} →
+    </button>
+  </div>
+</form>
+{% endblock %}

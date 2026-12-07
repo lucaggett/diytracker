@@ -36,16 +36,16 @@ from typing import NamedTuple
 from werkzeug.datastructures import FileStorage
 
 from diytracker.models import Event, ScrapedEvent, db
-from diytracker.services.genre_catalog import canonicalize_genre_string
 from diytracker.services.ingest_dedup import (
     describe_duplicates,
     find_duplicate_matches,
     flag_colliding_queue_rows,
     has_strong_match,
 )
+from diytracker.services.ingest_genres import normalize_scraped_genres
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import canonical_venue_name
-from diytracker.utils import clean_genre_tokens, clean_ticket_url, resolve_canton
+from diytracker.utils import clean_ticket_url, resolve_canton
 
 
 class IngestResult(NamedTuple):
@@ -53,13 +53,6 @@ class IngestResult(NamedTuple):
     reason: str
     record: object
 
-
-# Sources that don't respect the genre catalog and send whatever their users
-# typed. Their styles get snapped onto the catalog's canonical casing before
-# staging. Venue canonicalization and the same-day duplicate check used to be
-# gated on this set too; both now run for every source, because every source
-# turned out to re-push shows and to spell venues its own way.
-STRICT_DEDUP_SOURCES = {"konzibot"}
 
 # Column length caps (SQLite doesn't enforce VARCHAR sizes; trim on the way
 # in so payloads from external pushers can't bloat rows).
@@ -166,23 +159,19 @@ def ingest_event(payload, flyer=None, upload_folder=None, commit=True):
                 "invalid", "flyer rejected (not a png/jpg/gif image)", None
             )
 
-    strict = (source or "").lower() in STRICT_DEDUP_SOURCES
     city = _clean(payload, "city")
     venue_name = _clean(payload, "venue_name")
     region = resolve_canton(_clean(payload, "region") or "", city or "")
+    # Every source's genres are snapped onto the catalog spelling, so they
+    # resolve to the right parent genre once the event is approved.
     styles = (
-        ", ".join(clean_genre_tokens(_clean(payload, "styles") or ""))[
-            : _MAX_LEN["styles"]
-        ]
+        normalize_scraped_genres(_clean(payload, "styles") or "")[: _MAX_LEN["styles"]]
         or None
     )
     # Snap the venue onto the spelling already in the database, whatever the
     # source: approval matches on the name, so "KiFF" arriving next to a stored
     # "Kiff" is how a second venue gets minted.
     venue_name = canonical_venue_name(venue_name, city) if venue_name else None
-    if strict:
-        canon = canonicalize_genre_string(_clean(payload, "styles") or "")
-        styles = canon[: _MAX_LEN["styles"]] or None
 
     record = ScrapedEvent(
         source=source,

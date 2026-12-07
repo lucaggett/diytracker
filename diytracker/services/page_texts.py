@@ -33,9 +33,9 @@ def valid_page_text_keys():
     whether the page currently has upcoming events, so texts can be authored
     ahead of time.
     """
-    from diytracker.services.genres import GENRE_SLUGS
+    from diytracker.services.genre_catalog import genre_slugs
 
     return {
         "canton": {slugify(name) for name in CANTONS.values()},
-        "genre": set(GENRE_SLUGS),
+        "genre": set(genre_slugs()),
     }

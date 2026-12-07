@@ -43,7 +43,7 @@ from diytracker.services.seo import (
     localized_paths,
     website_json_ld,
 )
-from diytracker.utils import is_safe_link, linkify, normalise_canton, parent_genres
+from diytracker.utils import is_safe_link, linkify, normalise_canton
 
 
 def create_app(config: Config | None = None) -> Flask:
@@ -87,9 +87,9 @@ def create_app(config: Config | None = None) -> Flask:
     with app.app_context():
         db.create_all()
         # Lazy import: genre_catalog needs the models, which need an initialized db.
-        from diytracker.services.genre_catalog import seed_genres
+        from diytracker.services.genre_catalog import parent_genres, seed_taxonomy
 
-        seed_genres()
+        seed_taxonomy()
 
     app.jinja_env.globals["format_date"] = format_date
     app.jinja_env.globals["SUPPORTED_LOCALES"] = SUPPORTED_LOCALES

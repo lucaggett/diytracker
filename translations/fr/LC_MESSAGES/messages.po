@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-05 10:50+0100\n"
+"POT-Creation-Date: 2026-12-07 21:51+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -297,7 +297,7 @@ msgid "Additional accessibility notes"
 msgstr "Informations d'accessibilité supplémentaires"
 
 #: diytracker/forms.py:358 templates/admin.html:115 templates/admin.html:144
-#: templates/venues.html:38
+#: templates/admin_genre_detail.html:29 templates/venues.html:38
 msgid "Name"
 msgstr "Nom"
 
@@ -480,6 +480,43 @@ msgstr "%(n)d suspect(s) supprimé(s)."
 msgid "Page text saved."
 msgstr "Texte de page enregistré."
 
+#: diytracker/blueprints/admin.py:774
+#, python-format
+msgid "Parent genre '%(name)s' added."
+msgstr "Genre parent « %(name)s » ajouté."
+
+#: diytracker/blueprints/admin.py:793
+#, python-format
+msgid "Renamed '%(old)s' to '%(new)s'."
+msgstr "« %(old)s » renommé en « %(new)s »."
+
+#: diytracker/blueprints/admin.py:811
+#, python-format
+msgid "Parent genre '%(name)s' deleted; %(count)d genres are now unassigned."
+msgstr ""
+"Genre parent « %(name)s » supprimé ; %(count)d genres ne sont plus "
+"attribués."
+
+#: diytracker/blueprints/admin.py:846 diytracker/blueprints/submissions.py:634
+#, python-format
+msgid "Genre '%(name)s' added."
+msgstr "Genre '%(name)s' ajouté."
+
+#: diytracker/blueprints/admin.py:850
+#, python-format
+msgid "'%(name)s' already existed and now files under %(parent)s."
+msgstr "« %(name)s » existait déjà et est maintenant classé sous %(parent)s."
+
+#: diytracker/blueprints/admin.py:870
+#, python-format
+msgid "'%(name)s' now files under %(parent)s."
+msgstr "« %(name)s » est maintenant classé sous %(parent)s."
+
+#: diytracker/blueprints/admin.py:916
+#, python-format
+msgid "%(count)d genres assigned."
+msgstr "%(count)d genres attribués."
+
 #: diytracker/blueprints/auth.py:45
 msgid "Invalid email or password."
 msgstr "E-mail ou mot de passe invalide."
@@ -525,7 +562,7 @@ msgstr "Label mis à jour !"
 msgid "Label deleted."
 msgstr "Label supprimé."
 
-#: diytracker/blueprints/public.py:252
+#: diytracker/blueprints/public.py:258
 msgid ""
 "Your message could not be sent — please write to us directly at "
 "kontakt@diytracker.ch."
@@ -533,20 +570,20 @@ msgstr ""
 "Le message n'a pas pu être envoyé — écris-nous directement à "
 "kontakt@diytracker.ch."
 
-#: diytracker/blueprints/public.py:262
+#: diytracker/blueprints/public.py:268
 msgid "Thanks! We will get back to you as soon as possible."
 msgstr "Merci ! Nous te répondrons dès que possible."
 
-#: diytracker/blueprints/public.py:299
+#: diytracker/blueprints/public.py:305
 msgid "Accessibility info saved — thank you!"
 msgstr "Informations d'accessibilité enregistrées — merci !"
 
-#: diytracker/blueprints/public.py:445
+#: diytracker/blueprints/public.py:451
 #, python-format
 msgid "DIY & punk concerts %(in_canton)s"
 msgstr "Concerts DIY & punk %(in_canton)s"
 
-#: diytracker/blueprints/public.py:448
+#: diytracker/blueprints/public.py:454
 #, python-format
 msgid ""
 "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — dates, "
@@ -555,12 +592,12 @@ msgstr ""
 "%(num)d concerts DIY, punk et underground à venir %(in_canton)s — dates, "
 "lieux, prix et infos accessibilité."
 
-#: diytracker/blueprints/public.py:499
+#: diytracker/blueprints/public.py:509
 #, python-format
 msgid "%(genre)s concerts in Switzerland"
 msgstr "Concerts %(genre)s en Suisse"
 
-#: diytracker/blueprints/public.py:501
+#: diytracker/blueprints/public.py:511
 #, python-format
 msgid ""
 "%(num)d upcoming %(genre)s shows in Switzerland — dates, venues, prices "
@@ -569,7 +606,7 @@ msgstr ""
 "%(num)d concerts %(genre)s à venir en Suisse — dates, lieux, prix et "
 "infos accessibilité."
 
-#: diytracker/blueprints/public.py:540
+#: diytracker/blueprints/public.py:550
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -578,7 +615,7 @@ msgstr ""
 "Prochains concerts de %(label)s — dates, lieux, prix et infos "
 "d'accessibilité."
 
-#: diytracker/blueprints/public.py:633
+#: diytracker/blueprints/public.py:643
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerts DIY, punk et underground en Suisse."
 
@@ -649,17 +686,47 @@ msgstr "Événement soumis avec succès !"
 msgid "'%(name)s' is already in the list."
 msgstr "'%(name)s' est déjà dans la liste."
 
-#: diytracker/blueprints/submissions.py:634
-#, python-format
-msgid "Genre '%(name)s' added."
-msgstr "Genre '%(name)s' ajouté."
-
 #: diytracker/blueprints/submissions.py:662
 #, python-format
 msgid "Genre '%(name)s' removed."
 msgstr "Genre '%(name)s' supprimé."
 
-#: templates/_partials/header_nav.html:29 templates/about.html:3
+#: diytracker/services/genre_catalog.py:397
+#: diytracker/services/genre_catalog.py:523
+msgid "The name cannot be empty."
+msgstr "Le nom ne peut pas être vide."
+
+#: diytracker/services/genre_catalog.py:399
+msgid "The name is too long (50 characters at most)."
+msgstr "Le nom est trop long (50 caractères au maximum)."
+
+#: diytracker/services/genre_catalog.py:402
+msgid "The name needs at least one letter or digit."
+msgstr "Le nom doit contenir au moins une lettre ou un chiffre."
+
+#: diytracker/services/genre_catalog.py:404
+msgid "\"Other\" is reserved for unassigned genres."
+msgstr "« Other » est réservé aux genres non attribués."
+
+#: diytracker/services/genre_catalog.py:406
+msgid "That name is reserved, please pick another."
+msgstr "Ce nom est réservé, choisis-en un autre."
+
+#: diytracker/services/genre_catalog.py:412
+#, python-format
+msgid "A parent genre \"%(name)s\" already exists."
+msgstr "Un genre parent « %(name)s » existe déjà."
+
+#: diytracker/services/genre_catalog.py:418
+#, python-format
+msgid "The address /genre/%(slug)s/ still redirects to \"%(name)s\"."
+msgstr "L'adresse /genre/%(slug)s/ redirige encore vers « %(name)s »."
+
+#: diytracker/services/genre_catalog.py:525
+msgid "The name is too long (100 characters at most)."
+msgstr "Le nom est trop long (100 caractères au maximum)."
+
+#: templates/_partials/header_nav.html:31 templates/about.html:3
 msgid "About"
 msgstr "À propos"
 
@@ -823,7 +890,7 @@ msgstr ""
 msgid "Save accessibility info"
 msgstr "Enregistrer les informations d'accessibilité"
 
-#: templates/_partials/header_nav.html:14 templates/admin.html:3
+#: templates/_partials/header_nav.html:16 templates/admin.html:3
 msgid "Admin"
 msgstr "Admin"
 
@@ -955,9 +1022,10 @@ msgstr "Modifier"
 msgid "Delete this event?"
 msgstr "Supprimer cet événement ?"
 
-#: templates/admin.html:164 templates/event_queue.html:141
-#: templates/genre_manage.html:55 templates/promoter_dashboard.html:81
-#: templates/venues.html:78 templates/venues.html:84
+#: templates/admin.html:164 templates/admin_genres.html:55
+#: templates/event_queue.html:141 templates/genre_manage.html:55
+#: templates/promoter_dashboard.html:81 templates/venues.html:78
+#: templates/venues.html:84
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -1002,7 +1070,198 @@ msgstr "Collecte…"
 msgid "left"
 msgstr "restant"
 
-#: templates/_partials/nav_backstage.html:19 templates/admin_statistics.html:3
+#: templates/_partials/nav_backstage.html:17
+#: templates/admin_genre_detail.html:4 templates/admin_genres.html:4
+msgid "Genre Tree"
+msgstr "Arbre des genres"
+
+#: templates/admin_genre_detail.html:7 templates/admin_genre_detail.html:19
+msgid "Parent genre"
+msgstr "Genre parent"
+
+#: templates/admin_genre_detail.html:12
+msgid "unassigned (Other)"
+msgstr "non attribué (Other)"
+
+#: templates/admin_genre_detail.html:21 templates/admin_genre_detail.html:48
+#: templates/admin_genre_orphans.html:45 templates/admin_genre_orphans.html:64
+#: templates/admin_genres.html:38 templates/admin_genres.html:67
+#, python-format
+msgid "Upcoming events: %(num)d"
+msgstr "Événements à venir : %(num)d"
+
+#: templates/admin_genre_detail.html:23 templates/admin_genre_orphans.html:32
+msgid "back to genre tree"
+msgstr "retour à l'arbre des genres"
+
+#: templates/admin_genre_detail.html:35 templates/admin_genres.html:50
+msgid "Rename"
+msgstr "Renommer"
+
+#: templates/admin_genre_detail.html:38
+msgid ""
+"Renaming changes the landing-page address; the old address keeps "
+"redirecting and the page texts move along."
+msgstr ""
+"Renommer change l'adresse de la page d'atterrissage ; l'ancienne adresse "
+"redirige et les textes de page suivent."
+
+#: templates/admin_genre_detail.html:42
+msgid "Genres filed here"
+msgstr "Genres classés ici"
+
+#: templates/admin_genre_detail.html:53
+#, python-format
+msgid "Move %(name)s to"
+msgstr "Déplacer %(name)s vers"
+
+#: templates/admin_genre_detail.html:54
+msgid "Move"
+msgstr "Déplacer"
+
+#: templates/admin_genre_detail.html:58
+msgid "No genres filed here yet."
+msgstr "Aucun genre classé ici pour l'instant."
+
+#: templates/admin_genre_detail.html:65
+#, python-format
+msgid "Add genre to %(name)s"
+msgstr "Ajouter un genre à %(name)s"
+
+#: templates/admin_genre_detail.html:67 templates/genre_manage.html:22
+msgid "e.g. Goregrind"
+msgstr "p. ex. Goregrind"
+
+#: templates/admin_genre_detail.html:71 templates/admin_genres.html:80
+#: templates/genre_manage.html:25
+msgid "Add"
+msgstr "Ajouter"
+
+#: templates/admin_genre_detail.html:74
+msgid ""
+"If the genre is already in the catalog under another parent, it moves "
+"here."
+msgstr ""
+"Si le genre est déjà dans le catalogue sous un autre parent, il est "
+"déplacé ici."
+
+#: templates/admin_genre_orphans.html:6
+msgid "Unassigned genres"
+msgstr "Genres non attribués"
+
+#: templates/admin_genre_orphans.html:29
+msgid "UNASSIGNED GENRES"
+msgstr "GENRES NON ATTRIBUÉS"
+
+#: templates/admin_genre_orphans.html:30
+msgid ""
+"Pick a parent for each genre and save once. Rows left on \"—\" stay "
+"unassigned and keep counting as \"Other\"."
+msgstr ""
+"Choisis un parent pour chaque genre et enregistre une fois. Les lignes "
+"laissées sur « — » restent non attribuées et comptent toujours comme « "
+"Other »."
+
+#: templates/admin_genre_orphans.html:39
+msgid "Catalog genres without a parent"
+msgstr "Genres du catalogue sans parent"
+
+#: templates/admin_genre_orphans.html:48 templates/admin_genre_orphans.html:68
+#, python-format
+msgid "Parent for %(name)s"
+msgstr "Parent pour %(name)s"
+
+#: templates/admin_genre_orphans.html:51
+msgid "Every catalog genre has a parent."
+msgstr "Chaque genre du catalogue a un parent."
+
+#: templates/admin_genre_orphans.html:57
+msgid "Genres on upcoming events that are not in the catalog"
+msgstr "Genres d'événements à venir absents du catalogue"
+
+#: templates/admin_genre_orphans.html:58
+msgid "Picking a parent adds the genre to the catalog as written here."
+msgstr "Choisir un parent ajoute le genre au catalogue tel qu'il est écrit ici."
+
+#: templates/admin_genre_orphans.html:71
+msgid "None."
+msgstr "Aucun."
+
+#: templates/admin_genre_orphans.html:79
+msgid "Save assignments"
+msgstr "Enregistrer les attributions"
+
+#: templates/admin_genres.html:8
+msgid "GENRE TREE"
+msgstr "ARBRE DES GENRES"
+
+#: templates/admin_genres.html:9
+msgid ""
+"Parent genres are the calendar filter tags and the genre landing pages, "
+"in this order. Open one to see and move the genres filed under it. Genres"
+" without a parent count as \"Other\"."
+msgstr ""
+"Les genres parents sont les filtres du calendrier et les pages "
+"d'atterrissage des genres, dans cet ordre. Ouvre-en un pour voir et "
+"déplacer les genres classés dessous. Les genres sans parent comptent "
+"comme « Other »."
+
+#: templates/admin_genres.html:15
+#, python-format
+msgid "Genres without a parent: %(num)d"
+msgstr "Genres sans parent : %(num)d"
+
+#: templates/admin_genres.html:15
+msgid "assign"
+msgstr "attribuer"
+
+#: templates/admin_genres.html:28
+msgid "Move up"
+msgstr "Monter"
+
+#: templates/admin_genres.html:28
+msgid "Move down"
+msgstr "Descendre"
+
+#: templates/admin_genres.html:37 templates/admin_genres.html:66
+#, python-format
+msgid "Genres: %(num)d"
+msgstr "Genres : %(num)d"
+
+#: templates/admin_genres.html:42
+msgid "Rename / delete"
+msgstr "Renommer / supprimer"
+
+#: templates/admin_genres.html:48
+msgid "New name"
+msgstr "Nouveau nom"
+
+#: templates/admin_genres.html:53
+#, python-format
+msgid ""
+"Delete %(name)s? Its genres (%(num)d) become unassigned and its page "
+"texts are removed."
+msgstr ""
+"Supprimer %(name)s ? Ses genres (%(num)d) ne seront plus attribués et ses"
+" textes de page seront supprimés."
+
+#: templates/admin_genres.html:61
+msgid "No parent genres yet."
+msgstr "Aucun genre parent pour l'instant."
+
+#: templates/admin_genres.html:64
+msgid "Other"
+msgstr "Autres"
+
+#: templates/admin_genres.html:74
+msgid "Add parent genre"
+msgstr "Ajouter un genre parent"
+
+#: templates/admin_genres.html:76
+msgid "e.g. Noise Rock"
+msgstr "p. ex. Noise Rock"
+
+#: templates/_partials/nav_backstage.html:20 templates/admin_statistics.html:3
 msgid "Statistics"
 msgstr "Statistiques"
 
@@ -1517,14 +1776,6 @@ msgstr ""
 "peux supprimer les genres que tu as ajoutés toi-même ; en supprimer un ne"
 " change jamais les événements existants."
 
-#: templates/genre_manage.html:22
-msgid "e.g. Goregrind"
-msgstr "p. ex. Goregrind"
-
-#: templates/genre_manage.html:25
-msgid "Add"
-msgstr "Ajouter"
-
 #: templates/genre_manage.html:35
 msgid "Current genres"
 msgstr "Genres actuels"
@@ -1618,7 +1869,7 @@ msgstr "Créer"
 msgid "No upcoming shows yet — check back soon."
 msgstr "Pas encore de concerts à venir — reviens bientôt."
 
-#: templates/_partials/header_nav.html:27 templates/login.html:3
+#: templates/_partials/header_nav.html:29 templates/login.html:3
 msgid "Login"
 msgstr "Connexion"
 
@@ -1671,7 +1922,7 @@ msgstr "événements à venir"
 msgid "Venue page"
 msgstr "Page du lieu"
 
-#: templates/_partials/nav_backstage.html:17 templates/page_texts.html:4
+#: templates/_partials/nav_backstage.html:18 templates/page_texts.html:4
 msgid "Page Texts"
 msgstr "Textes de page"
 
@@ -1811,7 +2062,7 @@ msgstr ""
 msgid "Full guide"
 msgstr "Guide complet"
 
-#: templates/_partials/header_nav.html:17
+#: templates/_partials/header_nav.html:19
 #: templates/_partials/nav_backstage.html:11
 #: templates/promoter_dashboard.html:56
 msgid "Labels"
@@ -2514,23 +2765,23 @@ msgstr "Langue"
 msgid "Validation"
 msgstr "Validation"
 
-#: templates/_partials/header_nav.html:9
-#: templates/_partials/nav_backstage.html:37
-#: templates/_partials/nav_backstage.html:49
+#: templates/_partials/header_nav.html:11
+#: templates/_partials/nav_backstage.html:38
+#: templates/_partials/nav_backstage.html:50
 msgid "Calendar"
 msgstr "Calendrier"
 
-#: templates/_partials/header_nav.html:10
+#: templates/_partials/header_nav.html:12
 msgid "Map"
 msgstr "Carte"
 
-#: templates/_partials/header_nav.html:20
+#: templates/_partials/header_nav.html:22
 #: templates/_partials/nav_backstage.html:9
 msgid "Submit"
 msgstr "Soumettre"
 
-#: templates/_partials/header_nav.html:24
-#: templates/_partials/nav_backstage.html:29
+#: templates/_partials/header_nav.html:26
+#: templates/_partials/nav_backstage.html:30
 msgid "Logout"
 msgstr "Déconnexion"
 
@@ -2542,15 +2793,15 @@ msgstr "Comment utiliser cette page"
 msgid "Help"
 msgstr "Aide"
 
-#: templates/_partials/nav_backstage.html:18
+#: templates/_partials/nav_backstage.html:19
 msgid "Analytics"
 msgstr "Analytics"
 
-#: templates/_partials/nav_backstage.html:20
+#: templates/_partials/nav_backstage.html:21
 msgid "Suspects"
 msgstr "Suspects"
 
-#: templates/_partials/nav_backstage.html:51
+#: templates/_partials/nav_backstage.html:52
 msgid "Menu"
 msgstr "Menu"
 

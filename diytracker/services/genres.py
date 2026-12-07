@@ -10,11 +10,9 @@ least one upcoming event get a landing page.
 from diytracker.models import Event, Venue, db
 from diytracker.services.cache import cache
 from diytracker.services.events import upcoming_filter
+from diytracker.services.genre_catalog import genre_slugs
 from diytracker.services.seo import slugify
-from diytracker.utils import CANTONS, PARENT_GENRES_ORDER, resolve_canton
-
-# slug -> canonical parent genre name (metal, goth-industrial, hip-hop, ...).
-GENRE_SLUGS = {slugify(g): g for g in PARENT_GENRES_ORDER if g != "Other"}
+from diytracker.utils import CANTONS, resolve_canton
 
 
 @cache.memoize()
@@ -57,7 +55,7 @@ def genre_directory():
                 entry["canton_slugs"].add(canton_slug)
 
     return {
-        slug: by_name[name] for slug, name in GENRE_SLUGS.items() if name in by_name
+        slug: by_name[name] for slug, name in genre_slugs().items() if name in by_name
     }
 
 

@@ -35,6 +35,7 @@ from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
 from diytracker.services.events import upcoming_filter
+from diytracker.services.genre_catalog import genre_slug_redirect, parent_genres
 from diytracker.services.genres import genre_directory
 from diytracker.services.i18n import (
     DEFAULT_LOCALE,
@@ -65,7 +66,7 @@ from diytracker.services.seo import (
     slugify,
     venue_json_ld,
 )
-from diytracker.utils import CANTONS, parent_genres, resolve_canton
+from diytracker.utils import CANTONS, resolve_canton
 
 bp = Blueprint("public", __name__)
 
@@ -480,6 +481,10 @@ def genre_page(genre_slug):
     # directory maps slugs to canonical parent genre names ("Other" excluded).
     info = genre_directory().get(genre_slug)
     if info is None:
+        # A parent genre renamed in the admin keeps its old address alive.
+        new_slug = genre_slug_redirect(genre_slug)
+        if new_slug:
+            return redirect(url_for("public.genre_page", genre_slug=new_slug), code=301)
         abort(404)
     events = (
         Event.query.options(joinedload(Event.venue))
