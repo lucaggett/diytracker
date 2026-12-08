@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
 # Trigger a production deploy (git pull + uv sync + service restart) over ssh.
-#
-# Usage: scripts/deploy_remote.sh [user@host]
-DIYTRACKER_DEPLOY_HOST="diytrackeruser@diytracker.ch"
 # Runs deploy/deploy.sh in the checkout on the server (~/diytracker) and
 # streams its output; the exit code propagates.
+#
+# Usage: scripts/deploy_remote.sh [user@host]   (defaults to production)
 
 set -euo pipefail
 
-host="${1:-${DIYTRACKER_DEPLOY_HOST:-}}"
-if [[ -z "$host" ]]; then
-    echo "Usage: $0 [user@host]  (or set DIYTRACKER_DEPLOY_HOST)" >&2
-    exit 1
-fi
+DEFAULT_HOST="diytrackeruser@diytracker.ch"
+host="${1:-$DEFAULT_HOST}"
 
 exec ssh "$host" diytracker/deploy/deploy.sh

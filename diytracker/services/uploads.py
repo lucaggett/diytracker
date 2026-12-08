@@ -91,3 +91,15 @@ def save_flyer_file(file_storage, upload_folder):
             return None
         return path
     return None
+
+
+def delete_upload(path):
+    """Remove a file save_flyer_file() returned, when its owner never got saved.
+
+    Takes the stored (ROOT-relative or absolute) path; a None or already
+    missing file is a no-op.
+    """
+    if not path:
+        return
+    fs_path = Path(path) if Path(path).is_absolute() else ROOT / path
+    fs_path.unlink(missing_ok=True)

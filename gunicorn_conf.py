@@ -16,9 +16,9 @@ errorlog = str(_ROOT / "logs" / "error_log_diytracker")
 
 
 def post_fork(server, worker):  # noqa: ARG001 - gunicorn hook signature
-    # Exactly one worker runs the background jobs — scrape scheduler and
-    # analytics stats refresh (app.py gates on ENABLE_SCRAPER). worker.age is
-    # 1 for the first worker spawned; note that if that worker dies, the
-    # schedulers are gone until the next restart.
-    if worker.age == 1:
-        os.environ["ENABLE_SCRAPER"] = "1"
+    # Every worker is a candidate for the background jobs (scrape scheduler,
+    # analytics stats refresh, suspect report); app.py hands them to
+    # services/background.py, which lets exactly one worker run them through a
+    # file lock. When that worker dies or is recycled, the lock is released
+    # and a surviving worker takes the jobs over within a minute.
+    os.environ["ENABLE_SCRAPER"] = "1"

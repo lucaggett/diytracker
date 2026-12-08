@@ -531,9 +531,12 @@ def set_genre_parent(genre, parent, actor, recompute=True):
         _commit_and_recompute()
 
 
-def add_genre(name, parent, actor):
+def add_genre(name, parent, actor, recompute=True):
     """Add *name* to the catalog under *parent*, or re-file the existing row
     of that name. Returns (genre, created).
+
+    recompute=False leaves the commit to the caller, who must then call
+    recompute_event_parents() (which commits) once for the whole batch.
     """
     name = _clean_name(name)
     if not name:
@@ -542,7 +545,7 @@ def add_genre(name, parent, actor):
         raise TaxonomyError(_("The name is too long (100 characters at most)."))
     genre = find_genre(name)
     if genre is not None:
-        set_genre_parent(genre, parent, actor)
+        set_genre_parent(genre, parent, actor, recompute=recompute)
         return genre, False
     genre = Genre(name=name, added_by_id=getattr(actor, "id", None), parent=parent)
     db.session.add(genre)
@@ -554,5 +557,6 @@ def add_genre(name, parent, actor):
         actor,
         f"{name} -> {parent.name if parent else OTHER}",
     )
-    _commit_and_recompute()
+    if recompute:
+        _commit_and_recompute()
     return genre, True

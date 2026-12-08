@@ -269,24 +269,44 @@ def run_scrape_now(app):
             _scrape_running = False
 
 
-def _auto_scheduler(app):
+# How long the scheduler backs off when a manual run is already in progress,
+# or after an unexpected error in its own loop.
+SCHEDULER_RETRY_SECONDS = 300
+
+
+def _scheduler_tick(app):
+    """One scheduler step. Returns how many seconds to sleep before the next.
+
+    Never sleeps itself, and never while holding _scrape_lock: a sleep inside
+    the lock used to block run_scrape_now and the end-of-run flag reset in
+    _scrape_and_import for the whole back-off.
+    """
     global _scrape_running
-    while True:
-        last = get_last_scrape_time()
-        if last is None:
-            wait = 0
-        else:
-            elapsed = (datetime.now() - last).total_seconds()
-            wait = max(0, SCRAPE_INTERVAL_HOURS * 3600 - elapsed)
+    last = get_last_scrape_time()
+    if last is not None:
+        elapsed = (datetime.now() - last).total_seconds()
+        wait = SCRAPE_INTERVAL_HOURS * 3600 - elapsed
         if wait > 0:
-            time_module.sleep(wait)
-        with _scrape_lock:
-            if _scrape_running:
-                time_module.sleep(300)
-                continue
-            _scrape_running = True
-        _scrape_and_import(app)
-        time_module.sleep(SCRAPE_INTERVAL_HOURS * 3600)
+            return wait
+    with _scrape_lock:
+        if _scrape_running:
+            return SCHEDULER_RETRY_SECONDS
+        _scrape_running = True
+    _scrape_and_import(app)
+    return SCRAPE_INTERVAL_HOURS * 3600
+
+
+def _auto_scheduler(app):
+    while True:
+        # The daemon thread is the only thing that ever schedules a scrape;
+        # an exception escaping here would end it silently until the next
+        # restart, so every failure is logged and retried.
+        try:
+            wait = _scheduler_tick(app)
+        except Exception:
+            app.logger.exception("Scrape scheduler tick failed")
+            wait = SCHEDULER_RETRY_SECONDS
+        time_module.sleep(wait)
 
 
 def start_auto_scheduler(app):

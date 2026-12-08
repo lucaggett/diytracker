@@ -25,7 +25,7 @@ AdminError, so the route above decides how the failure surfaces.
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from diytracker.models import ScrapedEvent, db
+from diytracker.models import ScrapedEvent, db, utcnow
 from diytracker.services.audit import record
 from diytracker.services.errors import AdminError
 from diytracker.services.ingest_dedup import find_duplicate_matches, is_strong_match
@@ -126,10 +126,10 @@ def purge_past(today=None, actor="system"):
         ScrapedEvent.status == ScrapedEvent.STATUS_PENDING,
         db.func.coalesce(ScrapedEvent.end_date, ScrapedEvent.start_date) < today,
     ).all()
-    now = datetime.now()
+    resolved_at = utcnow()
     for rec in rows:
         rec.status = ScrapedEvent.STATUS_REJECTED
-        rec.approved_at = now
+        rec.approved_at = resolved_at
         rec.reject_reason = "past"
         record(
             "queue.reject",
@@ -178,7 +178,7 @@ def list_flagged(page=1, per_page=50):
 
 def _discard(rec, actor):
     rec.status = ScrapedEvent.STATUS_REJECTED
-    rec.approved_at = datetime.now()
+    rec.approved_at = utcnow()
     record(
         "queue.reject",
         "scraped_event",

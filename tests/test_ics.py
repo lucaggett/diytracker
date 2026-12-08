@@ -142,6 +142,19 @@ class TestRoutes:
         make_event(name="Long Gone", days_from_now=-30)
         assert b"Long Gone" not in client.get("/calendar.ics").data
 
+    def test_feed_keeps_a_festival_that_is_still_running(self, client, make_event):
+        # Started two days ago, ends in two days: subscribed calendars must
+        # keep it until it ends, as every other listing does.
+        from datetime import date, timedelta
+
+        make_event(
+            name="Running Fest",
+            days_from_now=-2,
+            is_festival=True,
+            end_date=date.today() + timedelta(days=2),
+        )
+        assert b"Running Fest" in client.get("/calendar.ics").data
+
     def test_feed_excludes_events_beyond_the_horizon(self, client, make_event):
         make_event(name="Far Future", days_from_now=400)
         assert b"Far Future" not in client.get("/calendar.ics").data

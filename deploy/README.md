@@ -61,7 +61,7 @@ sudo -n systemctl restart diytracker.service
 Then deploy from the dev machine with one command:
 
 ```bash
-DIYTRACKER_DEPLOY_HOST=diytrackeruser@<host> scripts/deploy_remote.sh
+scripts/deploy_remote.sh                          # production host
 # or: scripts/deploy_remote.sh diytrackeruser@<host>
 ```
 

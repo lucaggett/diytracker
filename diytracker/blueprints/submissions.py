@@ -15,7 +15,15 @@ from flask import (
 )
 
 from diytracker.forms import DeleteScrapedEventForm, EventForm, GenreForm
-from diytracker.models import Event, Genre, ParentGenre, ScrapedEvent, Venue, db
+from diytracker.models import (
+    Event,
+    Genre,
+    ParentGenre,
+    ScrapedEvent,
+    Venue,
+    db,
+    utcnow,
+)
 from diytracker.services import queue_review
 from diytracker.services.audit import record
 from diytracker.services.auth import admin_required, current_user, login_required
@@ -37,7 +45,7 @@ from diytracker.services.ingest_dedup import (
 )
 from diytracker.services.labels import owned_label_choices
 from diytracker.services.search import like_patterns, normalise_query
-from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
+from diytracker.services.uploads import UPLOAD_FOLDER, delete_upload, save_flyer_file
 from diytracker.services.venue import (
     PLACEHOLDER_VENUE_NAME,
     get_or_create_venue,
@@ -397,7 +405,7 @@ def event_queue():
             return redirect(url_for("submissions.event_queue"))
         db.session.flush()
         rec.status = ScrapedEvent.STATUS_PUBLISHED
-        rec.approved_at = datetime.now()
+        rec.approved_at = utcnow()
         rec.approved_event_id = new_event.id
         # The Event carries the approving admin as submitter_id; the scraped
         # attribution survives only here.
@@ -445,7 +453,7 @@ def event_queue():
 def _reject(scraped, actor, reason):
     """Mark one pending row rejected and stage the audit entry."""
     scraped.status = ScrapedEvent.STATUS_REJECTED
-    scraped.approved_at = datetime.now()
+    scraped.approved_at = utcnow()
     scraped.reject_reason = reason or None
     record(
         "queue.reject",
@@ -565,10 +573,6 @@ def submit_event_link():
     form.label_id.choices = owned_label_choices(submitter)
 
     if form.validate_on_submit():
-        flyer = save_flyer_file(
-            form.flyer.data, current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
-        )
-
         venue, created, error = resolve_venue_from_form(
             form, require_new_venue_details=True
         )
@@ -580,6 +584,12 @@ def submit_event_link():
             return redirect(url_for("submissions.submit_event_link"))
         if not created and form.venue_id.data in (None, "", "new"):
             flash(_("Venue already exists. Using existing venue."))
+
+        # Saved only once the venue checks have passed: every early return
+        # above used to leave the uploaded file behind in static/uploads/.
+        flyer = save_flyer_file(
+            form.flyer.data, current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
+        )
 
         # reject_duplicate: Event.event_hash is UNIQUE, so a resubmit of the
         # same values (double-click, back-and-submit-again) would otherwise
@@ -602,6 +612,7 @@ def submit_event_link():
             reject_duplicate=True,
         )
         if new_event is None:
+            delete_upload(flyer)
             flash(_("This event already exists."))
             return redirect(url_for("public.calendar_view"))
         db.session.commit()
@@ -722,12 +733,16 @@ def delete_genre(genre_id):
         abort(403)
     name, had_parent = genre.name, genre.parent_id is not None
     db.session.delete(genre)
-    db.session.commit()
-    bust_cache()
     if had_parent:
-        # Its events fall back to "Other" (or an alias's parent).
+        # Its events fall back to "Other" (or an alias's parent). The
+        # recompute commits the delete and the reclassification together;
+        # committing the delete first let the cache refill with stale parent
+        # genres in between.
         from diytracker.services.genre_catalog import recompute_event_parents
 
         recompute_event_parents()
+    else:
+        db.session.commit()
+    bust_cache()
     flash(_("Genre '%(name)s' removed.", name=name))
     return redirect(url_for("submissions.manage_genres"))

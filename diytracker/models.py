@@ -365,6 +365,9 @@ class ScrapedEvent(db.Model):
     )
     reject_reason = db.Column(db.String(300), nullable=True)
     approved = db.Column(db.Boolean, nullable=False, default=False)
+    # When the row was resolved, either way (published or rejected). An audit
+    # column like created_at, so naive UTC from utcnow(); rows resolved before
+    # this was fixed hold local time.
     approved_at = db.Column(db.DateTime, nullable=True)
     approved_event_id = db.Column(db.Integer, db.ForeignKey("event.id"), nullable=True)
 

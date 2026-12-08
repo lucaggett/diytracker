@@ -291,48 +291,39 @@ _stats_lock = threading.Lock()
 _stats_generating = False
 
 
+def _run_stats_job(app, label, generate):
+    """Run one stats generator in an app context; log, never raise."""
+    try:
+        with app.app_context():
+            success, message = generate()
+        if success:
+            app.logger.info(message)
+        else:
+            app.logger.warning("%s generation failed: %s", label, message)
+    except Exception:
+        app.logger.exception("%s generation failed", label)
+
+
 def _generate_stats_guarded(app):
     global _stats_generating
     with _stats_lock:
         if _stats_generating:
             return
         _stats_generating = True
+    # One try/finally around every step: the flag must be cleared however the
+    # run ends, or this process never regenerates stats again.
     try:
-        # Lazy import: human_traffic reaches the models through page_views,
-        # which this module must not do at import time.
-        from diytracker.services.human_traffic import generate_traffic_stats
-
-        with app.app_context():
-            success, message = generate_traffic_stats()
-        if success:
-            app.logger.info(message)
-        else:
-            app.logger.warning("Analytics stats generation failed: %s", message)
-    except Exception:
-        app.logger.exception("Analytics stats generation failed")
-    try:
-        # Also lazy: scripts import this module without an app.
+        # Lazy imports: these modules reach the models (and import this
+        # module), and scripts import analytics without an app.
         from diytracker.services.event_views import generate_event_view_stats
-
-        with app.app_context():
-            success, message = generate_event_view_stats()
-        if success:
-            app.logger.info(message)
-        else:
-            app.logger.warning("Event view stats generation failed: %s", message)
-    except Exception:
-        app.logger.exception("Event view stats generation failed")
-    try:
+        from diytracker.services.human_traffic import generate_traffic_stats
         from diytracker.services.page_views import generate_page_view_stats
 
-        with app.app_context():
-            success, message = generate_page_view_stats()
-        if success:
-            app.logger.info(message)
-        else:
-            app.logger.warning("Page view stats generation failed: %s", message)
+        _run_stats_job(app, "Analytics stats", generate_traffic_stats)
+        _run_stats_job(app, "Event view stats", generate_event_view_stats)
+        _run_stats_job(app, "Page view stats", generate_page_view_stats)
     except Exception:
-        app.logger.exception("Page view stats generation failed")
+        app.logger.exception("Analytics stats generation failed")
     finally:
         with _stats_lock:
             _stats_generating = False
@@ -340,7 +331,10 @@ def _generate_stats_guarded(app):
 
 def _stats_scheduler(app):
     while True:
-        _generate_stats_guarded(app)
+        try:
+            _generate_stats_guarded(app)
+        except Exception:
+            app.logger.exception("Analytics stats scheduler tick failed")
         time_module.sleep(STATS_INTERVAL_MINUTES * 60)
 
 

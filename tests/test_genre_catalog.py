@@ -300,6 +300,47 @@ class TestGenrePage:
         assert "Every catalog genre has a parent." in html
         assert "Genres without a parent:" not in html
 
+    def test_bulk_assign_is_all_or_nothing(self, client, admin, login):
+        # A bad parent id in the token half of the form used to 400 after the
+        # catalog-row half had already been committed.
+        login(admin)
+        db.session.add(Genre(name="Polka"))
+        db.session.commit()
+        gc.invalidate_taxonomy()
+        polka = _genre("Polka")
+        folk = _parent("Folk").id
+        resp = client.post(
+            "/admin/genres/unassigned",
+            data={
+                f"genre-{polka.id}": folk,
+                "token-1": "999999",
+                "token-name-1": "Jodel",
+            },
+        )
+        assert resp.status_code == 400
+        db.session.expire_all()
+        assert _genre("Polka").parent_id is None
+        assert Genre.query.filter_by(name="Jodel").first() is None
+
+    def test_bulk_assign_bad_name_rolls_back(self, client, admin, login):
+        login(admin)
+        db.session.add(Genre(name="Polka"))
+        db.session.commit()
+        gc.invalidate_taxonomy()
+        polka = _genre("Polka")
+        folk = _parent("Folk").id
+        resp = client.post(
+            "/admin/genres/unassigned",
+            data={
+                f"genre-{polka.id}": folk,
+                "token-1": folk,
+                "token-name-1": "x" * 101,
+            },
+        )
+        assert resp.status_code == 302
+        db.session.expire_all()
+        assert _genre("Polka").parent_id is None
+
     def test_weekly_image_accepts_db_parent(self, client, admin, login):
         login(admin)
         gc.create_parent("Noise Rock", admin)

@@ -66,8 +66,13 @@
           <a href="{{ url_for('admin.edit_venue', venue_id=venue.id) }}"
              class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Edit') }}</a>
           <span class="text-smudge mx-1">·</span>
-          <a href="{{ url_for('admin.generate_accessibility_link', venue_id=venue.id) }}"
-             class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Link') }}</a>
+          {# POST, not a link: generating rotates the venue's token, which
+             invalidates the link the venue already has. #}
+          <form action="{{ url_for('admin.generate_accessibility_link', venue_id=venue.id) }}" method="POST" class="inline">
+            {{ delete_form.hidden_tag() }}
+            <button type="submit"
+                    class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Link') }}</button>
+          </form>
           <span class="text-smudge mx-1">·</span>
           <form action="{{ url_for('admin.delete_venue', venue_id=venue.id) }}" method="POST" class="inline">
             {{ delete_form.hidden_tag() }}

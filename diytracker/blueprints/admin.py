@@ -45,6 +45,7 @@ from diytracker.services.events import (
     compute_event_hash,
     detach_scrape_approvals,
     resolve_venue_from_form,
+    upcoming_filter,
 )
 from diytracker.services.genre_catalog import OTHER, parent_genre_names
 from diytracker.services.i18n import gettext as _
@@ -86,16 +87,19 @@ def _fmt_duration(td):
 @admin_required
 def admin():
     now = datetime.now()
+    # From the start of today, so tonight's shows stay editable after doors;
+    # upcoming_filter() also keeps a festival that is still running.
     today_start = datetime.combine(now.date(), datetime.min.time())
+    current = upcoming_filter(today_start)
     events = (
         Event.query.options(joinedload(Event.venue))
-        .filter(Event.date >= today_start)
+        .filter(current)
         .order_by(Event.date.asc())
         .all()
     )
     orphaned_venue_events = (
         Event.query.outerjoin(Venue, Event.venue_id == Venue.id)
-        .filter(Venue.id.is_(None), Event.date >= today_start)
+        .filter(Venue.id.is_(None), current)
         .order_by(Event.date.desc())
         .all()
     )
@@ -355,7 +359,10 @@ def delete_venue(venue_id):
     return redirect(url_for("admin.venues"))
 
 
-@bp.route("/admin/venues/<int:venue_id>/accessibility-link")
+# POST only: this rotates the token and so invalidates the venue's current
+# link. As a GET, any cross-site <img> loaded in an admin's browser could do
+# that silently. CSRF is checked by the global CSRFProtect.
+@bp.route("/admin/venues/<int:venue_id>/accessibility-link", methods=["POST"])
 @admin_required
 def generate_accessibility_link(venue_id):
     venue = Venue.query.get_or_404(venue_id)
@@ -812,31 +819,51 @@ def set_genre_parent(genre_id):
 @admin_required
 def genre_orphans():
     from diytracker.models import Genre
-    from diytracker.services.genre_catalog import add_genre, recompute_event_parents
+    from diytracker.services.genre_catalog import (
+        TaxonomyError,
+        add_genre,
+        recompute_event_parents,
+    )
     from diytracker.services.genre_catalog import set_genre_parent as assign
 
     if request.method == "GET":
         return redirect(_genres_url("other"), code=301)
 
-    actor = current_user()
-    assigned = 0
+    # Resolve every submitted parent before writing anything: a bad id aborts
+    # with 400, and it used to do so after the first half of the form had
+    # already been committed.
     # Catalog rows without a parent: field "genre-<id>" = parent id.
+    genre_moves = []
     for genre in Genre.query.filter(Genre.parent_id.is_(None)).all():
         parent = _parent_or_none(request.form.get(f"genre-{genre.id}"))
         if parent is not None:
-            assign(genre, parent, actor, recompute=False)
-            assigned += 1
-    db.session.commit()
+            genre_moves.append((genre, parent))
     # Event tokens missing from the catalog: "token-<n>" = parent id,
     # "token-name-<n>" = the token, added to the catalog as written.
+    token_adds = []
     for key, value in request.form.items():
         if not key.startswith("token-") or key.startswith("token-name-"):
             continue
         parent = _parent_or_none(value)
         name = request.form.get(f"token-name-{key.removeprefix('token-')}")
         if parent is not None and name:
-            add_genre(name, parent, actor)
-            assigned += 1
+            token_adds.append((name, parent))
+
+    # One transaction: every write is staged without committing, and the
+    # single recompute at the end commits it together with the events'
+    # reclassification (each add_genre used to commit and recompute all
+    # events on its own).
+    actor = current_user()
+    try:
+        for genre, parent in genre_moves:
+            assign(genre, parent, actor, recompute=False)
+        for name, parent in token_adds:
+            add_genre(name, parent, actor, recompute=False)
+    except TaxonomyError as exc:
+        db.session.rollback()
+        flash(str(exc))
+        return redirect(_genres_url("other"))
     recompute_event_parents()
+    assigned = len(genre_moves) + len(token_adds)
     flash(_("%(count)d genres assigned.", count=assigned))
     return redirect(_genres_url("other"))

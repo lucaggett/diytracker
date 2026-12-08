@@ -58,9 +58,10 @@ then fill in at least `SECRET_KEY`. Every variable is documented in
 
 The background scraper only runs when `ENABLE_SCRAPER=1` is set for the
 process. Under gunicorn you don't set it yourself: `gunicorn_conf.py`'s
-`post_fork` hook enables it for exactly one worker. For the dev server use
-`ENABLE_SCRAPER=1 uv run python app.py` (don't put it in `.env`, or every
-gunicorn worker would start its own scheduler).
+`post_fork` hook enables it for every worker, and a file lock
+(`instance/background_jobs.lock`, see `services/background.py`) lets exactly
+one of them run the jobs; if that worker dies, another takes over within a
+minute. For the dev server use `ENABLE_SCRAPER=1 uv run python app.py`.
 
 The SQLite database (`instance/events.db`) is created automatically on
 first run via `db.create_all()` in the app factory.
@@ -366,7 +367,8 @@ also through `flask-caching` keyed on locale.
 
 ### Background work
 
-`start_auto_scheduler(app)` is called at import time, but only when
+`start_auto_scheduler(app)` is called by the process that wins the
+background-job election (`services/background.py`), and only when
 `ENABLE_SCRAPER=1` is set (see "Environment"). It spawns a daemon
 thread that loops forever, waking every `SCRAPE_INTERVAL_HOURS`
 to run `_scrape_and_import`. The scraper persists its state in

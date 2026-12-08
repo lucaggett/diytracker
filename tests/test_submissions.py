@@ -891,6 +891,60 @@ class TestSubmitDuplicateIsRejectedNotFatal:
         assert Event.query.filter_by(name="Double Submit Show").count() == 1
 
 
+def _png_upload(filename="flyer.png"):
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), "black").save(buf, format="PNG")
+    buf.seek(0)
+    return (buf, filename)
+
+
+class TestSubmitLeavesNoOrphanedFlyers:
+    """The flyer used to be written before the venue and duplicate checks, so
+    every refused submission left its file behind in static/uploads/.
+    """
+
+    def _payload(self, venue_id):
+        return {
+            "name": "Flyer Show",
+            "date": _future(30),
+            "doors": "20:00",
+            "genre": ["Punk"],
+            "acts": "Band X",
+            "ticket_price": "15",
+            "ticket_link": "",
+            "venue_id": str(venue_id),
+            "label_id": "",
+        }
+
+    def test_unknown_venue_saves_no_flyer(self, app, client, make_user, login):
+        from pathlib import Path
+
+        login(make_user())
+        data = {**self._payload(999999), "flyer": _png_upload()}
+        resp = client.post("/submit", data=data, content_type="multipart/form-data")
+        assert resp.status_code == 302
+        assert list(Path(app.config["UPLOAD_FOLDER"]).iterdir()) == []
+
+    def test_duplicate_submit_removes_its_flyer(
+        self, app, client, make_user, login, make_venue
+    ):
+        from pathlib import Path
+
+        login(make_user())
+        venue = make_venue()
+        for _ in range(2):
+            data = {**self._payload(venue.id), "flyer": _png_upload()}
+            client.post("/submit", data=data, content_type="multipart/form-data")
+        files = list(Path(app.config["UPLOAD_FOLDER"]).iterdir())
+        event = Event.query.filter_by(name="Flyer Show").one()
+        assert len(files) == 1
+        assert event.flyer.endswith(files[0].name)
+
+
 class TestQueueApprovalKeepsFestivalSpan:
     """The staged row's end_date was dropped on approval, so every scraped
     festival became a one-night event — which then defeated the end_date

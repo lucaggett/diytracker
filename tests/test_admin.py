@@ -107,6 +107,20 @@ class TestEventManagement:
         assert resp.status_code == 200
         assert b"Rote Fabrik" in resp.data
 
+    def test_admin_dashboard_lists_a_festival_that_is_still_running(
+        self, client, admin, login, make_event
+    ):
+        from datetime import date, timedelta
+
+        login(admin)
+        make_event(
+            name="Running Fest",
+            days_from_now=-2,
+            is_festival=True,
+            end_date=date.today() + timedelta(days=2),
+        )
+        assert b"Running Fest" in client.get("/admin").data
+
     def test_admin_dashboard_survives_a_dangling_venue(
         self, client, admin, login, make_event
     ):
@@ -196,10 +210,22 @@ class TestVenueManagement:
     def test_generate_accessibility_link(self, client, admin, login, make_venue):
         login(admin)
         v = make_venue()
-        resp = client.get(f"/admin/venues/{v.id}/accessibility-link")
+        resp = client.post(f"/admin/venues/{v.id}/accessibility-link")
         assert resp.status_code == 302
         db.session.refresh(v)
         assert v.accessibility_token is not None
+
+    def test_accessibility_link_rejects_get(self, client, admin, login, make_venue):
+        # A GET must not rotate the token: a cross-site <img> could otherwise
+        # invalidate the venue's live link from an admin's browser.
+        login(admin)
+        v = make_venue()
+        token = v.generate_accessibility_token()
+        db.session.commit()
+        resp = client.get(f"/admin/venues/{v.id}/accessibility-link")
+        assert resp.status_code == 405
+        db.session.refresh(v)
+        assert v.accessibility_token == token
 
 
 class TestExportsAndStatus:

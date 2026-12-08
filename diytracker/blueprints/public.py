@@ -372,7 +372,7 @@ def venue_map():
     now = datetime.now()
     upcoming_counts = dict(
         db.session.query(Event.venue_id, db.func.count(Event.id))
-        .filter(Event.date >= now, Event.date <= now + relativedelta(months=3))
+        .filter(upcoming_filter(now), Event.date <= now + relativedelta(months=3))
         .group_by(Event.venue_id)
         .all()
     )
@@ -605,8 +605,10 @@ def calendar_ics():
     never quietly widen into everything.
     """
     now = datetime.now()
+    # upcoming_filter(), not Event.date >= now: a festival that has already
+    # started must stay in subscribed calendars until it ends.
     query = Event.query.options(joinedload(Event.venue)).filter(
-        Event.date >= now,
+        upcoming_filter(now),
         Event.date <= now + relativedelta(months=ICS_HORIZON_MONTHS),
     )
     name_parts = []
