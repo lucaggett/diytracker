@@ -113,6 +113,20 @@ class Event(db.Model):
 
         return parents_of(self.genres)
 
+    # The event's tags ("all ages", "benefit"), in the order they were given.
+    # Set them with tags.set_event_tags(); read them through `tags`.
+    tag_links = db.relationship(
+        "EventTag",
+        order_by="EventTag.position",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        back_populates="event",
+    )
+
+    @property
+    def tags(self):
+        return [link.tag for link in self.tag_links]
+
     def __repr__(self):
         return f"<Event {self.id}: {self.name} @ {self.date} added by {self.submitter}>"
 
@@ -136,6 +150,45 @@ class EventGenre(db.Model):
     position = db.Column(db.Integer, nullable=False)
     event = db.relationship("Event", back_populates="genre_links")
     genre = db.relationship("Genre", lazy="joined")
+
+
+class Tag(db.Model):
+    """A free-form event tag, next to the genres: "all ages", "benefit",
+    "free entry". Anyone logged in can create one by typing it into the event
+    form; the creator (if unused) or an admin can delete it, and admins
+    rename and merge them on /genres. Names never contain , or ; (they are
+    the separators wherever tags are written as text).
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    __table_args__ = (db.Index("ux_tag_name", "name", unique=True),)
+
+    name = db.Column(db.String(50), nullable=False)
+    added_by_id = db.Column(db.Integer, db.ForeignKey("submitter.id"), nullable=True)
+    added_by = db.relationship("Submitter", backref=db.backref("tags_added", lazy=True))
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    def __repr__(self):
+        return f"<Tag {self.id}: {self.name}>"
+
+
+class EventTag(db.Model):
+    """One tag of one event. Deleting either side deletes the link."""
+
+    __tablename__ = "event_tag"
+
+    event_id = db.Column(
+        db.Integer, db.ForeignKey("event.id", ondelete="CASCADE"), primary_key=True
+    )
+    tag_id = db.Column(
+        db.Integer,
+        db.ForeignKey("tag.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True,
+    )
+    position = db.Column(db.Integer, nullable=False)
+    event = db.relationship("Event", back_populates="tag_links")
+    tag = db.relationship("Tag", lazy="joined")
 
 
 class Venue(db.Model):

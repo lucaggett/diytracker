@@ -1,14 +1,17 @@
 {# Script includes + config for _partials/event_form.html. Set
-   preselected_venue_id / preselected_genres before including (edit page). #}
+   preselected_venue_id / preselected_genres / preselected_tags before
+   including (edit page). #}
 <script src="{{ static_url('vendor/choices/choices.min.js') }}"></script>
 <script src="{{ static_url('vendor/flatpickr/flatpickr.min.js') }}"></script>
 <script nonce="{{ csp_nonce() }}">
   window.EVENT_FORM_CONFIG = {
     preselectedVenueId: {{ (preselected_venue_id if preselected_venue_id else none) | tojson }},
     preselectedGenres: {{ (preselected_genres or []) | tojson }},
+    preselectedTags: {{ (preselected_tags or []) | tojson }},
     messages: {
       pressEnterToAdd: {{ _('Press Enter to add') | tojson }},
       genrePlaceholder: {{ _('Search or type to add genres') | tojson }},
+      tagPlaceholder: {{ _('Search or type to add tags') | tojson }},
       endDate: {{ _('End Date') | tojson }},
       requiredForFestivals: {{ _('(required for festivals)') | tojson }},
       optional: {{ _('(optional)') | tojson }},

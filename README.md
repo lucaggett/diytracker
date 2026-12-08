@@ -11,12 +11,13 @@ Switzerland. Events come in two ways:
 
 1. User submissions: invited users (there is no public signup) fill
    out a form and the event goes live immediately.
-2. Scrapers: a background thread periodically pulls event pages from
+2. Scrapers: a job run by a systemd timer pulls event pages from
    external sites (currently `metalgigs.ch` and `petzi.ch`), parses
    them, and stores them as `ScrapedEvent` rows so an admin can
    convert them into real `Event` rows.
 
-It also tracks per-venue accessibility info and is translated into
+Events carry genres (from a curated catalog) and free-form tags. The app
+also tracks per-venue accessibility info and is translated into
 DE / EN / FR / IT via Flask-Babel.
 
 ## Running it yourself
@@ -170,6 +171,45 @@ There is no signup, and no user management in the web UI: creating an account
 means the admin tool's Users screen or its `user` subcommands. See that repo's
 README. Invite emails go out through this app's SMTP settings, read from the
 same `.env`.
+
+## Genres and tags
+
+Events have two kinds of labels, both managed on `/genres`. Both are linked
+through join tables that keep the order the labels were given in.
+
+**Genres** (`services/genre_catalog.py`; tables `genre`, `parent_genre`,
+`event_genre`) form a two-level taxonomy. Each catalog genre ("Black Metal")
+can be filed under a parent genre ("Metal"). The parent genres are the
+calendar's genre filter and the `/genre/<slug>/` landing pages. A genre
+without a parent counts as "Other". Text from any source (the form's
+picker, scraped styles, the push API) becomes genres in one function,
+`resolve_genres()`. It matches the catalog loosely ("hip-hop" is "Hip Hop")
+and applies spelling aliases. A name it doesn't know becomes an *unlisted*
+genre: the event keeps it, but the picker doesn't offer it until an admin
+files it under a parent or merges it into another genre. Admins manage the
+tree (add, rename, reorder and delete parents, move genres). A genre that
+events still use can't be deleted, only merged.
+
+**Tags** (`services/tags.py`; tables `tag`, `event_tag`) describe an event
+beyond its music: "all ages", "benefit", "free entry". They have no
+hierarchy and no unlisted state. A name typed into the form's tag picker
+that isn't a tag yet becomes one when the form is saved, and is offered to
+everyone from then on. Names match case-insensitively. `,` and `;` separate
+tags, so they can't be part of a name. Tags show on the calendar's event
+cards and the event page, and fill the calendar filter's "Tags" category.
+Scraped and pushed events arrive without tags.
+
+Who can do what:
+
+| | Genres | Tags |
+|---|---|---|
+| Pick on `/submit` / edit, type new ones | anyone logged in (new ones are unlisted) | anyone logged in |
+| Add on `/genres` | anyone logged in | anyone logged in |
+| Delete | creator or admin, only while unused | creator while unused; admin always (removes it from its events) |
+| Rename, merge | admin (parents rename; genres merge) | admin |
+
+The picker for both is `static/js/genre_picker.js` (`makeFreePicker`). Its
+choices come from `/get_genres` (listed genres only) and `/get_tags`.
 
 ## Ingest
 
@@ -359,7 +399,8 @@ diytracker/              The application package.
                          so nothing depends on the process CWD.
   models.py              SQLAlchemy models: Event, Venue, VenueAccessibility,
                          Submitter, ScrapedEvent, ... Events link to catalog
-                         genres through event_genre (EventGenre).
+                         genres through event_genre (EventGenre) and to
+                         tags through event_tag (EventTag).
   forms.py               Flask-WTF form definitions.
   utils.py               Shared helpers (canton resolution,
                          ticket URL cleanup, etc.).
@@ -372,7 +413,8 @@ diytracker/              The application package.
     auth.py              Login, logout, invite-token password setup.
     admin.py             Admin dashboard: event/venue editing, Excel export,
                          analytics, weekly calendar image.
-    api.py               JSON endpoints: genre/venue lookups, POST /api/ingest.
+    api.py               JSON endpoints: genre/tag/venue lookups,
+                         POST /api/ingest.
 
   services/              Business logic. Services only stage changes in the
                          session; routes, CLI commands and jobs commit, through
@@ -383,6 +425,11 @@ diytracker/              The application package.
                          delete_event(), upcoming_filter().
     queue_approval.py    Approving (venue and duplicate gates) and rejecting
                          staged events; backs /queue.
+    genre_catalog.py     The genre taxonomy: resolve_genres(), seeding, cached
+                         lookups, and the admin edits behind /genres.
+    tags.py              Event tags: resolve_tags() (typed names -> Tag rows,
+                         creating new ones), set_event_tags(), and the
+                         add/rename/merge/delete behind /genres#tags.
     scraper.py           Scrape-and-import run + its shared state (see above).
     i18n.py              Locale selection and URL-locale helpers.
     cache.py             Flask-Caching wrapper (data and non-HTML only).

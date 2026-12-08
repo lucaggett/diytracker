@@ -7,7 +7,7 @@
                    the public submit form must not expose it so submissions
                    always default to "scheduled")
      event         optional: existing event (shows the current flyer)
-   The behaviour (genre autocomplete, datepickers, venue dropdown) lives in
+   The behaviour (genre and tag autocomplete, datepickers, venue dropdown) lives in
    static/js/event_form.js; the page sets window.EVENT_FORM_CONFIG first. #}
 
 {% from '_partials/forms.html' import field, form_errors, submit_row, LBL, INP with context %}
@@ -47,6 +47,7 @@
   {% endif %}
 
   {{ field(form.genre, hint=_('Type a genre and press Enter to add it.')) }}
+  {{ field(form.tags, hint=_('Optional. Pick a tag or type a new one and press Enter, e.g. "all ages" or "benefit".')) }}
   {{ field(form.acts, hint=_('Optional if Event Name is provided.'), placeholder=_('List the acts performing')) }}
 
   {# Only rendered once at least one label exists ("" is always a choice). #}

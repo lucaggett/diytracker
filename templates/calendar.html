@@ -87,9 +87,10 @@
             const tags = item.getAttribute('data-tags');
             if (tags) {
                 tags.split(',').forEach(function (tag) {
-                    const parts = tag.split(':');
-                    const category = parts[0];
-                    const tagValue = parts[1];
+                    // Split on the first colon only: a tag name may hold one.
+                    const sep = tag.indexOf(':');
+                    const category = tag.slice(0, sep);
+                    const tagValue = sep < 0 ? '' : tag.slice(sep + 1);
                     if (tagsByCategory[category] && tagValue) {
                         if (tagValue.includes(';')) {
                             tagValue.split(';').forEach(function (t) {
@@ -224,9 +225,9 @@
                 const itemTagsByCategory = { 'canton': [], 'genre': [], 'various': [] };
 
                 itemTagList.forEach(function (tag) {
-                    const parts = tag.split(':');
-                    const category = parts[0];
-                    const tagValue = parts[1];
+                    const sep = tag.indexOf(':');
+                    const category = tag.slice(0, sep);
+                    const tagValue = sep < 0 ? '' : tag.slice(sep + 1);
                     if (itemTagsByCategory[category] && tagValue) {
                         if (tagValue.includes(';')) {
                             tagValue.split(';').forEach(function (t) {

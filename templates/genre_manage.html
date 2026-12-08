@@ -56,6 +56,7 @@
 <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
   <div>
     <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('MANAGE GENRES') }}</h1>
+    <a href="#tags" class="text-xs uppercase tracking-widest text-smudge hover:text-bleed">{{ _('Tags') }} ↓</a>
   </div>
   {% set help_anchor = 'genres' %}
   {% include '_partials/help_link.html' %}
@@ -233,6 +234,81 @@
   </div>
 </form>
 {% endif %}
+
+{# Tags: free labels next to the genres, no hierarchy. Everyone can add one
+   (or type one into the event form) and delete an unused one they added;
+   admins rename, merge and delete any (admin.rename_tag / merge_tags). #}
+<section id="tags" class="max-w-3xl mt-12">
+  <h2 class="font-richEatin text-3xl mis-reg leading-none mb-2">{{ _('TAGS') }}</h2>
+  <p class="text-xs text-smudge mb-4">{{ _('Tags describe an event beyond its music, e.g. "all ages", "benefit" or "free entry". They show on the event cards and can be filtered on the calendar.') }}</p>
+
+  <form method="POST" action="{{ url_for('submissions.add_tag_route') }}" class="mb-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="new-tag" class="block text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Add tag') }}</label>
+    <div class="flex flex-wrap gap-2">
+      <input id="new-tag" name="name" maxlength="50" required placeholder="{{ _('e.g. all ages') }}"
+             class="border-2 border-ink bg-paper px-3 py-2 flex-1 min-w-40 text-sm focus:outline-hidden focus:border-bleed">
+      <button type="submit"
+              class="bg-ink text-paper uppercase tracking-widest text-sm px-6 py-2 hover:bg-bleed transition-colors whitespace-nowrap cursor-pointer">
+        {{ _('Add') }} →
+      </button>
+    </div>
+  </form>
+
+  <ul class="divide-y divide-smudge border-2 border-ink text-sm">
+    {% for tag in tags %}
+    {% set used = tag_totals.get(tag.id, 0) %}
+    <li class="{{ row_cls }} pr-3">
+      <span>
+        {{ tag.name }}
+        <span class="block text-xs text-smudge">
+          {{ _('Upcoming events: %(num)d', num=tag_events.get(tag.id, 0)) }}
+          · {{ _('%(num)d events in all', num=used) }}
+          {% if tag.added_by_id == submitter.id %}· {{ _('added by you') }}{% endif %}
+        </span>
+      </span>
+      <span class="{{ controls_cls }}">
+        {% if is_admin %}
+        <form method="POST" action="{{ url_for('admin.rename_tag', tag_id=tag.id) }}" class="flex flex-1 gap-2 min-w-0 sm:flex-none">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="name" value="{{ tag.name }}" maxlength="50" required
+                 aria-label="{{ _('New name for %(name)s', name=tag.name) }}" class="{{ input_small }} {{ row_select }}">
+          <button type="submit" class="{{ btn_small }}">{{ _('Rename') }}</button>
+        </form>
+        {% endif %}
+        <span class="sm:w-18 sm:text-right">
+        {% if is_admin or (tag.added_by_id == submitter.id and not used) %}
+        <form method="POST" action="{{ url_for('submissions.delete_tag', tag_id=tag.id) }}"
+              data-confirm="{{ (_('Delete the tag %(name)s? It is removed from %(num)d events.', name=tag.name, num=used) if used else _('Remove this tag from the list?'))|forceescape }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="text-xs uppercase tracking-widest text-bleed hover:underline cursor-pointer">{{ _('Delete') }}</button>
+        </form>
+        {% endif %}
+        </span>
+      </span>
+    </li>
+    {% else %}
+    <li class="px-3 py-2 text-smudge">{{ _('No tags yet.') }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if is_admin and tags|length > 1 %}
+  <form method="POST" action="{{ url_for('admin.merge_tags') }}" class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3 class="text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Merge tags') }}</h3>
+    <p class="text-xs text-smudge mb-2">{{ _('The events of the first tag move to the second, and the first is deleted.') }}</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <input name="source" list="all-tags" required aria-label="{{ _('Tag to merge') }}" class="{{ input_small }} min-w-0 flex-1">
+      <span class="text-xs uppercase tracking-widest text-smudge">{{ _('into') }}</span>
+      <input name="target" list="all-tags" required aria-label="{{ _('Tag to keep') }}" class="{{ input_small }} min-w-0 flex-1">
+      <button type="submit" class="{{ btn_small }} py-1">{{ _('Merge') }} →</button>
+    </div>
+    <datalist id="all-tags">
+      {% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}
+    </datalist>
+  </form>
+  {% endif %}
+</section>
 
 {# Standalone delete forms, targeted by the delete buttons via form="..." #}
 {% for group in genres_by_parent.values() %}{% for genre in group %}

@@ -95,6 +95,10 @@ class EventForm(FlaskForm):
     genre = SelectMultipleField(
         _l("Genre"), choices=[], validate_choice=False, validators=[Optional()]
     )
+    # Free choice like the genres: a name that isn't a tag yet becomes one.
+    tags = SelectMultipleField(
+        _l("Tags"), choices=[], validate_choice=False, validators=[Optional()]
+    )
     acts = TextAreaField(_l("Acts"), validators=[Optional()])
     flyer = FileField(_l("Flyer"), validators=[Optional()])
     # Only rendered on the admin edit form; the public submit template
@@ -139,6 +143,7 @@ class EventForm(FlaskForm):
         self.label_id.data = str(event.label_id) if event.label_id else ""
         self.venue_id.data = str(event.venue_id)
         self.genre.data = [genre.name for genre in event.genres]
+        self.tags.data = [tag.name for tag in event.tags]
         self.end_date.data = event.end_date
         self.is_festival.data = event.is_festival
         venue = event.venue

@@ -19,9 +19,11 @@ from diytracker.models import (
     Genre,
     ParentGenre,
     ScrapedEvent,
+    Tag,
     db,
 )
 from diytracker.services import queue_approval, queue_review
+from diytracker.services import tags as tag_catalog
 from diytracker.services.auth import admin_required, current_user, login_required
 from diytracker.services.errors import AdminError
 from diytracker.services.events import (
@@ -494,6 +496,9 @@ def manage_genres():
         "genre_events": genre_events,
         "genre_totals": event_counts(),
         "open_section": request.args.get("open"),
+        "tags": tag_catalog.all_tags(),
+        "tag_events": tag_catalog.upcoming_event_counts(),
+        "tag_totals": tag_catalog.event_counts(),
     }
     return render_template("genre_manage.html", **context)
 
@@ -523,3 +528,63 @@ def delete_genre(genre_id):
         return redirect(url_for("submissions.manage_genres"))
     flash(_("Genre '%(name)s' removed.", name=name))
     return redirect(url_for("submissions.manage_genres"))
+
+
+# --- Tags --------------------------------------------------------------------
+# Listed on /genres under the genre tree (the "tags" section). Adding and
+# deleting your own unused tags is open to everyone logged in; renaming,
+# merging and deleting used tags are admin routes (admin.py).
+
+
+def _tags_url():
+    return url_for("submissions.manage_genres") + "#tags"
+
+
+@bp.route("/tags", methods=["POST"])
+@login_required
+def add_tag_route():
+    try:
+        with unit_of_work():
+            tag, created = tag_catalog.add_tag(
+                request.form.get("name", ""), current_user()
+            )
+    except tag_catalog.TagError as exc:
+        flash(str(exc))
+        return redirect(_tags_url())
+    if created:
+        flash(_("Tag '%(name)s' added.", name=tag.name))
+    else:
+        flash(_("'%(name)s' is already in the list.", name=tag.name))
+    return redirect(_tags_url())
+
+
+@bp.route("/tags/<int:tag_id>/delete", methods=["POST"])
+@login_required
+def delete_tag(tag_id):
+    """Creators may delete their own tags while no event uses them; admins
+    may delete any tag, which takes it off its events.
+    """
+    submitter = current_user()
+    tag = db.get_or_404(Tag, tag_id)
+    if not submitter.is_admin and tag.added_by_id != submitter.id:
+        abort(403)
+    name = tag.name
+    try:
+        with unit_of_work():
+            removed = tag_catalog.delete_tag(
+                tag, submitter, allow_used=submitter.is_admin
+            )
+    except tag_catalog.TagError as exc:
+        flash(str(exc))
+        return redirect(_tags_url())
+    if removed:
+        flash(
+            _(
+                "Tag '%(name)s' removed from %(num)d events and deleted.",
+                name=name,
+                num=removed,
+            )
+        )
+    else:
+        flash(_("Tag '%(name)s' removed.", name=name))
+    return redirect(_tags_url())

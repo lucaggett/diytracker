@@ -102,6 +102,12 @@
       {%- endif %}
     </p>
     {% endif %}
+    {% if event.tag_links %}
+    <p>
+      <span class="text-smudge uppercase tracking-wider text-xs">{{ _('Tags') }}</span>
+      {{ event.tags|map(attribute='name')|join(', ') }}
+    </p>
+    {% endif %}
     {% if event.ticket_price %}
     <p>
       <span class="text-smudge uppercase tracking-wider text-xs">{{ _('Price') }}</span>

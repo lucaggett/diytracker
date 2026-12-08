@@ -35,7 +35,7 @@
           <div class="event-container space-y-2">
             {% for event in day_events %}
                 <div class="event-item bg-paper border border-ink p-3 cursor-pointer"
-                     data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = event.parent_genre_names %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% if event.other_tags %},{% for tag in event.other_tags.split(',') %}various:{{ tag.strip()|e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}">
+                     data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = event.parent_genre_names %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% for tag in event.tags %},various:{{ tag.name|e }}{% endfor %}">
 
                   <div class="flex justify-between items-start gap-3">
                     <div class="min-w-0 flex-1">
@@ -79,6 +79,15 @@
                           <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-tag"/></svg>
                           <span class="sr-only">{{ _('Genre') }} / {{ _('Acts') }}</span>
                           <span>{{ event.genre_names }}{% if event.genre_names and event.acts %} <span class="text-ink/40">·</span> {% endif %}{{ event.acts }}</span>
+                        </p>
+                      {% endif %}
+                      {% if event.tag_links %}
+                        <p class="flex items-start gap-2">
+                          <span class="w-3.5 shrink-0" aria-hidden="true"></span>
+                          <span class="sr-only">{{ _('Tags') }}</span>
+                          <span class="flex flex-wrap gap-1">
+                            {% for tag in event.tags %}<span class="border border-ink/50 px-1.5 text-xs uppercase tracking-wider">{{ tag.name }}</span>{% endfor %}
+                          </span>
                         </p>
                       {% endif %}
                       {% if event.venue.accessibility %}

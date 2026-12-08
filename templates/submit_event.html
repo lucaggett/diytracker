@@ -24,5 +24,6 @@
 {% block scripts %}
 {# A form sent back with an error keeps the genres picked. #}
 {% set preselected_genres = form.genre.data or [] %}
+{% set preselected_tags = form.tags.data or [] %}
 {% include '_partials/event_form_scripts.html' %}
 {% endblock %}

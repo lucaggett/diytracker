@@ -59,6 +59,7 @@ RESERVED_SLUGS = frozenset(
         "sitemap.xml",
         "static",
         "submit",
+        "tags",
         "venues",
     }
     | set(SUPPORTED_LOCALES)

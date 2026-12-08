@@ -32,10 +32,12 @@ from diytracker.models import (
     PageText,
     ParentGenre,
     ScrapeSuspect,
+    Tag,
     Venue,
     db,
 )
 from diytracker.services import db_stats
+from diytracker.services import tags as tag_catalog
 from diytracker.services.analytics import (
     REPORT_PATH,
     TIMEFRAMES,
@@ -797,3 +799,53 @@ def merge_genres():
         )
     )
     return redirect(_genres_url("other"))
+
+
+# --- Tags --------------------------------------------------------------------
+# Listed on /genres (submissions.manage_genres, its "tags" section); adding
+# and deleting are submissions routes, open to everyone logged in.
+
+
+def _tags_url():
+    return url_for("submissions.manage_genres") + "#tags"
+
+
+@bp.route("/admin/tags/<int:tag_id>/rename", methods=["POST"])
+@admin_required
+def rename_tag(tag_id):
+    tag = db.get_or_404(Tag, tag_id)
+    old_name = tag.name
+    try:
+        with unit_of_work():
+            tag_catalog.rename_tag(tag, request.form.get("name", ""), current_user())
+    except tag_catalog.TagError as exc:
+        flash(str(exc))
+        return redirect(_tags_url())
+    if tag.name != old_name:
+        flash(_("Tag renamed to '%(name)s'.", name=tag.name))
+    return redirect(_tags_url())
+
+
+@bp.route("/admin/tags/merge", methods=["POST"])
+@admin_required
+def merge_tags():
+    """Merge one tag into another: its events move over, and it's deleted."""
+    source = tag_catalog.find_tag(request.form.get("source", ""))
+    target = tag_catalog.find_tag(request.form.get("target", ""))
+    if source is None or target is None:
+        flash(_("Pick two tags from the list."))
+        return redirect(_tags_url())
+    try:
+        with unit_of_work():
+            moved = tag_catalog.merge_tag(source, target, current_user())
+    except tag_catalog.TagError as exc:
+        flash(str(exc))
+        return redirect(_tags_url())
+    flash(
+        _(
+            "Merged into %(name)s: %(num)d events moved.",
+            name=target.name,
+            num=moved,
+        )
+    )
+    return redirect(_tags_url())

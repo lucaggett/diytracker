@@ -3,6 +3,7 @@
 // window.EVENT_FORM_CONFIG before including this script:
 //   preselectedVenueId: venue id to preselect (edit page), or null
 //   preselectedGenres:  genre tokens already on the event (edit page)
+//   preselectedTags:    tag names already on the event (edit page)
 //   messages:           translated strings (see the partial)
 // Field ids are the WTForms defaults from EventForm (id == field name).
 document.addEventListener('DOMContentLoaded', function () {
@@ -22,6 +23,20 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(r => r.json())
         .then(data => window.makeGenrePicker(genreSelect, data.genres, msg))
         .catch(() => window.makeGenrePicker(genreSelect, [], msg));
+
+    // Tag picker: the same free entry, the catalog from /get_tags. A typed
+    // name that isn't a tag yet becomes one when the form is saved.
+    const tagSelect = document.getElementById('tags');
+    (cfg.preselectedTags || []).forEach(t => {
+        if (!Array.from(tagSelect.options).some(o => o.value === t)) {
+            tagSelect.add(new Option(t, t, true, true));
+        }
+    });
+    const tagOpts = { placeholder: msg.tagPlaceholder, noResultsText: msg.pressEnterToAdd };
+    fetch('/get_tags')
+        .then(r => r.json())
+        .then(data => window.makeFreePicker(tagSelect, data.tags, tagOpts))
+        .catch(() => window.makeFreePicker(tagSelect, [], tagOpts));
 
     // Flatpickr for the date, end-date and doors-time fields
     flatpickr('#date', {

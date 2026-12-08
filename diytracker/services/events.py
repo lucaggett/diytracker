@@ -12,6 +12,7 @@ from sqlalchemy import or_
 from diytracker.models import Event, ScrapedEvent, Venue, db
 from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache
+from diytracker.services.tags import resolve_tags, set_event_tags
 from diytracker.services.transaction import after_commit
 from diytracker.services.venue import (
     VenueOutsideSwitzerlandError,
@@ -122,13 +123,16 @@ def resolve_venue_from_form(form, require_new_venue_details=False):
 class EventData:
     """What an event is, apart from its venue: the fields the submit form,
     the admin edit and queue approval all set. *genres* are Genre rows, from
-    genre_catalog.resolve_genres().
+    genre_catalog.resolve_genres(); *tags* are Tag rows, from
+    tags.resolve_tags(), or None to leave an event's tags as they are (queue
+    approval has none to give).
     """
 
     name: str
     date: datetime
     doors: object  # datetime.time
     genres: list = field(default_factory=list)
+    tags: list | None = None
     acts: str = ""
     ticket_price: str = ""
     ticket_link: str = ""
@@ -160,6 +164,7 @@ def event_data_from_form(form, actor, *, flyer=None, with_status=False):
         is_festival=form.is_festival.data,
         doors=form.doors.data,
         genres=resolve_genres(form.genre.data or [], actor),
+        tags=resolve_tags(form.tags.data or [], actor),
         acts=form.acts.data,
         ticket_price=form.ticket_price.data,
         ticket_link=form.ticket_link.data,
@@ -191,6 +196,8 @@ def _apply(event, data, venue):
     if data.flyer:
         event.flyer = data.flyer
     set_event_genres(event, data.genres)
+    if data.tags is not None:
+        set_event_tags(event, data.tags)
 
 
 def create_event(data, *, venue, submitter):

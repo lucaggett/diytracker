@@ -8,6 +8,7 @@ from diytracker.services.cache import cache
 from diytracker.services.genre_catalog import listed_genre_names
 from diytracker.services.ingest import ingest_event
 from diytracker.services.limits import limiter
+from diytracker.services.tags import tag_names
 from diytracker.services.transaction import unit_of_work
 
 bp = Blueprint("api", __name__)
@@ -19,6 +20,13 @@ def get_genres():
     # The picker's choices: listed genres only. Unlisted ones (from scrapes
     # and free entry) stay on their events until an admin files them.
     return jsonify({"genres": listed_genre_names()})
+
+
+@bp.route("/get_tags")
+@cache.cached()
+def get_tags():
+    # The tag picker's choices: every tag (tags have no unlisted state).
+    return jsonify({"tags": tag_names()})
 
 
 @bp.route("/status")

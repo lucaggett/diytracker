@@ -1,21 +1,24 @@
-// The genre picker shared by the event form (event_form.js) and the queue's
-// edit rows (queue.js): Choices.js over a <select multiple>, offering the
-// catalog's listed genres, plus free text.
+// The free-entry pickers of the event form (event_form.js: genres and tags)
+// and the queue's edit rows (queue.js: genres): Choices.js over a
+// <select multiple>, offering a catalog of names, plus free text.
 //
 // Enter picks the highlighted suggestion when it contains what was typed
 // ("black me" -> Black Metal). Otherwise it adds the text as typed: the
-// server files an unknown genre as unlisted, for an admin to sort out.
+// server files an unknown genre as unlisted, for an admin to sort out, and
+// creates an unknown tag.
 // Choices' own addChoices option isn't used because it lets Enter add the
 // typed text even when a suggestion matches.
-window.makeGenrePicker = function (select, catalog, msg) {
+//
+// opts: { placeholder, noResultsText }
+window.makeFreePicker = function (select, catalog, opts) {
     const picker = new Choices(select, {
         removeItemButton: true,
         shouldSort: false,
         searchResultLimit: 20,
         allowHTML: false,
         duplicateItemsAllowed: false,
-        placeholderValue: msg.genrePlaceholder,
-        noResultsText: msg.pressEnterToAdd,
+        placeholderValue: opts.placeholder,
+        noResultsText: opts.noResultsText,
     });
     // The <select>'s own options are the current genres (already selected).
     const current = new Set(Array.from(select.options).map(o => o.value.toLowerCase()));
@@ -48,4 +51,11 @@ window.makeGenrePicker = function (select, catalog, msg) {
         picker.hideDropdown();
     }, true);
     return picker;
+};
+
+window.makeGenrePicker = function (select, catalog, msg) {
+    return window.makeFreePicker(select, catalog, {
+        placeholder: msg.genrePlaceholder,
+        noResultsText: msg.pressEnterToAdd,
+    });
 };
