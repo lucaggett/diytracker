@@ -36,6 +36,7 @@
   {{ genre.name }}
   <span class="block text-xs text-smudge">
     {{ _('Upcoming events: %(num)d', num=genre_events.get(genre.id, 0)) }}
+    {% if not genre.listed %}· {{ _('not in the picker yet, %(num)d events in all', num=genre_totals.get(genre.id, 0)) }}{% endif %}
     {% if genre.added_by_id == submitter.id %}· {{ _('added by you') }}{% elif genre.added_by %}· {{ _('added by a user') }}{% endif %}
   </span>
 {%- endmacro %}
@@ -156,9 +157,9 @@
     </li>
     {% endfor %}
 
-    {# "Other": genres without a parent. For admins this is also the
-       TEMPORARY bulk-assign form (admin.genre_orphans); drop the form and
-       the unknown-token list once production has no unassigned genres. #}
+    {# "Other": genres without a parent, including the unlisted ones that came
+       in with events. For admins also the bulk-assign form
+       (admin.genre_orphans) and the merge form. #}
     <li id="g-other" class="flex items-start gap-3 px-3 py-2 text-sm">
       {% if is_admin %}<div class="flex gap-1" aria-hidden="true"><span class="w-7"></span><span class="w-7"></span></div>{% endif %}
       <details class="flex-1 min-w-0" {% if open_section == 'other' %}open{% endif %}>
@@ -191,31 +192,26 @@
           </ul>
 
         {% if is_admin %}
-          {% if unknown %}
-          <h3 class="text-xs uppercase tracking-widest text-smudge mt-4 mb-1">{{ _('Genres on upcoming events that are not in the catalog') }} ({{ unknown|length }})</h3>
-          <p class="text-xs text-smudge mb-2">{{ _('Picking a parent adds the genre to the catalog as written here.') }}</p>
-          <ul class="mb-2 border-l-2 border-smudge">
-            {% for token, events in unknown %}
-            <li class="{{ row_cls }}">
-              <span>
-                {{ token }}
-                <span class="block text-xs text-smudge">{{ _('Upcoming events: %(num)d', num=events|length) }}</span>
-                <span class="block text-xs text-smudge">
-                  {% for event in events[:2] %}{{ event.name }} ({{ event.date.strftime('%d.%m.') }}){% if not loop.last %} · {% endif %}{% endfor %}
-                </span>
-              </span>
-              <span class="{{ controls_cls }}">
-                <input type="hidden" name="token-name-{{ loop.index }}" value="{{ token }}">
-                {{ parent_select('token-%d' % loop.index, label=_('Parent for %(name)s', name=token), blank='—', extra=row_select) }}
-                <span class="sm:w-18"></span>
-              </span>
-            </li>
-            {% endfor %}
-          </ul>
-          {% endif %}
-          {% if orphans or unknown %}
+          {% if orphans %}
           <button type="submit" class="{{ btn_small }} py-1">{{ _('Save assignments') }} →</button>
           {% endif %}
+        </form>
+
+        {# Merging fixes a misspelt or duplicate genre: its events move to
+           the other one, and it is deleted. #}
+        <form method="POST" action="{{ url_for('admin.merge_genres') }}" class="mt-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <h3 class="text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Merge genres') }}</h3>
+          <p class="text-xs text-smudge mb-2">{{ _('The events of the first genre move to the second, and the first is deleted.') }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input name="source" list="all-genres" required aria-label="{{ _('Genre to merge') }}" class="{{ input_small }} min-w-0 flex-1">
+            <span class="text-xs uppercase tracking-widest text-smudge">{{ _('into') }}</span>
+            <input name="target" list="all-genres" required aria-label="{{ _('Genre to keep') }}" class="{{ input_small }} min-w-0 flex-1">
+            <button type="submit" class="{{ btn_small }} py-1">{{ _('Merge') }} →</button>
+          </div>
+          <datalist id="all-genres">
+            {% for group in genres_by_parent.values() %}{% for genre in group %}<option value="{{ genre.name }}">{% endfor %}{% endfor %}
+          </datalist>
         </form>
         {% endif %}
       </details>

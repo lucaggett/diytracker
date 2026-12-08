@@ -490,45 +490,6 @@ def resolve_canton(region: str, city: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Genre taxonomy
-# ---------------------------------------------------------------------------
-
-# Event-format descriptors that appear in petzi's style field but are not
-# musical genres. Stripped before mapping to a parent genre. The taxonomy
-# itself (parent genres and what files under them) lives in the database:
-# see services/genre_catalog.py.
-_GENRE_NOISE = {
-    "concert",
-    "konzert",
-    "live",
-    "club",
-    "festival",
-    "party",
-    "workshop",
-    "performance",
-    "theatre",
-    "theater",
-    "movie",
-    "outdoor",
-    "free",
-    "covers",
-    "unbekannt",
-    "unknown",
-}
-
-
-def _split_genre_tokens(raw):
-    if not raw:
-        return []
-    return [p.strip() for p in raw.replace("·", ",").split(",") if p.strip()]
-
-
-def clean_genre_tokens(raw):
-    """Return the sub-genre tokens from *raw* with noise descriptors removed."""
-    return [t for t in _split_genre_tokens(raw) if t.lower() not in _GENRE_NOISE]
-
-
-# ---------------------------------------------------------------------------
 # Ticket URL cleanup
 # ---------------------------------------------------------------------------
 

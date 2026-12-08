@@ -31,21 +31,19 @@ from diytracker.services.auth import admin_required, current_user, login_require
 from diytracker.services.cache import bust_cache
 from diytracker.services.errors import AdminError
 from diytracker.services.events import (
-    clean_genre_string,
     create_event,
     normalise_event_status,
     resolve_venue_from_form,
-    upcoming_filter,
 )
 from diytracker.services.genre_catalog import (
     TaxonomyError,
     add_genre,
+    event_counts,
     find_genre,
-    loose_key,
-    recompute_event_parents,
-    unknown_event_tokens,
+    resolve_genres,
     upcoming_genre_counts,
 )
+from diytracker.services.genre_catalog import delete_genre as delete_catalog_genre
 from diytracker.services.ingest import parse_date, parse_time
 from diytracker.services.ingest_dedup import (
     find_calendar_duplicates,
@@ -254,7 +252,6 @@ def event_queue():
         region = _ov("override_region", data.get("region") or "")
         street = _ov("override_street_address", data.get("street_address"))
         raw_genre = _ov("override_genre", data.get("styles") or "")
-        genre = clean_genre_string(raw_genre)
         acts = _ov("override_acts", data.get("performers") or "")
         ticket_price = _ov("override_ticket_price", data.get("ticket_price") or "")
         # This path never goes through EventForm, so the href scheme check
@@ -415,7 +412,7 @@ def event_queue():
             end_date=end_date,
             is_festival=end_date is not None,
             doors=doors_time,
-            genre=genre,
+            genres=resolve_genres(raw_genre, current_user()),
             acts=acts,
             description=description or None,
             source_url=source_url or None,
@@ -642,7 +639,7 @@ def submit_event_link():
             end_date=form.end_date.data,
             is_festival=form.is_festival.data,
             doors=form.doors.data,
-            genre=clean_genre_string(form.genre.data or []),
+            genres=resolve_genres(form.genre.data or [], submitter),
             acts=form.acts.data,
             flyer=flyer,
             ticket_link=form.ticket_link.data,
@@ -702,7 +699,13 @@ def manage_genres():
                 url_for("submissions.manage_genres", open=parent.slug)
                 + f"#g-{parent.slug}"
             )
-        if existing:
+        if existing and not existing.listed:
+            # It came in with an event; adding it by hand puts it in the picker.
+            existing.listed = True
+            db.session.commit()
+            bust_cache()
+            flash(_("Genre '%(name)s' added.", name=existing.name))
+        elif existing:
             flash(_("'%(name)s' is already in the list.", name=existing.name))
         elif name:
             db.session.add(Genre(name=name, added_by_id=submitter.id))
@@ -722,23 +725,10 @@ def manage_genres():
         "parents": parents,
         "genres_by_parent": by_parent_id,
         "parent_events": parent_events,
-        "genre_events": {
-            g.id: genre_events.get(loose_key(g.name), 0)
-            for group in by_parent_id.values()
-            for g in group
-        },
+        "genre_events": genre_events,
+        "genre_totals": event_counts(),
         "open_section": request.args.get("open"),
-        "unknown": [],
     }
-    if submitter.is_admin:
-        events = (
-            Event.query.filter(upcoming_filter(), Event.genre.isnot(None))
-            .order_by(Event.date.asc())
-            .all()
-        )
-        context["unknown"] = sorted(
-            unknown_event_tokens(events).items(), key=lambda kv: (-len(kv[1]), kv[0])
-        )
     return render_template("genre_manage.html", **context)
 
 
@@ -758,17 +748,11 @@ def delete_genre(genre_id):
         abort(404)
     if not submitter.is_admin and genre.added_by_id != submitter.id:
         abort(403)
-    name, had_parent = genre.name, genre.parent_id is not None
-    db.session.delete(genre)
-    if had_parent:
-        # Its events fall back to "Other" (or an alias's parent). The
-        # recompute commits the delete and the reclassification together;
-        # committing the delete first let the cache refill with stale parent
-        # genres in between.
-
-        recompute_event_parents()
-    else:
-        db.session.commit()
-    bust_cache()
+    name = genre.name
+    try:
+        delete_catalog_genre(genre, submitter)
+    except TaxonomyError as exc:
+        flash(str(exc))
+        return redirect(url_for("submissions.manage_genres"))
     flash(_("Genre '%(name)s' removed.", name=name))
     return redirect(url_for("submissions.manage_genres"))

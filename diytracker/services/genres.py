@@ -1,16 +1,17 @@
 """Genre landing pages: group upcoming events by parent genre.
 
-Events carry the indexed comma-sentinel parent_genres column (",Metal,Punk,"),
-kept in sync by ORM hooks, so the directory only needs one pass over upcoming
-events. "Other" is excluded on purpose: it is a catch-all, not a genre anyone
+One pass over the upcoming events and their genres (loaded together). "Other"
+is excluded on purpose: it is a catch-all, not a genre anyone
 searches for, and would make a thin, incoherent page. Only genres with at
 least one upcoming event get a landing page.
 """
 
-from diytracker.models import Event, Venue, db
+from sqlalchemy.orm import contains_eager
+
+from diytracker.models import Event, Venue
 from diytracker.services.cache import cache
 from diytracker.services.events import upcoming_filter
-from diytracker.services.genre_catalog import genre_slugs
+from diytracker.services.genre_catalog import OTHER, genre_slugs
 from diytracker.services.seo import slugify
 from diytracker.utils import CANTONS, resolve_canton
 
@@ -23,22 +24,23 @@ def genre_directory():
     to nothing still count for the genre but add no canton link. Cached;
     bust_cache() on any event/venue write invalidates it.
     """
-    rows = (
-        db.session.query(Event.parent_genres, Venue.id, Venue.canton, Venue.city)
-        .join(Venue, Event.venue_id == Venue.id)
+    events = (
+        Event.query.join(Venue, Event.venue_id == Venue.id)
+        .options(contains_eager(Event.venue))
         .filter(upcoming_filter())
         .all()
     )
 
     by_name = {}
-    for parents, venue_id, canton, city in rows:
+    for event in events:
+        venue_id = event.venue.id
         canton_slug = None
-        code = resolve_canton(canton, city)
+        code = resolve_canton(event.venue.canton, event.venue.city)
         canton_name = CANTONS.get(code)
         if canton_name:
             canton_slug = slugify(canton_name)
-        for name in (parents or "").strip(",").split(","):
-            if name == "Other" or not name:
+        for name in event.parent_genre_names:
+            if name == OTHER:
                 continue
             entry = by_name.setdefault(
                 name,

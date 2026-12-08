@@ -5,8 +5,7 @@ from datetime import time as time_type
 from pathlib import Path
 
 from diytracker.models import Event
-from diytracker.services.genre_catalog import parent_for_token, parent_genres
-from diytracker.utils import clean_genre_tokens
+from diytracker.services.genre_catalog import parent_filter, parent_name
 
 _GENRE_PALETTE = [
     (239, 68, 68),
@@ -84,7 +83,7 @@ def generate_weekly_calendar_image(monday_date, parent_genre=None):
         Event.date <= datetime.combine(sunday_date, time_type.max),
     )
     if parent_genre:
-        query = query.filter(Event.parent_genres.like(f"%,{parent_genre},%"))
+        query = query.filter(parent_filter(parent_genre))
     events = query.order_by(Event.date.asc()).all()
 
     by_day = defaultdict(list)
@@ -97,35 +96,36 @@ def generate_weekly_calendar_image(monday_date, parent_genre=None):
         # parents (Metal on a Hardcore-filtered image) don't get a chip.
         legend_genres = {}
         for e in events:
-            for tok in clean_genre_tokens(e.genre):
-                if parent_for_token(tok) == parent_genre and tok not in legend_genres:
+            for genre in e.genres:
+                tok = genre.name
+                if parent_name(genre) == parent_genre and tok not in legend_genres:
                     legend_genres[tok] = _GENRE_PALETTE[
                         len(legend_genres) % len(_GENRE_PALETTE)
                     ]
 
         def event_primary_color(evt):
-            for tok in clean_genre_tokens(evt.genre):
-                if tok in legend_genres:
-                    return legend_genres[tok]
+            for genre in evt.genres:
+                if genre.name in legend_genres:
+                    return legend_genres[genre.name]
             return (100, 100, 110)
     else:
         genre_color = {}
         for e in events:
-            for p in parent_genres(e.genre):
+            for p in e.parent_genre_names:
                 if p not in genre_color:
                     genre_color[p] = _GENRE_PALETTE[
                         len(genre_color) % len(_GENRE_PALETTE)
                     ]
 
         def event_primary_color(evt):
-            for p in parent_genres(evt.genre):
+            for p in evt.parent_genre_names:
                 if p in genre_color:
                     return genre_color[p]
             return (100, 100, 110)
 
         legend_genres = {}
         for e in events:
-            for p in parent_genres(e.genre):
+            for p in e.parent_genre_names:
                 if p in genre_color and p not in legend_genres:
                     legend_genres[p] = genre_color[p]
                     break

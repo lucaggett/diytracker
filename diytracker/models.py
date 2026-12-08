@@ -68,11 +68,6 @@ class Event(db.Model):
     ticket_price = db.Column(db.String(50), nullable=False)
     ticket_link = db.Column(db.String(200), nullable=True)
     doors = db.Column(db.Time, nullable=False)  # Storing door time as 24-hour format
-    genre = db.Column(db.String(100), nullable=True)
-    # Comma-joined parent genres derived from `genre`, with leading and
-    # trailing commas as sentinels (e.g. ',Metal,Hardcore,'). Auto-synced via
-    # the before_insert/before_update hook below; never set this column directly.
-    parent_genres = db.Column(db.String(200), nullable=True, index=True)
     end_date = db.Column(db.Date, nullable=True)
     is_festival = db.Column(db.Boolean, nullable=False, default=False)
     acts = db.Column(db.Text, nullable=True)
@@ -91,8 +86,56 @@ class Event(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
+    # The event's genres, in the order they were given. Set them with
+    # genre_catalog.set_event_genres(); read them through the properties below.
+    genre_links = db.relationship(
+        "EventGenre",
+        order_by="EventGenre.position",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        back_populates="event",
+    )
+
+    @property
+    def genres(self):
+        return [link.genre for link in self.genre_links]
+
+    @property
+    def genre_names(self):
+        """The genres as display text: "Punk, Hardcore"."""
+        return ", ".join(link.genre.name for link in self.genre_links)
+
+    @property
+    def parent_genre_names(self):
+        """The parent genres, in the taxonomy's display order, "Other" last."""
+        # Lazy import: genre_catalog imports these models.
+        from diytracker.services.genre_catalog import parents_of
+
+        return parents_of(self.genres)
+
     def __repr__(self):
         return f"<Event {self.id}: {self.name} @ {self.date} added by {self.submitter}>"
+
+
+class EventGenre(db.Model):
+    """One genre of one event. Deleting the event deletes its links; a genre
+    still linked to events can't be deleted (merge it instead).
+    """
+
+    __tablename__ = "event_genre"
+
+    event_id = db.Column(
+        db.Integer, db.ForeignKey("event.id", ondelete="CASCADE"), primary_key=True
+    )
+    genre_id = db.Column(
+        db.Integer,
+        db.ForeignKey("genre.id", ondelete="RESTRICT"),
+        primary_key=True,
+        index=True,
+    )
+    position = db.Column(db.Integer, nullable=False)
+    event = db.relationship("Event", back_populates="genre_links")
+    genre = db.relationship("Genre", lazy="joined")
 
 
 class Venue(db.Model):
@@ -276,11 +319,13 @@ class PageText(db.Model):
 
 
 class Genre(db.Model):
-    """One selectable genre in the event form's picker. Replaces the old
-    hardcoded list in forms.py: rows with added_by_id NULL are the curated
-    seed set (only admins may delete them); user-added rows may be deleted
-    by their creator or an admin. Event.genre stays a free-text string, so
-    deleting a row never touches existing events.
+    """One genre in the catalog. Events link to it through event_genre.
+
+    Rows with added_by_id NULL are the curated seed set (only admins may
+    delete them); user-added rows may be deleted by their creator or an
+    admin, as long as no event uses them. Unlisted rows are genres that came
+    in with an event (a submission, a scrape, the 0004 migration) and haven't
+    been reviewed: events keep them, but the picker doesn't offer them.
     """
 
     id = db.Column(db.Integer, primary_key=True)
@@ -289,9 +334,9 @@ class Genre(db.Model):
     added_by = db.relationship(
         "Submitter", backref=db.backref("genres_added", lazy=True)
     )
+    listed = db.Column(db.Boolean, nullable=False, default=True, server_default="1")
     # The parent genre this one files under on the calendar filter and the
-    # landing pages. NULL means unassigned: it resolves to "Other". Added to
-    # existing databases by scripts/migrate_genre_taxonomy.py.
+    # landing pages. NULL means unassigned: it resolves to "Other".
     parent_id = db.Column(
         db.Integer,
         db.ForeignKey("parent_genre.id", ondelete="SET NULL"),
@@ -515,19 +560,3 @@ class ActionLog(db.Model):
 
     def __repr__(self):
         return f"<ActionLog {self.action} {self.target_type}={self.target_id} by {self.actor}>"
-
-
-def format_parent_genres(genre, connection=None):
-    """The ',Metal,Punk,' sentinel string stored in Event.parent_genres."""
-    # Lazy import: genre_catalog imports these models.
-    from diytracker.services.genre_catalog import parent_genres
-
-    parents = parent_genres(genre, connection=connection)
-    return "," + ",".join(parents) + "," if parents else None
-
-
-@sa_event.listens_for(Event, "before_insert")
-@sa_event.listens_for(Event, "before_update")
-def _sync_event_parent_genres(mapper, connection, target):  # noqa: ARG001 - SQLAlchemy listener signature
-    # The listener's own connection: a session query here would run mid-flush.
-    target.parent_genres = format_parent_genres(target.genre, connection=connection)

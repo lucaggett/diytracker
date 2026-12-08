@@ -9,6 +9,13 @@ phase (breaking changes can happen in a minor bump).
 
 ## [Unreleased]
 
+- **Event genres are links to catalog genres, not text** (migration `0004_event_genres`).
+  - A new `event_genre` table links each event to its genres, in order. `event.genre` (the text) and `event.parent_genres` (the `,Metal,Punk,` string an ORM listener kept in sync, recomputed for every event after each taxonomy edit) are dropped. An event's parent genres now follow the taxonomy as soon as it changes.
+  - The migration splits each event's genre text on `,` `·` `/` `|` `;`, drops noise words such as "concert", applies the spelling aliases and matches the catalog loosely. Tokens the catalog doesn't know become new genres without a parent ("Other") that are **unlisted**: events keep them, but the submit form's picker doesn't offer them.
+  - One path from text to genres, `genre_catalog.resolve_genres()`, used by `/submit`, the admin edit and queue approval. A genre typed that isn't in the catalog becomes an unlisted genre too. The four separate normalizers and `services/ingest_genres.py` are gone.
+  - `/genres`: unlisted genres show under "Other" with their event count, and filing one under a parent lists it. Admins can **merge** one genre into another, for typos like "Harcore Punk"; its events move over. A genre that events still use can no longer be deleted; merge it instead.
+  - `/get_genres` (the picker's list) offers listed genres only.
+  - Removed `scripts/archive/migrate_genre_taxonomy.py`, which no longer ran.
 - **Background jobs moved out of the web server.** The scraper, the admin traffic stats and the suspicious-traffic report used to run as threads inside one gunicorn worker. That needed an `ENABLE_SCRAPER` flag, a `post_fork` hook and per-process locks, and the jobs died for good whenever that worker was recycled. They are now one-shot `flask` commands (`scrape`, `stats`, `suspect-report` in `diytracker/cli.py`) run by systemd timers through a single template unit, `deploy/diytracker-job@.service`.
   - The admin dashboard's scrape progress now works from any worker. It is read from `instance/scrape_progress.json` instead of one process's memory.
   - "Next scrape" comes from the systemd timer.
@@ -72,6 +79,7 @@ phase (breaking changes can happen in a minor bump).
   - `CSP_ENFORCE = False` in `diytracker/services/security.py` switches back to Report-Only if a page breaks.
 - **Fixed: a calendar page showing a flash message could be cached by a shared HTTP cache.** Rendering takes the message out of the session before the response headers are set, so the check never saw it and the page went out as `public, max-age=300`.
 - **Server-side (required):**
+  - **Back up the database before the deploy with migration 0004.** `deploy/deploy.sh` runs it (`flask db upgrade`). It rewrites how genres are stored, and like every migration here it can't be undone; the backup is the way back.
   - After deploying the CSP change, click through the site once with the browser's developer tools open, then check `journalctl -u diytracker --since today | grep csp-report` is empty (see "Security headers" in `deploy/README.md`).
   - **For the deploy with the translation change, pull by hand first.** The running `deploy.sh` is the old, unwrapped one, and its own `git pull` would rewrite it mid-run. Then the new script compiles the catalogs itself:
     ```bash

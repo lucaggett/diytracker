@@ -12,7 +12,7 @@ Multi-word queries AND their terms — each term must match somewhere — so
 from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
-from diytracker.models import Event, Venue
+from diytracker.models import Event, EventGenre, Genre, Venue
 from diytracker.services.events import upcoming_filter
 
 # Long enough for a band plus a city, short enough that nobody can hand the
@@ -67,7 +67,9 @@ def search_events(raw_query, include_past=False, limit=DEFAULT_LIMIT):
                 Event.name.ilike(pattern, escape="\\"),
                 Event.acts.ilike(pattern, escape="\\"),
                 Event.description.ilike(pattern, escape="\\"),
-                Event.genre.ilike(pattern, escape="\\"),
+                Event.genre_links.any(
+                    EventGenre.genre.has(Genre.name.ilike(pattern, escape="\\"))
+                ),
                 Venue.name.ilike(pattern, escape="\\"),
                 Venue.city.ilike(pattern, escape="\\"),
             )

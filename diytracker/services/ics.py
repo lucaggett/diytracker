@@ -18,7 +18,6 @@ from datetime import datetime, timedelta, timezone
 
 from flask import url_for
 
-from diytracker.services.genre_catalog import parent_genres
 from diytracker.services.seo import (
     ZURICH,
     canonical_url,
@@ -143,8 +142,8 @@ def _description(event):
     acts = parse_acts(event.acts)
     if acts:
         parts.append(", ".join(acts))
-    if event.genre:
-        parts.append(event.genre)
+    if event.genre_links:
+        parts.append(event.genre_names)
     if event.ticket_price:
         parts.append(event.ticket_price)
     if event.description:
@@ -177,7 +176,7 @@ def event_lines(event):
     coords = parse_swiss_coords(event.venue.coords)
     if coords:
         lines.append(f"GEO:{coords[0]};{coords[1]}")
-    genres = parent_genres(event.genre)
+    genres = event.parent_genre_names
     if genres:
         lines.append(f"CATEGORIES:{','.join(escape(g) for g in genres)}")
     status = _STATUS.get(event.status)

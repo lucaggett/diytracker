@@ -1,7 +1,7 @@
 """Model-level integration tests.
 
-Focus on behaviour the models add on top of the ORM: the parent_genres sync
-hook, password hashing, and token generation.
+Focus on behaviour the models add on top of the ORM: event genres, password
+hashing, and token generation.
 """
 
 from datetime import datetime
@@ -9,51 +9,56 @@ from datetime import datetime
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from diytracker.models import Event, ScrapedEvent, Submitter, db
+from diytracker.models import Event, EventGenre, ScrapedEvent, Submitter, db
 
 
-class TestParentGenresHook:
-    """Event.parent_genres is derived automatically via SA insert/update hooks."""
+class TestEventGenres:
+    """Events link to Genre rows through event_genre."""
 
-    def _make_event(self, make_venue, genre):
-        from datetime import time, timedelta
+    def test_links_keep_their_order(self, make_event):
+        ev = make_event(genre="Hardcore, Black Metal, Punk")
+        assert ev.genre_names == "Hardcore, Black Metal, Punk"
+        assert ev.parent_genre_names == ["Metal", "Hardcore", "Punk"]
 
-        venue = make_venue()
-        date = datetime.now() + timedelta(days=5)
-        ev = Event(
-            name="X",
-            date=date,
-            doors=time(20, 0),
-            genre=genre,
-            acts="",
-            ticket_price="10",
-            venue_id=venue.id,
-        )
-        db.session.add(ev)
+    def test_setting_genres_again_reuses_and_reorders(self, make_event):
+        from diytracker.services.genre_catalog import resolve_genres, set_event_genres
+
+        ev = make_event(genre="Punk, Metal")
+        set_event_genres(ev, resolve_genres("Metal, Techno"))
         db.session.commit()
-        return ev
+        assert ev.genre_names == "Metal, Techno"
+        assert EventGenre.query.filter_by(event_id=ev.id).count() == 2
 
-    def test_synced_on_insert(self, make_venue):
-        ev = self._make_event(make_venue, "Black Metal, Hardcore")
-        # Sentinel commas wrap the comma-joined parent list.
-        assert ev.parent_genres == ",Metal,Hardcore,"
+    def test_noise_only_gives_no_genres(self, make_event):
+        ev = make_event(genre="Concert")
+        assert ev.genres == []
+        assert ev.genre_names == ""
+        assert ev.parent_genre_names == []
 
-    def test_synced_on_update(self, make_venue):
-        ev = self._make_event(make_venue, "Punk")
-        assert ev.parent_genres == ",Punk,"
-        ev.genre = "Techno"
+    def test_deleting_the_event_deletes_its_links(self, make_event):
+        ev = make_event(genre="Punk")
+        db.session.delete(ev)
         db.session.commit()
-        assert ev.parent_genres == ",Electronic,"
+        assert EventGenre.query.count() == 0
 
-    def test_null_for_no_recognised_genre(self, make_venue):
-        ev = self._make_event(make_venue, "Concert")  # pure noise -> no parents
-        assert ev.parent_genres is None
+    def test_database_refuses_deleting_a_genre_in_use(self, make_event):
+        make_event(genre="Punk")
+        db.session.commit()
+        with pytest.raises(IntegrityError), db.engine.begin() as conn:
+            conn.exec_driver_sql("DELETE FROM genre WHERE name = 'Punk'")
 
-    def test_sentinel_enables_substring_filtering(self, make_venue):
-        """The ',Parent,' sentinel form is what lets queries use LIKE safely."""
-        self._make_event(make_venue, "Metalcore")  # -> Hardcore
-        match = Event.query.filter(Event.parent_genres.like("%,Hardcore,%")).all()
-        assert len(match) == 1
+    def test_parent_filter(self, make_event):
+        from diytracker.services.genre_catalog import parent_filter
+
+        make_event(name="A", genre="Metalcore")
+        make_event(name="B", genre="Polka")
+        make_event(name="C", genre="Techno")
+        names = lambda parent: [  # noqa: E731
+            e.name for e in Event.query.filter(parent_filter(parent))
+        ]
+        assert names("Hardcore") == ["A"]
+        assert names("Other") == ["B"]
+        assert names("Metal") == []
 
 
 class TestSubmitter:

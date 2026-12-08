@@ -1,11 +1,9 @@
 """Domain-logic unit tests for utils.py.
 
-These cover the project's own business rules — Swiss canton resolution, the
-genre taxonomy, and ticket-URL cleanup — not library behaviour.
+These cover the project's own business rules — Swiss canton resolution, and ticket-URL cleanup — not library behaviour.
 """
 
 from diytracker.utils import (
-    clean_genre_tokens,
     clean_ticket_url,
     infer_canton_from_city,
     normalise_canton,
@@ -55,18 +53,6 @@ class TestResolveCanton:
     def test_returns_normalised_region_when_city_unknown(self):
         # Region isn't a valid code and city can't be inferred -> region as-is.
         assert resolve_canton("Atlantis", "Gotham") == "Atlantis"
-
-
-class TestGenreTokens:
-    # The parent mapping itself is DB-backed: see tests/test_genre_catalog.py.
-    def test_strips_noise_descriptors(self):
-        assert clean_genre_tokens("Punk, Concert, Live") == ["Punk"]
-
-    def test_handles_middot_separator(self):
-        assert clean_genre_tokens("Metal · Hardcore") == ["Metal", "Hardcore"]
-
-    def test_empty_input(self):
-        assert clean_genre_tokens(None) == []
 
 
 class TestCleanTicketUrl:

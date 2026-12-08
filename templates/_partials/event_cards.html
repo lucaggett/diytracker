@@ -35,7 +35,7 @@
           <div class="event-container space-y-2">
             {% for event in day_events %}
                 <div class="event-item bg-paper border border-ink p-3 cursor-pointer"
-                     data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = parent_genres(event.genre) %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% if event.other_tags %},{% for tag in event.other_tags.split(',') %}various:{{ tag.strip()|e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}">
+                     data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = event.parent_genre_names %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% if event.other_tags %},{% for tag in event.other_tags.split(',') %}various:{{ tag.strip()|e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}">
 
                   <div class="flex justify-between items-start gap-3">
                     <div class="min-w-0 flex-1">
@@ -74,11 +74,11 @@
                         <span class="sr-only">{{ _('Address') }}</span>
                         <span>{% if event.venue.address %}{{ event.venue.address }}, {% endif %}{{ event.venue.plz }} {{ event.venue.city }}</span>
                       </p>
-                      {% if event.genre or event.acts %}
+                      {% if event.genre_names or event.acts %}
                         <p class="flex items-start gap-2">
                           <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-tag"/></svg>
                           <span class="sr-only">{{ _('Genre') }} / {{ _('Acts') }}</span>
-                          <span>{{ event.genre }}{% if event.genre and event.acts %} <span class="text-ink/40">·</span> {% endif %}{{ event.acts }}</span>
+                          <span>{{ event.genre_names }}{% if event.genre_names and event.acts %} <span class="text-ink/40">·</span> {% endif %}{{ event.acts }}</span>
                         </p>
                       {% endif %}
                       {% if event.venue.accessibility %}

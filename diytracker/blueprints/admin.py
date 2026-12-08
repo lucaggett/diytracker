@@ -53,7 +53,6 @@ from diytracker.services.cache import bust_cache
 from diytracker.services.calendar_image import generate_weekly_calendar_image
 from diytracker.services.event_views import event_popularity
 from diytracker.services.events import (
-    clean_genre_string,
     detach_scrape_approvals,
     resolve_venue_from_form,
     upcoming_filter,
@@ -61,14 +60,17 @@ from diytracker.services.events import (
 from diytracker.services.genre_catalog import (
     OTHER,
     TaxonomyError,
-    add_genre,
     create_parent,
     delete_parent,
+    find_genre,
     genre_slugs,
+    invalidate_taxonomy,
+    merge_genre,
     move_parent,
     parent_genre_names,
-    recompute_event_parents,
     rename_parent,
+    resolve_genres,
+    set_event_genres,
 )
 from diytracker.services.genre_catalog import set_genre_parent as assign_genre_parent
 from diytracker.services.i18n import SUPPORTED_LOCALES
@@ -201,9 +203,7 @@ def edit_event(event_id):
             form.venue_canton.data = event.venue.canton
             form.venue_plz.data = event.venue.plz
             form.venue_coords.data = event.venue.coords or ""
-        form.genre.data = [
-            g.strip() for g in (event.genre or "").split(",") if g.strip()
-        ]
+        form.genre.data = [genre.name for genre in event.genres]
         form.end_date.data = event.end_date
         form.is_festival.data = event.is_festival
     if request.method == "POST" and form.validate_on_submit():
@@ -219,7 +219,8 @@ def edit_event(event_id):
             )
             return redirect(url_for("admin.edit_event", event_id=event_id))
 
-        genre = clean_genre_string(form.genre.data or [])
+        actor = current_user()
+        genres = resolve_genres(form.genre.data or [], actor)
         old_label_id = event.label_id
         event.name = form.name.data
         event.date = form.date.data
@@ -230,7 +231,7 @@ def edit_event(event_id):
         event.ticket_price = form.ticket_price.data
         event.ticket_link = form.ticket_link.data
         event.status = form.status.data
-        event.genre = genre
+        set_event_genres(event, genres)
         event.label_id = int(form.label_id.data) if form.label_id.data else None
         event.venue_id = venue.id
 
@@ -245,7 +246,6 @@ def edit_event(event_id):
             if event.label_id != old_label_id
             else ""
         )
-        actor = current_user()
         record(
             "event.edit",
             "event",
@@ -484,7 +484,7 @@ def export_excel():
         )
         ws.cell(row=row_num, column=2, value=_excel_safe(event.name))
         ws.cell(row=row_num, column=3, value=_excel_safe(event.acts))
-        ws.cell(row=row_num, column=4, value=_excel_safe(event.genre))
+        ws.cell(row=row_num, column=4, value=_excel_safe(event.genre_names))
         ws.cell(row=row_num, column=5, value=_excel_safe(venue.name) if venue else "")
         ws.cell(row=row_num, column=6, value=_excel_safe(venue.city) if venue else "")
         ws.cell(row=row_num, column=7, value=_excel_safe(venue.canton) if venue else "")
@@ -832,32 +832,36 @@ def genre_orphans():
         parent = _parent_or_none(request.form.get(f"genre-{genre.id}"))
         if parent is not None:
             genre_moves.append((genre, parent))
-    # Event tokens missing from the catalog: "token-<n>" = parent id,
-    # "token-name-<n>" = the token, added to the catalog as written.
-    token_adds = []
-    for key, value in request.form.items():
-        if not key.startswith("token-") or key.startswith("token-name-"):
-            continue
-        parent = _parent_or_none(value)
-        name = request.form.get(f"token-name-{key.removeprefix('token-')}")
-        if parent is not None and name:
-            token_adds.append((name, parent))
 
-    # One transaction: every write is staged without committing, and the
-    # single recompute at the end commits it together with the events'
-    # reclassification (each add_genre used to commit and recompute all
-    # events on its own).
+    # One transaction for the whole form.
     actor = current_user()
+    for genre, parent in genre_moves:
+        assign_genre_parent(genre, parent, actor, commit=False)
+    db.session.commit()
+    invalidate_taxonomy()
+    flash(_("%(count)d genres assigned.", count=len(genre_moves)))
+    return redirect(_genres_url("other"))
+
+
+@bp.route("/admin/genres/merge", methods=["POST"])
+@admin_required
+def merge_genres():
+    """Merge one genre into another: its events move over, and it's deleted."""
+    source = find_genre(request.form.get("source", "").strip())
+    target = find_genre(request.form.get("target", "").strip())
+    if source is None or target is None:
+        flash(_("Pick two genres from the list."))
+        return redirect(_genres_url("other"))
     try:
-        for genre, parent in genre_moves:
-            assign_genre_parent(genre, parent, actor, recompute=False)
-        for name, parent in token_adds:
-            add_genre(name, parent, actor, recompute=False)
+        moved = merge_genre(source, target, current_user())
     except TaxonomyError as exc:
-        db.session.rollback()
         flash(str(exc))
         return redirect(_genres_url("other"))
-    recompute_event_parents()
-    assigned = len(genre_moves) + len(token_adds)
-    flash(_("%(count)d genres assigned.", count=assigned))
+    flash(
+        _(
+            "Merged into %(name)s: %(num)d events moved.",
+            name=target.name,
+            num=moved,
+        )
+    )
     return redirect(_genres_url("other"))

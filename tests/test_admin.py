@@ -37,8 +37,8 @@ class TestEventManagement:
         assert resp.status_code == 302
         db.session.refresh(ev)
         assert ev.name == "After"
-        assert ev.genre == "Techno"
-        assert ev.parent_genres == ",Electronic,"
+        assert ev.genre_names == "Techno"
+        assert ev.parent_genre_names == ["Electronic"]
 
     def test_edit_event_sets_status(self, client, admin, login, make_event):
         login(admin)

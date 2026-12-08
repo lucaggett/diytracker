@@ -36,13 +36,13 @@ from typing import NamedTuple
 from werkzeug.datastructures import FileStorage
 
 from diytracker.models import Event, ScrapedEvent, db
+from diytracker.services.genre_catalog import canonical_genre_text
 from diytracker.services.ingest_dedup import (
     describe_duplicates,
     find_duplicate_matches,
     flag_colliding_queue_rows,
     has_strong_match,
 )
-from diytracker.services.ingest_genres import normalize_scraped_genres
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import canonical_venue_name
 from diytracker.utils import (
@@ -179,7 +179,7 @@ def ingest_event(payload, flyer=None, upload_folder=None, commit=True):
     # Every source's genres are snapped onto the catalog spelling, so they
     # resolve to the right parent genre once the event is approved.
     styles = (
-        normalize_scraped_genres(_clean(payload, "styles") or "")[: _MAX_LEN["styles"]]
+        canonical_genre_text(_clean(payload, "styles") or "")[: _MAX_LEN["styles"]]
         or None
     )
     # Snap the venue onto the spelling already in the database, whatever the

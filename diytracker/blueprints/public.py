@@ -32,7 +32,7 @@ from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
 from diytracker.services.events import upcoming_filter
-from diytracker.services.genre_catalog import genre_slug_redirect, parent_genres
+from diytracker.services.genre_catalog import genre_slug_redirect, parent_filter
 from diytracker.services.genres import genre_directory
 from diytracker.services.i18n import (
     DEFAULT_LOCALE,
@@ -345,7 +345,7 @@ def event_page(event_id):
     # Parent-genre links, limited to genres that have a live landing page.
     genre_links = [
         (slugify(name), name)
-        for name in parent_genres(event.genre)
+        for name in event.parent_genre_names
         if slugify(name) in genre_directory()
     ]
     return render_template(
@@ -483,7 +483,7 @@ def genre_page(genre_slug):
     events = (
         Event.query.options(joinedload(Event.venue))
         .filter(
-            Event.parent_genres.like(f"%,{info['name']},%"),
+            parent_filter(info["name"]),
             upcoming_filter(),
         )
         .order_by(Event.date.asc())
@@ -623,7 +623,7 @@ def calendar_ics():
         info = genre_directory().get(genre_slug)
         if info is None:
             abort(404)
-        query = query.filter(Event.parent_genres.like(f"%,{info['name']},%"))
+        query = query.filter(parent_filter(info["name"]))
         name_parts.append(info["name"])
 
     label_slug = request.args.get("label")

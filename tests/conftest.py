@@ -165,6 +165,8 @@ def make_venue(app):
 def make_event(app, make_venue):
     from datetime import datetime, time, timedelta
 
+    from diytracker.services.genre_catalog import resolve_genres, set_event_genres
+
     def _make(
         name="Test Show",
         venue=None,
@@ -181,13 +183,14 @@ def make_event(app, make_venue):
             name=name,
             date=date,
             doors=doors,
-            genre=genre,
             acts=acts,
             ticket_price=kw.pop("ticket_price", "20"),
             ticket_link=kw.pop("ticket_link", ""),
             venue_id=venue.id,
             **kw,
         )
+        # *genre* is genre text, as a form or scraper would give it.
+        set_event_genres(ev, resolve_genres(genre or ""))
         db.session.add(ev)
         db.session.commit()
         return ev

@@ -29,7 +29,6 @@ from diytracker.paths import (
 from diytracker.services.abuse import init_abuse_guard
 from diytracker.services.auth import current_user
 from diytracker.services.cache import cache
-from diytracker.services.genre_catalog import parent_genres
 from diytracker.services.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
@@ -112,7 +111,6 @@ def create_app(config: Config | None = None) -> Flask:
 
     app.jinja_env.globals["format_date"] = format_date
     app.jinja_env.globals["SUPPORTED_LOCALES"] = SUPPORTED_LOCALES
-    app.jinja_env.globals["parent_genres"] = parent_genres
     app.jinja_env.globals["normalise_canton"] = normalise_canton
     app.jinja_env.globals["canton_in"] = canton_in
     app.jinja_env.globals["is_safe_link"] = is_safe_link

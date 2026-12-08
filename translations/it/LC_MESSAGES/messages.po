@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 11:33+0100\n"
+"POT-Creation-Date: 2026-12-08 14:51+0100\n"
 "PO-Revision-Date: 2026-04-22 12:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -45,13 +45,13 @@ msgid "Doors Open Time"
 msgstr "Apertura porte"
 
 #: diytracker/forms.py:96 diytracker/forms.py:373
-#: templates/_partials/event_cards.html:81 templates/admin.html:83
-#: templates/calendar.html:135 templates/event_page.html:94
+#: templates/_partials/event_cards.html:80 templates/admin.html:83
+#: templates/calendar.html:136 templates/event_page.html:94
 #: templates/event_queue.html:165 templates/genre.html:17
 msgid "Genre"
 msgstr "Genere"
 
-#: diytracker/forms.py:98 templates/_partials/event_cards.html:81
+#: diytracker/forms.py:98 templates/_partials/event_cards.html:80
 #: templates/event_queue.html:169
 msgid "Acts"
 msgstr "Artisti"
@@ -107,7 +107,7 @@ msgstr "Indirizzo locale"
 msgid "City"
 msgstr "Città"
 
-#: diytracker/forms.py:131 diytracker/forms.py:202 templates/calendar.html:134
+#: diytracker/forms.py:131 diytracker/forms.py:202 templates/calendar.html:135
 #: templates/canton.html:14 templates/event_queue.html:185
 #: templates/queue_approve_confirm.html:61 templates/venues.html:40
 msgid "Canton"
@@ -403,7 +403,7 @@ msgstr "Zugo"
 msgid "Zürich"
 msgstr "Zurigo"
 
-#: diytracker/blueprints/admin.py:187
+#: diytracker/blueprints/admin.py:189
 msgid ""
 "This event's venue no longer exists. Please select or create a venue "
 "below."
@@ -411,7 +411,7 @@ msgstr ""
 "Il locale di questo evento non esiste più. Seleziona o crea un locale qui"
 " sotto."
 
-#: diytracker/blueprints/admin.py:218 diytracker/blueprints/submissions.py:609
+#: diytracker/blueprints/admin.py:218 diytracker/blueprints/submissions.py:606
 msgid "Selected venue does not exist."
 msgstr "Il locale selezionato non esiste."
 
@@ -488,15 +488,24 @@ msgstr ""
 "Genere principale «%(name)s» eliminato; %(count)d generi ora non sono "
 "assegnati."
 
-#: diytracker/blueprints/admin.py:807 diytracker/blueprints/submissions.py:696
+#: diytracker/blueprints/admin.py:807 diytracker/blueprints/submissions.py:693
 #, python-format
 msgid "'%(name)s' now files under %(parent)s."
 msgstr "«%(name)s» ora è classificato sotto %(parent)s."
 
-#: diytracker/blueprints/admin.py:862
+#: diytracker/blueprints/admin.py:842
 #, python-format
 msgid "%(count)d genres assigned."
 msgstr "%(count)d generi assegnati."
+
+#: diytracker/blueprints/admin.py:853
+msgid "Pick two genres from the list."
+msgstr "Scegli due generi dalla lista."
+
+#: diytracker/blueprints/admin.py:862
+#, python-format
+msgid "Merged into %(name)s: %(num)d events moved."
+msgstr "Unito a %(name)s: %(num)d eventi spostati."
 
 #: diytracker/blueprints/auth.py:45
 msgid "Invalid email or password."
@@ -543,11 +552,11 @@ msgstr "Etichetta aggiornata!"
 msgid "Label deleted."
 msgstr "Etichetta eliminata."
 
-#: diytracker/blueprints/public.py:219
+#: diytracker/blueprints/public.py:211
 msgid "Liechtenstein"
 msgstr "Liechtenstein"
 
-#: diytracker/blueprints/public.py:261
+#: diytracker/blueprints/public.py:253
 msgid ""
 "Your message could not be sent — please write to us directly at "
 "kontakt@diytracker.ch."
@@ -555,20 +564,20 @@ msgstr ""
 "Il messaggio non è stato inviato — scrivici direttamente a "
 "kontakt@diytracker.ch."
 
-#: diytracker/blueprints/public.py:271
+#: diytracker/blueprints/public.py:263
 msgid "Thanks! We will get back to you as soon as possible."
 msgstr "Grazie! Ti risponderemo al più presto."
 
-#: diytracker/blueprints/public.py:308
+#: diytracker/blueprints/public.py:299
 msgid "Accessibility info saved — thank you!"
 msgstr "Informazioni sull'accessibilità salvate — grazie!"
 
-#: diytracker/blueprints/public.py:454
+#: diytracker/blueprints/public.py:445
 #, python-format
 msgid "DIY & punk concerts %(in_canton)s"
 msgstr "Concerti DIY & punk %(in_canton)s"
 
-#: diytracker/blueprints/public.py:457
+#: diytracker/blueprints/public.py:448
 #, python-format
 msgid ""
 "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — dates, "
@@ -577,12 +586,12 @@ msgstr ""
 "%(num)d concerti DIY, punk e underground in arrivo %(in_canton)s — date, "
 "locali, prezzi e informazioni sull'accessibilità."
 
-#: diytracker/blueprints/public.py:512
+#: diytracker/blueprints/public.py:503
 #, python-format
 msgid "%(genre)s concerts in Switzerland"
 msgstr "Concerti %(genre)s in Svizzera"
 
-#: diytracker/blueprints/public.py:514
+#: diytracker/blueprints/public.py:505
 #, python-format
 msgid ""
 "%(num)d upcoming %(genre)s shows in Switzerland — dates, venues, prices "
@@ -591,7 +600,7 @@ msgstr ""
 "%(num)d concerti %(genre)s in arrivo in Svizzera — date, locali, prezzi e"
 " info sull'accessibilità."
 
-#: diytracker/blueprints/public.py:553
+#: diytracker/blueprints/public.py:543
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -600,117 +609,129 @@ msgstr ""
 "Prossimi concerti di %(label)s — date, locali, prezzi e informazioni "
 "sull'accessibilità."
 
-#: diytracker/blueprints/public.py:648
+#: diytracker/blueprints/public.py:642
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerti DIY, punk e underground in Svizzera."
 
-#: diytracker/blueprints/submissions.py:235
+#: diytracker/blueprints/submissions.py:233
 msgid "Invalid event selection."
 msgstr "Selezione evento non valida."
 
-#: diytracker/blueprints/submissions.py:317
+#: diytracker/blueprints/submissions.py:314
 msgid "That venue no longer exists."
 msgstr "Questo locale non esiste più."
 
-#: diytracker/blueprints/submissions.py:459
+#: diytracker/blueprints/submissions.py:456
 msgid "Event approved and added to calendar!"
 msgstr "Evento approvato e aggiunto al calendario!"
 
-#: diytracker/blueprints/submissions.py:508
+#: diytracker/blueprints/submissions.py:505
 msgid "That queue entry has already been resolved."
 msgstr "Questa voce della coda è già stata gestita."
 
-#: diytracker/blueprints/submissions.py:513
+#: diytracker/blueprints/submissions.py:510
 msgid "Event removed from queue."
 msgstr "Evento rimosso dalla coda."
 
-#: diytracker/blueprints/submissions.py:533
+#: diytracker/blueprints/submissions.py:530
 #, python-format
 msgid "%(num)d events removed from queue."
 msgstr "%(num)d eventi rimossi dalla coda."
 
-#: diytracker/blueprints/submissions.py:568
+#: diytracker/blueprints/submissions.py:565
 #, python-format
 msgid "%(num)d entries discarded."
 msgstr "%(num)d voci scartate."
 
-#: diytracker/blueprints/submissions.py:571
+#: diytracker/blueprints/submissions.py:568
 #, python-format
 msgid "%(num)d entries unflagged — they are back in the queue."
 msgstr "%(num)d voci non più segnalate — sono tornate in coda."
 
-#: diytracker/blueprints/submissions.py:585
+#: diytracker/blueprints/submissions.py:582
 #, python-format
 msgid "Discarded “%(title)s”."
 msgstr "«%(title)s» scartato."
 
-#: diytracker/blueprints/submissions.py:588
+#: diytracker/blueprints/submissions.py:585
 #, python-format
 msgid "Unflagged “%(title)s” — it's back in the queue."
 msgstr "Segnalazione di «%(title)s» tolta — è di nuovo in coda."
 
-#: diytracker/blueprints/submissions.py:606
+#: diytracker/blueprints/submissions.py:603
 msgid "Please provide all required venue details for a new venue."
 msgstr "Inserisci tutti i dati richiesti per un nuovo locale."
 
-#: diytracker/blueprints/submissions.py:631
+#: diytracker/blueprints/submissions.py:628
 msgid "Venue already exists. Using existing venue."
 msgstr "Il locale esiste già. Verrà usato quello esistente."
 
-#: diytracker/blueprints/submissions.py:657
+#: diytracker/blueprints/submissions.py:654
 msgid "Event submitted successfully!"
 msgstr "Evento inviato con successo!"
 
-#: diytracker/blueprints/submissions.py:692
-#: diytracker/blueprints/submissions.py:711
+#: diytracker/blueprints/submissions.py:689
+#: diytracker/blueprints/submissions.py:707
+#: diytracker/blueprints/submissions.py:714
 #, python-format
 msgid "Genre '%(name)s' added."
 msgstr "Genere '%(name)s' aggiunto."
 
-#: diytracker/blueprints/submissions.py:706
+#: diytracker/blueprints/submissions.py:709
 #, python-format
 msgid "'%(name)s' is already in the list."
 msgstr "'%(name)s' è già nella lista."
 
-#: diytracker/blueprints/submissions.py:773
+#: diytracker/blueprints/submissions.py:757
 #, python-format
 msgid "Genre '%(name)s' removed."
 msgstr "Genere '%(name)s' rimosso."
 
-#: diytracker/services/genre_catalog.py:410
-#: diytracker/services/genre_catalog.py:539
+#: diytracker/services/genre_catalog.py:501
+#: diytracker/services/genre_catalog.py:634
 msgid "The name cannot be empty."
 msgstr "Il nome non può essere vuoto."
 
-#: diytracker/services/genre_catalog.py:412
+#: diytracker/services/genre_catalog.py:503
 msgid "The name is too long (50 characters at most)."
 msgstr "Il nome è troppo lungo (al massimo 50 caratteri)."
 
-#: diytracker/services/genre_catalog.py:415
+#: diytracker/services/genre_catalog.py:506
 msgid "The name needs at least one letter or digit."
 msgstr "Il nome deve contenere almeno una lettera o una cifra."
 
-#: diytracker/services/genre_catalog.py:417
+#: diytracker/services/genre_catalog.py:508
 msgid "\"Other\" is reserved for unassigned genres."
 msgstr "«Other» è riservato ai generi non assegnati."
 
-#: diytracker/services/genre_catalog.py:419
+#: diytracker/services/genre_catalog.py:510
 msgid "That name is reserved, please pick another."
 msgstr "Questo nome è riservato, scegline un altro."
 
-#: diytracker/services/genre_catalog.py:425
+#: diytracker/services/genre_catalog.py:516
 #, python-format
 msgid "A parent genre \"%(name)s\" already exists."
 msgstr "Esiste già un genere principale «%(name)s»."
 
-#: diytracker/services/genre_catalog.py:431
+#: diytracker/services/genre_catalog.py:522
 #, python-format
 msgid "The address /genre/%(slug)s/ still redirects to \"%(name)s\"."
 msgstr "L'indirizzo /genre/%(slug)s/ reindirizza ancora a «%(name)s»."
 
-#: diytracker/services/genre_catalog.py:541
+#: diytracker/services/genre_catalog.py:636
 msgid "The name is too long (100 characters at most)."
 msgstr "Il nome è troppo lungo (al massimo 100 caratteri)."
+
+#: diytracker/services/genre_catalog.py:662
+msgid "A genre can't be merged into itself."
+msgstr "Un genere non può essere unito a sé stesso."
+
+#: diytracker/services/genre_catalog.py:699
+#, python-format
+msgid ""
+"\"%(name)s\" is used by %(num)d events. Merge it into another genre "
+"instead."
+msgstr "«%(name)s» è usato da %(num)d eventi. Uniscilo invece a un altro genere."
 
 #: diytracker/services/venue.py:30
 msgid ""
@@ -977,7 +998,7 @@ msgstr ""
 msgid "ID"
 msgstr "ID"
 
-#: templates/_partials/event_cards.html:70 templates/admin.html:116
+#: templates/_partials/event_cards.html:69 templates/admin.html:116
 #: templates/admin.html:145 templates/admin_statistics.html:36
 #: templates/event_page.html:73 templates/event_queue.html:75
 #: templates/promoter_dashboard.html:123
@@ -1017,7 +1038,7 @@ msgid "Delete this event?"
 msgstr "Eliminare questo evento?"
 
 #: templates/admin.html:164 templates/event_queue.html:141
-#: templates/genre_manage.html:49 templates/genre_manage.html:149
+#: templates/genre_manage.html:50 templates/genre_manage.html:150
 #: templates/promoter_dashboard.html:81 templates/venues.html:83
 #: templates/venues.html:89
 msgid "Delete"
@@ -1288,7 +1309,7 @@ msgstr "Chiudi"
 msgid "Apply"
 msgstr "Applica"
 
-#: templates/calendar.html:136
+#: templates/calendar.html:137
 msgid "Tags"
 msgstr "Tag"
 
@@ -1387,7 +1408,7 @@ msgstr "Vai alla pagina del locale"
 msgid "More events %(in_canton)s"
 msgstr "Altri eventi %(in_canton)s"
 
-#: templates/_partials/event_cards.html:75 templates/event_page.html:84
+#: templates/_partials/event_cards.html:74 templates/event_page.html:84
 #: templates/venue_page.html:31
 msgid "Address"
 msgstr "Indirizzo"
@@ -1405,7 +1426,7 @@ msgstr "altri show %(genre)s"
 msgid "Price"
 msgstr "Prezzo"
 
-#: templates/_partials/event_cards.html:100 templates/event_page.html:113
+#: templates/_partials/event_cards.html:98 templates/event_page.html:113
 msgid "Tickets"
 msgstr "Biglietti"
 
@@ -1537,7 +1558,7 @@ msgstr "Avanti"
 msgid "No events awaiting approval."
 msgstr "Nessun evento da approvare."
 
-#: templates/event_queue.html:253
+#: templates/event_queue.html:257
 msgid "Remove this event from the queue? Reason (optional):"
 msgstr "Rimuovere questo evento dalla coda? Motivo (facoltativo):"
 
@@ -1568,37 +1589,42 @@ msgstr "Gestisci i generi"
 msgid "unassigned (Other)"
 msgstr "non assegnato (Other)"
 
-#: templates/genre_manage.html:38 templates/genre_manage.html:113
-#: templates/genre_manage.html:169 templates/genre_manage.html:202
+#: templates/genre_manage.html:38 templates/genre_manage.html:114
+#: templates/genre_manage.html:170
 #, python-format
 msgid "Upcoming events: %(num)d"
 msgstr "Eventi in programma: %(num)d"
 
 #: templates/genre_manage.html:39
+#, python-format
+msgid "not in the picker yet, %(num)d events in all"
+msgstr "non ancora nella selezione, %(num)d eventi in tutto"
+
+#: templates/genre_manage.html:40
 msgid "added by you"
 msgstr "aggiunto da te"
 
-#: templates/genre_manage.html:39
+#: templates/genre_manage.html:40
 msgid "added by a user"
 msgstr "aggiunto da un membro"
 
-#: templates/genre_manage.html:57
+#: templates/genre_manage.html:58
 msgid "MANAGE GENRES"
 msgstr "GESTISCI I GENERI"
 
-#: templates/genre_manage.html:67
+#: templates/genre_manage.html:68
 msgid "e.g. Goregrind"
 msgstr "es. Goregrind"
 
-#: templates/genre_manage.html:68
+#: templates/genre_manage.html:69
 msgid "Parent genre"
 msgstr "Genere principale"
 
-#: templates/genre_manage.html:71 templates/genre_manage.html:235
+#: templates/genre_manage.html:72 templates/genre_manage.html:231
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/genre_manage.html:78
+#: templates/genre_manage.html:79
 msgid ""
 "If the genre is already in the catalog under another parent, it moves "
 "here."
@@ -1606,50 +1632,50 @@ msgstr ""
 "Se il genere è già nel catalogo sotto un altro genere principale, viene "
 "spostato qui."
 
-#: templates/genre_manage.html:85
+#: templates/genre_manage.html:86
 #, python-format
 msgid "Genres without a parent: %(num)d"
 msgstr "Generi senza genere principale: %(num)d"
 
-#: templates/genre_manage.html:85
+#: templates/genre_manage.html:86
 msgid "assign"
 msgstr "assegna"
 
-#: templates/genre_manage.html:101
+#: templates/genre_manage.html:102
 msgid "Move up"
 msgstr "Sposta su"
 
-#: templates/genre_manage.html:101
+#: templates/genre_manage.html:102
 msgid "Move down"
 msgstr "Sposta giù"
 
-#: templates/genre_manage.html:112 templates/genre_manage.html:168
+#: templates/genre_manage.html:113 templates/genre_manage.html:169
 #, python-format
 msgid "Genres: %(num)d"
 msgstr "Generi: %(num)d"
 
-#: templates/genre_manage.html:126
+#: templates/genre_manage.html:127
 #, python-format
 msgid "Move %(name)s to"
 msgstr "Sposta %(name)s in"
 
-#: templates/genre_manage.html:127
+#: templates/genre_manage.html:128
 msgid "Move"
 msgstr "Sposta"
 
-#: templates/genre_manage.html:134
+#: templates/genre_manage.html:135
 msgid "No genres filed here yet."
 msgstr "Nessun genere classificato qui per ora."
 
-#: templates/genre_manage.html:143
+#: templates/genre_manage.html:144
 msgid "New name"
 msgstr "Nuovo nome"
 
-#: templates/genre_manage.html:144
+#: templates/genre_manage.html:145
 msgid "Rename"
 msgstr "Rinomina"
 
-#: templates/genre_manage.html:147
+#: templates/genre_manage.html:148
 #, python-format
 msgid ""
 "Delete %(name)s? Its genres (%(num)d) become unassigned and its page "
@@ -1658,7 +1684,7 @@ msgstr ""
 "Eliminare %(name)s? I suoi generi (%(num)d) non saranno più assegnati e i"
 " suoi testi di pagina verranno rimossi."
 
-#: templates/genre_manage.html:153
+#: templates/genre_manage.html:154
 msgid ""
 "Renaming changes the landing-page address; the old address keeps "
 "redirecting and the page texts move along."
@@ -1666,11 +1692,11 @@ msgstr ""
 "Rinominare cambia l'indirizzo della pagina; il vecchio indirizzo continua"
 " a reindirizzare e i testi della pagina vengono spostati."
 
-#: templates/genre_manage.html:166
+#: templates/genre_manage.html:167
 msgid "Other"
 msgstr "Altro"
 
-#: templates/genre_manage.html:176
+#: templates/genre_manage.html:177
 msgid ""
 "Pick a parent for each genre and save once. Rows left on \"—\" stay "
 "unassigned and keep counting as \"Other\"."
@@ -1678,38 +1704,56 @@ msgstr ""
 "Scegli un genere principale per ogni genere e salva una volta. Le righe "
 "lasciate su «—» restano non assegnate e contano ancora come «Other»."
 
-#: templates/genre_manage.html:184 templates/genre_manage.html:209
+#: templates/genre_manage.html:185
 #, python-format
 msgid "Parent for %(name)s"
 msgstr "Genere principale per %(name)s"
 
-#: templates/genre_manage.html:189
+#: templates/genre_manage.html:190
 msgid "Every catalog genre has a parent."
 msgstr "Ogni genere del catalogo ha un genere principale."
 
-#: templates/genre_manage.html:195
-msgid "Genres on upcoming events that are not in the catalog"
-msgstr "Generi di eventi in programma non presenti nel catalogo"
-
 #: templates/genre_manage.html:196
-msgid "Picking a parent adds the genre to the catalog as written here."
-msgstr ""
-"Scegliere un genere principale aggiunge il genere al catalogo così come è"
-" scritto qui."
-
-#: templates/genre_manage.html:217
 msgid "Save assignments"
 msgstr "Salva le assegnazioni"
 
-#: templates/genre_manage.html:229
+#: templates/genre_manage.html:204
+msgid "Merge genres"
+msgstr "Unisci generi"
+
+#: templates/genre_manage.html:205
+msgid ""
+"The events of the first genre move to the second, and the first is "
+"deleted."
+msgstr ""
+"Gli eventi del primo genere passano al secondo, e il primo viene "
+"eliminato."
+
+#: templates/genre_manage.html:207
+msgid "Genre to merge"
+msgstr "Genere da unire"
+
+#: templates/genre_manage.html:208
+msgid "into"
+msgstr "in"
+
+#: templates/genre_manage.html:209
+msgid "Genre to keep"
+msgstr "Genere da tenere"
+
+#: templates/genre_manage.html:210
+msgid "Merge"
+msgstr "Unisci"
+
+#: templates/genre_manage.html:225
 msgid "Add parent genre"
 msgstr "Aggiungi un genere principale"
 
-#: templates/genre_manage.html:231
+#: templates/genre_manage.html:227
 msgid "e.g. Noise Rock"
 msgstr "ad es. Noise Rock"
 
-#: templates/genre_manage.html:246
+#: templates/genre_manage.html:242
 msgid "Remove this genre from the list?"
 msgstr "Rimuovere questo genere dalla lista?"
 
@@ -2532,19 +2576,19 @@ msgstr "Contattaci se hai informazioni."
 msgid "TODAY"
 msgstr "OGGI"
 
-#: templates/_partials/event_cards.html:71
+#: templates/_partials/event_cards.html:70
 msgid "doors"
 msgstr "porte"
 
-#: templates/_partials/event_cards.html:89
+#: templates/_partials/event_cards.html:88
 msgid "Accessibility info"
 msgstr "Info sull'accessibilità"
 
-#: templates/_partials/event_cards.html:111
+#: templates/_partials/event_cards.html:109
 msgid "Link copied!"
 msgstr "Link copiato!"
 
-#: templates/_partials/event_cards.html:116
+#: templates/_partials/event_cards.html:114
 msgid "Share"
 msgstr "Condividi"
 
@@ -3106,4 +3150,13 @@ msgstr "Fusibile saltato, cavo rotto, qualcosa tra il palco e il mixer."
 #~ "per vedere e spostare i generi "
 #~ "classificati sotto. I generi senza "
 #~ "genere principale contano come «Other»."
+
+#~ msgid "Genres on upcoming events that are not in the catalog"
+#~ msgstr "Generi di eventi in programma non presenti nel catalogo"
+
+#~ msgid "Picking a parent adds the genre to the catalog as written here."
+#~ msgstr ""
+#~ "Scegliere un genere principale aggiunge "
+#~ "il genere al catalogo così come è"
+#~ " scritto qui."
 

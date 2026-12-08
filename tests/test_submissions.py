@@ -31,8 +31,8 @@ class TestSubmitEvent:
         assert resp.status_code == 302
         ev = Event.query.filter_by(name="New Show").one()
         assert ev.venue.name == "The Cave"
-        assert ev.genre == "Punk, Hardcore"
-        assert ev.parent_genres == ",Hardcore,Punk,"  # hook ran, ordered
+        assert ev.genre_names == "Punk, Hardcore"
+        assert ev.parent_genre_names == ["Hardcore", "Punk"]  # display order
 
     def test_submit_reuses_existing_venue(self, client, make_user, login, make_venue):
         login(make_user())
@@ -372,7 +372,7 @@ class TestEventQueue:
         )
         ev = Event.query.one()
         assert ev.name == "Edited Name"
-        assert ev.genre == "Techno"
+        assert ev.genre_names == "Techno"
 
     def test_source_filter(self, client, admin, login):
         login(admin)

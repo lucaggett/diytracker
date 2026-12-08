@@ -60,8 +60,8 @@
         {% if event.is_festival %}<span class="text-bleed uppercase tracking-wider"> · {{ _('Festival') }}</span>{% endif %}
       </p>
       <p class="font-richEatin text-lg leading-tight text-ink truncate">{{ event.name or event.acts }}</p>
-      {% if event.genre %}
-      <p class="font-mono text-xs text-smudge mt-0.5 truncate">{{ event.genre }}</p>
+      {% if event.genre_links %}
+      <p class="font-mono text-xs text-smudge mt-0.5 truncate">{{ event.genre_names }}</p>
       {% endif %}
     </a>
     {% endfor %}

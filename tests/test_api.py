@@ -2,12 +2,13 @@
 
 
 class TestGetGenres:
-    def test_combines_seed_and_db_genres(self, client, make_event):
-        # An event introduces a genre token; the seed list provides the rest.
+    def test_offers_listed_genres_only(self, client, make_event):
+        # A genre that came in with an event is unlisted until an admin
+        # files it: the picker doesn't offer it.
         make_event(genre="SomeUniqueGenre")
         data = client.get("/get_genres").get_json()
         genres = data["genres"]
-        assert "SomeUniqueGenre" in genres  # from DB
+        assert "SomeUniqueGenre" not in genres
         assert "Punk" in genres  # from seed
         # Sorted case-insensitively and de-duplicated.
         assert genres == sorted(set(genres), key=str.lower)

@@ -114,3 +114,65 @@ def test_switzerland_only_removes_foreign_venues(migration_app):
             "VALUES ('Arena', 'Graz', 'ST', '8020', ?)",
             a=now,
         )
+
+
+def test_event_genres_become_links(migration_app):
+    upgrade(revision="0003_switzerland_only")
+    now = "2026-01-01 00:00:00"
+    _sql(
+        "INSERT INTO venue (id, name, city, canton, plz, updated_at) "
+        "VALUES (1, 'Kiff', 'Aarau', 'AG', '5000', ?)",
+        a=now,
+    )
+    _sql("INSERT INTO parent_genre (id, name, slug, position, created_at) "
+         "VALUES (1, 'Punk', 'punk', 0, ?)", a=now)  # fmt: skip
+    for gid, name, parent in [
+        (1, "Punk", 1),
+        (2, "Hardcore", None),
+        (3, "Drum & Bass", None),
+    ]:
+        _sql(
+            "INSERT INTO genre (id, name, parent_id, created_at) VALUES (?, ?, ?, ?)",
+            a=gid,
+            b=name,
+            c=parent,
+            d=now,
+        )
+    events = {
+        10: "punk / Hardcore Punk",  # a separator commas missed, an unknown
+        11: "Hardcore, concert, PUNK, punk",  # noise, case, a repeat
+        12: "hardcore punk | dnb",  # the unknown again, spelled differently; alias
+        13: "Live",  # noise only
+        14: None,
+    }
+    for eid, genre in events.items():
+        _sql(
+            "INSERT INTO event (id, name, date, venue_id, ticket_price, doors, genre, "
+            "parent_genres, updated_at, created_at) "
+            "VALUES (?, 'Show', ?, 1, '20', '20:00:00', ?, NULL, ?, ?)",
+            a=eid,
+            b=now,
+            c=genre,
+            d=now,
+            e=now,
+        )
+
+    upgrade()
+
+    links = {}
+    for eid, name in _sql(
+        "SELECT eg.event_id, g.name FROM event_genre eg JOIN genre g "
+        "ON g.id = eg.genre_id ORDER BY eg.event_id, eg.position"
+    ):
+        links.setdefault(eid, []).append(name)
+    assert links == {
+        10: ["Punk", "Hardcore Punk"],
+        11: ["Hardcore", "Punk"],
+        12: ["Hardcore Punk", "Drum & Bass"],
+    }
+    new = _sql("SELECT name, listed, parent_id FROM genre WHERE id > 3").fetchall()
+    assert new == [("Hardcore Punk", 0, None)]
+    assert _sql("SELECT listed FROM genre WHERE id = 1").scalar() == 1
+    columns = {row[1] for row in _sql("PRAGMA table_info(event)")}
+    assert "genre" not in columns
+    assert "parent_genres" not in columns

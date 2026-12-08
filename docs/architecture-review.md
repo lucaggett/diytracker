@@ -171,6 +171,8 @@ The `Genre` table isn't linked to events (`models.py:246`), so a lot of code exi
 
 **Fix:** an `event_genre` many-to-many table linking events to `Genre` (this needs migrations, see B). Parent genres then come from a join: no sentinel, no listener, no recompute. Cards get `data-genres='{{ ids|tojson }}'`.
 
+*Done (2026-12-08):* migration 0004 links every event to `Genre` rows through `event_genre`, then drops `event.genre` and `event.parent_genres`. Tokens not in the catalog became unlisted genres without a parent. `genre_catalog.resolve_genres()` is the one text-to-genre path, used by the submit form, the admin edit and queue approval. The listener and `recompute_event_parents()` are gone, and with them the import of `genre_catalog` inside the models' write path. The four normalizers are one (`split_genre_tokens`). Admins get a merge action, and a genre in use can't be deleted. Still open: the cards' `data-tags` text format.
+
 #### B. No migrations
 - Columns are nullable only because SQLite can't add a NOT NULL column (`Event.created_at`, `Label.created_at`).
 - `server_default=text("0")` is used to avoid a migration.

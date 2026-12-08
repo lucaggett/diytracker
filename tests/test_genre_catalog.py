@@ -20,35 +20,71 @@ def _genre(name):
     return Genre.query.filter_by(name=name).one()
 
 
-class TestLookups:
-    def test_maps_subgenres_to_parents(self, app):
-        assert gc.parent_genres("Black Metal") == ["Metal"]
-        assert gc.parent_for_token("metalcore") == "Hardcore"
+def _parents(text):
+    return gc.parents_of(gc.resolve_genres(text))
 
-    def test_matches_spelling_variants(self, app):
-        assert gc.parent_for_token("hip-hop") == "Hip-Hop"
-        assert gc.parent_for_token("drum and bass") == "Electronic"
-        assert gc.parent_for_token("POST PUNK") == "Punk"
 
+class TestSplitting:
     def test_strips_noise_descriptors(self, app):
-        assert gc.parent_genres("Concert, Festival") == []
+        assert gc.split_genre_tokens("Punk, Concert, Live") == ["Punk"]
 
-    def test_unknown_token_collapses_to_other(self, app):
-        assert gc.parent_genres("Polka") == ["Other"]
+    def test_splits_on_every_separator(self, app):
+        raw = "Metal · Hardcore / Punk | Oi; Crust"
+        assert gc.split_genre_tokens(raw) == [
+            "Metal",
+            "Hardcore",
+            "Punk",
+            "Oi",
+            "Crust",
+        ]
 
-    def test_unassigned_catalog_genre_is_other(self, app):
-        db.session.add(Genre(name="Polka"))
-        db.session.commit()
-        gc.invalidate_taxonomy()
-        assert gc.parent_genres("Polka") == ["Other"]
-
-    def test_dedupes_and_orders_by_parent_position(self, app):
-        result = gc.parent_genres("Techno, Punk, House, Punk Rock, Polka")
-        assert result == ["Punk", "Electronic", "Other"]
+    def test_collapses_whitespace_and_drops_empties(self, app):
+        assert gc.split_genre_tokens("  Black   Metal ,, / ") == ["Black Metal"]
 
     def test_empty_input(self, app):
-        assert gc.parent_genres("") == []
-        assert gc.parent_genres(None) == []
+        assert gc.split_genre_tokens(None) == []
+        assert gc.split_genre_tokens("") == []
+
+
+class TestResolve:
+    def test_maps_subgenres_to_parents(self, app):
+        assert _parents("Black Metal") == ["Metal"]
+        assert _parents("metalcore") == ["Hardcore"]
+
+    def test_matches_spelling_variants(self, app):
+        assert [g.name for g in gc.resolve_genres("hip-hop, drum and bass")] == [
+            "Hip Hop",
+            "Drum & Bass",
+        ]
+        assert _parents("POST PUNK") == ["Punk"]
+
+    def test_applies_aliases(self, app):
+        assert [g.name for g in gc.resolve_genres("dnb, crust")] == [
+            "Drum & Bass",
+            "Crustpunk",
+        ]
+
+    def test_noise_only_gives_nothing(self, app):
+        assert gc.resolve_genres("Concert, Festival") == []
+
+    def test_unknown_name_becomes_unlisted_genre(self, app, admin):
+        [polka] = gc.resolve_genres(["Polka"], admin)
+        assert polka.listed is False
+        assert polka.parent_id is None
+        assert polka.added_by_id == admin.id
+        assert _parents("polka") == ["Other"]  # matched again, not re-created
+        assert Genre.query.filter_by(name="Polka").count() == 1
+
+    def test_list_input_and_order_without_repeats(self, app):
+        names = [g.name for g in gc.resolve_genres(["Techno, Punk", "techno", "House"])]
+        assert names == ["Techno", "Punk", "House"]
+
+    def test_parents_dedupe_and_follow_display_order(self, app):
+        assert _parents("Techno, Punk, House, Punk Rock, Polka") == [
+            "Punk",
+            "Electronic",
+            "Other",
+        ]
 
     def test_every_seed_genre_has_a_parent(self, app):
         assert Genre.query.filter(Genre.parent_id.is_(None)).count() == 0
@@ -76,22 +112,22 @@ class TestSeeding:
 
 
 class TestEdits:
-    def test_assign_recomputes_events(self, app, admin, make_event):
-        polka = Genre(name="Polka")
-        db.session.add(polka)
-        db.session.commit()
+    def test_assigning_a_parent_reclassifies_events(self, app, admin, make_event):
         ev = make_event(genre="Polka")
-        assert ev.parent_genres == ",Other,"
+        assert ev.parent_genre_names == ["Other"]
         updated_at = ev.updated_at
+        polka = _genre("Polka")
+        assert polka.listed is False
 
         gc.set_genre_parent(polka, _parent("Folk"), admin)
         db.session.refresh(ev)
-        assert ev.parent_genres == ",Folk,"
+        assert ev.parent_genre_names == ["Folk"]
         assert ev.updated_at == updated_at  # reclassifying is not an edit
+        assert polka.listed is True  # filed by an admin: offered in the picker
 
     def test_new_event_uses_db_parent(self, app, admin, make_event):
         gc.set_genre_parent(_genre("Shoegaze"), _parent("Pop"), admin)
-        assert make_event(genre="Shoegaze").parent_genres == ",Pop,"
+        assert make_event(genre="Shoegaze").parent_genre_names == ["Pop"]
 
     def test_rename_moves_texts_and_redirects(self, client, admin, make_event):
         db.session.add(PageText(kind="genre", key="hip-hop", locale="de", text="Hi"))
@@ -99,8 +135,7 @@ class TestEdits:
         ev = make_event(genre="Rap")
 
         gc.rename_parent(_parent("Hip-Hop"), "Rap & Hip Hop", admin)
-        db.session.refresh(ev)
-        assert ev.parent_genres == ",Rap & Hip Hop,"
+        assert ev.parent_genre_names == ["Rap & Hip Hop"]
         parent = _parent("Rap & Hip Hop")
         assert parent.slug == "rap-hip-hop"
         assert PageText.query.filter_by(kind="genre").one().key == "rap-hip-hop"
@@ -129,7 +164,7 @@ class TestEdits:
 
         gc.delete_parent(_parent("Reggae/Ska"), admin)
         db.session.refresh(ev)
-        assert ev.parent_genres == ",Other,"
+        assert ev.parent_genre_names == ["Other"]
         assert _genre("Reggae").parent_id is None
         assert PageText.query.count() == 0
 
@@ -208,7 +243,7 @@ class TestGenrePage:
         assert resp.status_code == 302
         assert resp.headers["Location"].endswith("/genres?open=hardcore#g-hardcore")
         db.session.refresh(ev)
-        assert ev.parent_genres == ",Rock,"
+        assert ev.parent_genre_names == ["Rock"]
 
     def test_back_param_cannot_leave_site(self, client, admin, login):
         login(admin)
@@ -257,89 +292,103 @@ class TestGenrePage:
         client.post("/genres", data={"name": "Zeuhl", "parent_id": _parent("Pop").id})
         assert _genre("Zeuhl").parent_id is None
 
-    def test_deleting_assigned_genre_recomputes_events(
+    def test_user_add_lists_an_unlisted_genre(self, client, make_user, login):
+        login(make_user())
+        gc.resolve_genres("Zeuhl")
+        db.session.commit()
+        client.post("/genres", data={"name": "zeuhl"})
+        assert _genre("Zeuhl").listed is True
+        assert Genre.query.filter(Genre.name.ilike("zeuhl")).count() == 1
+
+    def test_deleting_a_genre_in_use_is_refused(self, client, admin, login, make_event):
+        login(admin)
+        make_event(genre="Shoegaze")
+        resp = client.post(
+            f"/genres/{_genre('Shoegaze').id}/delete", follow_redirects=True
+        )
+        assert "is used by 1 events" in resp.data.decode()
+        assert Genre.query.filter_by(name="Shoegaze").count() == 1
+
+    def test_deleting_an_unused_genre(self, client, admin, login):
+        login(admin)
+        client.post(f"/genres/{_genre('Shoegaze').id}/delete")
+        assert Genre.query.filter_by(name="Shoegaze").count() == 0
+
+    def test_unlisted_genres_are_shown_under_other(
         self, client, admin, login, make_event
     ):
         login(admin)
-        ev = make_event(genre="Shoegaze")
-        assert ev.parent_genres == ",Rock,"
-        client.post(f"/genres/{_genre('Shoegaze').id}/delete")
-        db.session.refresh(ev)
-        assert ev.parent_genres == ",Other,"
-
-    def test_bulk_assign_rows_and_tokens(self, client, admin, login, make_event):
-        login(admin)
-        db.session.add(Genre(name="Polka"))
-        db.session.commit()
-        gc.invalidate_taxonomy()
         make_event(name="Oompah", genre="Polka")
-        ev = make_event(name="Yodel Night", genre="Jodel")
-
         html = client.get("/genres").data.decode()
-        other = html.split('id="g-other"')[1]
-        assert "Polka" in other and "Jodel" in other and "Yodel Night" in other
+        # The "Other" list, before the merge form (whose datalist names all).
+        other = html.split('id="g-other"')[1].split("Merge genres")[0]
+        assert "Polka" in other
+        assert "not in the picker yet, 1 events in all" in other
         assert "Powerviolence" not in other  # assigned genres aren't listed
         assert "Genres without a parent: 1" in html
 
-        polka = _genre("Polka")
+    def test_bulk_assign(self, client, admin, login, make_event):
+        login(admin)
+        ev = make_event(name="Yodel Night", genre="Jodel, Polka")
         folk = _parent("Folk").id
         resp = client.post(
             "/admin/genres/unassigned",
             data={
-                f"genre-{polka.id}": folk,
-                "token-1": folk,
-                "token-name-1": "Jodel",
+                f"genre-{_genre('Polka').id}": folk,
+                f"genre-{_genre('Jodel').id}": folk,
             },
         )
         assert resp.status_code == 302
         assert _genre("Polka").parent_id == folk
-        assert _genre("Jodel").parent_id == folk
+        assert _genre("Jodel").listed is True
         db.session.refresh(ev)
-        assert ev.parent_genres == ",Folk,"
+        assert ev.parent_genre_names == ["Folk"]
         html = client.get("/genres").data.decode()
         assert "Every catalog genre has a parent." in html
         assert "Genres without a parent:" not in html
 
-    def test_bulk_assign_is_all_or_nothing(self, client, admin, login):
-        # A bad parent id in the token half of the form used to 400 after the
-        # catalog-row half had already been committed.
+    def test_bulk_assign_is_all_or_nothing(self, client, admin, login, make_event):
         login(admin)
-        db.session.add(Genre(name="Polka"))
-        db.session.commit()
-        gc.invalidate_taxonomy()
-        polka = _genre("Polka")
+        make_event(genre="Jodel, Polka")
         folk = _parent("Folk").id
         resp = client.post(
             "/admin/genres/unassigned",
             data={
-                f"genre-{polka.id}": folk,
-                "token-1": "999999",
-                "token-name-1": "Jodel",
+                f"genre-{_genre('Jodel').id}": folk,
+                f"genre-{_genre('Polka').id}": "999999",
             },
         )
         assert resp.status_code == 400
         db.session.expire_all()
-        assert _genre("Polka").parent_id is None
-        assert Genre.query.filter_by(name="Jodel").first() is None
+        assert _genre("Jodel").parent_id is None
 
-    def test_bulk_assign_bad_name_rolls_back(self, client, admin, login):
+    def test_merge_moves_events_and_deletes(self, client, admin, login, make_event):
         login(admin)
-        db.session.add(Genre(name="Polka"))
-        db.session.commit()
-        gc.invalidate_taxonomy()
-        polka = _genre("Polka")
-        folk = _parent("Folk").id
+        typo = make_event(name="A", genre="Harcore Punk")
+        both = make_event(name="B", genre="Harcore Punk, Hardcore")
         resp = client.post(
-            "/admin/genres/unassigned",
-            data={
-                f"genre-{polka.id}": folk,
-                "token-1": folk,
-                "token-name-1": "x" * 101,
-            },
+            "/admin/genres/merge",
+            data={"source": "harcore punk", "target": "Hardcore"},
+            follow_redirects=True,
         )
-        assert resp.status_code == 302
-        db.session.expire_all()
-        assert _genre("Polka").parent_id is None
+        assert "2 events moved" in resp.data.decode()
+        assert Genre.query.filter_by(name="Harcore Punk").count() == 0
+        assert [g.name for g in typo.genres] == ["Hardcore"]
+        assert [g.name for g in both.genres] == ["Hardcore"]  # not twice
+
+    def test_merge_needs_two_known_genres(self, client, admin, login):
+        login(admin)
+        resp = client.post(
+            "/admin/genres/merge",
+            data={"source": "Nope", "target": "Hardcore"},
+            follow_redirects=True,
+        )
+        assert "Pick two genres from the list." in resp.data.decode()
+
+    def test_merge_requires_admin(self, client, make_user, login):
+        login(make_user())
+        resp = client.post("/admin/genres/merge", data={"source": "a", "target": "b"})
+        assert resp.status_code == 403
 
     def test_weekly_image_accepts_db_parent(self, client, admin, login):
         login(admin)

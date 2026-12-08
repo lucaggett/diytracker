@@ -358,10 +358,10 @@ diytracker/              The application package.
                          (instance/, logs/, static/, templates/, translations/)
                          so nothing depends on the process CWD.
   models.py              SQLAlchemy models: Event, Venue, VenueAccessibility,
-                         Submitter, ScrapedEvent. Includes a before_insert/update
-                         hook that auto-derives Event.parent_genres from .genre.
+                         Submitter, ScrapedEvent, ... Events link to catalog
+                         genres through event_genre (EventGenre).
   forms.py               Flask-WTF form definitions.
-  utils.py               Shared helpers (genre tokenising, canton resolution,
+  utils.py               Shared helpers (canton resolution,
                          ticket URL cleanup, etc.).
 
   blueprints/

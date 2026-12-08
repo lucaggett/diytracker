@@ -286,8 +286,8 @@ def event_json_ld(event):
         # No free-text description: fall back to genre(s) and lineup so the
         # listing still has something for search engines to show.
         fallback_parts = []
-        if event.genre:
-            fallback_parts.append(event.genre)
+        if event.genre_links:
+            fallback_parts.append(event.genre_names)
         if performers:
             fallback_parts.append(", ".join(performers))
         if fallback_parts:

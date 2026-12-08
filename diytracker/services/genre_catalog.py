@@ -8,9 +8,11 @@ Two tables, both admin-managed (see the /admin/genres pages):
   parent; rows without one (and free-text tokens that match no row) resolve
   to the fixed fallback "Other", which is not a row and has no landing page.
 
-Event.genre stays free text. Event.parent_genres caches its resolution as a
-',Metal,Punk,' sentinel string and is recomputed for every event whenever the
-taxonomy changes, so the calendar filter and landing pages follow at once.
+Events link to Genre rows through event_genre (models.EventGenre), so an
+event's parents follow the taxonomy at once: there is nothing to recompute.
+Free text (the form's picker, scraped styles) becomes genres in one place,
+resolve_genres(); unknown names become unlisted genres for an admin to file
+or merge.
 
 Lookups go through taxonomy(), which is kept in the shared FileSystemCache
 (so every gunicorn worker sees an admin's change after bust_cache()) and in
@@ -21,11 +23,12 @@ import re
 
 from flask import g
 from flask_babel import lazy_gettext as _
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from diytracker.models import (
     Event,
+    EventGenre,
     Genre,
     GenreSlugRedirect,
     PageText,
@@ -35,7 +38,6 @@ from diytracker.models import (
 from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache, cache
 from diytracker.services.seo import slugify
-from diytracker.utils import _GENRE_NOISE, _split_genre_tokens, clean_genre_tokens
 
 OTHER = "Other"
 
@@ -46,9 +48,8 @@ _RESERVED_SLUGS = {"unassigned", "parents", "genre"}
 
 # The curated starting taxonomy: parents in display order, each with its
 # catalog genres. seed_taxonomy() writes it into an empty parent table, which
-# happens on a fresh database and on the first boot after
-# scripts/migrate_genre_taxonomy.py. From then on the tables are the source of
-# truth and this list is never consulted again.
+# happens on a fresh database (`flask init-db`). From then on the tables are
+# the source of truth and this list is never consulted again.
 SEED_TAXONOMY = [
     (
         "Metal",
@@ -166,6 +167,143 @@ def loose_key(name):
 
 
 # ---------------------------------------------------------------------------
+# Turning text into genres
+# ---------------------------------------------------------------------------
+
+# Several genres written as one: "punk / hardcore punk", "Oi | Punk".
+_SEPARATORS = re.compile(r"[,·/|;]")
+
+# Words sources put in their genre field that describe the event, not its
+# music. Dropped wherever genre text is read.
+GENRE_NOISE = {
+    "concert",
+    "konzert",
+    "live",
+    "club",
+    "festival",
+    "party",
+    "workshop",
+    "performance",
+    "theatre",
+    "theater",
+    "movie",
+    "outdoor",
+    "free",
+    "covers",
+    "unbekannt",
+    "unknown",
+}
+
+# loose_key(variant) -> catalog genre name. Only true spelling variants belong
+# here; a genre in its own right should be a catalog row (under /genres).
+# Variants that loose_key() already folds onto a catalog name ("post punk" ->
+# "Post-punk") need no entry.
+GENRE_ALIASES = {
+    loose_key(variant): canonical
+    for variant, canonical in [
+        ("crust", "Crustpunk"),
+        ("rock and roll", "Rock'n'Roll"),
+        ("dnb", "Drum & Bass"),
+        ("d&b", "Drum & Bass"),
+        ("songwriter", "Singer-Songwriter"),
+        ("songwriting", "Singer-Songwriter"),
+    ]
+}
+
+_MAX_NAME = 100
+
+
+def split_genre_tokens(raw):
+    """The genre names in a piece of text, in order: split on , · / | ;,
+    whitespace collapsed, empty tokens and noise words dropped.
+    """
+    out = []
+    for part in _SEPARATORS.split(raw or ""):
+        token = " ".join(part.split())
+        if token and token.lower() not in GENRE_NOISE and loose_key(token):
+            out.append(token[:_MAX_NAME])
+    return out
+
+
+def _aliased(token):
+    """(loose key, name) for *token*, with a spelling alias applied."""
+    key = loose_key(token)
+    alias = GENRE_ALIASES.get(key)
+    return (loose_key(alias), alias) if alias is not None else (key, token)
+
+
+def _catalog_by_key():
+    catalog = {}
+    for genre in Genre.query.order_by(Genre.id):
+        catalog.setdefault(loose_key(genre.name), genre)
+    return catalog
+
+
+def resolve_genres(names, actor=None):
+    """Genre rows for *names* (a list of strings, or one comma-separated
+    string), in order and without repeats. Each name is matched against the
+    catalog spelling- and punctuation-insensitively, aliases applied; a name
+    with no match becomes a new unlisted genre without a parent, added (and
+    flushed, not committed) to the session.
+    """
+    if isinstance(names, str):
+        names = [names]
+    catalog = _catalog_by_key()
+    out = []
+    for raw in names:
+        for token in split_genre_tokens(raw):
+            key, name = _aliased(token)
+            genre = catalog.get(key)
+            if genre is None:
+                genre = Genre(
+                    name=name, listed=False, added_by_id=getattr(actor, "id", None)
+                )
+                db.session.add(genre)
+                db.session.flush()
+                record(
+                    "genre_create",
+                    "genre",
+                    genre.id,
+                    actor if actor is not None else "system",
+                    f"{name} (unlisted)",
+                )
+                catalog[key] = genre
+            if genre not in out:
+                out.append(genre)
+    return out
+
+
+def set_event_genres(event, genres):
+    """Make *genres* (Genre rows, in order) the event's genres."""
+    existing = {link.genre_id: link for link in event.genre_links if link.genre_id}
+    links = []
+    for position, genre in enumerate(genres):
+        link = existing.get(genre.id) if genre.id is not None else None
+        if link is None:
+            link = EventGenre(genre=genre)
+        link.position = position
+        links.append(link)
+    event.genre_links = links
+
+
+def canonical_genre_text(raw):
+    """*raw* with each genre in the catalog's spelling, comma-joined; names
+    without a catalog match are kept as written. For staged text (scraped
+    styles) that isn't linked to genres until it is approved.
+    """
+    catalog = _catalog_by_key()
+    out = []
+    for token in split_genre_tokens(raw):
+        key, name = _aliased(token)
+        genre = catalog.get(key)
+        if genre is not None:
+            name = genre.name
+        if name not in out:
+            out.append(name)
+    return ", ".join(out)
+
+
+# ---------------------------------------------------------------------------
 # Seeding
 # ---------------------------------------------------------------------------
 
@@ -194,12 +332,13 @@ def seed_taxonomy():
                     db.session.add(genre)
                 if genre.parent is None and genre.parent_id is None:
                     genre.parent = parent
+                    genre.listed = True
         db.session.commit()
     except IntegrityError:
         # Seeded concurrently by another process; theirs won.
         db.session.rollback()
         return
-    recompute_event_parents()
+    invalidate_taxonomy()
 
 
 # ---------------------------------------------------------------------------
@@ -207,51 +346,38 @@ def seed_taxonomy():
 # ---------------------------------------------------------------------------
 
 
-def _load_taxonomy(connection):
-    execute = (connection or db.session).execute
-    parents = execute(
+def _load_taxonomy():
+    parents = db.session.execute(
         select(ParentGenre.id, ParentGenre.name, ParentGenre.slug).order_by(
             ParentGenre.position, ParentGenre.id
         )
     ).all()
-    names_by_id = {pid: name for pid, name, _slug in parents}
-    exact, loose = {}, {}
-    for name, parent_id in execute(select(Genre.name, Genre.parent_id)).all():
-        parent = names_by_id.get(parent_id)
-        if parent is None:
-            continue
-        exact[name.lower()] = parent
-        loose.setdefault(loose_key(name), parent)
     slug_by_id = {pid: slug for pid, _name, slug in parents}
     redirects = {
         old: slug_by_id[pid]
-        for old, pid in execute(
+        for old, pid in db.session.execute(
             select(GenreSlugRedirect.slug, GenreSlugRedirect.parent_id)
         ).all()
         if pid in slug_by_id
     }
     return {
         "parents": [(name, slug) for _pid, name, slug in parents],
+        "names": {pid: name for pid, name, _slug in parents},
         "slugs": {slug: name for _pid, name, slug in parents},
-        "exact": exact,
-        "loose": loose,
         "redirects": redirects,
     }
 
 
-def taxonomy(connection=None):
-    """{"parents": [(name, slug)] in display order, "slugs": {slug: name},
-    "exact"/"loose": {genre key: parent name}, "redirects": {old: new slug}}.
-
-    *connection* is for the Event ORM listener, which runs mid-flush and must
-    not issue session queries; everyone else leaves it out.
+def taxonomy():
+    """{"parents": [(name, slug)] in display order, "names": {id: name},
+    "slugs": {slug: name}, "redirects": {old slug: new slug}}.
     """
     cached = g.get("_genre_taxonomy")
     if cached is not None:
         return cached
     data = cache.get(_CACHE_KEY)
     if data is None:
-        data = _load_taxonomy(connection)
+        data = _load_taxonomy()
         cache.set(_CACHE_KEY, data)
     setattr(g, "_genre_taxonomy", data)  # noqa: B010 - flask.g attribute
     return data
@@ -278,30 +404,38 @@ def genre_slug_redirect(slug):
     return taxonomy()["redirects"].get(slug)
 
 
-def parent_for_token(token, connection=None):
-    """The parent genre name for one genre token, or "Other"."""
-    data = taxonomy(connection)
-    low = (token or "").strip().lower()
-    return data["exact"].get(low) or data["loose"].get(loose_key(low)) or OTHER
+def parent_name(genre):
+    """The parent genre name *genre* files under, or "Other"."""
+    return taxonomy()["names"].get(genre.parent_id, OTHER)
 
 
-def parent_genres(raw, connection=None):
-    """Map a comma-separated genre string to its de-duplicated parents, in
-    display order with "Other" last. Noise descriptors (concert, club, …)
-    are dropped; unknown or unassigned tokens give "Other".
+def parents_of(genres):
+    """The de-duplicated parent names of *genres*, in display order with
+    "Other" last.
     """
-    seen = set()
-    for token in _split_genre_tokens(raw):
-        if token.lower() in _GENRE_NOISE:
-            continue
-        seen.add(parent_for_token(token, connection=connection))
-    order = [name for name, _slug in taxonomy(connection)["parents"]] + [OTHER]
-    return [name for name in order if name in seen]
+    seen = {parent_name(genre) for genre in genres}
+    return [name for name in [*parent_genre_names(), OTHER] if name in seen]
 
 
-def all_genre_names():
-    """All catalog genre names, sorted case-insensitively."""
-    return sorted((g.name for g in Genre.query.all()), key=str.lower)
+def parent_filter(name):
+    """SQL condition: the event has a genre under parent *name* ("Other":
+    a genre without a parent). Use with Event.query.filter().
+    """
+    if name == OTHER:
+        return Event.genre_links.any(EventGenre.genre.has(Genre.parent_id.is_(None)))
+    parent_id = next(
+        (pid for pid, pname in taxonomy()["names"].items() if pname == name), None
+    )
+    return Event.genre_links.any(EventGenre.genre.has(Genre.parent_id == parent_id))
+
+
+def listed_genre_names():
+    """The picker's genre names: listed catalog genres, sorted
+    case-insensitively.
+    """
+    return sorted(
+        (genre.name for genre in Genre.query.filter_by(listed=True)), key=str.lower
+    )
 
 
 def find_genre(name):
@@ -309,62 +443,43 @@ def find_genre(name):
     return Genre.query.filter(func.lower(Genre.name) == (name or "").lower()).first()
 
 
-def canonicalize_genre_string(raw):
-    """Map a messy genre string onto the catalog's canonical spellings.
-
-    Splits and drops noise via clean_genre_tokens, then replaces each token
-    with the catalog's exact spelling when one matches case- and
-    punctuation-insensitively (so "hip-hop"/"HARDCORE" become
-    "Hip Hop"/"Hardcore"). Tokens with no catalog entry are kept verbatim.
-    Returns a comma-joined string without duplicates.
-    """
-    catalog = {}
-    for genre in Genre.query.all():
-        catalog.setdefault(genre.name.lower(), genre.name)
-        catalog.setdefault(loose_key(genre.name), genre.name)
-    out = []
-    for token in clean_genre_tokens(raw or ""):
-        name = catalog.get(token.lower()) or catalog.get(loose_key(token)) or token
-        if name not in out:
-            out.append(name)
-    return ", ".join(out)
-
-
 def upcoming_genre_counts():
-    """({parent name: upcoming events}, {genre loose key: upcoming events}).
+    """({parent name: upcoming events}, {genre id: upcoming events}).
     Events with several genres count once for each.
     """
     from diytracker.services.events import upcoming_filter
 
     by_parent, by_genre = {}, {}
-    rows = db.session.query(Event.genre, Event.parent_genres).filter(upcoming_filter())
-    for genre, parents in rows:
-        for name in (parents or "").strip(",").split(","):
-            if name:
-                by_parent[name] = by_parent.get(name, 0) + 1
-        for key in {loose_key(t) for t in clean_genre_tokens(genre or "")}:
-            by_genre[key] = by_genre.get(key, 0) + 1
+    events = Event.query.filter(upcoming_filter()).all()
+    for event in events:
+        for name in event.parent_genre_names:
+            by_parent[name] = by_parent.get(name, 0) + 1
+        for genre in event.genres:
+            by_genre[genre.id] = by_genre.get(genre.id, 0) + 1
     return by_parent, by_genre
 
 
-def unknown_event_tokens(events):
-    """{token: [event, ...]} for genre tokens on *events* that match no
-    catalog genre at all (case- and punctuation-insensitively).
-    """
-    known = set()
-    for genre in Genre.query.all():
-        known.add(loose_key(genre.name))
-    found = {}
-    for event in events:
-        for token in clean_genre_tokens(event.genre or ""):
-            if loose_key(token) in known:
-                continue
-            found.setdefault(token, []).append(event)
-    return found
+def event_counts():
+    """{genre id: number of events (any date) linked to it}."""
+    return dict(
+        db.session.query(EventGenre.genre_id, func.count())
+        .group_by(EventGenre.genre_id)
+        .all()
+    )
+
+
+def unlisted_genres():
+    """Unlisted genres, most used first: [(genre, event count)]."""
+    counts = event_counts()
+    rows = Genre.query.filter_by(listed=False).all()
+    return sorted(
+        ((genre, counts.get(genre.id, 0)) for genre in rows),
+        key=lambda pair: (-pair[1], pair[0].name.lower()),
+    )
 
 
 # ---------------------------------------------------------------------------
-# Writes (admin). Each commits, then refreshes every event's parent_genres.
+# Writes (admin). Each commits and invalidates the cached taxonomy.
 # ---------------------------------------------------------------------------
 
 
@@ -372,33 +487,9 @@ class TaxonomyError(ValueError):
     """A rejected taxonomy edit; the message is shown to the admin."""
 
 
-def recompute_event_parents():
-    """Rewrite Event.parent_genres wherever it no longer matches the taxonomy.
-    A bulk UPDATE (no ORM hooks): updated_at is kept, since reclassifying is
-    not an edit of the listing. Returns the number of events changed.
-    """
-    invalidate_taxonomy()
-    rows = db.session.query(Event.id, Event.genre, Event.parent_genres).all()
-    changed = 0
-    for event_id, genre, stored in rows:
-        parents = parent_genres(genre)
-        value = "," + ",".join(parents) + "," if parents else None
-        if value != stored:
-            db.session.execute(
-                update(Event)
-                .where(Event.id == event_id)
-                .values(parent_genres=value, updated_at=Event.updated_at)
-                .execution_options(synchronize_session=False)
-            )
-            changed += 1
+def _commit():
     db.session.commit()
     invalidate_taxonomy()
-    return changed
-
-
-def _commit_and_recompute():
-    db.session.commit()
-    recompute_event_parents()
 
 
 def _clean_name(name):
@@ -444,7 +535,7 @@ def create_parent(name, actor):
     db.session.add(parent)
     db.session.flush()
     record("parent_genre_create", "parent_genre", parent.id, actor, name)
-    _commit_and_recompute()
+    _commit()
     return parent
 
 
@@ -473,7 +564,7 @@ def rename_parent(parent, new_name, actor):
         actor,
         f"{old_name} -> {new_name}",
     )
-    _commit_and_recompute()
+    _commit()
     return parent
 
 
@@ -493,7 +584,7 @@ def delete_parent(parent, actor):
         f"{parent.name} ({orphaned} genres unassigned)",
     )
     db.session.delete(parent)
-    _commit_and_recompute()
+    _commit()
     return orphaned
 
 
@@ -511,11 +602,16 @@ def move_parent(parent, direction):
     invalidate_taxonomy()
 
 
-def set_genre_parent(genre, parent, actor, recompute=True):
-    """File *genre* under *parent* (a ParentGenre, or None for unassigned)."""
-    if genre.parent_id == (parent.id if parent else None):
+def set_genre_parent(genre, parent, actor, commit=True):
+    """File *genre* under *parent* (a ParentGenre, or None for unassigned).
+    Filing it under a parent also lists it in the picker: someone has looked
+    at it.
+    """
+    listed = genre.listed or parent is not None
+    if genre.parent_id == (parent.id if parent else None) and genre.listed == listed:
         return
     genre.parent = parent
+    genre.listed = listed
     record(
         "genre_set_parent",
         "genre",
@@ -523,16 +619,15 @@ def set_genre_parent(genre, parent, actor, recompute=True):
         actor,
         f"{genre.name} -> {parent.name if parent else OTHER}",
     )
-    if recompute:
-        _commit_and_recompute()
+    if commit:
+        _commit()
 
 
-def add_genre(name, parent, actor, recompute=True):
-    """Add *name* to the catalog under *parent*, or re-file the existing row
-    of that name. Returns (genre, created).
+def add_genre(name, parent, actor, commit=True):
+    """Add *name* to the catalog under *parent*, or re-file (and list) the
+    existing row of that name. Returns (genre, created).
 
-    recompute=False leaves the commit to the caller, who must then call
-    recompute_event_parents() (which commits) once for the whole batch.
+    commit=False leaves the commit to the caller, for batches.
     """
     name = _clean_name(name)
     if not name:
@@ -541,7 +636,8 @@ def add_genre(name, parent, actor, recompute=True):
         raise TaxonomyError(_("The name is too long (100 characters at most)."))
     genre = find_genre(name)
     if genre is not None:
-        set_genre_parent(genre, parent, actor, recompute=recompute)
+        genre.listed = True
+        set_genre_parent(genre, parent, actor, commit=commit)
         return genre, False
     genre = Genre(name=name, added_by_id=getattr(actor, "id", None), parent=parent)
     db.session.add(genre)
@@ -553,6 +649,59 @@ def add_genre(name, parent, actor, recompute=True):
         actor,
         f"{name} -> {parent.name if parent else OTHER}",
     )
-    if recompute:
-        _commit_and_recompute()
+    if commit:
+        _commit()
     return genre, True
+
+
+def merge_genre(source, target, actor):
+    """Move every event from *source* to *target* and delete *source*: the
+    fix for a misspelt or duplicate genre. Returns the number of events moved.
+    """
+    if source.id == target.id:
+        raise TaxonomyError(_("A genre can't be merged into itself."))
+    moved = event_counts().get(source.id, 0)
+    # Events that already have the target just lose the source link.
+    db.session.execute(
+        EventGenre.__table__.delete().where(
+            EventGenre.genre_id == source.id,
+            EventGenre.event_id.in_(
+                select(EventGenre.event_id).where(EventGenre.genre_id == target.id)
+            ),
+        )
+    )
+    db.session.execute(
+        EventGenre.__table__.update()
+        .where(EventGenre.genre_id == source.id)
+        .values(genre_id=target.id)
+    )
+    record(
+        "genre_merge",
+        "genre",
+        target.id,
+        actor,
+        f"{source.name} -> {target.name} ({moved} events)",
+    )
+    db.session.delete(source)
+    _commit()
+    db.session.expire_all()
+    return moved
+
+
+def delete_genre(genre, actor):
+    """Delete a genre no event uses. Raises TaxonomyError otherwise: events
+    can't silently lose a genre, so a used one has to be merged instead.
+    """
+    used = event_counts().get(genre.id, 0)
+    if used:
+        raise TaxonomyError(
+            _(
+                '"%(name)s" is used by %(num)d events. Merge it into another '
+                "genre instead.",
+                name=genre.name,
+                num=used,
+            )
+        )
+    record("genre_delete", "genre", genre.id, actor, genre.name)
+    db.session.delete(genre)
+    _commit()

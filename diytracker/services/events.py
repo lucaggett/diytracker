@@ -12,7 +12,6 @@ from diytracker.services.venue import (
     get_or_create_venue,
     resolve_existing_venue,
 )
-from diytracker.utils import clean_genre_tokens
 
 
 def upcoming_filter(now=None):
@@ -64,17 +63,6 @@ def normalise_event_status(raw):
     if state == "postponed":
         return "postponed"
     return "scheduled"
-
-
-def clean_genre_string(raw):
-    """Normalise genres to the comma-joined string stored on Event.genre.
-
-    Accepts a raw comma-separated string or a list of tokens (as the forms'
-    multi-select produces); noise descriptors (concert, club, …) are dropped.
-    """
-    if isinstance(raw, (list, tuple)):
-        raw = ", ".join(raw)
-    return ", ".join(clean_genre_tokens(raw or ""))
 
 
 def resolve_venue_from_form(form, require_new_venue_details=False):
@@ -129,7 +117,7 @@ def create_event(
     name,
     date,
     doors,
-    genre,
+    genres,
     acts,
     venue_id,
     ticket_link="",
@@ -148,7 +136,8 @@ def create_event(
     Does not commit — the caller owns the transaction (queue approval also
     marks the ScrapedEvent in the same commit). Duplicate detection is the
     caller's job, before this is called: see
-    services.ingest_dedup.find_calendar_duplicates.
+    services.ingest_dedup.find_calendar_duplicates. *genres* are Genre rows,
+    from genre_catalog.resolve_genres().
     """
     event = Event(
         name=name,
@@ -156,7 +145,6 @@ def create_event(
         end_date=end_date,
         is_festival=is_festival,
         doors=doors,
-        genre=genre,
         acts=acts,
         description=description,
         source_url=source_url,
@@ -168,5 +156,9 @@ def create_event(
         label_id=label_id,
         status=status,
     )
+    # Lazy import: genre_catalog imports upcoming_filter from this module.
+    from diytracker.services.genre_catalog import set_event_genres
+
+    set_event_genres(event, genres)
     db.session.add(event)
     return event

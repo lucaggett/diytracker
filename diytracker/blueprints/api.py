@@ -3,9 +3,9 @@ import json
 
 from flask import Blueprint, current_app, jsonify, request
 
-from diytracker.models import Event, Venue
+from diytracker.models import Venue
 from diytracker.services.cache import cache
-from diytracker.services.genre_catalog import all_genre_names
+from diytracker.services.genre_catalog import listed_genre_names
 from diytracker.services.ingest import ingest_event
 from diytracker.services.limits import limiter
 
@@ -15,17 +15,9 @@ bp = Blueprint("api", __name__)
 @bp.route("/get_genres")
 @cache.cached()
 def get_genres():
-    catalog = all_genre_names()
-    db_genres = []
-    for event in (
-        Event.query.with_entities(Event.genre).filter(Event.genre != None).all()  # noqa: E711 (SQLAlchemy needs `!= None` for IS NOT NULL, not `is not None`)
-    ):
-        for raw_genre in (event.genre or "").split(","):
-            genre = raw_genre.strip()
-            if genre:
-                db_genres.append(genre)
-    combined = sorted(set(catalog + db_genres), key=str.lower)
-    return jsonify({"genres": combined})
+    # The picker's choices: listed genres only. Unlisted ones (from scrapes
+    # and free entry) stay on their events until an admin files them.
+    return jsonify({"genres": listed_genre_names()})
 
 
 @bp.route("/status")
