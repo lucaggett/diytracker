@@ -1,0 +1,63 @@
+"""Background jobs as one-shot `flask` commands.
+
+Nothing runs in the background inside the web server. Each job is a command
+that does one run and exits, started on a schedule by a systemd timer (see
+deploy/diytracker-job@.service and the timers next to it):
+
+    flask --app diytracker.app:create_app scrape
+    flask --app diytracker.app:create_app stats
+    flask --app diytracker.app:create_app suspect-report
+
+systemd never starts a unit that is still running, so a timer can't overlap
+its own previous run; the scrape additionally holds a file lock, so a manual
+run can't overlap a scheduled one either. A failed run exits non-zero, which
+systemd records (`systemctl --failed`, `journalctl -u diytracker-job@scrape`).
+"""
+
+import click
+from flask import current_app
+
+
+@click.command("scrape")
+def scrape_command():
+    """Scrape every source once and stage new events in the queue."""
+    from diytracker.services.scraper import run_scrape_now
+
+    started, counts = run_scrape_now(current_app._get_current_object())  # noqa: SLF001
+    if not started:
+        click.echo("A scrape is already running; nothing to do.")
+        return
+    if counts is None:
+        raise click.ClickException("Scrape failed; see the log for the traceback.")
+    click.echo(
+        f"Scrape complete: {counts['created']} new, {counts['duplicate']} duplicate, "
+        f"{counts['invalid']} invalid, {counts['skipped']} skipped."
+    )
+
+
+@click.command("stats")
+def stats_command():
+    """Regenerate the cached traffic numbers for the admin dashboard."""
+    from diytracker.services.analytics import generate_stats
+
+    if not generate_stats(current_app._get_current_object()):  # noqa: SLF001
+        raise click.ClickException("Some stats failed to generate; see the log.")
+
+
+@click.command("suspect-report")
+def suspect_report_command():
+    """Mail the suspicious-traffic report, if one is due."""
+    from diytracker.services.suspect_report import maybe_send_report, report_due
+
+    app = current_app._get_current_object()  # noqa: SLF001
+    if not report_due(app):
+        click.echo("No report due.")
+        return
+    if not maybe_send_report(app):
+        raise click.ClickException("Sending the report failed; see the log.")
+    click.echo("Report handled.")
+
+
+def register_commands(app):
+    for command in (scrape_command, stats_command, suspect_report_command):
+        app.cli.add_command(command)

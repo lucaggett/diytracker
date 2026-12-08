@@ -89,7 +89,7 @@ REQUEST_DELAY_RANGE: tuple[float, float] = (0.5, 1.5)
 USER_AGENT = "diytracker (+https://diytracker.ch; lucaggett@gmail.com)"
 
 # Per-host robots.txt parsers, refreshed after ROBOTS_CACHE_TTL seconds
-# (the scheduler process runs for weeks, so entries must expire).
+# (only matters for long-lived processes; a scrape run is far shorter).
 ROBOTS_CACHE_TTL = 24 * 3600
 _robots_cache: dict[str, tuple[float, RobotFileParser | None]] = {}
 

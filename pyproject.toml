@@ -72,9 +72,8 @@ ignore = [
     # Imports inside functions are deliberate: blueprints and services are
     # imported late to break circular imports.
     "PLC0415",
-    # Module-level flags (_scrape_running, _stats_generating, _contact_logger)
-    # are an intentional process-wide singleton, guarded by the single-worker
-    # scraper setup in gunicorn_conf.py.
+    # Module-level singletons set once per process (_contact_logger, the
+    # scrape-detection state) are intentional.
     "PLW0603",
 
     # --- Not this project's conventions ---

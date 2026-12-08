@@ -1,0 +1,11 @@
+# Check hourly whether the suspicious-traffic report is due (the interval
+# itself, in days, is SUSPECT_REPORT_INTERVAL_DAYS in .env).
+[Unit]
+Description=diytracker: send the suspect report when due
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

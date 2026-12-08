@@ -9,9 +9,8 @@
 # - systemd runs gunicorn in the foreground and tracks the master PID itself,
 #   so there is no --daemon and no pidfile (the admin tool only provides the
 #   logs / user subcommands; the server lifecycle belongs to systemctl).
-# - Background jobs (scraper, stats, report) run in whichever worker holds
-#   instance/background_jobs.lock (services/background.py); if that worker is
-#   recycled, another takes over, so a HUP reload no longer loses them.
+# - Background jobs (scraper, stats, report) are not part of this service:
+#   they are oneshot units run by timers (diytracker-job@.service).
 # - .env is loaded by the app itself (python-dotenv) from the working
 #   directory; nothing to configure here.
 

@@ -70,6 +70,17 @@ def app(tmp_path):
             cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def _isolate_scrape_state(tmp_path, monkeypatch):
+    # The scraper shares its lock, progress and last-run time through files in
+    # instance/; keep every test's copies out of the real checkout.
+    from diytracker.services import scraper
+
+    monkeypatch.setattr(scraper, "LAST_SCRAPE_FILE", tmp_path / "last_scrape.txt")
+    monkeypatch.setattr(scraper, "PROGRESS_FILE", tmp_path / "scrape_progress.json")
+    monkeypatch.setattr(scraper, "LOCK_FILE", tmp_path / "scrape.lock")
+
+
 @pytest.fixture
 def client(app):
     test_client = app.test_client()

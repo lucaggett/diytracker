@@ -21,8 +21,6 @@ columns are audit columns (models.utcnow), and nginx logs in UTC.
 
 import json
 import re
-import threading
-import time as time_module
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -40,9 +38,9 @@ from diytracker.services.mail import (
 )
 
 LAST_REPORT_FILE = INSTANCE_DIR / "last_suspect_report.txt"
-# How often the scheduler checks whether a report is due. The interval itself
-# is days; an hour of slack on a weekly mail doesn't matter.
-CHECK_INTERVAL_SECONDS = 3600
+# `flask suspect-report` (diytracker/cli.py) is run hourly by a systemd timer
+# and sends only when a report is due. The interval itself is days; an hour of
+# slack on a weekly mail doesn't matter.
 MAX_SUSPECTS = 25
 MAX_NETWORKS = 10
 MAX_RATE_LIMITED = 10
@@ -214,6 +212,18 @@ def send_report(app, now=None):
     return True
 
 
+def report_due(app, now=None):
+    """Whether a report should go out now (reporting enabled and the interval
+    since the last sent report has passed).
+    """
+    days = app.config["SUSPECT_REPORT_INTERVAL_DAYS"]
+    if not days or not app.config["SUSPECT_REPORT_TO"]:
+        return False
+    now = now or utcnow()
+    last = get_last_report_time()
+    return last is None or now - last >= timedelta(days=days)
+
+
 def maybe_send_report(app, now=None):
     """Send the report if one is due. Never raises; returns True once the
     period is handled.
@@ -224,12 +234,8 @@ def maybe_send_report(app, now=None):
     and retrying would log a warning every hour); an SMTP failure leaves the
     report due, so the next check retries.
     """
-    days = app.config["SUSPECT_REPORT_INTERVAL_DAYS"]
-    if not days or not app.config["SUSPECT_REPORT_TO"]:
-        return False
     now = now or utcnow()
-    last = get_last_report_time()
-    if last is not None and now - last < timedelta(days=days):
+    if not report_due(app, now):
         return False
     logger = build_report_logger()
     try:
@@ -241,20 +247,3 @@ def maybe_send_report(app, now=None):
         return False
     set_last_report_time(now)
     return True
-
-
-def _report_scheduler(app):
-    while True:
-        try:
-            maybe_send_report(app)
-        except Exception:  # the thread must outlive any one run
-            app.logger.exception("suspect report scheduler error")
-        time_module.sleep(CHECK_INTERVAL_SECONDS)
-
-
-def start_report_scheduler(app):
-    thread = threading.Thread(
-        target=_report_scheduler, args=(app,), daemon=True, name="suspect-report"
-    )
-    thread.start()
-    return thread

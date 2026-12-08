@@ -1,0 +1,43 @@
+# One run of a diytracker background job: `flask <job>` (diytracker/cli.py).
+# Started by the timers next to this file, never enabled on its own:
+#   diytracker-job@scrape.timer          every 6 hours
+#   diytracker-job@stats.timer           every 15 minutes
+#   diytracker-job@suspect-report.timer  hourly (sends only when a report is due)
+#
+# Install (see deploy/README.md):
+#   sudo cp deploy/diytracker-job@* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now diytracker-job@scrape.timer \
+#       diytracker-job@stats.timer diytracker-job@suspect-report.timer
+#
+# Run one by hand:   sudo systemctl start diytracker-job@scrape
+# Logs:              journalctl -u diytracker-job@scrape
+#
+# systemd never starts this unit while the same instance is still running, so
+# a slow scrape just delays the next one. Each run is a fresh process, so a
+# deploy takes effect at the next run without restarting anything.
+
+[Unit]
+Description=diytracker background job: %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=diytrackeruser
+Group=diytrackeruser
+# Same checkout as the web service: the app finds .env and instance/ here.
+WorkingDirectory=/home/diytrackeruser/diytracker
+ExecStart=/home/diytrackeruser/diytracker/.venv/bin/flask --app diytracker.app:create_app %i
+# A full scrape walks every source with polite delays between requests.
+TimeoutStartSec=2h
+Nice=10
+
+# Sandboxing, as for diytracker.service.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true

@@ -56,12 +56,15 @@ then fill in at least `SECRET_KEY`. Every variable is documented in
 [`.env.example`](.env.example); environment reading lives in one place,
 `Config.from_env()` in `diytracker/config.py`.
 
-The background scraper only runs when `ENABLE_SCRAPER=1` is set for the
-process. Under gunicorn you don't set it yourself: `gunicorn_conf.py`'s
-`post_fork` hook enables it for every worker, and a file lock
-(`instance/background_jobs.lock`, see `services/background.py`) lets exactly
-one of them run the jobs; if that worker dies, another takes over within a
-minute. For the dev server use `ENABLE_SCRAPER=1 uv run python app.py`.
+Nothing runs in the background inside the web server. The scraper, the
+traffic stats and the suspect report are one-shot `flask` commands (see
+"Background work"); in production systemd timers run them, and in dev you
+run them by hand when you need them:
+
+```bash
+uv run flask --app diytracker.app:create_app scrape
+uv run flask --app diytracker.app:create_app stats
+```
 
 The SQLite database (`instance/events.db`) is created automatically on
 first run via `db.create_all()` in the app factory.
@@ -71,8 +74,8 @@ first run via `db.create_all()` in the app factory.
 The app is built by a factory: `create_app()` in `diytracker/app.py` wires
 config, extensions and blueprints and has no import-time side effects (no
 `.env` loading, no DB access, no threads). Entrypoints own those decisions:
-the root-level `app.py` (gunicorn target `app:app` and the dev server, and
-the only place that starts the scrape scheduler) and `tests/conftest.py`
+the root-level `app.py` (gunicorn target `app:app` and the dev server),
+the `flask` job commands in `diytracker/cli.py`, and `tests/conftest.py`
 (builds a test app from `TestConfig`). To embed the app
 elsewhere, pass your own `Config` instance to `create_app()`.
 
@@ -215,7 +218,7 @@ The scraping pipeline has two pieces:
 | File | Role |
 | --- | --- |
 | `diytracker/services/scrape_events.py` | Pure scraping logic. One function per source that takes a URL and returns a dict. Also has helpers to discover URLs from each source's sitemap. Can be run standalone (`uv run python diytracker/services/scrape_events.py`) to dump everything to `instance/events.csv`. |
-| `diytracker/services/scraper.py` | The runtime glue. Discovers new URLs, calls the per-source parsers, deduplicates against existing `Event.source_url` and `ScrapedEvent.url`, then writes new `ScrapedEvent` rows. Also owns the background scheduler thread (`start_auto_scheduler`, called from `diytracker/app.py`) which re-runs the scrape every `SCRAPE_INTERVAL_HOURS`. |
+| `diytracker/services/scraper.py` | The runtime glue. Discovers new URLs, calls the per-source parsers, deduplicates against existing `Event.source_url` and `ScrapedEvent.url`, then writes new `ScrapedEvent` rows. Run by `flask scrape` (`diytracker/cli.py`), which a systemd timer starts every 6 hours. |
 
 Scraped events live in their own table (`ScrapedEvent`). They aren't
 shown to the public until an admin approves one in the event queue,
@@ -299,8 +302,10 @@ app.py                   Entry-point shim so gunicorn/systemd keep using
                          `app:app`; the real app lives in diytracker/app.py.
 
 diytracker/              The application package.
-  app.py                 Flask app factory-ish: config, blueprint registration,
-                         starts the scraper scheduler thread.
+  app.py                 Flask app factory: config, extensions, blueprints,
+                         and the `flask` job commands.
+  cli.py                 Background jobs as one-shot `flask` commands
+                         (scrape, stats, suspect-report), run by systemd timers.
   paths.py               Single source of truth for repo-anchored paths
                          (instance/, logs/, static/, templates/, translations/)
                          so nothing depends on the process CWD.
@@ -322,7 +327,7 @@ diytracker/              The application package.
     api.py               JSON endpoints: genre/venue lookups, POST /api/ingest.
 
   services/
-    scraper.py           Background scheduler + import pipeline (see above).
+    scraper.py           Scrape-and-import run + its shared state (see above).
     i18n.py              Locale selection + a tiny gettext fallback for when
                          flask-babel isn't installed.
     cache.py             Flask-Caching wrapper.
@@ -367,11 +372,20 @@ also through `flask-caching` keyed on locale.
 
 ### Background work
 
-`start_auto_scheduler(app)` is called by the process that wins the
-background-job election (`services/background.py`), and only when
-`ENABLE_SCRAPER=1` is set (see "Environment"). It spawns a daemon
-thread that loops forever, waking every `SCRAPE_INTERVAL_HOURS`
-to run `_scrape_and_import`. The scraper persists its state in
-`instance/last_scrape.txt` so restarts don't trigger immediate
-re-scrapes, and exposes progress via `services.scraper.get_progress()`
-for the admin UI.
+Background jobs are separate processes, never threads in the web server.
+Each is a `flask` command in `diytracker/cli.py` that does one run and
+exits non-zero on failure:
+
+| Command | Timer (in `deploy/`) | What it does |
+|---|---|---|
+| `scrape` | `diytracker-job@scrape.timer`, every 6 h | `services.scraper.run_scrape_now` |
+| `stats` | `diytracker-job@stats.timer`, every 15 min | `services.analytics.generate_stats` |
+| `suspect-report` | `diytracker-job@suspect-report.timer`, hourly | mails the report when due |
+
+All three run through the one template unit `deploy/diytracker-job@.service`.
+systemd owns the schedule and never overlaps a job with itself; logs go to
+`journalctl -u diytracker-job@<name>`. The web workers only read what the
+jobs leave in `instance/`: the scrape holds `scrape.lock` while it runs
+(so a manual run can't overlap a timed one), writes its progress to
+`scrape_progress.json` for the admin dashboard, and records the finish time
+in `last_scrape.txt`.

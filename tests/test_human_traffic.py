@@ -255,7 +255,7 @@ class TestGenerateTrafficStats:
 
 
 class TestAdminPanel:
-    def test_scheduler_pass_reaches_the_admin_page(
+    def test_stats_run_reaches_the_admin_page(
         self, app, client, admin, login, tmp_path, monkeypatch
     ):
         from diytracker.services import event_views, page_views
@@ -276,7 +276,7 @@ class TestAdminPanel:
             monkeypatch.setattr(module, "find_log_files", lambda: [log])
         monkeypatch.setattr(page_views, "PAGE_VIEWS_PATH", tmp_path / "page_views.json")
 
-        analytics._generate_stats_guarded(app)
+        assert analytics.generate_stats(app)
 
         login(admin)
         data = client.get("/admin/analytics/stats").get_json()

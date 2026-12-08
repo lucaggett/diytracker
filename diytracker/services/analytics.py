@@ -10,7 +10,6 @@ import os
 import shutil
 import subprocess
 import tempfile
-import threading
 import time as time_module
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -287,72 +286,37 @@ def stats_age_seconds() -> float | None:
         return None
 
 
-_stats_lock = threading.Lock()
-_stats_generating = False
-
-
 def _run_stats_job(app, label, generate):
-    """Run one stats generator in an app context; log, never raise."""
+    """Run one stats generator in an app context. Logs, never raises; returns
+    whether it succeeded.
+    """
     try:
         with app.app_context():
             success, message = generate()
-        if success:
-            app.logger.info(message)
-        else:
-            app.logger.warning("%s generation failed: %s", label, message)
     except Exception:
         app.logger.exception("%s generation failed", label)
+        return False
+    if success:
+        app.logger.info(message)
+    else:
+        app.logger.warning("%s generation failed: %s", label, message)
+    return success
 
 
-def _generate_stats_guarded(app):
-    global _stats_generating
-    with _stats_lock:
-        if _stats_generating:
-            return
-        _stats_generating = True
-    # One try/finally around every step: the flag must be cleared however the
-    # run ends, or this process never regenerates stats again.
-    try:
-        # Lazy imports: these modules reach the models (and import this
-        # module), and scripts import analytics without an app.
-        from diytracker.services.event_views import generate_event_view_stats
-        from diytracker.services.human_traffic import generate_traffic_stats
-        from diytracker.services.page_views import generate_page_view_stats
-
-        _run_stats_job(app, "Analytics stats", generate_traffic_stats)
-        _run_stats_job(app, "Event view stats", generate_event_view_stats)
-        _run_stats_job(app, "Page view stats", generate_page_view_stats)
-    except Exception:
-        app.logger.exception("Analytics stats generation failed")
-    finally:
-        with _stats_lock:
-            _stats_generating = False
-
-
-def _stats_scheduler(app):
-    while True:
-        try:
-            _generate_stats_guarded(app)
-        except Exception:
-            app.logger.exception("Analytics stats scheduler tick failed")
-        time_module.sleep(STATS_INTERVAL_MINUTES * 60)
-
-
-def start_stats_scheduler(app):
-    thread = threading.Thread(
-        target=_stats_scheduler, args=(app,), daemon=True, name="analytics-stats"
-    )
-    thread.start()
-    return thread
-
-
-def kick_stats_generation(app):
-    """Fire a one-shot background regeneration (lazy fallback when no
-    scheduler is running, e.g. dev mode or a dead first worker).
+def generate_stats(app):
+    """Regenerate every cached traffic number: `flask stats`, run by a systemd
+    timer every STATS_INTERVAL_MINUTES. Each generator runs even if an earlier
+    one failed. Returns True only if all of them succeeded.
     """
-    threading.Thread(
-        target=_generate_stats_guarded,
-        args=(app,),
-        daemon=True,
-        name="analytics-stats-kick",
-    ).start()
+    # Lazy imports: these modules reach the models (and import this module),
+    # and scripts import analytics without an app.
+    from diytracker.services.event_views import generate_event_view_stats
+    from diytracker.services.human_traffic import generate_traffic_stats
+    from diytracker.services.page_views import generate_page_view_stats
+
+    results = [
+        _run_stats_job(app, "Analytics stats", generate_traffic_stats),
+        _run_stats_job(app, "Event view stats", generate_event_view_stats),
+        _run_stats_job(app, "Page view stats", generate_page_view_stats),
+    ]
+    return all(results)

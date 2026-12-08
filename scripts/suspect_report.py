@@ -8,7 +8,7 @@ sending one now without waiting.
     uv run python scripts/suspect_report.py --days 30    # longer window
     uv run python scripts/suspect_report.py --send       # mail it now
 
---send does not touch the scheduler's last-sent time, so the regular report
+--send does not touch the timer job's last-sent time, so the regular report
 still goes out on its usual day.
 """
 

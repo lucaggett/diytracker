@@ -174,6 +174,11 @@ def create_app(config: Config | None = None) -> Flask:
     app.register_blueprint(api_bp)
     app.register_blueprint(promoter_bp)
 
+    # Background jobs: one-shot `flask` commands run by systemd timers.
+    from diytracker.cli import register_commands
+
+    register_commands(app)
+
     # /api/ingest authenticates with a bearer token, not a session cookie, so
     # browser CSRF doesn't apply (and external pushers can't obtain a CSRF token).
     csrf.exempt(app.view_functions["api.ingest"])

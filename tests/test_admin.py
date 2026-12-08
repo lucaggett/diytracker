@@ -255,22 +255,17 @@ class TestAnalyticsStats:
         assert client.get("/admin/analytics/stats").status_code == 403
 
     def test_pending_when_no_cache(self, client, admin, login, tmp_path, monkeypatch):
-        from diytracker.blueprints import admin as admin_bp
         from diytracker.services import analytics
 
         login(admin)
         monkeypatch.setattr(analytics, "STATS_PATH", tmp_path / "stats.json")
-        kicked = []
-        monkeypatch.setattr(admin_bp, "kick_stats_generation", kicked.append)
         resp = client.get("/admin/analytics/stats")
         assert resp.status_code == 202
         assert resp.get_json() == {"status": "pending"}
-        assert len(kicked) == 1
 
     def test_serves_cached_stats(self, client, admin, login, tmp_path, monkeypatch):
         import json
 
-        from diytracker.blueprints import admin as admin_bp
         from diytracker.services import analytics
 
         login(admin)
@@ -287,16 +282,32 @@ class TestAnalyticsStats:
             )
         )
         monkeypatch.setattr(analytics, "STATS_PATH", stats_path)
-        kicked = []
-        monkeypatch.setattr(admin_bp, "kick_stats_generation", kicked.append)
         resp = client.get("/admin/analytics/stats")
         assert resp.status_code == 200
         data = resp.get_json()
         assert data["status"] == "ok"
         assert data["totals"]["today"] == {"hits": 1, "visitors": 1}
         assert data["age_seconds"] < 60
-        # Fresh cache -> no background regeneration kicked.
-        assert kicked == []
+
+    def test_serves_stale_stats_without_starting_work(
+        self, client, admin, login, tmp_path, monkeypatch
+    ):
+        import os
+        import threading
+
+        from diytracker.services import analytics
+
+        login(admin)
+        stats_path = tmp_path / "stats.json"
+        stats_path.write_text('{"totals": {}, "daily": []}')
+        old = stats_path.stat().st_mtime - 86400
+        os.utime(stats_path, (old, old))
+        monkeypatch.setattr(analytics, "STATS_PATH", stats_path)
+        threads_before = threading.active_count()
+        resp = client.get("/admin/analytics/stats")
+        assert resp.status_code == 200
+        assert resp.get_json()["age_seconds"] > 86000
+        assert threading.active_count() == threads_before
 
 
 class TestStatisticsPage:

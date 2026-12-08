@@ -7,6 +7,29 @@ retroactively. Versioning follows [Semantic Versioning](https://semver.org/):
 `MAJOR.MINOR.PATCH`, with the project still in its `0.x` initial-development
 phase (breaking changes can happen in a minor bump).
 
+## [Unreleased]
+
+- **Background jobs moved out of the web server.** The scraper, the admin traffic stats and the suspicious-traffic report used to run as threads inside one gunicorn worker. That needed an `ENABLE_SCRAPER` flag, a `post_fork` hook and per-process locks, and the jobs died for good whenever that worker was recycled. They are now one-shot `flask` commands (`scrape`, `stats`, `suspect-report` in `diytracker/cli.py`) run by systemd timers through a single template unit, `deploy/diytracker-job@.service`.
+  - The admin dashboard's scrape progress now works from any worker. It is read from `instance/scrape_progress.json` instead of one process's memory.
+  - "Next scrape" comes from the systemd timer.
+  - `/admin/analytics/stats` no longer starts a thread when the stats are stale.
+  - `ENABLE_SCRAPER` is gone.
+- **Fixes:**
+  - Subscribed calendars (`/calendar.ics`), the venue map and the admin dashboard now keep a festival that is still running, instead of dropping it once its first day has passed.
+  - The admin "Link" button for venue accessibility forms is now a POST. As a GET, any page loaded in an admin's browser could rotate a venue's token and break its link.
+  - `/submit` no longer leaves the flyer file behind when the submission is refused (unknown venue, duplicate event).
+  - Bulk-assigning genres is all-or-nothing and commits once. Before, a bad entry left half the form applied, and a name over 100 characters caused a 500.
+  - Deleting a genre commits the delete and the events' new genres together.
+  - `ScrapedEvent.approved_at` is now written in UTC, like the row's `created_at`.
+  - `scripts/deploy_remote.sh` no longer reads `DIYTRACKER_DEPLOY_HOST`. It deploys to production unless you pass a host.
+- **Server-side (required):** install and enable the job timers once, or nothing gets scraped. See "Background jobs" in `deploy/README.md`:
+  ```bash
+  sudo cp deploy/diytracker-job@.service deploy/diytracker-job@*.timer /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now diytracker-job@scrape.timer diytracker-job@stats.timer diytracker-job@suspect-report.timer
+  ```
+  No schema change.
+
 ## [0.72.1] - 2026-12-07
 
 - **Genre management now lives on a single page, `/genres` (the "Genres" link).** The separate "Genre Tree", per-parent and unassigned pages from 0.72.0 are folded into it. The page shows every parent genre in calendar order, and each one opens to list the genres filed under it, with their upcoming-event counts. "Other" comes last and holds the genres without a parent.

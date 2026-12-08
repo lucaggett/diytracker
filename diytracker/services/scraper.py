@@ -1,5 +1,22 @@
-import threading
-import time as time_module
+"""One scrape-and-import run, and the state other processes can see.
+
+Runs are started outside the web server: `flask scrape` (diytracker/cli.py),
+which a systemd timer runs on a schedule (deploy/diytracker-job@.service), and
+the admin tool's run_scrape_now(). The web workers only *read* the state
+below, so everything shared lives in files under instance/, never in module
+globals that only one process would see:
+
+- scrape.lock: flock held for the whole run, so two runs never overlap.
+- scrape_progress.json: written as the run advances and removed when it ends;
+  the admin dashboard polls it through is_running()/get_progress().
+- last_scrape.txt: when the last successful run finished.
+"""
+
+import contextlib
+import fcntl
+import json
+import os
+import subprocess
 from datetime import datetime
 
 from diytracker.models import Event, ScrapedEvent, SkippedUrl, db
@@ -7,8 +24,13 @@ from diytracker.paths import INSTANCE_DIR
 from diytracker.services.ingest import ingest_event
 
 LAST_SCRAPE_FILE = INSTANCE_DIR / "last_scrape.txt"
+PROGRESS_FILE = INSTANCE_DIR / "scrape_progress.json"
+LOCK_FILE = INSTANCE_DIR / "scrape.lock"
 # Event listings change a few times a day at most; scraping more often
-# than this just re-downloads unchanged sitemaps and pages.
+# than this just re-downloads unchanged sitemaps and pages. The schedule
+# itself is the systemd timer's (deploy/diytracker-job@scrape.timer); this is
+# only the admin dashboard's fallback for "next scrape" when it can't ask
+# systemd.
 SCRAPE_INTERVAL_HOURS = 6
 
 # Rows per commit during the import. SQLite holds the write lock for the whole
@@ -19,9 +41,8 @@ SCRAPE_INTERVAL_HOURS = 6
 # keeps what came before instead of discarding the run.
 IMPORT_CHUNK_SIZE = 50
 
-_scrape_lock = threading.Lock()
-_scrape_running = False
-_scrape_progress = {"total": 0, "processed": 0, "started_at": None, "phase": ""}
+# This process's view of the run in progress; mirrored to PROGRESS_FILE.
+_progress = {}
 
 
 def get_last_scrape_time():
@@ -38,12 +59,107 @@ def set_last_scrape_time(dt):
         f.write(dt.isoformat())
 
 
+SCRAPE_TIMER_UNIT = "diytracker-job@scrape.timer"
+
+
+def next_scheduled_scrape():
+    """When the systemd timer fires next, as local naive datetime, or None
+    when that can't be found out (dev machine, tests, timer not installed).
+    """
+    try:
+        out = subprocess.run(  # noqa: S603 - fixed argv, no shell
+            [  # noqa: S607 - systemctl from PATH, as on any systemd host
+                "systemctl",
+                "show",
+                SCRAPE_TIMER_UNIT,
+                "--property=NextElapseUSecRealtime",
+                "--value",
+                "--timestamp=unix",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=True,
+        ).stdout.strip()
+        return datetime.fromtimestamp(int(out.removeprefix("@")))
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True  # exists, owned by someone else
+    return True
+
+
+def _read_progress():
+    try:
+        return json.loads(PROGRESS_FILE.read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def is_running():
-    return _scrape_running
+    """True while a scrape is running in any process on this machine.
+
+    A run that crashed hard (SIGKILL, OOM) never removes its progress file,
+    so the file alone is not enough: the pid recorded in it must be alive.
+    """
+    progress = _read_progress()
+    return bool(progress) and _pid_alive(progress.get("pid", -1))
 
 
 def get_progress():
-    return dict(_scrape_progress)
+    return _read_progress() or {}
+
+
+def _write_progress():
+    PROGRESS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = PROGRESS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(_progress))
+    # Atomic: a reader sees the old file or the new one, never half of one.
+    tmp.replace(PROGRESS_FILE)
+
+
+def _update_progress(**fields):
+    _progress.update(fields)
+    _write_progress()
+
+
+def _start_progress(phase):
+    _progress.clear()
+    _update_progress(
+        pid=os.getpid(),
+        total=0,
+        processed=0,
+        started_at=datetime.now().isoformat(),
+        phase=phase,
+    )
+
+
+def _clear_progress():
+    _progress.clear()
+    PROGRESS_FILE.unlink(missing_ok=True)
+
+
+@contextlib.contextmanager
+def _run_lock():
+    """Yield True if this process got the scrape lock, False if a run elsewhere
+    holds it. The kernel releases a flock when its holder exits, however it
+    exits, so a crashed run never leaves the lock stuck.
+    """
+    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_FILE.open("a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
 
 
 def _get_known_urls():
@@ -71,10 +187,9 @@ def _record_skipped(url, source, reason):
 
 def _scrape_and_import(app):
     """Run one scrape+import. Returns the ingest counts, or None if the run
-    failed (the exception is logged, never raised — the scheduler thread must
-    survive a bad run).
+    failed (the exception is logged, never raised: `flask scrape`
+    turns None into a non-zero exit).
     """
-    global _scrape_running, _scrape_progress
     counts = None
     try:
         from diytracker.services.scrape_events import (
@@ -91,12 +206,7 @@ def _scrape_and_import(app):
         # run should still be captured there.
         configure_logging()
 
-        _scrape_progress = {
-            "total": 0,
-            "processed": 0,
-            "started_at": datetime.now().isoformat(),
-            "phase": "Fetching sitemaps",
-        }
+        _start_progress("Fetching sitemaps")
 
         mg_urls = get_sitemap_event_urls(
             "https://metalgigs.ch/sitemap.xml",
@@ -140,8 +250,7 @@ def _scrape_and_import(app):
         app.logger.info(
             f"Scrape: {len(mg_urls) + len(petzi_urls)} total URLs, {len(all_urls)} new after dedup"
         )
-        _scrape_progress["total"] = len(all_urls)
-        _scrape_progress["phase"] = "Scraping events"
+        _update_progress(total=len(all_urls), phase="Scraping events")
 
         events = []
         for source_key, url, parser in all_urls:
@@ -156,13 +265,13 @@ def _scrape_and_import(app):
                 parsed = None
             if parsed:
                 events.append(parsed)
-            _scrape_progress["processed"] += 1
+            _update_progress(processed=_progress["processed"] + 1)
 
         # Listing sources: one request each returns the whole programme, so
         # they run outside the URL loop. A venue that throws or returns
         # nothing is logged by name and does not stop the others — with
         # nineteen sources, a single broken site must not cost the whole run.
-        _scrape_progress["phase"] = "Scraping venue listings"
+        _update_progress(phase="Scraping venue listings")
         for source in get_sources():
             if not source.is_listing:
                 continue
@@ -186,7 +295,7 @@ def _scrape_and_import(app):
             if fields:
                 row.update(fields)
 
-        _scrape_progress["phase"] = "Importing to database"
+        _update_progress(phase="Importing to database")
         with app.app_context():
             counts = {"created": 0, "duplicate": 0, "invalid": 0, "skipped": 0}
             staged = 0
@@ -236,82 +345,19 @@ def _scrape_and_import(app):
         app.logger.exception("Scrape failed")
         counts = None
     finally:
-        with _scrape_lock:
-            _scrape_running = False
+        _clear_progress()
     return counts
 
 
 def run_scrape_now(app):
-    """Run one scrape synchronously, on demand (the admin tool's trigger).
+    """Run one scrape synchronously: `flask scrape` and the admin tool's
+    trigger.
 
-    Returns (started, counts): started is False when this process is already
-    scraping, counts is None when the run itself failed.
-
-    The lock is a module global, so it only knows about *this* process. The
-    admin tool runs in its own interpreter and therefore cannot see a scrape
-    already running inside a gunicorn worker; the two can overlap. That costs
-    duplicate fetching, not duplicate data — ingest dedups on URL and the
-    known-URL set is read at the start of each run.
+    Returns (started, counts): started is False when another run (any
+    process) already holds the scrape lock, counts is None when the run
+    itself failed.
     """
-    global _scrape_running
-    with _scrape_lock:
-        if _scrape_running:
+    with _run_lock() as acquired:
+        if not acquired:
             return False, None
-        _scrape_running = True
-    try:
         return True, _scrape_and_import(app)
-    finally:
-        # _scrape_and_import clears the flag itself on every path it controls;
-        # this covers the one it doesn't — blowing up before its own try —
-        # which would otherwise leave the process permanently "busy" and the
-        # trigger dead until restart.
-        with _scrape_lock:
-            _scrape_running = False
-
-
-# How long the scheduler backs off when a manual run is already in progress,
-# or after an unexpected error in its own loop.
-SCHEDULER_RETRY_SECONDS = 300
-
-
-def _scheduler_tick(app):
-    """One scheduler step. Returns how many seconds to sleep before the next.
-
-    Never sleeps itself, and never while holding _scrape_lock: a sleep inside
-    the lock used to block run_scrape_now and the end-of-run flag reset in
-    _scrape_and_import for the whole back-off.
-    """
-    global _scrape_running
-    last = get_last_scrape_time()
-    if last is not None:
-        elapsed = (datetime.now() - last).total_seconds()
-        wait = SCRAPE_INTERVAL_HOURS * 3600 - elapsed
-        if wait > 0:
-            return wait
-    with _scrape_lock:
-        if _scrape_running:
-            return SCHEDULER_RETRY_SECONDS
-        _scrape_running = True
-    _scrape_and_import(app)
-    return SCRAPE_INTERVAL_HOURS * 3600
-
-
-def _auto_scheduler(app):
-    while True:
-        # The daemon thread is the only thing that ever schedules a scrape;
-        # an exception escaping here would end it silently until the next
-        # restart, so every failure is logged and retried.
-        try:
-            wait = _scheduler_tick(app)
-        except Exception:
-            app.logger.exception("Scrape scheduler tick failed")
-            wait = SCHEDULER_RETRY_SECONDS
-        time_module.sleep(wait)
-
-
-def start_auto_scheduler(app):
-    thread = threading.Thread(
-        target=_auto_scheduler, args=(app,), daemon=True, name="scrape-scheduler"
-    )
-    thread.start()
-    return thread

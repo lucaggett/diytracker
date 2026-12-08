@@ -32,13 +32,35 @@ systemctl status diytracker
 journalctl -u diytracker -e          # gunicorn stdout/stderr; app logs stay in logs/
 ```
 
-Don't use `systemctl reload` (the unit deliberately has no ExecReload): a
-HUP reload respawns the workers, and the scrape scheduler only starts in
-the first worker the master ever forks, so a reload would silently kill
-the scraper. Restart instead.
+Background jobs don't run in the web service at all; see "Background
+jobs" below.
 
 Server lifecycle is systemctl's job. Database and user administration live
 in the separate `diytracker-admin` checkout alongside this one.
+
+## Background jobs (`diytracker-job@.service` + timers)
+
+The scraper, the traffic stats and the suspect report are one-shot `flask`
+commands (`diytracker/cli.py`) started by systemd timers, each run in a
+fresh process. Install once:
+
+```bash
+sudo cp deploy/diytracker-job@.service deploy/diytracker-job@*.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now diytracker-job@scrape.timer \
+    diytracker-job@stats.timer diytracker-job@suspect-report.timer
+systemctl list-timers 'diytracker-job@*'
+```
+
+Day-to-day:
+
+```bash
+sudo systemctl start diytracker-job@scrape     # scrape now
+journalctl -u diytracker-job@scrape -e         # what the last runs did
+systemctl --failed                             # any job whose last run failed
+```
+
+Deploys need nothing extra: the next run of each job picks up the new code.
 
 ## Remote deploy (`deploy.sh`, `sudoers-diytracker`)
 

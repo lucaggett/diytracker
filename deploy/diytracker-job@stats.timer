@@ -1,0 +1,10 @@
+# Refresh the admin dashboard's traffic numbers from the nginx logs.
+[Unit]
+Description=diytracker: refresh traffic stats every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target
