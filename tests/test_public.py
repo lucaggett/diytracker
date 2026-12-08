@@ -4,9 +4,6 @@ import pytest
 
 from diytracker.models import VenueAccessibility, db, utcnow
 
-# /set-language/ only switches for clicks from the site (tests/test_abuse.py).
-SAME_ORIGIN = {"Sec-Fetch-Site": "same-origin"}
-
 
 class TestCalendar:
     def test_calendar_renders_upcoming_events(self, client, make_event):
@@ -75,6 +72,8 @@ class TestCalendar:
         resp = client.get("/")
         assert "public" in resp.headers.get("Cache-Control", "")
         assert resp.headers.get("ETag")
+        # The URL alone decides the language, so caches needn't key on it.
+        assert "Accept-Language" not in resp.headers.get("Vary", "")
 
     def test_calendar_not_cached_for_logged_in_user(self, client, make_user, login):
         login(make_user())
@@ -83,11 +82,13 @@ class TestCalendar:
         assert "public" not in resp.headers.get("Cache-Control", "")
 
     def test_flash_messages_are_not_cached(self, client, app):
-        """A rendered flash must never be stored in the shared page cache."""
+        """A rendered flash must never reach the next visitor, here or in a
+        shared HTTP cache."""
         with client.session_transaction() as sess:
             sess["_flashes"] = [("message", "UNIQUE-FLASH-XYZ")]
         resp = client.get("/")
         assert b"UNIQUE-FLASH-XYZ" in resp.data
+        assert "public" not in resp.headers.get("Cache-Control", "")
         fresh = app.test_client()
         resp2 = fresh.get("/")
         assert resp2.status_code == 200
@@ -105,7 +106,7 @@ class TestContactForm:
             "diytracker.blueprints.public.send_contact_email", fake_send
         )
         resp = client.post(
-            "/about",
+            "/en/about",
             data={
                 "name": "Alice",
                 "email": "alice@example.com",
@@ -123,7 +124,7 @@ class TestContactForm:
             lambda *a: called.__setitem__("sent", True),
         )
         resp = client.post(
-            "/about",
+            "/en/about",
             data={
                 "name": "Bot",
                 "email": "bot@example.com",
@@ -171,7 +172,7 @@ class TestContactForm:
 
         monkeypatch.setattr("diytracker.blueprints.public.send_contact_email", boom)
         resp = client.post(
-            "/about",
+            "/en/about",
             data={
                 "name": "Alice",
                 "email": "alice@example.com",
@@ -215,22 +216,6 @@ class TestAccessibilityForm:
 
 
 class TestI18n:
-    @pytest.mark.parametrize("lang", ["de", "fr", "it", "en"])
-    def test_set_language_persists_supported_locale(self, client, lang):
-        resp = client.get(f"/set-language/{lang}", headers=SAME_ORIGIN)
-        assert resp.status_code == 302
-        with client.session_transaction() as sess:
-            assert sess["lang"] == lang
-
-    def test_set_language_rejects_unsupported(self, client):
-        assert client.get("/set-language/xx").status_code == 404
-
-    def test_set_language_blocks_protocol_relative_redirect(self, client):
-        resp = client.get(
-            "/set-language/de?next=//evil.example.com", headers=SAME_ORIGIN
-        )
-        assert "evil.example.com" not in resp.headers["Location"]
-
     @pytest.mark.parametrize("page", ["impressum", "agb", "datenschutz"])
     def test_legal_pages_render_for_valid_lang(self, client, page):
         assert client.get(f"/de/{page}").status_code == 200
@@ -294,14 +279,14 @@ class TestEventPage:
 
     def test_calendar_card_links_to_event_page(self, client, make_event):
         ev = make_event()
-        resp = client.get("/")
+        resp = client.get("/en/")
         assert f'href="/en/events/{ev.id}/"'.encode() in resp.data
 
     def test_event_page_points_to_contact_when_no_accessibility_info(
         self, client, make_event
     ):
         ev = make_event()
-        resp = client.get(f"/events/{ev.id}/")
+        resp = client.get(f"/en/events/{ev.id}/")
         assert b"No accessibility info for this venue yet." in resp.data
         assert b'href="/en/about"' in resp.data
 
@@ -336,7 +321,7 @@ class TestVenuePage:
     ):
         venue = make_venue(coords="47.37,8.54")
         ev = make_event(name="Doom Night", venue=venue)
-        resp = client.get(f"/venues/{venue.id}/")
+        resp = client.get(f"/en/venues/{venue.id}/")
         assert resp.status_code == 200
         assert b"Kasheme" in resp.data
         assert b"Doom Night" in resp.data
@@ -352,7 +337,7 @@ class TestVenuePage:
     ):
         venue = make_venue()
         make_event(venue=venue, days_from_now=-10)  # past event stays hidden
-        resp = client.get(f"/venues/{venue.id}/")
+        resp = client.get(f"/en/venues/{venue.id}/")
         assert resp.status_code == 200
         assert b"No upcoming events at this venue." in resp.data
         assert b"venue-mini-map" not in resp.data
@@ -444,7 +429,7 @@ class TestArchive:
         assert month_url.encode() in resp.data
 
     def test_index_renders_empty_state(self, client):
-        resp = client.get("/archive/")
+        resp = client.get("/en/archive/")
         assert resp.status_code == 200
         assert b"Nothing in the archive yet." in resp.data
 
@@ -472,7 +457,7 @@ class TestArchive:
         assert client.get(url).status_code == 404
 
     def test_footer_links_the_archive(self, client):
-        resp = client.get("/about")
+        resp = client.get("/en/about")
         assert b'href="/en/archive/"' in resp.data
 
     def test_sitemap_includes_archive_pages(self, client, make_event):
@@ -505,7 +490,7 @@ class TestArchive:
 
 class TestHelpPage:
     def test_help_page_renders_german_for_the_default_locale(self, client):
-        client.get("/set-language/de", headers=SAME_ORIGIN)
+        # The bare URL is German even though the test client prefers English.
         resp = client.get("/help")
         assert resp.status_code == 200
         assert "Labels anlegen und verwalten" in resp.data.decode()
@@ -575,7 +560,7 @@ class TestLabelPage:
 
     def test_label_page_without_events_stays_live(self, client, make_user, make_label):
         label = make_label(make_user(is_promoter=True))
-        resp = client.get(f"/label/{label.slug}/")
+        resp = client.get(f"/en/label/{label.slug}/")
         assert resp.status_code == 200
         assert b"No upcoming shows yet" in resp.data
 
@@ -592,7 +577,7 @@ class TestLabelPage:
 
         label = make_label(make_user(is_promoter=True))
         make_event(name="Label Show", label_id=label.id)
-        html = client.get(f"/label/{label.slug}/").data.decode()
+        html = client.get(f"/en/label/{label.slug}/").data.decode()
 
         meta = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
         ld = json.loads(

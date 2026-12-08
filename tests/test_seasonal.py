@@ -28,11 +28,8 @@ def test_christmas_window(day, expected):
 @pytest.fixture
 def force_theme(monkeypatch):
     def _force(theme):
-        # app.py imports lazily from the module; public.py binds the name.
+        # app.py's context processor imports it lazily from the module.
         monkeypatch.setattr(seasonal, "seasonal_theme", lambda: theme)
-        monkeypatch.setattr(
-            "diytracker.blueprints.public.seasonal_theme", lambda: theme
-        )
 
     return _force
 
@@ -52,9 +49,9 @@ def test_public_page_plain_out_of_season(client, force_theme):
     assert "xmas-" not in html
 
 
-def test_cached_page_does_not_outlive_the_window(client, force_theme):
-    # The calendar is cached for an hour; the theme is part of the key, so
-    # the first uncached request after the window closes renders plain.
+def test_page_does_not_outlive_the_window(client, force_theme):
+    # Pages are rendered per request (no page cache), so the first request
+    # after the window closes renders plain.
     force_theme("christmas")
     assert "xmas-snow" in client.get("/").data.decode()
     force_theme(None)

@@ -99,7 +99,7 @@ class TestEventJsonLd:
 
     def test_cancelled_status(self, client, make_event):
         ev = make_event(status="cancelled")
-        html = client.get(f"/events/{ev.id}/").data.decode()
+        html = client.get(f"/en/events/{ev.id}/").data.decode()
         ld = extract_json_ld(html, "MusicEvent")
         assert ld["eventStatus"] == "https://schema.org/EventCancelled"
         assert "This event has been cancelled." in html
@@ -208,7 +208,7 @@ class TestCanonical:
 class TestCantonPages:
     def test_canton_page_renders_events(self, client, make_event):
         ev = make_event(name="Doom Night")
-        resp = client.get("/zuerich/")
+        resp = client.get("/en/zuerich/")
         html = resp.data.decode()
         assert resp.status_code == 200
         assert "<h1" in html and "Zürich" in html
@@ -271,7 +271,7 @@ class TestCantonPages:
 
     def test_footer_links_canton_pages(self, client, make_event):
         make_event()
-        assert 'href="/en/zuerich/"' in client.get("/").data.decode()
+        assert 'href="/en/zuerich/"' in client.get("/en/").data.decode()
 
     def test_sitemap_lists_canton_not_city(self, client, make_venue, make_event):
         make_event(venue=make_venue(city="Winterthur", canton="ZH"))
@@ -294,14 +294,14 @@ class TestGenrePages:
 
     def test_genre_page_renders_events(self, client, make_event):
         ev = make_event(name="Doom Night", genre="Doom Metal, Punk")
-        resp = client.get("/genre/metal/")
+        resp = client.get("/en/genre/metal/")
         html = resp.data.decode()
         assert resp.status_code == 200
         assert "<h1" in html and "Metal" in html
         assert f'href="/en/events/{ev.id}/"' in html
         assert f'href="/en/venues/{ev.venue_id}/"' in html
         # The second parent genre gets its own page too.
-        assert client.get("/genre/punk/").status_code == 200
+        assert client.get("/en/genre/punk/").status_code == 200
 
     def test_genre_page_uses_calendar_cards(self, client, make_event):
         make_event(name="Doom Night", genre="Doom Metal")
@@ -312,7 +312,7 @@ class TestGenrePages:
 
     def test_genre_page_links_cantons(self, client, make_event):
         make_event(genre="Punk")  # default venue is in ZH
-        html = client.get("/genre/punk/").data.decode()
+        html = client.get("/en/genre/punk/").data.decode()
         assert 'href="/en/zuerich/"' in html
 
     def test_unknown_genre_404(self, client, make_event):
@@ -339,11 +339,11 @@ class TestGenrePages:
 
     def test_footer_links_genre_pages(self, client, make_event):
         make_event(genre="Black Metal")
-        assert 'href="/en/genre/metal/"' in client.get("/").data.decode()
+        assert 'href="/en/genre/metal/"' in client.get("/en/").data.decode()
 
     def test_event_page_links_genre(self, client, make_event):
         ev = make_event(genre="Crust Punk")
-        html = client.get(f"/events/{ev.id}/").data.decode()
+        html = client.get(f"/en/events/{ev.id}/").data.decode()
         assert 'href="/en/genre/punk/"' in html
 
 
@@ -353,7 +353,7 @@ class TestPastEventNotice:
         upcoming = make_event(
             name="Next Show", venue=venue_event.venue, days_from_now=5
         )
-        resp = client.get(f"/events/{venue_event.id}/")
+        resp = client.get(f"/en/events/{venue_event.id}/")
         html = resp.data.decode()
         assert resp.status_code == 200
         assert "This event has already taken place." in html

@@ -60,7 +60,19 @@ phase (breaking changes can happen in a minor bump).
   - `package.json` no longer carries a version, so `pyproject.toml` is the only version source and `bump_version.sh` no longer calls npm.
   - Removed dead code: the Babel import fallback, the `seed_genres` alias, the unused `venue_selection` form field, and 15 `data-*` attributes on event cards that no script read.
   - Imports inside admin and submission views moved to module level.
+- **The URL alone decides a public page's language.**
+  - The bare URLs (`/`, `/zuerich/`, `/help`, ...) are always German, matching their canonical and `x-default` tags. Before, they served whatever language the session or the browser asked for, so one URL could come back in four languages.
+  - The language switcher links straight to `/fr/...`, `/it/...`, `/en/...` and the bare German URL. `/set-language/` is gone: it answers `410 Gone` to everyone, so harvested switcher URLs get no page. That also retires the same-origin check, the route's rate limit and the `Vary: Accept-Language` it all needed.
+  - Backstage pages (admin, queue, submit, promoter) keep following the language of the last public page a logged-in user viewed. Anonymous visitors no longer get a session cookie for their language.
+  - The weekly traffic report counts fetches of the old `/set-language/` URLs, now 410s, the same way it counted the refusals.
+- **No more whole-page caching of HTML.** The calendar, help, label and archive pages are rendered per request (under 15 ms on the production data). The cached copies carried stale CSP nonces, kept yesterday's events until they expired, and needed the seasonal theme in their keys. The sitemap, `.ics` feeds and JSON endpoints stay cached, now keyed by date as well, so none of them shows past events after midnight.
+- **The Content-Security-Policy is enforced.** It was Report-Only.
+  - The 17 inline `onclick=`/`onsubmit=` handlers are gone. Delete confirmations and the venue link's copy button use `data-*` attributes handled by the new `static/js/site.js`; the event cards, the calendar's filter dialog and the queue's edit and reject buttons bind their listeners in the page's own script.
+  - Browsers report violations to the new `/csp-report`, which writes them to the app log. `tests/test_csp.py` renders the public and backstage pages and fails on any inline handler or inline script without the nonce.
+  - `CSP_ENFORCE = False` in `diytracker/services/security.py` switches back to Report-Only if a page breaks.
+- **Fixed: a calendar page showing a flash message could be cached by a shared HTTP cache.** Rendering takes the message out of the session before the response headers are set, so the check never saw it and the page went out as `public, max-age=300`.
 - **Server-side (required):**
+  - After deploying the CSP change, click through the site once with the browser's developer tools open, then check `journalctl -u diytracker --since today | grep csp-report` is empty (see "Security headers" in `deploy/README.md`).
   - **For the deploy with the translation change, pull by hand first.** The running `deploy.sh` is the old, unwrapped one, and its own `git pull` would rewrite it mid-run. Then the new script compiles the catalogs itself:
     ```bash
     cd /home/diytrackeruser/diytracker && git pull --ff-only && deploy/deploy.sh

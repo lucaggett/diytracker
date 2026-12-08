@@ -3,15 +3,19 @@
    appears on the same pages. Include once in the page's scripts block. #}
 <script nonce="{{ csp_nonce() }}">
     document.addEventListener("DOMContentLoaded", function () {
-        window.toggleEventDetails = function (element) {
-            element.classList.toggle('is-open');
-        }
+        // Clicking a card expands or collapses it. Links inside it (tickets,
+        // share, venue) do their own thing and leave the card as it is.
+        document.querySelectorAll('.event-item').forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                if (e.target.closest('a, button')) return;
+                card.classList.toggle('is-open');
+            });
+        });
 
         // Share buttons: native share sheet where available, clipboard copy
         // otherwise. Without JS the anchor simply navigates to the event page.
         document.querySelectorAll('.share-event-btn').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
-                e.stopPropagation(); // keep the card from collapsing
                 if (navigator.share) {
                     e.preventDefault();
                     navigator.share({ title: btn.dataset.shareTitle, url: btn.href }).catch(function () {});

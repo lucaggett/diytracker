@@ -1,7 +1,8 @@
 """Public archive of past events, grouped by month.
 
 "Past" means strictly before the start of today — a stable boundary that
-plays well with the page cache (an event tonight is not archived at 23:59).
+plays well with the memoized directory (an event tonight is not archived at
+23:59).
 Follows the cantons.py/genres.py pattern: memoized directory busted by the
 global bust_cache() on every event/venue write.
 """

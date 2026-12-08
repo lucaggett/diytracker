@@ -1,4 +1,4 @@
-from flask import abort, g, request, session
+from flask import abort, current_app, g, request, session
 from flask_babel import gettext
 
 SUPPORTED_LOCALES = ("de", "fr", "it", "en")
@@ -23,28 +23,41 @@ def canton_in(name):
 
 
 def current_locale():
-    """The active locale, usable outside a request context (falls back to the
-    default rather than raising, so CLI/test callers work).
+    """The active locale; the default outside a request (CLI, tests)."""
+    try:
+        locale = g.get("locale")
+    except RuntimeError:  # no application context
+        return DEFAULT_LOCALE
+    return locale if locale in SUPPORTED_LOCALES else DEFAULT_LOCALE
+
+
+def is_localized_request():
+    """True on a public page that exists once per locale: the URL alone says
+    which language it is in (/fr/..., or the bare German URL).
     """
-    try:
-        locale = g.get("locale") or g.get("url_locale")
-    except RuntimeError:  # no application/request context
-        return DEFAULT_LOCALE
-    if locale in SUPPORTED_LOCALES:
-        return locale
-    try:
-        return select_locale()
-    except RuntimeError:
-        return DEFAULT_LOCALE
+    rule = request.url_rule
+    if rule is None:  # 404s and other errors before routing
+        return False
+    return rule.endpoint == "public.legal" or current_app.url_map.is_endpoint_expecting(
+        rule.endpoint, "lang_prefix"
+    )
 
 
 def select_locale():
-    # A locale carried in the URL (/fr/..., set by the public blueprint's
-    # url_value_preprocessor) always wins over the session and headers, so
-    # each localized URL renders its own language regardless of cookies.
-    url_locale = g.get("url_locale")
-    if url_locale in SUPPORTED_LOCALES:
-        return url_locale
+    """The one place the request's language is decided.
+
+    Public pages with locale variants: the URL, nothing else. The bare URL is
+    German whatever the browser or session says, so one URL is one page (for
+    caches, crawlers and the canonical/hreflang tags alike). The public
+    blueprint's url_value_preprocessor has set g.url_locale by now.
+
+    Everything else (backstage, login, errors): the language of the last
+    public page a logged-in user viewed (stored by the public blueprint),
+    then the browser's preference.
+    """
+    if is_localized_request():
+        url_locale = g.get("url_locale")
+        return url_locale if url_locale in SUPPORTED_LOCALES else DEFAULT_LOCALE
     lang = session.get("lang")
     if lang in SUPPORTED_LOCALES:
         return lang
@@ -55,5 +68,3 @@ def select_locale():
 def validate_lang(lang):
     if lang not in SUPPORTED_LOCALES:
         abort(404)
-    g.url_locale = lang
-    g.locale = lang

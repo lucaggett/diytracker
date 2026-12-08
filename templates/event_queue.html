@@ -63,7 +63,7 @@
          class="border-2 border-ink bg-paper px-2 py-1 text-sm grow min-w-40 focus:outline-hidden focus:border-bleed">
   <button type="submit"
           class="bg-ink text-paper text-xs uppercase tracking-widest px-4 py-2 hover:bg-bleed transition-colors"
-          onclick="return confirm({{ _('Remove all selected events from the queue?')|tojson }})">
+          data-confirm="{{ _('Remove all selected events from the queue?')|forceescape }}">
     {{ _('Reject selected') }}
   </button>
 </form>
@@ -129,7 +129,7 @@
                     class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Approve') }}</button>
           </form>
           <span class="text-smudge mx-1">·</span>
-          <button type="button" onclick="toggleEdit('edit-{{ loop.index0 }}')"
+          <button type="button" data-toggle-edit="edit-{{ loop.index0 }}"
                   class="text-ink hover:text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Edit') }}</button>
           <span class="text-smudge mx-1">·</span>
           <form action="{{ url_for('submissions.delete_scraped_event', scraped_id=event._scraped_id) }}"
@@ -138,7 +138,7 @@
             <input type="hidden" name="reject_reason" value="">
             <button type="submit"
                     class="text-bleed hover:underline uppercase text-xs tracking-widest"
-                    onclick="return promptReason(this.form)">{{ _('Delete') }}</button>
+                    data-prompt-reason>{{ _('Delete') }}</button>
           </form>
         </td>
       </tr>
@@ -211,7 +211,7 @@
                       class="bg-ink text-paper text-xs uppercase tracking-widest px-4 py-2 hover:bg-bleed transition-colors">
                 {{ _('Approve with Changes') }}
               </button>
-              <button type="button" onclick="toggleEdit('edit-{{ loop.index0 }}')"
+              <button type="button" data-toggle-edit="edit-{{ loop.index0 }}"
                       class="text-xs uppercase tracking-widest text-smudge hover:text-bleed">
                 {{ _('Cancel') }}
               </button>
@@ -245,15 +245,22 @@
 
 {% block scripts %}
 <script nonce="{{ csp_nonce() }}">
-  function toggleEdit(id) {
-    const row = document.getElementById(id);
-    row.style.display = row.style.display === 'none' ? '' : 'none';
-  }
-  function promptReason(form) {
-    const reason = prompt({{ _('Remove this event from the queue? Reason (optional):')|tojson }}, '');
-    if (reason === null) return false;
-    form.reject_reason.value = reason.slice(0, 300);
-    return true;
-  }
+  document.querySelectorAll('[data-toggle-edit]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const row = document.getElementById(btn.dataset.toggleEdit);
+      row.style.display = row.style.display === 'none' ? '' : 'none';
+    });
+  });
+  // Delete asks for an optional reason, which goes into the form.
+  document.querySelectorAll('[data-prompt-reason]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      const reason = prompt({{ _('Remove this event from the queue? Reason (optional):')|tojson }}, '');
+      if (reason === null) {
+        e.preventDefault();
+        return;
+      }
+      btn.form.reject_reason.value = reason.slice(0, 300);
+    });
+  });
 </script>
 {% endblock %}

@@ -78,11 +78,10 @@ class TestCanonicalAndHreflang:
     def test_no_hreflang_on_non_localized_pages(self, client, make_venue):
         venue = make_venue()
         html = client.get(f"/venues/{venue.id}/accessibility").data.decode()
-        assert "hreflang" not in html
+        assert '<link rel="alternate" hreflang' not in html
 
-    def test_calendar_cache_keeps_locales_apart(self, client):
-        # Guards the path-aware cache key: / and /fr/ share an endpoint but
-        # must not share a cache entry.
+    def test_calendar_locales_stay_apart(self, client):
+        # / and /fr/ share an endpoint; each renders its own self-URL.
         de = client.get("/").data.decode()
         fr = client.get("/fr/").data.decode()
         assert '<link rel="canonical" href="http://localhost/">' in de
@@ -90,10 +89,43 @@ class TestCanonicalAndHreflang:
 
     def test_lang_switcher_targets_localized_path(self, client):
         html = client.get("/fr/about").data.decode()
-        # Switching to Italian from /fr/about must land on /it/about, and
-        # switching to the default locale on the bare URL.
-        assert 'href="/set-language/it?next=/it/about"' in html
-        assert 'href="/set-language/de?next=/about"' in html
+        # Plain links to the same page in each locale: Italian is /it/about,
+        # the default locale the bare URL.
+        assert 'href="/it/about"\n         hreflang="it"' in html
+        assert 'href="/about"\n         hreflang="de"' in html
+        assert "/set-language/" not in html
+
+    def test_lang_switcher_on_a_page_without_variants_goes_home(self, client):
+        html = client.get("/no/such/page").data.decode()
+        assert 'href="/fr/"\n         hreflang="fr"' in html
+
+    def test_bare_url_is_german_whatever_the_visitor_prefers(self, client):
+        with client.session_transaction() as sess:
+            sess["lang"] = "fr"
+        resp = client.get("/about", headers={"Accept-Language": "fr"})
+        assert '<html lang="de">' in resp.get_data(as_text=True)
+
+    def test_anonymous_visitor_gets_no_language_cookie(self, client):
+        client.get("/fr/about")
+        with client.session_transaction() as sess:
+            assert "lang" not in sess
+
+    def test_backstage_follows_the_last_public_page(self, client, admin, login):
+        login(admin)
+        client.get("/fr/about")
+        html = client.get("/admin", headers={"Accept-Language": "en"}).get_data(
+            as_text=True
+        )
+        assert '<html lang="fr">' in html
+        client.get("/it/")
+        assert '<html lang="it">' in client.get("/admin").get_data(as_text=True)
+
+    def test_backstage_without_history_uses_the_browser(self, client, admin, login):
+        login(admin)
+        html = client.get("/admin", headers={"Accept-Language": "it"}).get_data(
+            as_text=True
+        )
+        assert '<html lang="it">' in html
 
 
 class TestSitemapAlternates:

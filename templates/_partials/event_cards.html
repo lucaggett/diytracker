@@ -35,8 +35,7 @@
           <div class="event-container space-y-2">
             {% for event in day_events %}
                 <div class="event-item bg-paper border border-ink p-3 cursor-pointer"
-                     data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = parent_genres(event.genre) %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% if event.other_tags %},{% for tag in event.other_tags.split(',') %}various:{{ tag.strip()|e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}"
-                     onclick="toggleEventDetails(this)">
+                     data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = parent_genres(event.genre) %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% if event.other_tags %},{% for tag in event.other_tags.split(',') %}various:{{ tag.strip()|e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}">
 
                   <div class="flex justify-between items-start gap-3">
                     <div class="min-w-0 flex-1">
@@ -94,7 +93,6 @@
                            `javascript:` link would otherwise run on click. #}
                         {% if event.ticket_link and is_safe_link(event.ticket_link) %}
                           <a href="{{ event.ticket_link }}" target="_blank" rel="noopener"
-                             onclick="event.stopPropagation()"
                              class="btn-press inline-flex items-center gap-1.5 border-2 border-ink bg-ink text-paper px-3 py-1.5 uppercase tracking-widest text-xs hover:bg-bleed transition-colors">
                             <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#sym-ticket"/></svg>
                             {{ _('Tickets') }}{% if event.ticket_price %} · {{ event.ticket_price }}{% endif %}

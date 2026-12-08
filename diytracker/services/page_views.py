@@ -37,8 +37,8 @@ PAGE_VIEWS_PATH = ROOT / "instance" / "page_views.json"
 TOP_N = 25
 
 # Pages a visitor reads. Everything else on the public blueprints is either
-# machine-facing (.ics, sitemap, robots, llms.txt), a redirect
-# (set-language), the scrape honeypot, or the private accessibility-token form
+# machine-facing (.ics, sitemap, robots, llms.txt), the retired
+# set-language route, the scrape honeypot, or the private accessibility-token form
 # whose URL is a credential and must not be listed anywhere.
 _PAGE_ENDPOINTS = frozenset(
     {

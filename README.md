@@ -377,7 +377,7 @@ diytracker/              The application package.
   services/
     scraper.py           Scrape-and-import run + its shared state (see above).
     i18n.py              Locale selection and URL-locale helpers.
-    cache.py             Flask-Caching wrapper.
+    cache.py             Flask-Caching wrapper (data and non-HTML only).
     contact.py           SMTP for the contact form.
     events.py / venue.py Shared business logic used by multiple blueprints.
     ingest_dedup.py      Fuzzy same-day duplicate matching for everything
@@ -412,11 +412,23 @@ instance/                SQLite DB, scrape state (`last_scrape.txt`),
 
 ### Request lifecycle
 
-A request hits Flask, `_bind_locale_to_g` picks a locale (from
-`?lang=`, session, `Accept-Language`, in that order; see
-`diytracker/services/i18n.py`), and the matching blueprint handles it. Public
-calendar responses are cached for 5 minutes via `Cache-Control` and
-also through `flask-caching` keyed on locale.
+A request hits Flask, `select_locale()` in `diytracker/services/i18n.py`
+picks its language, and the matching blueprint handles it.
+
+- **Public pages** take the language from the URL alone: `/fr/...`, `/it/...`,
+  `/en/...`, and the bare URL is German. One URL is one page, whatever the
+  browser or session prefers. The footer switcher links straight to the other
+  versions.
+- **Backstage pages** (admin, queue, submit, promoter) have no language in the
+  URL. They use the language of the last public page a logged-in user viewed
+  (kept in the session), then the browser's `Accept-Language`.
+
+Pages are rendered per request; nothing caches whole HTML pages, so the CSP
+nonce in a page always matches its header. Data that's expensive to build
+(footer cantons and genres, the archive directory) is memoized, and so are
+the sitemap, `.ics` feeds and JSON endpoints; `bust_cache()` clears those on
+every write. The calendar also sends `Cache-Control: public, max-age=300` to
+anonymous visitors.
 
 ### Background work
 

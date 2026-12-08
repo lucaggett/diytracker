@@ -95,7 +95,7 @@ def test_queue_override_strips_hostile_ticket_link(app):
 # --------------------------------------------------------------------------
 
 
-CSP_HEADER = "Content-Security-Policy-Report-Only"
+CSP_HEADER = "Content-Security-Policy"
 
 
 def test_security_headers_present_on_public_pages(client):
@@ -109,15 +109,16 @@ def test_security_headers_present_on_public_pages(client):
     assert "object-src 'none'" in csp
 
 
-def test_csp_ships_report_only_until_inline_js_is_extracted():
-    """Guards the flip: enforcing today would kill the calendar's JS.
-
-    See the blockers listed in diytracker/services/security.py. Flip
-    CSP_ENFORCE and update this test in the same change.
+def test_csp_is_enforced_and_reports_violations(client):
+    """Report-Only is the emergency switch, not the normal state; see
+    diytracker/services/security.py and tests/test_csp.py.
     """
     from diytracker.services import security
 
-    assert security.CSP_ENFORCE is False
+    assert security.CSP_ENFORCE is True
+    resp = client.get("/")
+    assert "Content-Security-Policy-Report-Only" not in resp.headers
+    assert "report-uri /csp-report" in resp.headers[CSP_HEADER]
 
 
 def test_csp_uses_a_nonce_and_not_unsafe_inline_for_scripts(client):
@@ -141,10 +142,9 @@ def test_csp_nonce_is_per_response_and_matches_inline_scripts(client):
 
     n1, n2 = nonce_of(first), nonce_of(second)
     assert n1 and n1 != n2, "nonce must be fresh per response"
-    # Note: / is served from the page cache, so its *body* keeps whatever
-    # nonce was current when it was rendered. That desync is precisely why
-    # CSP is Report-Only — see test_csp_ships_report_only_until_inline_js.
-    assert "<script" in body
+    # No page cache: the body carries the nonce of its own header.
+    assert f'nonce="{n1}"' in body
+    assert f'nonce="{n2}"' in second.get_data(as_text=True)
 
 
 def test_hsts_only_over_tls(client):

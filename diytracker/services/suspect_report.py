@@ -4,8 +4,9 @@ Two sources, because neither one sees everything:
 
   * ScrapeSuspect rows, written live by services/scrape_detection.py. These
     are IPs that crossed the flag threshold on their own behaviour.
-  * The nginx access logs, for what the per-IP detector can't see: refused
-    /set-language/ requests (services/abuse.py) and rate-limited (429)
+  * The nginx access logs, for what the per-IP detector can't see: fetches
+    of the retired /set-language/ URLs (403 until December 2026, 410 since:
+    no real visitor has a reason to request one) and rate-limited (429)
     clients. The proxy-pool scraper of July–October 2026 spent one IP per page
     and never scored high enough to become a ScrapeSuspect; it only shows up as
     a volume of refusals spread across many networks.
@@ -98,7 +99,7 @@ def scan_logs(files, start, end):
         if match is None:
             continue
         status = match["status"]
-        if status == "403" and match["path"].startswith("/set-language/"):
+        if status in {"403", "410"} and match["path"].startswith("/set-language/"):
             refused += 1
             ip = match["ip"]
             if ip not in refused_ips:
@@ -165,7 +166,7 @@ def build_report(days, now=None, log_files=None):
         lines.append("ZUGRIFFSLOGS: keine nginx-Logs gefunden, Abschnitt fehlt.")
     else:
         lines.append(
-            "ABGEWIESENE SPRACHWECHSEL (/set-language/ ohne Klick von der Seite): "
+            "ABGEWIESENE SPRACHWECHSEL-LINKS (/set-language/, abgeschafft): "
             f"{_fmt_num(logs['refused'])} Anfragen von "
             f"{_ips(logs['refused_ips'])}"
         )

@@ -22,16 +22,12 @@ from sqlalchemy.orm import joinedload
 
 from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
 from diytracker.models import Event, Label, Venue, VenueAccessibility, db, utcnow
-from diytracker.services.abuse import (
-    cross_origin_switch_response,
-    is_same_origin_navigation,
-)
 from diytracker.services.archive import (
     adjacent_months,
     archive_directory,
     archive_month_events,
 )
-from diytracker.services.auth import is_logged_in, safe_redirect_target
+from diytracker.services.auth import is_logged_in
 from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
@@ -42,6 +38,7 @@ from diytracker.services.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
     canton_in,
+    is_localized_request,
     validate_lang,
 )
 from diytracker.services.ics import build_calendar
@@ -53,7 +50,6 @@ from diytracker.services.search import (
     search_events,
     search_venues,
 )
-from diytracker.services.seasonal import seasonal_theme
 from diytracker.services.seo import (
     canonical_url,
     collection_json_ld,
@@ -126,29 +122,25 @@ def _get_contact_logger():
     return _contact_logger
 
 
-def _calendar_cache_key():
-    # Path AND locale: / and /fr/ hit the same endpoint but must not share a
-    # cache entry (their canonical/hreflang self-URLs differ), while the bare
-    # / still varies by session locale.
-    # The seasonal theme is part of the key so a decorated page can't outlive
-    # its window by up to a cache TTL.
-    locale = getattr(g, "locale", DEFAULT_LOCALE)
-    return f"calendar_view:{request.path}:{locale}:{seasonal_theme()}"
+@bp.after_request
+def _remember_locale_for_backstage(response):
+    # Backstage pages have no locale in their URL; they follow the language of
+    # the last public page a logged-in user viewed. Anonymous visitors get no
+    # cookie from this: for them the URL is the whole story.
+    if (
+        is_logged_in()
+        and is_localized_request()
+        and session.get("lang") != g.get("locale")
+    ):
+        session["lang"] = g.get("locale")
+    return response
 
 
-def _skip_calendar_cache():
-    # Logged-in users and requests with pending flash messages must not be
-    # cached: the cache is keyed only on locale, so their rendered flashes
-    # would be served to every visitor until the entry expires.
-    return is_logged_in() or bool(session.get("_flashes"))
-
-
-def _path_locale_cache_key(*_args, **_kwargs):
-    # flask-caching passes the view args through; the request path already
-    # encodes them, so the key only needs path + locale (+ seasonal theme, as
-    # above). Shared by the archive, help and label pages.
-    locale = getattr(g, "locale", DEFAULT_LOCALE)
-    return f"page:{request.path}:{locale}:{seasonal_theme()}"
+@bp.before_request
+def _note_pending_flashes():
+    # Rendering pops flashes from the session, so by after_request they are
+    # gone; remember whether this response will carry any.
+    g.had_flashes = "_flashes" in session
 
 
 @bp.after_request
@@ -157,9 +149,11 @@ def _public_cache_headers(response):
         return response
     if is_logged_in():
         return response
-    # Content varies by locale (session cookie + Accept-Language), so shared
-    # caches need more than Accept-Encoding to key on.
-    response.vary.update(("Cookie", "Accept-Language", "Accept-Encoding"))
+    # The URL decides the language; the cookie still decides the header
+    # (logged in or not), and pending flashes are in it too.
+    if g.get("had_flashes") or session.get("_flashes"):
+        return response
+    response.vary.update(("Cookie", "Accept-Encoding"))
     response.headers["Cache-Control"] = "public, max-age=300"
     response.add_etag()
     return response.make_conditional(request)
@@ -189,7 +183,6 @@ def _inject_today_local():
 
 
 @localized_route("/")
-@cache.cached(make_cache_key=_calendar_cache_key, unless=_skip_calendar_cache)
 def calendar_view():
     now = datetime.now()
 
@@ -213,8 +206,7 @@ def calendar_view():
         .all()
     )
 
-    # The filter panel's canton labels, in the page's language (the page is
-    # cached per locale). LI isn't a canton but has venues on the calendar.
+    # The filter panel's canton labels, in the page's language. LI isn't a canton but has venues on the calendar.
     canton_names = {code: _(name) for code, name in CANTONS.items()}
     canton_names["LI"] = _("Liechtenstein")
     return render_template(
@@ -274,7 +266,6 @@ def about():
 
 
 @localized_route("/help")
-@cache.cached(make_cache_key=_path_locale_cache_key, unless=_skip_calendar_cache)
 def help_page():
     # Prose, not UI chrome: the body lives in one template per locale under
     # templates/help/, the same way the legal documents do, so paragraphs
@@ -537,7 +528,6 @@ def genre_page(genre_slug):
 
 
 @localized_route("/label/<label_slug>/")
-@cache.cached(make_cache_key=_path_locale_cache_key, unless=_skip_calendar_cache)
 def label_page(label_slug):
     # Label pages stay live even with no upcoming events (unlike genre
     # pages): promoters share the URL before their first show is posted.
@@ -594,7 +584,11 @@ def _ics_feed_cache_key():
     # language, got "Concerts DIY..." and /fr/events/<id>/ links.
     args = request.args
     parts = [args.get(name, "") for name in ("canton", "genre", "label")]
-    return f"calendar_ics:{getattr(g, 'locale', DEFAULT_LOCALE)}:" + ":".join(parts)
+    # And today's date, so a cached feed never outlives midnight with
+    # yesterday's events still in it.
+    today = datetime.now().date().isoformat()
+    locale = getattr(g, "locale", DEFAULT_LOCALE)
+    return f"calendar_ics:{today}:{locale}:" + ":".join(parts)
 
 
 @bp.route("/calendar.ics")
@@ -672,8 +666,8 @@ def event_ics(event_id):
 # generous for a human typing and cheap insurance against a scripted sweep.
 @limiter.limit("60 per hour")
 def search():
-    # Deliberately not cached: the query space is unbounded and the page cache
-    # is on disk, so caching results would fill it with single-use entries.
+    # Deliberately not cached: the query space is unbounded and the cache is
+    # on disk, so caching results would fill it with single-use entries.
     raw_query = request.args.get("q", "")
     query = normalise_query(raw_query)
     include_past = request.args.get("past") == "1"
@@ -690,7 +684,6 @@ def search():
 
 
 @localized_route("/archive/")
-@cache.cached(make_cache_key=_path_locale_cache_key, unless=_skip_calendar_cache)
 def archive_index():
     # Not to be confused with /events/archive/, the scrape-detection
     # honeypot below — this is the real, visible archive.
@@ -700,7 +693,6 @@ def archive_index():
 
 
 @localized_route("/archive/<int:year>/<int:month>/")
-@cache.cached(make_cache_key=_path_locale_cache_key, unless=_skip_calendar_cache)
 def archive_month(year, month):
     months = dict(archive_directory().get(year, []))
     if month not in months:
@@ -737,8 +729,13 @@ def _sitemap_entries(endpoint, changefreq, lastmod=None, **view_args):
     ]
 
 
+def _sitemap_cache_key():
+    # Dated: the sitemap lists upcoming events, and must not keep yesterday's.
+    return f"sitemap:{datetime.now().date().isoformat()}"
+
+
 @bp.route("/sitemap.xml")
-@cache.cached()
+@cache.cached(make_cache_key=_sitemap_cache_key)
 def sitemap():
     # Localized pages appear once per locale, each carrying the full
     # hreflang alternate set. agb is excluded while its route still returns
@@ -845,10 +842,8 @@ def robots():
             # Unbounded query space: every ?q= is a distinct URL with no value
             # to an index, and the results page carries noindex to match.
             "Disallow: /search",
-            # One link per locale on every page, each redirecting to a page
-            # that carries the set again — a multiplying space of
-            # session-writing redirects with nothing to index. The switcher
-            # links are rel="nofollow" to match.
+            # Retired language-switch redirects (now 410 Gone); harvested
+            # copies of these URLs still circulate.
             "Disallow: /set-language/",
             "",
             f"Sitemap: {canonical_url(url_for('public.sitemap'))}",
@@ -879,23 +874,18 @@ def events_archive():
     return render_template("errors/404.html"), 200
 
 
-@bp.route("/set-language/<lang>")
-# A real visitor switches language a handful of times; anything hammering this
-# route is a crawler walking the switcher links (see robots() above).
-@limiter.limit("30 per hour")
-def set_language(lang):
-    if lang not in SUPPORTED_LOCALES:
-        abort(404)
-    # Real switches are clicks on the site; harvested URLs fetched cold are a
-    # proxy-pool scraper (see services/abuse.py).
-    if not is_same_origin_navigation():
-        return cross_origin_switch_response()
-    session["lang"] = lang
-    next_url = safe_redirect_target(request.args.get("next", ""))
-    resp = redirect(next_url or url_for("public.calendar_view"))
-    # For crawlers that reach the URL without having read robots.txt.
-    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
-    return resp
+@bp.route("/set-language/<path:_rest>")
+def set_language_gone(_rest):
+    # The language switcher used to go through this redirect, which stored the
+    # choice in the session. It now links straight to the /fr/... pages; the
+    # old URLs, still being fetched by scrapers that harvested them, get
+    # nothing.
+    return Response(
+        "Gone. Pages exist per language: /, /fr/, /it/, /en/.\n",
+        status=410,
+        mimetype="text/plain",
+        headers={"X-Robots-Tag": "noindex"},
+    )
 
 
 @bp.route("/kyuubi")

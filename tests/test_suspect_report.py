@@ -16,6 +16,8 @@ LOG_LINES = [
     '187.189.164.26 - - [20/Oct/2026:07:12:56 +0000] "GET /set-language/de?next=%2F HTTP/2.0" 403 57 "-" "Mozilla/5.0"',
     '187.189.1.2 - - [20/Oct/2026:07:13:00 +0000] "GET /set-language/it?next=%2F HTTP/2.0" 403 57 "-" "Mozilla/5.0"',
     '45.232.63.247 - - [20/Oct/2026:08:04:02 +0000] "GET /set-language/fr HTTP/2.0" 403 57 "-" "Mozilla/5.0"',
+    # Since December 2026 the route answers 410 Gone: counted the same way.
+    '45.232.9.9 - - [20/Oct/2026:08:05:00 +0000] "GET /set-language/it HTTP/2.0" 410 40 "-" "Mozilla/5.0"',
     # Rate limited.
     '85.93.89.122 - - [19/Oct/2026:10:00:00 +0000] "GET /events/1/ HTTP/2.0" 429 50 "-" "Mozilla/5.0"',
     '85.93.89.122 - - [19/Oct/2026:10:00:01 +0000] "GET /events/2/ HTTP/2.0" 429 50 "-" "Mozilla/5.0"',
@@ -63,8 +65,8 @@ class TestScanLogs:
         result = suspect_report.scan_logs(
             [access_log], NOW.date() - timedelta(days=7), NOW.date()
         )
-        assert result["refused"] == 3
-        assert result["refused_ips"] == 3
+        assert result["refused"] == 4
+        assert result["refused_ips"] == 4
         assert result["refused_networks"].most_common(1) == [("187.189.0.0/16", 2)]
         assert result["rate_limited"] == {"85.93.89.122": 2}
 
@@ -89,7 +91,7 @@ class TestBuildReport:
 
     def test_includes_log_sections(self, app, access_log):
         _, body = suspect_report.build_report(7, now=NOW, log_files=[access_log])
-        assert "3 Anfragen von 3 IPs" in body
+        assert "4 Anfragen von 4 IPs" in body
         assert "187.189.0.0/16  2" in body
         assert "GEDROSSELT (429): 2 Anfragen von 1 IP\n" in body
         assert "85.93.89.122  2" in body

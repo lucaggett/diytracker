@@ -12,28 +12,27 @@ carries nonce="{{ csp_nonce() }}". Inline *styles* keep 'unsafe-inline':
 templates use style="" attributes in a dozen places and injected CSS is not
 a comparable risk.
 
-CSP_ENFORCE is False for now, so the policy ships as Report-Only and cannot
-break the site. Two things must be fixed before flipping it, or the calendar
-loses its JS:
+The policy is enforced. Keeping it that way means:
 
-1. Inline `onclick=`/`onsubmit=` handlers (calendar.html, event_cards.html,
-   event_queue.html, venues.html, admin.html, genre_manage.html,
-   promoter_dashboard.html) are blocked by a nonce policy. They need to
-   become addEventListener bindings in a static .js file.
-2. The public pages are cached by @cache.cached, which stores the rendered
-   body *before* after_request adds this header — so a cached page carries a
-   stale nonce while the header carries a fresh one, and every inline script
-   on it is rejected. The fix is to have no inline scripts on cached pages
-   at all (move calendar.html's block to static/js/), not to try to keep the
-   two in sync.
+- No inline event handlers (onclick=, onsubmit=, ...) in templates: shared
+  behaviour is declared with data-* attributes and bound in static/js/site.js
+  (data-confirm, data-copy, ...); page-specific behaviour is bound in the
+  page's own nonce'd <script>. tests/test_csp.py renders the pages and fails
+  on any handler or un-nonce'd inline script.
+- No whole-page caching of HTML: a cached body would carry an old nonce while
+  the header carries a fresh one. Pages are rendered per request (cheap: tens
+  of milliseconds); only data and non-HTML responses (sitemap, .ics, JSON)
+  are cached.
 
-Until then Report-Only gives real violation data from real browsers with no
-risk. tests/test_security.py asserts the mode, so flipping it is deliberate.
+Browsers report violations to /csp-report, which logs them, so anything
+missed shows up in the app log (`journalctl -u diytracker | grep csp-report`).
 """
 
 import secrets
 
-from flask import g
+from flask import current_app, g, request
+
+from diytracker.services.limits import limiter
 
 # Third-party origins the pages legitimately load from. Scripts and styles
 # are all served from static/ (vendor/ for third-party code), never a CDN.
@@ -44,8 +43,19 @@ _TILES = "https://tile.openstreetmap.org"  # leaflet map tiles
 # and styles, and it would simply render blank under the policy.
 _CSP_EXEMPT_ENDPOINTS = {"admin.analytics_view"}
 
-# Flip to True only after the two blockers in the module docstring are done.
-CSP_ENFORCE = False
+# False sends the policy as Report-Only (violations reported, nothing blocked):
+# the switch to use if a deploy turns out to break a page.
+CSP_ENFORCE = True
+
+_REPORT_FIELDS = (
+    "document-uri",
+    "effective-directive",
+    "violated-directive",
+    "blocked-uri",
+    "source-file",
+    "line-number",
+    "script-sample",
+)
 
 
 def _csp(nonce):
@@ -61,11 +71,35 @@ def _csp(nonce):
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",
+            "report-uri /csp-report",
         ]
     )
 
 
+@limiter.limit("60 per hour")
+def csp_report():
+    """Log a browser's CSP violation report. Browsers POST these on their own
+    (application/csp-report); the body is untrusted, so only known fields are
+    logged, each truncated.
+    """
+    body = request.get_json(force=True, silent=True)
+    report = body.get("csp-report") if isinstance(body, dict) else None
+    if isinstance(report, dict):
+        current_app.logger.warning(
+            "csp-report %s",
+            " ".join(
+                f"{key}={str(report[key])[:200]!r}"
+                for key in _REPORT_FIELDS
+                if key in report
+            ),
+        )
+    return "", 204
+
+
 def init_security_headers(app):
+    # CSRF-exempt in app.py: browsers send these reports without a token.
+    app.add_url_rule("/csp-report", "csp_report", csp_report, methods=["POST"])
+
     @app.before_request
     def _make_nonce():
         g.csp_nonce = secrets.token_urlsafe(16)

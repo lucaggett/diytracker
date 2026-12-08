@@ -225,5 +225,7 @@ def create_app(config: Config | None = None) -> Flask:
     # /api/ingest authenticates with a bearer token, not a session cookie, so
     # browser CSRF doesn't apply (and external pushers can't obtain a CSRF token).
     csrf.exempt(app.view_functions["api.ingest"])
+    # Browsers POST CSP violation reports on their own, without a CSRF token.
+    csrf.exempt(app.view_functions["csp_report"])
 
     return app

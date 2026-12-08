@@ -203,6 +203,8 @@ The language switcher links go through `/set-language/`, which writes the sessio
 
 **Fix:** cache data, not pages. The expensive queries are memoized with keys that include the date; templates render on every request (they're cheap); nonces stay correct. Then move the inline handlers to `static/js` and turn CSP enforcement on. This depends on C, because the per-locale page keys go away along with whole-page caching.
 
+*Done (2026-12-08), C and D together:* `select_locale()` is the one resolver. Public pages take the URL (bare URLs always German); backstage pages use the language of the last public page a logged-in user viewed, then Accept-Language. The switcher links to the real URLs, and `/set-language/` answers 410. No HTML page is cached any more (the calendar renders in about 14 ms on production data); the sitemap and `.ics` keys include the date. The 17 inline handlers moved to `static/js/site.js` (`data-confirm`, `data-copy`, ...) or to page scripts. CSP is enforced, with violations logged via `/csp-report`, and `tests/test_csp.py` renders the pages to keep it that way. `bust_cache()` still clears everything on writes: now it only covers data and non-HTML responses.
+
 #### E. Structured data stored as strings
 | Where | Hack | Fix |
 |---|---|---|

@@ -78,7 +78,7 @@ class TestSearchVenues:
 
 class TestSearchPage:
     def test_empty_query_renders_prompt(self, client):
-        resp = client.get("/search")
+        resp = client.get("/en/search")
         assert resp.status_code == 200
         assert b"Type a band" in resp.data
 

@@ -144,7 +144,7 @@
             <button type="submit" class="{{ btn_small }}">{{ _('Rename') }}</button>
           </form>
           <form method="POST" action="{{ url_for('admin.delete_parent_genre', parent_id=parent.id) }}"
-                onsubmit="return confirm({{ _('Delete %(name)s? Its genres (%(num)d) become unassigned and its page texts are removed.', name=parent.name, num=subgenres|length)|tojson|forceescape }});">
+                data-confirm="{{ _('Delete %(name)s? Its genres (%(num)d) become unassigned and its page texts are removed.', name=parent.name, num=subgenres|length)|forceescape }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="text-xs uppercase tracking-widest text-bleed hover:underline cursor-pointer">{{ _('Delete') }}</button>
           </form>
@@ -243,7 +243,7 @@
   {% if is_admin or genre.added_by_id == submitter.id %}
   <form id="delete-genre-{{ genre.id }}" method="POST" hidden
         action="{{ url_for('submissions.delete_genre', genre_id=genre.id) }}"
-        onsubmit="return confirm('{{ _('Remove this genre from the list?') }}');">
+        data-confirm="{{ _('Remove this genre from the list?')|forceescape }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   </form>
   {% endif %}

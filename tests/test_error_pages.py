@@ -9,7 +9,8 @@ from diytracker.services.limits import limiter
 
 @pytest.fixture
 def raising_view(app, monkeypatch):
-    """Make /about raise, with exceptions handled the way production does."""
+    """Make /about (and /en/about) raise, with exceptions handled the way
+    production does."""
     monkeypatch.setitem(app.config, "PROPAGATE_EXCEPTIONS", False)
 
     def boom():
@@ -20,7 +21,7 @@ def raising_view(app, monkeypatch):
 
 class TestServerErrorPage:
     def test_renders_the_styled_page(self, client, raising_view):
-        resp = client.get("/about")
+        resp = client.get("/en/about")
         assert resp.status_code == 500
         assert b"Something went wrong on the server side." in resp.data
         assert b"/static/css/output.css?v=" in resp.data
@@ -35,7 +36,7 @@ class TestServerErrorPage:
             engine = db.engine
         sa_event.listen(engine, "before_cursor_execute", no_queries)
         try:
-            resp = client.get("/about")
+            resp = client.get("/en/about")
         finally:
             sa_event.remove(engine, "before_cursor_execute", no_queries)
         assert resp.status_code == 500
@@ -48,7 +49,7 @@ class TestServerErrorPage:
             raise RuntimeError("template missing")
 
         monkeypatch.setattr(app_module, "render_template", broken_template)
-        resp = client.get("/about")
+        resp = client.get("/en/about")
         assert resp.status_code == 500
         assert resp.data == b"500 Internal Server Error"
 
@@ -67,7 +68,7 @@ def test_rate_limited_page(client, monkeypatch):
     data = {"name": "A", "email": "a@example.com", "message": "hi", "website": ""}
     limiter.enabled = True
     try:
-        responses = [client.post("/about", data=data) for _ in range(8)]
+        responses = [client.post("/en/about", data=data) for _ in range(8)]
     finally:
         limiter.enabled = False
     limited = [r for r in responses if r.status_code == 429]
@@ -93,10 +94,7 @@ class TestStaticUrls:
         login(make_user())
         resp = client.get("/submit")
         assert "jsdelivr" not in resp.get_data(as_text=True)
-        csp = resp.headers.get("Content-Security-Policy-Report-Only", "") + (
-            resp.headers.get("Content-Security-Policy", "")
-        )
-        assert csp
+        csp = resp.headers["Content-Security-Policy"]
         assert "jsdelivr" not in csp
 
 

@@ -11,10 +11,10 @@
   <div class="flex items-center gap-2">
     <input type="text" readonly value="{{ link }}"
            class="border border-ink bg-paper px-2 py-1 text-xs flex-1"
-           onclick="this.select()">
+           data-select-on-click>
     <button type="button"
             class="text-xs uppercase tracking-widest text-bleed hover:underline"
-            onclick="navigator.clipboard.writeText('{{ link }}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='{{ _('Copy') }}',1500)})">
+            data-copy="{{ link }}" data-copied-label="{{ _('Copy')|forceescape }}">
       {{ _('Copy') }}
     </button>
   </div>
@@ -85,7 +85,7 @@
             {% else %}
               <button type="submit"
                       class="text-bleed hover:underline uppercase text-xs tracking-widest"
-                      onclick="return confirm({{ _('Delete venue permanently?')|tojson }})">
+                      data-confirm="{{ _('Delete venue permanently?')|forceescape }}">
                 {{ _('Delete') }}
               </button>
             {% endif %}

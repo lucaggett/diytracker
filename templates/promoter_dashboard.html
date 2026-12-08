@@ -75,7 +75,7 @@
         <a href="{{ url_for('promoter.edit_label', label_id=label.id) }}"
            class="text-xs uppercase tracking-widest text-smudge hover:text-bleed">{{ _('Edit') }}</a>
         <form method="post" action="{{ url_for('promoter.delete_label', label_id=label.id) }}"
-              onsubmit="return confirm({{ _('Delete this label? Its events stay on the calendar without a label.')|tojson }});">
+              data-confirm="{{ _('Delete this label? Its events stay on the calendar without a label.')|forceescape }}">
           {{ delete_form.hidden_tag() }}
           <button type="submit"
                   class="text-xs uppercase tracking-widest text-smudge hover:text-bleed cursor-pointer">{{ _('Delete') }}</button>
@@ -152,7 +152,7 @@
             </td>
             <td class="px-3 py-2 text-right">
               <form method="post" action="{{ url_for('promoter.unclaim_event', event_id=row.event.id) }}"
-                    onsubmit="return confirm({{ _('Release this event from your label? It stays on the calendar without a label.')|tojson }});">
+                    data-confirm="{{ _('Release this event from your label? It stays on the calendar without a label.')|forceescape }}">
                 {{ unclaim_form.hidden_tag() }}
                 <button type="submit"
                         class="text-xs uppercase tracking-widest text-smudge hover:text-bleed cursor-pointer">{{ _('Release') }}</button>

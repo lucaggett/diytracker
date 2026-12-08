@@ -171,9 +171,18 @@ need no nginx change. Don't add them to the nginx config as well or every
 header goes out twice. The one exception is `/static/`, which nginx serves
 without touching gunicorn — the reference config adds `nosniff` there.
 
-The CSP currently ships as `Content-Security-Policy-Report-Only`. The module
-docstring lists what has to be fixed before it can enforce; flipping
-`CSP_ENFORCE` before then will break the calendar's JavaScript.
+The CSP is enforced. Browsers report violations to `/csp-report`, which logs
+them; after a deploy that touches templates or JavaScript, check:
+
+```bash
+journalctl -u diytracker --since today | grep csp-report
+```
+
+Empty means nothing was blocked. If a deploy does break a page, set
+`CSP_ENFORCE = False` in `diytracker/services/security.py` to fall back to
+Report-Only (violations still reported, nothing blocked) while it's fixed. The
+module docstring has the rules templates must follow: no inline `on…=`
+handlers, a nonce on every inline `<script>`.
 
 ## MOTD (`update-motd.d/50-diytracker`)
 

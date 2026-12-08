@@ -1,20 +1,16 @@
-{# Language switcher. Each link points at /set-language/<lang>, which stores
-   the choice in the session and redirects to the same page in the target
-   locale (localized pages carry the locale in the URL). current_locale and
-   SUPPORTED_LOCALES come from diytracker/app.py.
-
-   rel="nofollow" matters: these links sit on *every* page, one per locale, and
-   each one redirects to a page carrying the same set again. A crawler that
-   follows them walks a multiplying URL space of session-writing redirects with
-   nothing to index. robots.txt disallows /set-language/ for the same reason. #}
+{# Language switcher: plain links to the same page in each locale (/fr/..., or
+   the bare German URL), as localized_paths() builds them for the hreflang
+   tags. Pages without locale variants (404s) link to each locale's home.
+   Followable on purpose: these are the real alternate pages, not redirects.
+   current_locale and SUPPORTED_LOCALES come from diytracker/app.py. #}
 {% set alt_paths = localized_paths() %}
 <div class="font-mono text-xs uppercase tracking-widest flex gap-6">
   {% for code in SUPPORTED_LOCALES %}
     {% if code == current_locale %}
       <span class="text-bleed font-bold underline underline-offset-4">{{ code }}</span>
     {% else %}
-      <a href="{{ url_for('public.set_language', lang=code, next=alt_paths.get(code, request.path)) }}"
-         rel="nofollow"
+      <a href="{{ alt_paths.get(code) or url_for('public.calendar_view', lang_prefix=None if code == 'de' else code) }}"
+         hreflang="{{ code }}" lang="{{ code }}"
          class="text-smudge hover:text-ink hover:underline underline-offset-4">{{ code }}</a>
     {% endif %}
   {% endfor %}
