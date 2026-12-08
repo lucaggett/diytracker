@@ -1,8 +1,14 @@
 import unicodedata
 from difflib import SequenceMatcher
 
+from flask_babel import gettext
+
 from diytracker.models import Event, Venue, VenueAccessibility, db, utcnow
-from diytracker.utils import split_leading_plz
+from diytracker.utils import (
+    ALLOWED_VENUE_CANTONS,
+    resolve_canton,
+    split_leading_plz,
+)
 
 # What the queue falls back to when a scraped row names no venue. It is a
 # placeholder, not a name, so resolve_existing_venue never treats two of them as
@@ -11,13 +17,50 @@ from diytracker.utils import split_leading_plz
 PLACEHOLDER_VENUE_NAME = "Unknown venue"
 
 
+class VenueOutsideSwitzerlandError(ValueError):
+    """A new venue whose canton isn't a Swiss canton (or LI), or can't be
+    worked out from its city. The calendar is Swiss; see
+    utils.ALLOWED_VENUE_CANTONS and the CHECK constraint on Venue.canton.
+    """
+
+
+def outside_switzerland_message():
+    """The flash shown when a new venue is refused (translated per request)."""
+    return gettext(
+        "The venue must be in Switzerland or Liechtenstein. Enter its canton "
+        "(for example ZH or BE)."
+    )
+
+
+def venue_canton(canton, city):
+    """The canton code a new venue is stored with, or raise
+    VenueOutsideSwitzerlandError. Accepts a code or a canton name in any case and
+    falls back to the city when the canton is blank.
+    """
+    code = resolve_canton(canton or "", city or "")
+    code = code.upper() if code else code
+    if code not in ALLOWED_VENUE_CANTONS:
+        raise VenueOutsideSwitzerlandError(canton or city or "")
+    return code
+
+
 def get_or_create_venue(name, address, city, canton, plz, coords=""):
     """Find venue by (name, city, plz) or create it. Returns (venue, created).
     Does not commit — caller is responsible for the transaction.
+
+    A new venue needs a Swiss canton (or LI): raises VenueOutsideSwitzerlandError
+    otherwise, before anything is written. The nameless-row placeholder is
+    the one exception; it stands for "no venue", not for a place.
     """
     venue = Venue.query.filter_by(name=name, city=city, plz=plz).first()
     if venue:
         return venue, False
+    if name == PLACEHOLDER_VENUE_NAME:
+        canton = resolve_canton(canton or "", city or "") or None
+        if canton not in ALLOWED_VENUE_CANTONS:
+            canton = None
+    else:
+        canton = venue_canton(canton, city)
     venue = Venue(
         name=name,
         address=address,

@@ -26,7 +26,24 @@ phase (breaking changes can happen in a minor bump).
   - `/submit` now shows the matching shows and asks for confirmation before listing a second copy. Before, a renamed copy ("Kanonenfieber" / "Kanonenfieber, Mental Cruelty") went straight through.
   - Queue approval: an admin's "this is a different show" confirmation is now final. The hash used to overrule it.
   - The admin edit page always saves and then warns when the edited event looks like another one. Before, an exact match was refused and a near-match passed silently.
-  - The `event_hash` column stays for now and gets a random value; the first Alembic migration will drop it.
+  - The `event_hash` column is dropped (migration 0002).
+- **Schema migrations with Alembic (Flask-Migrate).** The schema used to come from `db.create_all()` at worker startup plus one-shot `ALTER` scripts, and production had drifted from the models. It now belongs to the revisions in `migrations/versions/`. `deploy/deploy.sh` runs `flask db upgrade` before every restart, `flask init-db` sets up a new database, and `tests/test_migrations.py` fails when the models and the migrations disagree. See "Schema changes" in the README.
+  - `0001_baseline` is production's schema as it stood, copied from its `sqlite_master`.
+  - `0002_reconcile_schema`:
+    - drops `event.event_hash` and the dead `scraped_event.approved` (it contradicted `status` on about 500 rows);
+    - makes the `created_at`/`updated_at` columns NOT NULL;
+    - adds the missing `event.label_id` index and the missing UNIQUE on `submitter.invite_token`;
+    - gives `genre.parent_id` its `ON DELETE SET NULL`.
+  - Workers no longer create tables or seed genres at startup.
+- **Venues outside Switzerland and Liechtenstein are removed and kept out** (migration `0003_switzerland_only`).
+  - **Removed:** 8 Austrian venues (scraped from metalgigs, which sends Austrian state codes as the region) and 2 German ones (submitted without a canton), with their 11 past events.
+  - **Rejected:** 58 scraped rows from abroad. They keep their URL, so they are never fetched again.
+  - **Data fixes needed for the new constraint:** blank cantons become NULL, and the typos `Lu`, `WS` and `ZU` become `LU`, `VS` and `ZG`.
+  - **Three safeguards from now on:**
+    - ingest refuses a row whose region isn't a Swiss canton code or `LI`;
+    - a new venue must have a canton, or one that can be worked out from its city. `/submit` keeps the form and asks for it, and queue approval asks for the canton on its confirmation page. The queue form has a new Canton field;
+    - a CHECK constraint on `venue.canton` refuses anything else at the database level.
+  - The admin venue editor now offers Liechtenstein, so the Vaduz venue can be edited again.
 - **Choices.js 11.2.4 and flatpickr 4.6.13 are served from `static/vendor/`** instead of jsDelivr. Unpinned CDN URLs meant any new upstream release went live on the event forms unreviewed. The CSP no longer allows the CDN.
 - **Static files are cache-busted per file.** The new `static_url()` template helper appends that file's own modification time. A single version number taken from `output.css` left changed JavaScript files cached in browsers.
 - **Error pages:** the 500 page no longer extends the public layout, whose footer queries the database, so it renders even when the database is what failed. If the template itself fails, a plain-text response is returned. 403 and 429 now get styled, translated pages instead of Werkzeug's English defaults.
@@ -48,7 +65,7 @@ phase (breaking changes can happen in a minor bump).
     ```bash
     sudo install -m 440 deploy/sudoers-diytracker /etc/sudoers.d/diytracker && sudo visudo -c
     ```
-  - No schema change.
+  - **The database changes (migrations 0001–0003).** This time the migrated file was prepared from a copy and is put in place by hand. Follow "Replacing the database file" in `deploy/README.md`; afterwards `flask db current` prints `0003_switzerland_only`. Two flyer files of the removed events can be deleted from `static/uploads/`. From now on, `deploy/deploy.sh` applies migrations itself.
 
 ## [0.72.1] - 2026-12-07
 

@@ -45,7 +45,11 @@ from diytracker.services.ingest_dedup import (
 from diytracker.services.ingest_genres import normalize_scraped_genres
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import canonical_venue_name
-from diytracker.utils import clean_ticket_url, resolve_canton
+from diytracker.utils import (
+    ALLOWED_VENUE_CANTONS,
+    clean_ticket_url,
+    resolve_canton,
+)
 
 
 class IngestResult(NamedTuple):
@@ -150,6 +154,18 @@ def ingest_event(payload, flyer=None, upload_folder=None, commit=True):
             "duplicate", f"source_id already known: {source}/{source_id}", None
         )
 
+    # The calendar is Swiss (plus Liechtenstein). A region we can't map onto
+    # an allowed canton is a venue elsewhere: metalgigs lists Austrian shows
+    # with their state codes (W, ST, T, ...). A blank region is staged; the
+    # canton is then required when the venue is created at approval.
+    city = _clean(payload, "city")
+    raw_region = _clean(payload, "region") or ""
+    region = resolve_canton(raw_region, city or "")
+    if raw_region and region not in ALLOWED_VENUE_CANTONS:
+        return IngestResult(
+            "invalid", f"outside Switzerland: region {raw_region!r}", None
+        )
+
     flyer_path = None
     fs = _as_filestorage(flyer)
     if fs is not None:
@@ -159,9 +175,7 @@ def ingest_event(payload, flyer=None, upload_folder=None, commit=True):
                 "invalid", "flyer rejected (not a png/jpg/gif image)", None
             )
 
-    city = _clean(payload, "city")
     venue_name = _clean(payload, "venue_name")
-    region = resolve_canton(_clean(payload, "region") or "", city or "")
     # Every source's genres are snapped onto the catalog spelling, so they
     # resolve to the right parent genre once the event is approved.
     styles = (

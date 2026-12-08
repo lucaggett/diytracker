@@ -4,11 +4,28 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import MetaData
 from sqlalchemy import event as sa_event
 from sqlalchemy.engine import Engine
 from werkzeug.security import check_password_hash, generate_password_hash
 
-db = SQLAlchemy()
+from diytracker.utils import ALLOWED_VENUE_CANTONS
+
+# Named constraints, so Alembic migrations can refer to them (SQLite can only
+# drop or change a constraint by rebuilding the table, which needs its name).
+# The ix_ pattern is SQLAlchemy's default and matches the existing indexes.
+# No "uq" entry: the existing UNIQUE(...) clauses are unnamed, and SQLite
+# reflects them without a name, so named ones in the models would look like
+# new constraints to every autogenerate. A new unique belongs in a named
+# unique Index, as Submitter and ScrapedEvent do.
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+db = SQLAlchemy(metadata=MetaData(naming_convention=NAMING_CONVENTION))
 
 
 def utcnow():
@@ -40,23 +57,13 @@ def _sqlite_pragmas(dbapi_connection, _connection_record):
 
 class Event(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    # Retired: this used to be a SHA-256 of the event's fields, used as the
-    # duplicate key. It only ever caught byte-identical copies, and went stale
-    # on every edit and venue merge (half of production's rows no longer
-    # matched their own hash). Duplicates are now found by
-    # services.ingest_dedup.find_calendar_duplicates. The column is NOT NULL
-    # UNIQUE in production, so until a migration drops it, new rows get a
-    # random value.
-    event_hash = db.Column(
-        db.String(100),
-        nullable=False,
-        unique=True,
-        default=lambda: uuid.uuid4().hex,
-    )
+    # Duplicates are found by services.ingest_dedup.find_calendar_duplicates;
+    # the stored event_hash it replaced was dropped in migration 0002.
     name = db.Column(db.String(100), nullable=False)
-    date = db.Column(db.DateTime, nullable=False)
-    # Add a foreign key to the Venue model
-    venue_id = db.Column(db.Integer, db.ForeignKey("venue.id"), nullable=False)
+    date = db.Column(db.DateTime, nullable=False, index=True)
+    venue_id = db.Column(
+        db.Integer, db.ForeignKey("venue.id"), nullable=False, index=True
+    )
     venue = db.relationship("Venue", backref=db.backref("events", lazy=True))
     ticket_price = db.Column(db.String(50), nullable=False)
     ticket_link = db.Column(db.String(200), nullable=True)
@@ -81,10 +88,7 @@ class Event(db.Model):
     # scheduled/cancelled/postponed — drives schema.org eventStatus and the
     # visible badge on the event page.
     status = db.Column(db.String(20), nullable=False, default="scheduled")
-    # Nullable: SQLite can't ALTER TABLE ADD COLUMN with a non-constant NOT
-    # NULL default, so rows predating the column were backfilled from
-    # updated_at by a one-shot script at the time.
-    created_at = db.Column(db.DateTime, nullable=True, default=utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
     def __repr__(self):
@@ -96,11 +100,25 @@ class Venue(db.Model):
     name = db.Column(db.String(200), nullable=False)
     address = db.Column(db.String(200), nullable=True)
     city = db.Column(db.String(100), nullable=False)
+    # A canton code, or NULL when unknown. Only Swiss cantons and LI: the
+    # calendar covers Switzerland, and venues elsewhere are refused at ingest
+    # and at venue creation (services/venue.py) as well as here.
     canton = db.Column(db.String(100), nullable=True)
     plz = db.Column(db.String(10), nullable=False)
     coords = db.Column(db.String(50), nullable=True)
-    accessibility_token = db.Column(db.String(64), nullable=True, unique=True)
+    accessibility_token = db.Column(
+        db.String(64), nullable=True, unique=True, index=True
+    )
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "canton IS NULL OR canton IN ("
+            + ", ".join(f"'{code}'" for code in sorted(ALLOWED_VENUE_CANTONS))
+            + ")",
+            name="canton",
+        ),
+    )
 
     def generate_accessibility_token(self):
         self.accessibility_token = secrets.token_urlsafe(32)
@@ -163,18 +181,24 @@ class VenueAccessibility(db.Model):
 
 class Submitter(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(100), nullable=False, unique=True)
+    email = db.Column(db.String(100), nullable=False)
     submission_code = db.Column(db.String(100), unique=True, nullable=True)
     password_hash = db.Column(db.String(256), nullable=True)
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
     is_promoter = db.Column(db.Boolean, nullable=False, default=False)
-    invite_token = db.Column(db.String(64), nullable=True, unique=True)
+    invite_token = db.Column(db.String(64), nullable=True)
     invite_token_expiry = db.Column(db.DateTime, nullable=True)
     # Opt-out email when an admin edits an event carrying one of the user's
-    # labels. Default on: the userbase is tiny and invited. server_default
-    # keeps existing rows valid without an Alembic migration.
+    # labels. Default on: the userbase is tiny and invited.
     notify_label_events = db.Column(
         db.Boolean, nullable=False, default=True, server_default=db.text("1")
+    )
+
+    # Unique indexes rather than UNIQUE constraints: that is how production
+    # has them, and an index can be added without rebuilding the table.
+    __table_args__ = (
+        db.Index("ux_submitter_email", "email", unique=True),
+        db.Index("ux_submitter_invite_token", "invite_token", unique=True),
     )
 
     def __init__(self, email, submission_code=None):
@@ -223,7 +247,7 @@ class Label(db.Model):
     contact_email = db.Column(db.String(200), nullable=True)
     promoter_id = db.Column(db.Integer, db.ForeignKey("submitter.id"), nullable=False)
     promoter = db.relationship("Submitter", backref=db.backref("labels", lazy=True))
-    created_at = db.Column(db.DateTime, nullable=True, default=utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
     def __repr__(self):
@@ -325,7 +349,7 @@ class ScrapedEvent(db.Model):
 
     # Scraped metadata
     source = db.Column(db.String(20), nullable=True)
-    url = db.Column(db.String(300), nullable=True, unique=True)
+    url = db.Column(db.String(300), nullable=True)
     title = db.Column(db.String(200), nullable=True)
     performers = db.Column(db.Text, nullable=True)
     styles = db.Column(db.String(200), nullable=True)
@@ -351,19 +375,16 @@ class ScrapedEvent(db.Model):
     submitter = db.Column(db.String(200), nullable=True)  # Who posted it at the source
 
     __table_args__ = (
-        db.UniqueConstraint(
-            "source", "source_id", name="ux_scraped_event_source_source_id"
+        db.Index("ux_scraped_event_url", "url", unique=True),
+        db.Index(
+            "ux_scraped_event_source_source_id", "source", "source_id", unique=True
         ),
     )
 
     # Resolution tracking. status is authoritative: 'pending' (in the queue),
     # 'published' (approved into an Event) or 'rejected' (removed without
-    # publishing, optionally with a reason). The legacy `approved` boolean
-    # conflated the last two (approved with no approved_event_id meant
-    # rejected). Nothing writes it any more — it is kept only so historic rows
-    # stay readable, and no code should start reading it again. approved_at is
-    # the resolution time for both outcomes (local clock, kept for
-    # consistency with existing rows).
+    # publishing, optionally with a reason). approved_at is the resolution
+    # time for both outcomes.
     STATUS_PENDING = "pending"
     STATUS_PUBLISHED = "published"
     STATUS_REJECTED = "rejected"
@@ -376,7 +397,6 @@ class ScrapedEvent(db.Model):
         index=True,
     )
     reject_reason = db.Column(db.String(300), nullable=True)
-    approved = db.Column(db.Boolean, nullable=False, default=False)
     # When the row was resolved, either way (published or rejected). An audit
     # column like created_at, so naive UTC from utcnow(); rows resolved before
     # this was fixed hold local time.
@@ -388,8 +408,6 @@ class ScrapedEvent(db.Model):
     # calendar or in the queue. Stays in the queue but is marked as a possible
     # duplicate so an admin looks twice before approving. review_reason holds a
     # human-readable summary of what it collided with, captured at ingest time.
-    # server_default keeps existing rows valid without an Alembic migration
-    # (schema comes from db.create_all()).
     needs_review = db.Column(
         db.Boolean, nullable=False, default=False, server_default=db.text("0")
     )

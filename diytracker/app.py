@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from flask import Flask, g, render_template, url_for
 from flask_babel import Babel, format_date
 from flask_compress import Compress
+from flask_migrate import Migrate
 from flask_wtf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -19,6 +20,7 @@ from diytracker.config import Config
 from diytracker.models import db
 from diytracker.paths import (
     INSTANCE_DIR,
+    MIGRATIONS_DIR,
     ROOT,
     STATIC_DIR,
     TEMPLATES_DIR,
@@ -27,6 +29,7 @@ from diytracker.paths import (
 from diytracker.services.abuse import init_abuse_guard
 from diytracker.services.auth import current_user
 from diytracker.services.cache import cache
+from diytracker.services.genre_catalog import parent_genres
 from diytracker.services.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
@@ -80,16 +83,12 @@ def create_app(config: Config | None = None) -> Flask:
     Babel(app, locale_selector=select_locale)
     init_security_headers(app)
 
-    # create_all() is idempotent and only creates missing tables. The project
-    # has no Alembic and no migrations directory: anything create_all() cannot
-    # do (a new column or index on an existing table) is a one-shot script
-    # written for that release, run on the server, then deleted (see CLAUDE.md).
-    with app.app_context():
-        db.create_all()
-        # Lazy import: genre_catalog needs the models, which need an initialized db.
-        from diytracker.services.genre_catalog import parent_genres, seed_taxonomy
-
-        seed_taxonomy()
+    # The schema belongs to the Alembic revisions in migrations/, applied by
+    # `flask db upgrade` (deploy/deploy.sh runs it before every restart; a new
+    # database is set up with `flask init-db`). Workers never create or alter
+    # tables. render_as_batch: SQLite changes most things by rebuilding the
+    # table, which Alembic's batch mode does.
+    Migrate(app, db, directory=str(MIGRATIONS_DIR), render_as_batch=True)
 
     app.jinja_env.globals["format_date"] = format_date
     app.jinja_env.globals["SUPPORTED_LOCALES"] = SUPPORTED_LOCALES

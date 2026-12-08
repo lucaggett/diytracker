@@ -21,6 +21,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # For the English catalog: msgstr simply mirrors msgid.
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "de": {
+        # Switzerland-only venues (submit form, queue approval)
+        "Which canton?": "Welcher Kanton?",
+        "The venue must be in Switzerland or Liechtenstein. Enter its canton (for example ZH or BE).": "Das Venue muss in der Schweiz oder in Liechtenstein liegen. Gib seinen Kanton an (zum Beispiel ZH oder BE).",
+        "Only venues in Switzerland and Liechtenstein go on the calendar. Enter the canton code, or reject the entry in the queue if the show is abroad.": "In den Kalender kommen nur Venues in der Schweiz und in Liechtenstein. Gib das Kantonskürzel an, oder lehne den Eintrag in der Queue ab, wenn das Konzert im Ausland ist.",
         # Duplicate check on /submit and admin edit; 403/429 pages; canton filter
         "403 · Not for you": "403 · Nicht für dich",
         "429 · Slow down": "429 · Langsamer",
@@ -711,6 +715,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "e.g. Noise Rock": "z. B. Noise Rock",
     },
     "fr": {
+        # Switzerland-only venues (submit form, queue approval)
+        "Which canton?": "Quel canton ?",
+        "The venue must be in Switzerland or Liechtenstein. Enter its canton (for example ZH or BE).": "Le lieu doit se trouver en Suisse ou au Liechtenstein. Indique son canton (par exemple ZH ou BE).",
+        "Only venues in Switzerland and Liechtenstein go on the calendar. Enter the canton code, or reject the entry in the queue if the show is abroad.": "Seuls les lieux en Suisse et au Liechtenstein figurent au calendrier. Indique le code du canton, ou rejette l'entrée dans la file si le concert a lieu à l'étranger.",
         # Duplicate check on /submit and admin edit; 403/429 pages; canton filter
         "403 · Not for you": "403 · Pas pour toi",
         "429 · Slow down": "429 · Doucement",
@@ -1391,6 +1399,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "e.g. Noise Rock": "p. ex. Noise Rock",
     },
     "it": {
+        # Switzerland-only venues (submit form, queue approval)
+        "Which canton?": "Quale cantone?",
+        "The venue must be in Switzerland or Liechtenstein. Enter its canton (for example ZH or BE).": "Il locale deve trovarsi in Svizzera o in Liechtenstein. Indica il suo cantone (per esempio ZH o BE).",
+        "Only venues in Switzerland and Liechtenstein go on the calendar. Enter the canton code, or reject the entry in the queue if the show is abroad.": "Nel calendario entrano solo locali in Svizzera e in Liechtenstein. Indica la sigla del cantone, oppure rifiuta la voce nella coda se il concerto è all'estero.",
         # Duplicate check on /submit and admin edit; 403/429 pages; canton filter
         "403 · Not for you": "403 · Non per te",
         "429 · Slow down": "429 · Rallenta",

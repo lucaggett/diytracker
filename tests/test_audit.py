@@ -25,7 +25,6 @@ def _make_scraped(**kw):
         "postal_code": "5000",
         "region": "AG",
         "organizer": "Kollektiv X",
-        "approved": False,
     }
     defaults.update(kw)
     rec = ScrapedEvent(**defaults)

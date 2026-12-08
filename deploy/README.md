@@ -65,8 +65,12 @@ Deploys need nothing extra: the next run of each job picks up the new code.
 ## Remote deploy (`deploy.sh`, `sudoers-diytracker`)
 
 `deploy/deploy.sh` runs the whole day-to-day procedure on the server:
-`git pull --ff-only`, `uv sync`, `sudo systemctl restart diytracker`, then
-waits for the service to report active. It needs passwordless sudo, which
+`git pull --ff-only`, `uv sync`, `flask db upgrade` (applies any new schema
+migration; a no-op otherwise), `sudo systemctl restart diytracker`, then
+waits for the service to report active. A deploy that migrates changes the
+database before the restart, so take a backup first when the release notes
+say it migrates:
+`sqlite3 instance/events.db ".backup instance/events.db.bak-$(date +%F)"`. It needs passwordless sudo, which
 `sudoers-diytracker` grants for systemctl on the diytracker units only:
 restart, stop/start (for `scripts/recover_db.sh`) and starting a job by hand.
 `security_audit.sh` knows these rules and reports any other NOPASSWD rule.
@@ -91,6 +95,23 @@ scripts/deploy_remote.sh                          # production host
 
 `scripts/deploy_remote.sh` just ssh-es in and runs `deploy/deploy.sh`,
 streaming its output; a failed pull, sync, or restart exits non-zero.
+
+## Replacing the database file
+
+To put a database prepared elsewhere in place (as for the December 2026 switch
+to migrations, where the migrated file was prepared on a dev machine):
+
+```bash
+sudo systemctl stop diytracker
+sudo systemctl stop 'diytracker-job@*.timer'      # no job may open it meanwhile
+cd /home/diytrackeruser/diytracker
+sqlite3 instance/events.db ".backup instance/events.db.replaced-$(date +%F)"
+rm -f instance/events.db-wal instance/events.db-shm   # stale WAL must not be applied to the new file
+# copy the new file to instance/events.db, then:
+uv run flask --app diytracker.app:create_app db current   # prints the revision
+sudo systemctl start diytracker
+sudo systemctl start diytracker-job@scrape.timer diytracker-job@stats.timer diytracker-job@suspect-report.timer
+```
 
 ## nginx (`nginx-diytracker.conf`)
 

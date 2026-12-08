@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTANCE_DIR = ROOT / "instance"
 CACHE_DIR = INSTANCE_DIR / "cache"
 LOGS_DIR = ROOT / "logs"
+MIGRATIONS_DIR = ROOT / "migrations"
 STATIC_DIR = ROOT / "static"
 UPLOADS_DIR = STATIC_DIR / "uploads"
 TEMPLATES_DIR = ROOT / "templates"

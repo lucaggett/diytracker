@@ -54,8 +54,9 @@ def app(tmp_path):
     with flask_app.app_context():
         db.drop_all()
         db.create_all()
-        # The app factory seeds at startup; per-test schema rebuilds need to
-        # re-seed so the genre catalog matches a real boot.
+        # create_all from the models, not the migrations, for speed:
+        # tests/test_migrations.py checks that the two produce the same schema.
+        # Then the seed that `flask init-db` runs on a real database.
         from diytracker.services.genre_catalog import seed_taxonomy
 
         seed_taxonomy()

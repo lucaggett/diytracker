@@ -104,7 +104,6 @@ class TestEventQueue:
             "city": "Aarau",
             "postal_code": "5000",
             "region": "AG",
-            "approved": False,
         }
         defaults.update(kw)
         rec = ScrapedEvent(**defaults)
@@ -353,7 +352,7 @@ class TestEventQueue:
 
     def test_already_approved_id_rejected(self, client, admin, login):
         login(admin)
-        rec = self._make_scraped(approved=True, status="published")
+        rec = self._make_scraped(status="published")
         resp = client.post(
             "/queue", data={"scraped_id": str(rec.id)}, follow_redirects=True
         )

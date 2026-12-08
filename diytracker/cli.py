@@ -8,6 +8,9 @@ deploy/diytracker-job@.service and the timers next to it):
     flask --app diytracker.app:create_app stats
     flask --app diytracker.app:create_app suspect-report
 
+Plus `flask init-db` to set up a new database (schema from the migrations in
+migrations/, then the genre seed).
+
 systemd never starts a unit that is still running, so a timer can't overlap
 its own previous run; the scrape additionally holds a file lock, so a manual
 run can't overlap a scheduled one either. A failed run exits non-zero, which
@@ -58,6 +61,28 @@ def suspect_report_command():
     click.echo("Report handled.")
 
 
+@click.command("init-db")
+def init_db_command():
+    """Create the schema in a new database and seed the genre taxonomy.
+
+    The schema comes from the migrations, so this is `flask db upgrade` plus
+    the seed. On an existing database it only applies pending migrations;
+    the seed writes nothing once parent genres exist.
+    """
+    from flask_migrate import upgrade
+
+    from diytracker.services.genre_catalog import seed_taxonomy
+
+    upgrade()
+    seed_taxonomy()
+    click.echo("Database is at the latest revision and seeded.")
+
+
 def register_commands(app):
-    for command in (scrape_command, stats_command, suspect_report_command):
+    for command in (
+        scrape_command,
+        stats_command,
+        suspect_report_command,
+        init_db_command,
+    ):
         app.cli.add_command(command)

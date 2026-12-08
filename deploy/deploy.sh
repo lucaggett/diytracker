@@ -24,6 +24,11 @@ git pull --ff-only
 echo "==> uv sync"
 uv sync
 
+# Before the restart: the new code expects the new schema. An existing
+# database at the latest revision makes this a no-op.
+echo "==> migrating the database (flask db upgrade)"
+uv run flask --app diytracker.app:create_app db upgrade
+
 echo "==> busting cache (rm instance/cache/*)"
 rm -f "$repo_root"/instance/cache/*
 

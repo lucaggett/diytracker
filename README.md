@@ -66,8 +66,32 @@ uv run flask --app diytracker.app:create_app scrape
 uv run flask --app diytracker.app:create_app stats
 ```
 
-The SQLite database (`instance/events.db`) is created automatically on
-first run via `db.create_all()` in the app factory.
+The SQLite database (`instance/events.db`) is created by the migrations.
+Set up a new one, schema plus the genre seed, with:
+
+```bash
+uv run flask --app diytracker.app:create_app init-db
+```
+
+### Schema changes
+
+The schema belongs to the Alembic revisions in `migrations/versions/`
+(Flask-Migrate); the app never creates or alters tables itself. To change it:
+
+```bash
+# 1. change the models, then generate a revision and read it before keeping it
+uv run flask --app diytracker.app:create_app db migrate -m "what changed"
+# 2. apply it locally
+uv run flask --app diytracker.app:create_app db upgrade
+```
+
+SQLite changes most things by rebuilding the table; the revisions use
+Alembic's batch mode for that, and `migrations/env.py` turns foreign keys off
+during a run and checks them afterwards. Data changes go in the same
+revisions. `tests/test_migrations.py` fails when the models and the migrations
+disagree, and `deploy/deploy.sh` runs `db upgrade` before every restart.
+Downgrades are not supported: back the database up before a deploy that
+migrates.
 
 ### Architecture
 

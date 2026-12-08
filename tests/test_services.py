@@ -475,7 +475,9 @@ class TestMergeGroup:
             canton="AG",
             address="Tellistrasse 118",
         )
-        loser = make_venue(name="KiFF", city="Aarau", plz="", canton="", coords="47,8")
+        loser = make_venue(
+            name="KiFF", city="Aarau", plz="", canton=None, coords="47,8"
+        )
         ev = make_event(venue=loser)
         stats = merge_group(survivor, [loser])
         db.session.commit()
@@ -599,7 +601,7 @@ class TestDbStats:
         make_event(venue=make_venue(name="ZH Hall", canton="ZH", city="Zürich"))
         make_event(
             venue=make_venue(
-                name="Mystery Hall", canton="", city="Nowhereville", plz="0000"
+                name="Mystery Hall", canton=None, city="Nowhereville", plz="0000"
             )
         )
         counts = dict(db_stats.events_by_canton())
@@ -732,7 +734,7 @@ class TestMergeDuplicateVenues:
 
         # The one case where oldest and most-complete disagree: keep the older
         # row anyway, but take the fields it lacks off the one being deleted.
-        old = make_venue(name="Erismannhof", city="", plz="", canton="")
+        old = make_venue(name="Erismannhof", city="", plz="", canton=None)
         make_venue(name="Erismannhof", city="Zürich", plz="8004", canton="ZH")
         merge_duplicate_venues(dry_run=False)
         survivor = Venue.query.one()

@@ -58,10 +58,12 @@ from diytracker.services.search import like_patterns, normalise_query
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import (
     PLACEHOLDER_VENUE_NAME,
+    VenueOutsideSwitzerlandError,
     get_or_create_venue,
+    outside_switzerland_message,
     resolve_existing_venue,
 )
-from diytracker.utils import is_safe_link, resolve_canton
+from diytracker.utils import is_safe_link
 
 bp = Blueprint("submissions", __name__)
 
@@ -153,6 +155,7 @@ def _approval_confirmation(
     duplicates=(),
     same_date_events=(),
     forced_venue=None,
+    canton_missing=False,
 ):
     """Stop an approval and ask, instead of writing a near-duplicate.
 
@@ -186,6 +189,7 @@ def _approval_confirmation(
         duplicates=list(duplicates),
         same_date_events=list(same_date_events),
         forced_venue=forced_venue,
+        canton_missing=canton_missing,
         queue_args=_queue_redirect_args(),
     )
 
@@ -247,6 +251,7 @@ def event_queue():
         )
         city = _ov("override_city", data.get("city") or "")
         plz = _ov("override_postal_code", data.get("postal_code") or "")
+        region = _ov("override_region", data.get("region") or "")
         street = _ov("override_street_address", data.get("street_address"))
         raw_genre = _ov("override_genre", data.get("styles") or "")
         genre = clean_genre_string(raw_genre)
@@ -322,6 +327,7 @@ def event_queue():
             "override_venue_name": venue_name,
             "override_city": city,
             "override_postal_code": plz,
+            "override_region": region,
             "override_street_address": street,
             "override_genre": raw_genre,
             "override_acts": acts,
@@ -377,14 +383,27 @@ def event_queue():
             )
 
         if venue is None:
-            venue, _discarded = get_or_create_venue(
-                name=venue_name,
-                address=street,
-                city=city,
-                canton=resolve_canton(data.get("region") or "", city),
-                plz=plz,
-                coords=data.get("coords") or "",
-            )
+            try:
+                venue, _discarded = get_or_create_venue(
+                    name=venue_name,
+                    address=street,
+                    city=city,
+                    canton=region,
+                    plz=plz,
+                    coords=data.get("coords") or "",
+                )
+            except VenueOutsideSwitzerlandError:
+                # Nothing is written yet (the venue would be the first add).
+                # Ask for the canton; rejecting the entry stays the other way
+                # out, for a show that really is abroad.
+                flash(outside_switzerland_message())
+                return _approval_confirmation(
+                    rec,
+                    data,
+                    overrides,
+                    forced_venue="new",
+                    canton_missing=True,
+                )
         new_event = create_event(
             name=name,
             date=event_date,
@@ -589,6 +608,11 @@ def submit_event_link():
         if error == "not_found":
             flash(_("Selected venue does not exist."))
             return redirect(url_for("submissions.submit_event_link"))
+        if error == "outside_switzerland":
+            # Re-rendered, not redirected: the submitter keeps what they typed
+            # and only has to pick the canton.
+            flash(outside_switzerland_message())
+            return render_template("submit_event.html", form=form)
         # The same show already on the calendar: a double submit, or a band
         # someone else (or the scraper) listed first under another title.
         # Say so and let the submitter confirm, rather than list it twice.

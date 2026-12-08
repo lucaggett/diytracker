@@ -1,0 +1,116 @@
+"""The Alembic revisions in migrations/.
+
+The test suite builds its schema with create_all() from the models (fast);
+these tests make sure the migrations build the same schema, so a model change
+without a migration fails here instead of on the server.
+"""
+
+import pytest
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
+from flask_migrate import upgrade
+
+from diytracker import config as app_config
+from diytracker.app import create_app
+from diytracker.models import db
+
+
+@pytest.fixture
+def migration_app(tmp_path):
+    app = create_app(app_config.TestConfig(f"sqlite:///{tmp_path / 'migrated.db'}"))
+    with app.app_context():
+        yield app
+        db.session.remove()
+        db.engine.dispose()
+
+
+def _sql(statement, **params):
+    with db.engine.begin() as conn:
+        return conn.exec_driver_sql(statement, tuple(params.values()) or ())
+
+
+def test_migrations_build_the_models_schema(migration_app):
+    upgrade()
+    with db.engine.connect() as conn:
+        diff = compare_metadata(MigrationContext.configure(conn), db.metadata)
+    assert diff == [], (
+        "The models and the migrations disagree; add a revision with "
+        f"`flask db migrate`: {diff}"
+    )
+
+
+def test_switzerland_only_removes_foreign_venues(migration_app):
+    upgrade(revision="0002_reconcile_schema")
+    now = "2026-01-01 00:00:00"
+    venues = [
+        (1, "Kiff", "Aarau", "AG"),
+        (2, "Gasometer", "Wien", "W"),  # Austrian state code
+        (3, "KTS", "Freiburg im Breisgau", ""),  # German, no canton
+        (4, "Camäleon", "Vaduz", "LI"),  # Liechtenstein stays
+        (5, "Les Caves", "Martigny", "WS"),  # typo for VS
+        (6, "Treppenhaus", "Rorschach", "sg"),  # wrong case
+    ]
+    for vid, name, city, canton in venues:
+        _sql(
+            "INSERT INTO venue (id, name, city, canton, plz, updated_at) "
+            "VALUES (?, ?, ?, ?, '1000', ?)",
+            a=vid,
+            b=name,
+            c=city,
+            d=canton,
+            e=now,
+        )
+    for eid, vid in [(10, 1), (20, 2), (30, 3), (40, 4)]:
+        _sql(
+            "INSERT INTO event (id, name, date, venue_id, ticket_price, doors, "
+            "updated_at, created_at) VALUES (?, 'Show', ?, ?, '20', '20:00:00', ?, ?)",
+            a=eid,
+            b=now,
+            c=vid,
+            d=now,
+            e=now,
+        )
+    _sql(
+        "INSERT INTO event_daily_views (event_id, date, hits, visitors) "
+        "VALUES (20, '2026-01-01', 5, 3)"
+    )
+    # A published row for the Austrian event, and two pending rows.
+    for sid, region, status, event_id in [
+        (1, "W", "published", 20),
+        (2, "ST", "pending", None),
+        (3, "ZH", "pending", None),
+    ]:
+        _sql(
+            "INSERT INTO scraped_event (id, source, url, region, status, "
+            "approved_event_id, needs_review, created_at) "
+            "VALUES (?, 'metalgigs', ?, ?, ?, ?, 0, ?)",
+            a=sid,
+            b=f"https://example.org/{sid}",
+            c=region,
+            d=status,
+            e=event_id,
+            f=now,
+        )
+
+    upgrade()
+
+    remaining = dict(_sql("SELECT id, canton FROM venue ORDER BY id").fetchall())
+    assert remaining == {1: "AG", 4: "LI", 5: "VS", 6: "SG"}
+    assert [r[0] for r in _sql("SELECT id FROM event ORDER BY id")] == [10, 40]
+    assert _sql("SELECT count(*) FROM event_daily_views").scalar() == 0
+    rows = {
+        sid: (status, event_id, reason)
+        for sid, status, event_id, reason in _sql(
+            "SELECT id, status, approved_event_id, reject_reason FROM scraped_event"
+        )
+    }
+    assert rows[1] == ("rejected", None, "outside Switzerland")
+    assert rows[2] == ("rejected", None, "outside Switzerland")
+    assert rows[3] == ("pending", None, None)
+
+    with pytest.raises(Exception, match="CHECK constraint failed"):
+        _sql(
+            "INSERT INTO venue (name, city, canton, plz, updated_at) "
+            "VALUES ('Arena', 'Graz', 'ST', '8020', ?)",
+            a=now,
+        )

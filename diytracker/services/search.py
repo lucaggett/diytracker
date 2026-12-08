@@ -1,10 +1,9 @@
 """Free-text search over events and venues.
 
 Deliberately plain SQL LIKE rather than SQLite FTS5: the dataset is a few
-thousand rows, and an FTS virtual table cannot come out of `db.create_all()`
-(there is no Alembic in this project — see CLAUDE.md), so it would need a
-hand-written migration plus triggers to stay in sync with every write path.
-If the corpus ever outgrows LIKE, that is the trade to revisit.
+thousand rows, and an FTS virtual table would need a hand-written migration
+plus triggers to stay in sync with every write path. If the corpus ever
+outgrows LIKE, that is the trade to revisit.
 
 Multi-word queries AND their terms — each term must match somewhere — so
 "punk bern" narrows to punk shows in Bern instead of returning both sets.

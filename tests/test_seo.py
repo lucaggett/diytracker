@@ -249,8 +249,16 @@ class TestCantonPages:
         assert resp.status_code == 200
         assert "Gaskessel" in resp.data.decode()
 
-    def test_full_name_canton_normalised(self, client, make_venue, make_event):
-        make_event(venue=make_venue(name="Werk21", city="Uster", canton="Zürich"))
+    def test_full_name_canton_normalised(self, client, make_event):
+        # A canton typed as a name is stored as its code when the venue is
+        # created (the database only accepts codes).
+        from diytracker.services.venue import get_or_create_venue
+
+        venue, _created = get_or_create_venue(
+            name="Werk21", address="", city="Uster", canton="Zürich", plz="8610"
+        )
+        assert venue.canton == "ZH"
+        make_event(venue=venue)
         resp = client.get("/zuerich/")
         assert resp.status_code == 200
         assert "Werk21" in resp.data.decode()

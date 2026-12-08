@@ -7,7 +7,11 @@ from datetime import datetime
 from sqlalchemy import or_
 
 from diytracker.models import Event, ScrapedEvent, Venue, db
-from diytracker.services.venue import get_or_create_venue, resolve_existing_venue
+from diytracker.services.venue import (
+    VenueOutsideSwitzerlandError,
+    get_or_create_venue,
+    resolve_existing_venue,
+)
 from diytracker.utils import clean_genre_tokens
 
 
@@ -78,8 +82,10 @@ def resolve_venue_from_form(form, require_new_venue_details=False):
 
     `venue_id` is either a numeric id of an existing venue or "new"/empty for
     the inline venue fields. Returns (venue, created, error) where error is
-    None on success, "not_found" for a bad id, or "missing_details" when
-    `require_new_venue_details` is set and name/city/plz are incomplete.
+    None on success, "not_found" for a bad id, "missing_details" when
+    `require_new_venue_details` is set and name/city/plz are incomplete, or
+    "outside_switzerland" when a new venue has no Swiss canton (or LI) and
+    none can be worked out from its city.
     Does not commit (get_or_create_venue only flushes).
     """
     venue_id = form.venue_id.data
@@ -104,14 +110,17 @@ def resolve_venue_from_form(form, require_new_venue_details=False):
     )
     if existing:
         return existing, False, None
-    venue, created = get_or_create_venue(
-        name=form.venue_name.data,
-        address=form.venue_address.data,
-        city=form.venue_city.data,
-        canton=form.venue_canton.data,
-        plz=form.venue_plz.data,
-        coords=form.venue_coords.data,
-    )
+    try:
+        venue, created = get_or_create_venue(
+            name=form.venue_name.data,
+            address=form.venue_address.data,
+            city=form.venue_city.data,
+            canton=form.venue_canton.data,
+            plz=form.venue_plz.data,
+            coords=form.venue_coords.data,
+        )
+    except VenueOutsideSwitzerlandError:
+        return None, False, "outside_switzerland"
     return venue, created, None
 
 

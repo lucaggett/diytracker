@@ -37,6 +37,11 @@ _VALID_CODES = {
     "ZH",
 }
 
+# What Venue.canton may hold (models.Venue's CHECK constraint, ingest and venue
+# creation all use this). Liechtenstein is on the calendar alongside the
+# Swiss cantons; venues anywhere else are refused.
+ALLOWED_VENUE_CANTONS = frozenset(_VALID_CODES | {"LI"})
+
 
 def N_(s):  # noqa: N802 - Babel extraction marker, must keep this exact name
     """Babel extraction marker (in Babel's DEFAULT_KEYWORDS); identity at runtime."""

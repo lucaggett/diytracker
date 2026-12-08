@@ -77,6 +77,7 @@ def get_canton_choices():
         ("VS", "Wallis"),
         ("ZG", "Zug"),
         ("ZH", "Zürich"),
+        ("LI", "Liechtenstein"),
     ]
 
 

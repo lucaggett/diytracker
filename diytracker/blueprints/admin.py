@@ -86,6 +86,7 @@ from diytracker.services.scraper import (
 )
 from diytracker.services.seo import slugify
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
+from diytracker.services.venue import outside_switzerland_message
 from diytracker.utils import CANTONS
 
 bp = Blueprint("admin", __name__)
@@ -211,7 +212,11 @@ def edit_event(event_id):
         # edits into the transaction on the way to the redirect.
         venue, _created, error = resolve_venue_from_form(form)
         if error:
-            flash(_("Selected venue does not exist."))
+            flash(
+                outside_switzerland_message()
+                if error == "outside_switzerland"
+                else _("Selected venue does not exist.")
+            )
             return redirect(url_for("admin.edit_event", event_id=event_id))
 
         genre = clean_genre_string(form.genre.data or [])

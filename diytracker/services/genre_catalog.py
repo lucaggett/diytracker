@@ -175,7 +175,7 @@ def seed_taxonomy():
     soon as any parent genre exists, so admin deletions and renames stick.
     Seed genres already in the catalog (matched by loose spelling) keep their
     row and only get the parent if they have none; missing ones are added.
-    Runs at every app startup after create_all().
+    Run by `flask init-db` (and the test fixtures).
     """
     if db.session.query(ParentGenre.id).first() is not None:
         return
@@ -196,7 +196,7 @@ def seed_taxonomy():
                     genre.parent = parent
         db.session.commit()
     except IntegrityError:
-        # Another gunicorn worker seeded concurrently; theirs won.
+        # Seeded concurrently by another process; theirs won.
         db.session.rollback()
         return
     recompute_event_parents()

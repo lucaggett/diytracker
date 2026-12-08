@@ -17,7 +17,10 @@
   {# Every value the queue form submitted, carried through unchanged: the
      answer to this page is that same POST plus a decision. #}
   {% for key, value in overrides.items() %}
+    {# The canton is asked for below when it was the problem. #}
+    {% if not (canton_missing and key == 'override_region') %}
     <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endif %}
   {% endfor %}
   {# A venue already chosen on a previous step, when this round is only
      asking about the duplicate — otherwise the answer would be forgotten. #}
@@ -48,6 +51,18 @@
       </div>
     </div>
   </article>
+
+  {% if canton_missing %}
+  <article class="border-2 border-bleed bg-paper p-4 mb-4">
+    <h2 class="text-sm uppercase tracking-widest mb-1">{{ _('Which canton?') }}</h2>
+    <p class="text-xs text-smudge mb-3">
+      {{ _('Only venues in Switzerland and Liechtenstein go on the calendar. Enter the canton code, or reject the entry in the queue if the show is abroad.') }}
+    </p>
+    <label class="block text-xs uppercase tracking-widest text-smudge mb-1" for="override_region">{{ _('Canton') }}</label>
+    <input type="text" id="override_region" name="override_region" value="{{ overrides.override_region }}"
+           required class="w-40 border-2 border-ink bg-paper px-2 py-1 font-mono uppercase">
+  </article>
+  {% endif %}
 
   {% if venue_candidates %}
   <article class="border-2 border-ink bg-paper p-4 mb-4">
