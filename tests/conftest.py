@@ -27,7 +27,35 @@ from diytracker.models import Event, Submitter, Venue, db
 _DB_FD, _DB_PATH = tempfile.mkstemp(suffix=".db", prefix="diytracker-test-")
 os.close(_DB_FD)
 
-_app = create_app(TestConfig(f"sqlite:///{_DB_PATH}"))
+
+def _compile_catalogs():
+    """Compile translations/*/messages.po into a temp directory.
+
+    The .mo files are build output and not committed, so the tests make their
+    own from the .po files they are checking, never trusting (or writing)
+    whatever happens to be compiled in the checkout.
+    """
+    from pathlib import Path
+
+    from babel.messages.mofile import write_mo
+    from babel.messages.pofile import read_po
+
+    from diytracker.paths import TRANSLATIONS_DIR
+
+    out = Path(tempfile.mkdtemp(prefix="diytracker-test-i18n-"))
+    for po_path in TRANSLATIONS_DIR.glob("*/LC_MESSAGES/messages.po"):
+        lang = po_path.parent.parent.name
+        with po_path.open("rb") as f:
+            catalog = read_po(f, locale=lang)
+        mo_path = out / lang / "LC_MESSAGES" / "messages.mo"
+        mo_path.parent.mkdir(parents=True)
+        with mo_path.open("wb") as f:
+            write_mo(f, catalog)
+    return out
+
+
+_I18N_DIR = _compile_catalogs()
+_app = create_app(TestConfig(f"sqlite:///{_DB_PATH}", translation_dir=_I18N_DIR))
 
 # Tests hammer /login far past the brute-force limit. Disabled via the live
 # attribute (not RATELIMIT_ENABLED) so the rate-limit test can flip it back
@@ -39,8 +67,11 @@ _limiter.enabled = False
 
 
 def pytest_unconfigure(config):
+    import shutil
+
     with contextlib.suppress(OSError):
         os.unlink(_DB_PATH)
+    shutil.rmtree(_I18N_DIR, ignore_errors=True)
 
 
 @pytest.fixture

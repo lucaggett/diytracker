@@ -227,6 +227,8 @@ The language switcher links go through `/set-language/`, which writes the sessio
 - Rename `_partials` to `partials` and use plain `pybabel extract/update`.
 - Drop the dead fallbacks.
 
+*Done (2026-12-08):* the `.po` files are the source and `i18n_populate.py` is deleted; `deploy.sh`, CI and the test fixtures compile the catalogs; `.mo` files and `translations/en` are gone; the app warns about stale catalogs at startup. The `_partials` rename was skipped: `scripts/i18n_extract.py` keeps its directory filter, so the rename would buy nothing.
+
 ---
 
 ### Standalone hacks (no root cause, fix individually)

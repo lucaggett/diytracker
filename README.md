@@ -37,6 +37,10 @@ cd diytracker
 # uv will fetch the pinned Python version automatically if needed.
 uv sync
 
+# Compile the translations (also after every pull that changes a .po file;
+# the app logs a warning at startup when one is out of date)
+uv run pybabel compile -d translations -D messages
+
 # Tailwind (only needed if you edit templates or tailwind.config.js)
 npm install
 npx @tailwindcss/cli -i ./static/css/styles.css -o ./static/css/output.css --minify --watch
@@ -92,6 +96,26 @@ revisions. `tests/test_migrations.py` fails when the models and the migrations
 disagree, and `deploy/deploy.sh` runs `db upgrade` before every restart.
 Downgrades are not supported: back the database up before a deploy that
 migrates.
+
+### Translations
+
+The `.po` files in `translations/{de,fr,it}/LC_MESSAGES/` are the source of
+every translation. English has no catalog: the msgids in the code *are* the
+English text, which gettext shows when there's nothing else. The compiled
+`.mo` files are build output and not committed; `deploy/deploy.sh` compiles
+them on every deploy, and the tests compile their own.
+
+To add or change a string:
+
+```bash
+# 1. wrap it in _() (templates and views) or _l() (form labels), then
+uv run python scripts/i18n_extract.py     # updates messages.pot and each .po
+# 2. fill in the new empty msgstr entries in the three .po files
+# 3. check: fails on anything untranslated, fuzzy or out of sync (CI runs it too)
+uv run python scripts/i18n_status.py
+# 4. see it locally
+uv run pybabel compile -d translations -D messages
+```
 
 ### Architecture
 
@@ -352,8 +376,7 @@ diytracker/              The application package.
 
   services/
     scraper.py           Scrape-and-import run + its shared state (see above).
-    i18n.py              Locale selection + a tiny gettext fallback for when
-                         flask-babel isn't installed.
+    i18n.py              Locale selection and URL-locale helpers.
     cache.py             Flask-Caching wrapper.
     contact.py           SMTP for the contact form.
     events.py / venue.py Shared business logic used by multiple blueprints.
@@ -379,8 +402,9 @@ templates/               Jinja templates. `base_public.html` and
 static/                  Tailwind output, fonts, favicon, user-uploaded
                          flyers (under `static/uploads/`, gitignored).
 
-translations/            Babel `.po` / `.mo` files for de / en / fr / it.
-                         `babel.cfg` configures extraction.
+translations/            Babel `.po` files for de / fr / it (English is the
+                         source text). `.mo` files are compiled, not
+                         committed. `babel.cfg` configures extraction.
 
 instance/                SQLite DB, scrape state (`last_scrape.txt`),
                          cache dir, CSV output. Gitignored.

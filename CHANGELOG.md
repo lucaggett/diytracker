@@ -27,6 +27,12 @@ phase (breaking changes can happen in a minor bump).
   - Queue approval: an admin's "this is a different show" confirmation is now final. The hash used to overrule it.
   - The admin edit page always saves and then warns when the edited event looks like another one. Before, an exact match was refused and a near-match passed silently.
   - The `event_hash` column is dropped (migration 0002).
+- **Translations: the `.po` files are the source, compiled at deploy.** CI checked the `.po` files, but the site serves the compiled `.mo` files, which only `scripts/i18n_populate.py` produced and which were committed. So CI could pass while production showed English.
+  - `scripts/i18n_populate.py` and its 2,000-line dict of translations are gone. Translations are edited in the `.po` files directly (see "Translations" in the README).
+  - `.mo` files are no longer committed. `deploy/deploy.sh` compiles them, CI compiles them, and the tests compile their own from the `.po` files.
+  - The app logs a warning at startup when a locale's compiled catalog is missing or older than its `.po`.
+  - `translations/en` is gone: the English text is the source, and gettext shows it when there is no catalog.
+  - `deploy/deploy.sh` now runs inside a function, so a `git pull` that changes the script can't change it halfway through a run.
 - **Schema migrations with Alembic (Flask-Migrate).** The schema used to come from `db.create_all()` at worker startup plus one-shot `ALTER` scripts, and production had drifted from the models. It now belongs to the revisions in `migrations/versions/`. `deploy/deploy.sh` runs `flask db upgrade` before every restart, `flask init-db` sets up a new database, and `tests/test_migrations.py` fails when the models and the migrations disagree. See "Schema changes" in the README.
   - `0001_baseline` is production's schema as it stood, copied from its `sqlite_master`.
   - `0002_reconcile_schema`:
@@ -55,6 +61,10 @@ phase (breaking changes can happen in a minor bump).
   - Removed dead code: the Babel import fallback, the `seed_genres` alias, the unused `venue_selection` form field, and 15 `data-*` attributes on event cards that no script read.
   - Imports inside admin and submission views moved to module level.
 - **Server-side (required):**
+  - **For the deploy with the translation change, pull by hand first.** The running `deploy.sh` is the old, unwrapped one, and its own `git pull` would rewrite it mid-run. Then the new script compiles the catalogs itself:
+    ```bash
+    cd /home/diytrackeruser/diytracker && git pull --ff-only && deploy/deploy.sh
+    ```
   - Install and enable the job timers once, or nothing gets scraped. See "Background jobs" in `deploy/README.md`:
     ```bash
     sudo cp deploy/diytracker-job@.service deploy/diytracker-job@*.timer /etc/systemd/system/

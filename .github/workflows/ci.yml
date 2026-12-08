@@ -131,6 +131,11 @@ jobs:
       - name: Check translation status
         run: uv run python scripts/i18n_status.py
 
+      # What deploy.sh runs: a catalog that doesn't compile fails here, not
+      # on the server.
+      - name: Compile translations
+        run: uv run pybabel compile -d translations -D messages --statistics
+
   tailwind:
     name: Build (Tailwind CSS)
     runs-on: ubuntu-latest

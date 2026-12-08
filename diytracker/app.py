@@ -49,6 +49,23 @@ from diytracker.services.seo import (
 from diytracker.utils import is_safe_link, linkify, normalise_canton
 
 
+def _warn_about_stale_catalogs(app):
+    """Log a warning for every locale whose compiled catalog is missing or
+    older than its .po file. Compiled catalogs aren't committed: deploy.sh
+    builds them, and a dev checkout that skips the compile after a pull
+    silently serves English (or last week's wording) in that language.
+    """
+    translations = Path(app.config["BABEL_TRANSLATION_DIRECTORIES"])
+    for po_path in translations.glob("*/LC_MESSAGES/messages.po"):
+        mo_path = po_path.with_suffix(".mo")
+        if not mo_path.exists() or mo_path.stat().st_mtime < po_path.stat().st_mtime:
+            app.logger.warning(
+                "Translations for %r are not compiled or out of date; run "
+                "`uv run pybabel compile -d translations -D messages`.",
+                po_path.parent.parent.name,
+            )
+
+
 def create_app(config: Config | None = None) -> Flask:
     if config is None:
         load_dotenv(ROOT / ".env")
@@ -89,6 +106,9 @@ def create_app(config: Config | None = None) -> Flask:
     # tables. render_as_batch: SQLite changes most things by rebuilding the
     # table, which Alembic's batch mode does.
     Migrate(app, db, directory=str(MIGRATIONS_DIR), render_as_batch=True)
+
+    if not app.testing:
+        _warn_about_stale_catalogs(app)
 
     app.jinja_env.globals["format_date"] = format_date
     app.jinja_env.globals["SUPPORTED_LOCALES"] = SUPPORTED_LOCALES

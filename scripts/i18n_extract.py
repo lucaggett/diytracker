@@ -88,7 +88,12 @@ def main() -> int:
         write_po(f, catalog)
     print(f"wrote {out} with {len(catalog)} messages")
     merge_into_catalogs(out)
-    print("run scripts/i18n_populate.py next to fill in the translations")
+    print(
+        "next: translate the new entries (empty msgstr) in "
+        "translations/{de,fr,it}/LC_MESSAGES/messages.po, check with "
+        "scripts/i18n_status.py, and compile with "
+        "`uv run pybabel compile -d translations -D messages`"
+    )
     return 0
 
 

@@ -123,22 +123,26 @@ class TestSitemapAlternates:
 class TestCatalogIntegrity:
     """Guards on the compiled catalogs themselves, not on routing."""
 
-    def test_english_catalog_is_the_identity_mapping(self):
-        # English *is* the msgid, so every msgstr must mirror its msgid.
-        # pybabel update fuzzy-matches new ids against old ones, and once
-        # that flag is dropped the wrong string sticks: this is how the
-        # footer's "Privacy" link came to render as "Price".
-        from babel.messages.pofile import read_po
+    def test_english_has_no_catalog_and_shows_the_source_text(self, client):
+        # English *is* the msgid: there is no translations/en, and gettext
+        # falls back to the msgid. (The old en catalog copied every msgid, and
+        # a bad fuzzy match once made the footer's "Privacy" link say "Price".)
+        import os
 
-        with open("translations/en/LC_MESSAGES/messages.po", "rb") as f:
-            catalog = read_po(f)
-        wrong = [(m.id, m.string) for m in catalog if m.id and m.string != m.id]
-        assert wrong == []
+        assert not os.path.exists("translations/en")
+        html = client.get("/en/").get_data(as_text=True)
+        assert "Privacy" in html
+
+    def test_compiled_catalogs_render_translations(self, client):
+        # The .mo files are built from the .po files (here by conftest, in
+        # production by deploy.sh); a page in French must come out French.
+        html = client.get("/fr/").get_data(as_text=True)
+        assert "Confidentialité" in html  # the footer's "Privacy" link
 
     def test_every_locale_is_fully_translated(self):
         from babel.messages.pofile import read_po
 
-        for lang in ("de", "fr", "it", "en"):
+        for lang in ("de", "fr", "it"):
             with open(f"translations/{lang}/LC_MESSAGES/messages.po", "rb") as f:
                 catalog = read_po(f)
             untranslated = [m.id for m in catalog if m.id and not m.string]
@@ -153,7 +157,7 @@ class TestCatalogIntegrity:
         from babel.messages.pofile import read_po
 
         placeholder = re.compile(r"%\([a-z_]+\)[sd]")
-        for lang in ("de", "fr", "it", "en"):
+        for lang in ("de", "fr", "it"):
             with open(f"translations/{lang}/LC_MESSAGES/messages.po", "rb") as f:
                 catalog = read_po(f)
             for m in catalog:

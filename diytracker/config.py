@@ -112,5 +112,11 @@ class TestConfig(Config):
     SCRAPE_DETECTION_ENABLED = False
     SECRET_KEY = "test-secret-key"  # noqa: S105 - test config, never production
 
-    def __init__(self, database_uri):
+    __test__ = False  # not a pytest test class, despite the name
+
+    def __init__(self, database_uri, translation_dir=None):
         self.SQLALCHEMY_DATABASE_URI = database_uri
+        # Compiled catalogs aren't committed; the test fixtures compile the
+        # .po files into a temp directory and point Babel at it.
+        if translation_dir is not None:
+            self.BABEL_TRANSLATION_DIRECTORIES = str(translation_dir)
