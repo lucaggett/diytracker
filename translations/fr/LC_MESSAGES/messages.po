@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:19+0100\n"
+"POT-Creation-Date: 2026-12-09 00:06+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -1100,7 +1100,7 @@ msgstr "Supprimer cet événement ?"
 
 #: templates/admin.html:164 templates/event_queue.html:145
 #: templates/genre_manage.html:50 templates/genre_manage.html:151
-#: templates/genre_manage.html:284 templates/promoter_dashboard.html:81
+#: templates/genre_manage.html:283 templates/promoter_dashboard.html:81
 #: templates/venues.html:83 templates/venues.html:89
 msgid "Delete"
 msgstr "Supprimer"
@@ -1657,7 +1657,7 @@ msgid "unassigned (Other)"
 msgstr "non attribué (Other)"
 
 #: templates/genre_manage.html:38 templates/genre_manage.html:115
-#: templates/genre_manage.html:171 templates/genre_manage.html:265
+#: templates/genre_manage.html:171 templates/genre_manage.html:264
 #, python-format
 msgid "Upcoming events: %(num)d"
 msgstr "Événements à venir : %(num)d"
@@ -1667,7 +1667,7 @@ msgstr "Événements à venir : %(num)d"
 msgid "not in the picker yet, %(num)d events in all"
 msgstr "pas encore dans la liste de choix, %(num)d événements au total"
 
-#: templates/genre_manage.html:40 templates/genre_manage.html:267
+#: templates/genre_manage.html:40 templates/genre_manage.html:266
 msgid "added by you"
 msgstr "ajouté par toi"
 
@@ -1688,7 +1688,7 @@ msgid "Parent genre"
 msgstr "Genre parent"
 
 #: templates/genre_manage.html:73 templates/genre_manage.html:232
-#: templates/genre_manage.html:253
+#: templates/genre_manage.html:252
 msgid "Add"
 msgstr "Ajouter"
 
@@ -1739,7 +1739,7 @@ msgstr "Aucun genre classé ici pour l'instant."
 msgid "New name"
 msgstr "Nouveau nom"
 
-#: templates/genre_manage.html:146 templates/genre_manage.html:276
+#: templates/genre_manage.html:146 templates/genre_manage.html:275
 msgid "Rename"
 msgstr "Renommer"
 
@@ -1802,7 +1802,7 @@ msgstr ""
 msgid "Genre to merge"
 msgstr "Genre à fusionner"
 
-#: templates/genre_manage.html:209 templates/genre_manage.html:302
+#: templates/genre_manage.html:209 templates/genre_manage.html:301
 msgid "into"
 msgstr "dans"
 
@@ -1810,7 +1810,7 @@ msgstr "dans"
 msgid "Genre to keep"
 msgstr "Genre à garder"
 
-#: templates/genre_manage.html:211 templates/genre_manage.html:304
+#: templates/genre_manage.html:211 templates/genre_manage.html:303
 msgid "Merge"
 msgstr "Fusionner"
 
@@ -1826,66 +1826,56 @@ msgstr "p. ex. Noise Rock"
 msgid "TAGS"
 msgstr "TAGS"
 
-#: templates/genre_manage.html:243
-msgid ""
-"Tags describe an event beyond its music, e.g. \"all ages\", \"benefit\" "
-"or \"free entry\". They show on the event cards and can be filtered on "
-"the calendar."
-msgstr ""
-"Les tags décrivent un événement au-delà de sa musique, p. ex. « tout âge "
-"», « soutien » ou « entrée libre ». Ils apparaissent sur les cartes "
-"d'événement et peuvent servir de filtre dans le calendrier."
-
-#: templates/genre_manage.html:247
+#: templates/genre_manage.html:246
 msgid "Add tag"
 msgstr "Ajouter un tag"
 
-#: templates/genre_manage.html:249
+#: templates/genre_manage.html:248
 msgid "e.g. all ages"
 msgstr "p. ex. tout âge"
 
-#: templates/genre_manage.html:266
+#: templates/genre_manage.html:265
 #, python-format
 msgid "%(num)d events in all"
 msgstr "%(num)d événements au total"
 
-#: templates/genre_manage.html:275
+#: templates/genre_manage.html:274
 #, python-format
 msgid "New name for %(name)s"
 msgstr "Nouveau nom pour %(name)s"
 
-#: templates/genre_manage.html:282
+#: templates/genre_manage.html:281
 #, python-format
 msgid "Delete the tag %(name)s? It is removed from %(num)d events."
 msgstr "Supprimer le tag %(name)s ? Il sera retiré de %(num)d événements."
 
-#: templates/genre_manage.html:282
+#: templates/genre_manage.html:281
 msgid "Remove this tag from the list?"
 msgstr "Supprimer ce tag de la liste ?"
 
-#: templates/genre_manage.html:291
+#: templates/genre_manage.html:290
 msgid "No tags yet."
 msgstr "Pas encore de tags."
 
-#: templates/genre_manage.html:298
+#: templates/genre_manage.html:297
 msgid "Merge tags"
 msgstr "Fusionner des tags"
 
-#: templates/genre_manage.html:299
+#: templates/genre_manage.html:298
 msgid "The events of the first tag move to the second, and the first is deleted."
 msgstr ""
 "Les événements du premier tag passent au second, et le premier est "
 "supprimé."
 
-#: templates/genre_manage.html:301
+#: templates/genre_manage.html:300
 msgid "Tag to merge"
 msgstr "Tag à fusionner"
 
-#: templates/genre_manage.html:303
+#: templates/genre_manage.html:302
 msgid "Tag to keep"
 msgstr "Tag à garder"
 
-#: templates/genre_manage.html:318
+#: templates/genre_manage.html:317
 msgid "Remove this genre from the list?"
 msgstr "Supprimer ce genre de la liste ?"
 
@@ -3295,4 +3285,18 @@ msgstr ""
 
 #~ msgid "Picking a parent adds the genre to the catalog as written here."
 #~ msgstr "Choisir un parent ajoute le genre au catalogue tel qu'il est écrit ici."
+
+#~ msgid ""
+#~ "Tags describe an event beyond its "
+#~ "music, e.g. \"all ages\", \"benefit\" or"
+#~ " \"free entry\". They show on the "
+#~ "event cards and can be filtered on"
+#~ " the calendar."
+#~ msgstr ""
+#~ "Les tags décrivent un événement au-"
+#~ "delà de sa musique, p. ex. « "
+#~ "tout âge », « soutien » ou «"
+#~ " entrée libre ». Ils apparaissent sur"
+#~ " les cartes d'événement et peuvent "
+#~ "servir de filtre dans le calendrier."
 

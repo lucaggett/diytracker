@@ -239,8 +239,7 @@
    (or type one into the event form) and delete an unused one they added;
    admins rename, merge and delete any (admin.rename_tag / merge_tags). #}
 <section id="tags" class="max-w-3xl mt-12">
-  <h2 class="font-richEatin text-3xl mis-reg leading-none mb-2">{{ _('TAGS') }}</h2>
-  <p class="text-xs text-smudge mb-4">{{ _('Tags describe an event beyond its music, e.g. "all ages", "benefit" or "free entry". They show on the event cards and can be filtered on the calendar.') }}</p>
+  <h2 class="font-richEatin text-3xl mis-reg leading-none mb-4">{{ _('TAGS') }}</h2>
 
   <form method="POST" action="{{ url_for('submissions.add_tag_route') }}" class="mb-6">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
