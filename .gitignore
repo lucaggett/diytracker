@@ -19,7 +19,7 @@ scripts/venue_cleanup/
 social/
 .agents
 AGENTS.md
-
+instance/events.db
 # Compiled translation catalogs: built from the .po files at deploy
 # (deploy/deploy.sh) and by the test fixtures; locally with
 # `uv run pybabel compile -d translations -D messages`.
