@@ -13,6 +13,7 @@ from flask import (
     request,
     url_for,
 )
+from flask_babel import gettext as _
 
 from diytracker.forms import DeleteScrapedEventForm, EventForm, GenreForm
 from diytracker.models import (
@@ -34,18 +35,27 @@ from diytracker.services.events import (
     create_event,
     normalise_event_status,
     resolve_venue_from_form,
+    upcoming_filter,
 )
-from diytracker.services.genre_catalog import find_genre, loose_key
-from diytracker.services.i18n import gettext as _
+from diytracker.services.genre_catalog import (
+    TaxonomyError,
+    add_genre,
+    find_genre,
+    loose_key,
+    recompute_event_parents,
+    unknown_event_tokens,
+    upcoming_genre_counts,
+)
 from diytracker.services.ingest import parse_date, parse_time
 from diytracker.services.ingest_dedup import (
+    find_calendar_duplicates,
     find_duplicate_matches,
     find_same_date_events,
     is_strong_match,
 )
 from diytracker.services.labels import owned_label_choices
 from diytracker.services.search import like_patterns, normalise_query
-from diytracker.services.uploads import UPLOAD_FOLDER, delete_upload, save_flyer_file
+from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import (
     PLACEHOLDER_VENUE_NAME,
     get_or_create_venue,
@@ -286,10 +296,11 @@ def event_queue():
                 or time_type(19, 0)
             )
 
-        # Two gates before anything is written. Approving used to look the
-        # venue up by the exact (name, city, plz) tuple and trust event_hash to
-        # catch a repeat, which let a burst of approvals mint a venue apiece and
-        # publish shows that were already on the calendar.
+        # Two gates before anything is written: the venue, then duplicates.
+        # Approving used to look the venue up by the exact (name, city, plz)
+        # tuple and trust an exact-values hash to catch a repeat, which let a
+        # burst of approvals mint a venue apiece and publish shows that were
+        # already on the calendar under another title.
         confirm_venue = request.form.get("confirm_venue_id", "").strip()
         forced_venue = None
         venue, candidates = None, []
@@ -398,11 +409,7 @@ def event_queue():
             # if the show were still on. Admins can still correct it in
             # /admin/edit_event, which has the full status picker.
             status=normalise_event_status(data.get("event_status")),
-            reject_duplicate=True,
         )
-        if new_event is None:
-            flash(_("This event already exists."))
-            return redirect(url_for("submissions.event_queue"))
         db.session.flush()
         rec.status = ScrapedEvent.STATUS_PUBLISHED
         rec.approved_at = utcnow()
@@ -582,20 +589,30 @@ def submit_event_link():
         if error == "not_found":
             flash(_("Selected venue does not exist."))
             return redirect(url_for("submissions.submit_event_link"))
+        # The same show already on the calendar: a double submit, or a band
+        # someone else (or the scraper) listed first under another title.
+        # Say so and let the submitter confirm, rather than list it twice.
+        duplicates = find_calendar_duplicates(
+            form.date.data.date(), form.name.data, venue.name, venue.city
+        )
+        if duplicates and request.form.get("confirm_duplicate") != "1":
+            # Nothing is kept from this attempt: a venue created above is
+            # only flushed, and the flyer has not been saved yet.
+            db.session.rollback()
+            return render_template(
+                "submit_event.html", form=form, duplicates=duplicates
+            )
+
         if not created and form.venue_id.data in (None, "", "new"):
             flash(_("Venue already exists. Using existing venue."))
 
-        # Saved only once the venue checks have passed: every early return
-        # above used to leave the uploaded file behind in static/uploads/.
+        # Saved only once every check has passed: each early return above
+        # used to leave the uploaded file behind in static/uploads/.
         flyer = save_flyer_file(
             form.flyer.data, current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
         )
 
-        # reject_duplicate: Event.event_hash is UNIQUE, so a resubmit of the
-        # same values (double-click, back-and-submit-again) would otherwise
-        # reach the commit and raise IntegrityError — a 500 on what is really
-        # "you already posted this".
-        new_event = create_event(
+        create_event(
             name=form.name.data,
             date=form.date.data,
             end_date=form.end_date.data,
@@ -609,12 +626,7 @@ def submit_event_link():
             venue_id=venue.id,
             submitter_id=submitter.id,
             label_id=int(form.label_id.data) if form.label_id.data else None,
-            reject_duplicate=True,
         )
-        if new_event is None:
-            delete_upload(flyer)
-            flash(_("This event already exists."))
-            return redirect(url_for("public.calendar_view"))
         db.session.commit()
         bust_cache()
 
@@ -633,12 +645,6 @@ def manage_genres():
     and delete genres they added themselves. Admins also manage the tree
     here: their actions post to the admin blueprint's /admin/genres/... routes.
     """
-    from diytracker.services.genre_catalog import (
-        TaxonomyError,
-        add_genre,
-        upcoming_genre_counts,
-    )
-
     submitter = current_user()
     form = GenreForm()
     if form.validate_on_submit():
@@ -701,9 +707,6 @@ def manage_genres():
         "unknown": [],
     }
     if submitter.is_admin:
-        from diytracker.services.events import upcoming_filter
-        from diytracker.services.genre_catalog import unknown_event_tokens
-
         events = (
             Event.query.filter(upcoming_filter(), Event.genre.isnot(None))
             .order_by(Event.date.asc())
@@ -738,7 +741,6 @@ def delete_genre(genre_id):
         # recompute commits the delete and the reclassification together;
         # committing the delete first let the cache refill with stale parent
         # genres in between.
-        from diytracker.services.genre_catalog import recompute_event_parents
 
         recompute_event_parents()
     else:

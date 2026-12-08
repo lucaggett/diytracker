@@ -135,16 +135,7 @@
             'genre': {{ _('Genre')|tojson }},
             'various': {{ _('Tags')|tojson }}
         };
-        const cantonNames = {
-            'AG': 'Aargau', 'AI': 'Appenzell Innerrhoden', 'AR': 'Appenzell Ausserrhoden',
-            'BE': 'Bern', 'BL': 'Basel-Landschaft', 'BS': 'Basel-Stadt',
-            'FR': 'Freiburg', 'GE': 'Genf', 'GL': 'Glarus', 'GR': 'Graubünden',
-            'JU': 'Jura', 'LU': 'Luzern', 'NE': 'Neuenburg', 'NW': 'Nidwalden',
-            'OW': 'Obwalden', 'SG': 'St. Gallen', 'SH': 'Schaffhausen', 'SO': 'Solothurn',
-            'SZ': 'Schwyz', 'TG': 'Thurgau', 'TI': 'Tessin', 'UR': 'Uri',
-            'VD': 'Waadt', 'VS': 'Wallis', 'ZG': 'Zug', 'ZH': 'Zürich',
-            'LI': 'Liechtenstein'
-        };
+        const cantonNames = {{ canton_names|tojson }};
         for (const category in tagsByCategory) {
             if (category !== 'canton' && tagsByCategory[category].size === 0) continue;
 

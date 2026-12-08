@@ -56,9 +56,9 @@ def app(tmp_path):
         db.create_all()
         # The app factory seeds at startup; per-test schema rebuilds need to
         # re-seed so the genre catalog matches a real boot.
-        from diytracker.services.genre_catalog import seed_genres
+        from diytracker.services.genre_catalog import seed_taxonomy
 
-        seed_genres()
+        seed_taxonomy()
         try:
             yield flask_app
         finally:
@@ -133,8 +133,6 @@ def make_venue(app):
 def make_event(app, make_venue):
     from datetime import datetime, time, timedelta
 
-    from diytracker.services.events import compute_event_hash
-
     def _make(
         name="Test Show",
         venue=None,
@@ -156,9 +154,6 @@ def make_event(app, make_venue):
             ticket_price=kw.pop("ticket_price", "20"),
             ticket_link=kw.pop("ticket_link", ""),
             venue_id=venue.id,
-            event_hash=compute_event_hash(
-                name, date, doors, genre, acts, "", "20", venue.id
-            ),
             **kw,
         )
         db.session.add(ev)

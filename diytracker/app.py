@@ -9,7 +9,7 @@ tests/conftest.py (test app).
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, g, render_template
+from flask import Flask, g, render_template, url_for
 from flask_babel import Babel, format_date
 from flask_compress import Compress
 from flask_wtf import CSRFProtect
@@ -116,14 +116,18 @@ def create_app(config: Config | None = None) -> Flask:
 
         return {"footer_genres": top_genres}
 
-    @app.context_processor
-    def _static_version():
-        css_path = Path(app.static_folder) / "css" / "output.css"
+    def static_url(filename):
+        """url_for('static', ...) plus ?v=<that file's mtime>, so a changed
+        file reaches browsers despite the year-long cache headers. Per file:
+        a shared version taken from output.css left changed JS files cached.
+        """
         try:
-            v = int(css_path.stat().st_mtime)
+            version = int((Path(app.static_folder) / filename).stat().st_mtime)
         except OSError:
-            v = 0
-        return {"css_version": v}
+            version = 0
+        return url_for("static", filename=filename, v=version)
+
+    app.jinja_env.globals["static_url"] = static_url
 
     @app.before_request
     def _bind_locale_to_g():
@@ -153,9 +157,29 @@ def create_app(config: Config | None = None) -> Flask:
     def _handle_404(_err):
         return render_template("errors/404.html"), 404
 
+    # 403, 429 and 500 use errors/_minimal.html, which touches no database:
+    # the 500 page in particular must render when the database is the problem.
+    @app.errorhandler(403)
+    def _handle_403(_err):
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(429)
+    def _handle_429(err):
+        response = app.make_response((render_template("errors/429.html"), 429))
+        # Keep Flask-Limiter's Retry-After and X-RateLimit-* headers.
+        if getattr(err, "response", None) is not None:
+            for key, value in err.response.headers.items():
+                if key.lower() != "content-type":
+                    response.headers.setdefault(key, value)
+        return response
+
     @app.errorhandler(500)
     def _handle_500(_err):
-        return render_template("errors/500.html"), 500
+        try:
+            return render_template("errors/500.html"), 500
+        except Exception:
+            app.logger.exception("The 500 page itself failed to render")
+            return "500 Internal Server Error", 500, {"Content-Type": "text/plain"}
 
     # Must be registered before the blueprints that use it in routes.
     app.url_map.converters["canton_slug"] = CantonSlugConverter

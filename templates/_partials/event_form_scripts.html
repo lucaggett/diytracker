@@ -1,7 +1,7 @@
 {# Script includes + config for _partials/event_form.html. Set
    preselected_venue_id / preselected_genres before including (edit page). #}
-<script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="{{ static_url('vendor/choices/choices.min.js') }}"></script>
+<script src="{{ static_url('vendor/flatpickr/flatpickr.min.js') }}"></script>
 <script nonce="{{ csp_nonce() }}">
   window.EVENT_FORM_CONFIG = {
     preselectedVenueId: {{ (preselected_venue_id if preselected_venue_id else none) | tojson }},
@@ -17,4 +17,4 @@
     }
   };
 </script>
-<script src="{{ url_for('static', filename='js/event_form.js') }}?v={{ css_version }}"></script>
+<script src="{{ static_url('js/event_form.js') }}"></script>

@@ -38,9 +38,10 @@ import threading
 import time
 from collections import OrderedDict, deque
 
-from flask import current_app, request, session
+from flask import current_app, request
 
 from diytracker.models import ScrapeSuspect, db, utcnow
+from diytracker.services.auth import is_logged_in
 
 # Linked (hidden) from the public footer and disallowed in robots.txt.
 HONEYPOT_PATH = "/events/archive/"
@@ -115,7 +116,7 @@ class ScrapeDetector:
             return
         # Static files are served by nginx in production, so seeing them here
         # is not meaningful either way; logged-in users are trusted.
-        if request.endpoint == "static" or "user_id" in session:
+        if request.endpoint == "static" or is_logged_in():
             return
         # Sitemap, robots.txt and llms.txt exist for crawlers; hitting them
         # must never contribute to a scraper score.

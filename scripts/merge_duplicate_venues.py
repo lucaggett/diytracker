@@ -86,10 +86,9 @@ def _event_counts():
 def _find_event_collisions(venue_remap):
     """Events that land on the same venue, day and name once the merge is done.
 
-    ``merge_group`` repoints ``Event.venue_id`` without recomputing
-    ``event_hash`` (which includes the venue), so two rows that were duplicates
-    across the two venues end up at one venue with hashes that don't collide.
-    Reported only — deleting events belongs to the admin tool's event dedup.
+    Two rows that were the same show listed at the two venues end up side by
+    side at the survivor. Reported only — deleting events belongs to the admin
+    tool's event dedup.
     """
     seen, collisions = {}, []
     for event in Event.query.order_by(Event.id).all():

@@ -95,5 +95,29 @@
     <div id="flyer-preview" class="mt-2"></div>
   {% endcall %}
 
+  {% if duplicates %}
+  {# Set by /submit when the calendar already has what looks like this show
+     (services.ingest_dedup.find_calendar_duplicates). #}
+  <article class="border-2 border-bleed bg-paper p-4 mt-6">
+    <h3 class="text-sm uppercase tracking-widest mb-1">{{ _('This looks like a show that is already listed') }}</h3>
+    <p class="text-xs text-smudge mb-3">
+      {{ _('Submitting anyway lists it a second time. If you picked a flyer, select it again: browsers drop it when the page reloads.') }}
+    </p>
+    <ul class="space-y-2">
+      {% for m in duplicates %}
+      <li class="border border-ink/30 px-3 py-2 text-sm">
+        <a href="{{ url_for('public.event_page', event_id=m.id) }}" target="_blank" rel="noopener"
+           class="font-semibold text-bleed hover:underline">{{ m.title }} ↗</a>
+        <span class="text-smudge">· {{ m.venue }}{% if m.city %}, {{ m.city }}{% endif %} · {{ m.date.strftime('%d.%m.%Y') }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <label class="flex items-center gap-2 mt-3 text-sm cursor-pointer">
+      <input type="checkbox" name="confirm_duplicate" value="1" required>
+      {{ _('I have checked — this is a different show. Submit it.') }}
+    </label>
+  </article>
+  {% endif %}
+
   {{ submit_row(submit_label, cancel_url=cancel_url if cancel_url is defined else none) }}
 </form>

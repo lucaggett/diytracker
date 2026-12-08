@@ -1,0 +1,34 @@
+{# Standalone layout for error pages that must render whatever is broken.
+   Deliberately not base_public.html: that one calls canonical/hreflang
+   helpers and the footer's canton and genre lists, which query the
+   database, so a 500 caused by the database would fail again while
+   rendering its own error page. Nothing here touches the database. #}
+<!DOCTYPE html>
+<html lang="{{ (g.get('locale', 'de') if g else 'de') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}diytracker.ch{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="stylesheet" href="{{ static_url('css/output.css') }}">
+</head>
+<body class="bg-paper text-ink font-mono min-h-screen flex flex-col">
+  {% include '_partials/svg_defs.html' %}
+  <main class="flex-1">
+    <div class="max-w-3xl mx-auto px-4 py-16 text-center">
+      <div class="flyer-card p-8 md:p-14 relative">
+        <svg class="absolute -top-3 left-6 w-4 h-4 text-ink" aria-hidden="true"><use href="#sym-staple"/></svg>
+        <svg class="absolute -top-3 right-6 w-4 h-4 text-ink" aria-hidden="true"><use href="#sym-staple"/></svg>
+        {% block card %}{% endblock %}
+        <p class="mt-8">
+          <a href="/"
+             class="inline-block font-mono text-xs uppercase tracking-widest border-2 border-ink px-4 py-2 hover:bg-ink hover:text-paper transition-colors">
+            {{ _('Back to calendar') }} →
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

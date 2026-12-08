@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bump the project version (pyproject.toml + package.json), tag, commit, and push.
+# Bump the project version (pyproject.toml, the only version source), tag, commit, and push.
 #
 # Usage: scripts/bump_version.sh <major|minor|patch|X.Y.Z>
 #
@@ -68,15 +68,12 @@ echo "Bumping version: $current_version -> $new_version"
 sed -i.bak -E "s/^version = \"${current_version}\"/version = \"${new_version}\"/" pyproject.toml
 rm -f pyproject.toml.bak
 
-# package.json
-npm version "$new_version" --no-git-tag-version --allow-same-version >/dev/null
-
 # keep uv.lock's recorded project version in sync
 if command -v uv >/dev/null 2>&1 && [[ -f uv.lock ]]; then
     uv lock --offline >/dev/null 2>&1 || uv lock >/dev/null 2>&1 || true
 fi
 
-git add pyproject.toml package.json
+git add pyproject.toml
 [[ -f uv.lock ]] && git add uv.lock
 
 git commit -a -m "Bump version to ${new_version}"

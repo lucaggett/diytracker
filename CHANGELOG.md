@@ -22,13 +22,33 @@ phase (breaking changes can happen in a minor bump).
   - Deleting a genre commits the delete and the events' new genres together.
   - `ScrapedEvent.approved_at` is now written in UTC, like the row's `created_at`.
   - `scripts/deploy_remote.sh` no longer reads `DIYTRACKER_DEPLOY_HOST`. It deploys to production unless you pass a host.
-- **Server-side (required):** install and enable the job timers once, or nothing gets scraped. See "Background jobs" in `deploy/README.md`:
-  ```bash
-  sudo cp deploy/diytracker-job@.service deploy/diytracker-job@*.timer /etc/systemd/system/
-  sudo systemctl daemon-reload
-  sudo systemctl enable --now diytracker-job@scrape.timer diytracker-job@stats.timer diytracker-job@suspect-report.timer
-  ```
-  No schema change.
+- **Duplicate detection no longer relies on `event_hash`.** The hash covered nine fields with no separators and went stale whenever an event was edited or its venue merged (442 of 909 production events). It only ever caught byte-identical copies. Every duplicate check now uses the fuzzy matcher the queue already had: same day plus a matching title, or the same venue and city. Against the production data it flags all 31 same-venue, same-night pairs currently on the calendar, none of which the hash caught.
+  - `/submit` now shows the matching shows and asks for confirmation before listing a second copy. Before, a renamed copy ("Kanonenfieber" / "Kanonenfieber, Mental Cruelty") went straight through.
+  - Queue approval: an admin's "this is a different show" confirmation is now final. The hash used to overrule it.
+  - The admin edit page always saves and then warns when the edited event looks like another one. Before, an exact match was refused and a near-match passed silently.
+  - The `event_hash` column stays for now and gets a random value; the first Alembic migration will drop it.
+- **Choices.js 11.2.4 and flatpickr 4.6.13 are served from `static/vendor/`** instead of jsDelivr. Unpinned CDN URLs meant any new upstream release went live on the event forms unreviewed. The CSP no longer allows the CDN.
+- **Static files are cache-busted per file.** The new `static_url()` template helper appends that file's own modification time. A single version number taken from `output.css` left changed JavaScript files cached in browsers.
+- **Error pages:** the 500 page no longer extends the public layout, whose footer queries the database, so it renders even when the database is what failed. If the template itself fails, a plain-text response is returned. 403 and 429 now get styled, translated pages instead of Werkzeug's English defaults.
+- **The calendar's canton filter shows canton names in the page's language.** They were hard-coded in German.
+- **Clean-ups:**
+  - `is_logged_in()` replaces four copies of `"user_id" in session`.
+  - The genre pages' "back" redirect goes through `safe_redirect_target`.
+  - `package.json` no longer carries a version, so `pyproject.toml` is the only version source and `bump_version.sh` no longer calls npm.
+  - Removed dead code: the Babel import fallback, the `seed_genres` alias, the unused `venue_selection` form field, and 15 `data-*` attributes on event cards that no script read.
+  - Imports inside admin and submission views moved to module level.
+- **Server-side (required):**
+  - Install and enable the job timers once, or nothing gets scraped. See "Background jobs" in `deploy/README.md`:
+    ```bash
+    sudo cp deploy/diytracker-job@.service deploy/diytracker-job@*.timer /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now diytracker-job@scrape.timer diytracker-job@stats.timer diytracker-job@suspect-report.timer
+    ```
+  - Reinstall the sudoers rule. It now also allows `stop`/`start` (which `scripts/recover_db.sh` needs) and starting a job by hand. `deploy/security_audit.sh` no longer reports these rules:
+    ```bash
+    sudo install -m 440 deploy/sudoers-diytracker /etc/sudoers.d/diytracker && sudo visudo -c
+    ```
+  - No schema change.
 
 ## [0.72.1] - 2026-12-07
 

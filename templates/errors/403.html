@@ -1,0 +1,11 @@
+{% extends 'errors/_minimal.html' %}
+
+{% block title %}{{ _('403 · Not for you') }} — diytracker.ch{% endblock %}
+
+{% block card %}
+<p class="font-mono text-xs uppercase tracking-widest text-bleed mb-4">{{ _('Error 403') }}</p>
+<h1 class="font-richEatin text-7xl md:text-9xl mis-reg leading-none">{{ _('BACKSTAGE') }}</h1>
+<p class="mt-6 font-mono text-sm md:text-base text-ink leading-relaxed max-w-md mx-auto">
+  {{ _('You do not have access to this page.') }}
+</p>
+{% endblock %}

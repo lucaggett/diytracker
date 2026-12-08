@@ -1,0 +1,11 @@
+{% extends 'errors/_minimal.html' %}
+
+{% block title %}{{ _('429 · Slow down') }} — diytracker.ch{% endblock %}
+
+{% block card %}
+<p class="font-mono text-xs uppercase tracking-widest text-bleed mb-4">{{ _('Error 429') }}</p>
+<h1 class="font-richEatin text-7xl md:text-9xl mis-reg leading-none">{{ _('SLOW DOWN') }}</h1>
+<p class="mt-6 font-mono text-sm md:text-base text-ink leading-relaxed max-w-md mx-auto">
+  {{ _('Too many requests in a short time. Wait a minute and try again.') }}
+</p>
+{% endblock %}

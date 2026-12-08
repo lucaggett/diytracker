@@ -1,6 +1,6 @@
 """Admin dashboard, event/venue management, and exports."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from diytracker.models import Event, Venue, db
 
@@ -110,7 +110,7 @@ class TestEventManagement:
     def test_admin_dashboard_lists_a_festival_that_is_still_running(
         self, client, admin, login, make_event
     ):
-        from datetime import date, timedelta
+        from datetime import date
 
         login(admin)
         make_event(
@@ -410,11 +410,10 @@ class TestEditEventLabel:
         assert ev.label_id is None
 
 
-class TestEditEventKeepsHashInSync:
-    """event_hash is the dedup key the queue approval checks against. The
-    edit form never recomputed it, so after any edit the hash described an
-    event that no longer existed and a re-scrape of the edited show was
-    approved as a fresh one.
+class TestEditEventDuplicates:
+    """Editing used to recompute an exact-values hash and refuse the save when
+    it collided. The hash is gone: the edit always saves, and an admin who
+    turns a show into a copy of another is told which one.
     """
 
     def _edit(self, client, event, **overrides):
@@ -435,61 +434,26 @@ class TestEditEventKeepsHashInSync:
             f"/admin/edit_event/{event.id}", data=data, follow_redirects=True
         )
 
-    def test_rename_updates_the_hash(self, client, admin, login, make_event):
-        login(admin)
-        event = make_event(name="Original Name", genre="Punk")
-        old_hash = event.event_hash
-
-        self._edit(client, event, name="Renamed Show")
-
-        assert event.name == "Renamed Show"
-        assert event.event_hash != old_hash
-
-    def test_hash_matches_a_fresh_computation(self, client, admin, login, make_event):
-        from diytracker.services.events import compute_event_hash
-
-        login(admin)
-        event = make_event(name="Original Name", genre="Punk")
-
-        self._edit(client, event, name="Renamed Show", ticket_price="42")
-
-        assert event.event_hash == compute_event_hash(
-            "Renamed Show",
-            event.date,
-            event.doors,
-            "Punk",
-            event.acts,
-            "",
-            "42",
-            event.venue_id,
-        )
-
-    def test_editing_into_an_existing_event_is_refused_not_fatal(
+    def test_editing_into_a_duplicate_saves_and_warns(
         self, client, admin, login, make_event, make_venue
     ):
-        """Recomputing the hash means an edit can now collide with the UNIQUE
-        index. That must be a flash, not an IntegrityError 500.
-        """
         login(admin)
         venue = make_venue()
-        first = make_event(name="Show One", venue=venue, genre="Punk", acts="A")
-        second = make_event(name="Show Two", venue=venue, genre="Punk", acts="A")
-        shared = {
-            "date": (datetime.now() + timedelta(days=10)).strftime("%Y-%m-%d"),
-            "acts": "A",
-            "ticket_price": "20",
-        }
-        # Normalise the first event's hash through the same form, so the two
-        # are genuinely one keystroke apart.
-        self._edit(client, first, **shared)
+        first = make_event(name="Show One", venue=venue)
+        second = make_event(name="Show Two", venue=venue)
 
-        resp = self._edit(client, second, name="Show One", **shared)
+        resp = self._edit(client, second, name="Show One")
 
         assert resp.status_code == 200
         assert b"already on the calendar" in resp.data
-        # Nothing was written: the losing event keeps its own identity.
-        assert second.name == "Show Two"
-        assert Event.query.count() == 2
+        assert f"#{first.id} Show One".encode() in resp.data
+        assert second.name == "Show One"
+
+    def test_a_plain_edit_does_not_warn(self, client, admin, login, make_event):
+        login(admin)
+        event = make_event(name="Lonely Show")
+        resp = self._edit(client, event, name="Still Lonely")
+        assert b"already on the calendar" not in resp.data
 
     def test_failed_venue_resolution_writes_nothing(
         self, client, admin, login, make_event

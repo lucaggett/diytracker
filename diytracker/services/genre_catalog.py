@@ -202,10 +202,6 @@ def seed_taxonomy():
     recompute_event_parents()
 
 
-# Kept under its old name: app startup and the test fixtures call it.
-seed_genres = seed_taxonomy
-
-
 # ---------------------------------------------------------------------------
 # Lookups
 # ---------------------------------------------------------------------------

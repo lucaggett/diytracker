@@ -58,8 +58,12 @@ empty_pw=$(awk -F: '($2 == "") {print $1}' /etc/shadow 2>/dev/null)
 [ -z "$empty_pw" ] && ok "No accounts with empty passwords" || warn "Accounts with EMPTY passwords: $empty_pw"
 extra_root=$(awk -F: '($3 == 0 && $1 != "root") {print $1}' /etc/passwd)
 [ -z "$extra_root" ] && ok "Only 'root' has UID 0" || warn "Extra UID-0 accounts: $extra_root"
-nopasswd=$(grep -rh NOPASSWD /etc/sudoers /etc/sudoers.d/ 2>/dev/null | grep -v '^#' || true)
-[ -z "$nopasswd" ] && ok "No NOPASSWD sudo rules" || warn "NOPASSWD sudo rules exist:"$'\n'"$nopasswd"
+# The repo's own rules (deploy/sudoers-diytracker) are expected: diytrackeruser
+# may run systemctl on the diytracker units and nothing else. Any other
+# NOPASSWD rule is still a finding.
+expected_nopasswd='^diytrackeruser ALL=\(root\) NOPASSWD: /usr/bin/systemctl (restart|stop|start) diytracker(-job@[a-z-]+)?\.service$'
+nopasswd=$(grep -rh NOPASSWD /etc/sudoers /etc/sudoers.d/ 2>/dev/null | grep -v '^#' | grep -Ev "$expected_nopasswd" || true)
+[ -z "$nopasswd" ] && ok "No unexpected NOPASSWD sudo rules" || warn "Unexpected NOPASSWD sudo rules:"$'\n'"$nopasswd"
 shell_users=$(awk -F: '($7 ~ /(bash|zsh|sh)$/ && $3 >= 1000) {print $1}' /etc/passwd | xargs)
 printf '  Login-capable users: %s\n' "${shell_users:-none}"
 

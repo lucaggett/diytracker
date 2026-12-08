@@ -1,4 +1,7 @@
-# Let diytrackeruser restart the service without a password, and nothing else.
+# Let diytrackeruser manage its own units without a password, and nothing else:
+# restart (deploy/deploy.sh), stop/start (scripts/recover_db.sh, which must
+# keep the app down while it swaps the database), and starting a background
+# job by hand (deploy/diytracker-job@.service).
 # sudoers matches on the full path: confirm `command -v systemctl` prints
 # /usr/bin/systemctl on the server and adjust the line below if it doesn't.
 #
@@ -6,3 +9,8 @@
 #   sudo install -m 440 deploy/sudoers-diytracker /etc/sudoers.d/diytracker
 #   sudo visudo -c
 diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl restart diytracker.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@scrape.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@stats.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@suspect-report.service

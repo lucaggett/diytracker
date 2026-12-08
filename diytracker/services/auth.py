@@ -23,6 +23,14 @@ def safe_redirect_target(target):
     return None
 
 
+def is_logged_in():
+    """Whether the session names a logged-in user. No database lookup: for
+    hot paths (rate limiting, scrape detection, cache decisions) that only
+    need to know the visitor has a session, not who they are.
+    """
+    return "user_id" in session
+
+
 def current_user():
     """The logged-in Submitter, or None — cached on `g` for the request.
 
@@ -51,7 +59,7 @@ def _require(predicate):
     def decorator(f):
         @functools.wraps(f)
         def decorated(*args, **kwargs):
-            if "user_id" not in session:
+            if not is_logged_in():
                 return redirect(url_for("auth.login", next=request.path))
             user = current_user()
             if user is None:

@@ -18,8 +18,6 @@ class TestParentGenresHook:
     def _make_event(self, make_venue, genre):
         from datetime import time, timedelta
 
-        from diytracker.services.events import compute_event_hash
-
         venue = make_venue()
         date = datetime.now() + timedelta(days=5)
         ev = Event(
@@ -30,9 +28,6 @@ class TestParentGenresHook:
             acts="",
             ticket_price="10",
             venue_id=venue.id,
-            event_hash=compute_event_hash(
-                "X", date, time(20, 0), genre, "", "", "10", venue.id
-            ),
         )
         db.session.add(ev)
         db.session.commit()

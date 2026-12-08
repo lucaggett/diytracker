@@ -146,10 +146,9 @@ class TestEventQueue:
         assert rec.status == ScrapedEvent.STATUS_PUBLISHED
         assert rec.approved_event_id == ev.id
 
-    def test_duplicate_event_is_rejected_by_hash(self, client, admin, login):
+    def test_second_copy_is_gated_until_confirmed(self, client, admin, login):
         login(admin)
-        # Two distinct scraped rows that resolve to identical event content
-        # (same venue + name + date + …) -> identical event_hash.
+        # Two distinct scraped rows for the same show.
         common = {
             "title": "Same Gig",
             "styles": "Punk",
@@ -164,22 +163,25 @@ class TestEventQueue:
         rec_a = self._make_scraped(url="https://metalgigs.ch/konzerte/a", **common)
         rec_b = self._make_scraped(url="https://metalgigs.ch/konzerte/b", **common)
 
-        # Both rows collide with each other in the queue, so each approval is
-        # gated; confirm_duplicate is the admin saying they are different shows.
-        # The hash guard is what still catches them when the admin is wrong.
+        # They collide with each other in the queue, so even the first approval
+        # needs the admin's confirmation that they are different shows.
         client.post(
             "/queue", data={"scraped_id": str(rec_a.id), "confirm_duplicate": "1"}
         )
         assert Event.query.count() == 1
 
-        # Approving the second hits the duplicate-hash guard.
-        resp = client.post(
-            "/queue",
-            data={"scraped_id": str(rec_b.id), "confirm_duplicate": "1"},
-            follow_redirects=True,
-        )
-        assert b"already exists" in resp.data
+        # The second now matches the published copy on the calendar: gated.
+        resp = client.post("/queue", data={"scraped_id": str(rec_b.id)})
+        assert resp.status_code == 200
+        assert b"already listed" in resp.data
         assert Event.query.count() == 1
+
+        # Confirmed, it publishes: the admin's decision is final (the old hash
+        # backstop used to overrule it).
+        client.post(
+            "/queue", data={"scraped_id": str(rec_b.id), "confirm_duplicate": "1"}
+        )
+        assert Event.query.count() == 2
 
     # --- the approval gates -------------------------------------------------
 
@@ -857,14 +859,14 @@ class TestQueueDuplicatesWeb:
         assert b"/queue/duplicates" not in client.get("/queue").data
 
 
-class TestSubmitDuplicateIsRejectedNotFatal:
-    """Event.event_hash is UNIQUE, so a resubmit of identical values used to
-    reach the commit and raise IntegrityError — a 500 on what is really
-    "you already posted this".
+class TestSubmitDuplicateNeedsConfirmation:
+    """/submit used to catch only byte-identical resubmits (through an
+    exact-values hash). It now runs the same fuzzy check as queue approval:
+    same day plus the same title, or the same venue and city.
     """
 
-    def _payload(self, venue):
-        return {
+    def _payload(self, venue, **overrides):
+        data = {
             "name": "Double Submit Show",
             "date": _future(30),
             "doors": "20:00",
@@ -875,20 +877,54 @@ class TestSubmitDuplicateIsRejectedNotFatal:
             "venue_id": str(venue.id),
             "label_id": "",
         }
+        data.update(overrides)
+        return data
 
-    def test_second_identical_submit_is_refused_cleanly(
-        self, client, make_user, login, make_venue
-    ):
+    def test_identical_resubmit_asks_first(self, client, make_user, login, make_venue):
         login(make_user())
         venue = make_venue()
         data = self._payload(venue)
 
         assert client.post("/submit", data=data).status_code == 302
-        resp = client.post("/submit", data=data, follow_redirects=True)
+        resp = client.post("/submit", data=data)
 
         assert resp.status_code == 200
-        assert b"already exists" in resp.data
+        assert b"already listed" in resp.data
         assert Event.query.filter_by(name="Double Submit Show").count() == 1
+
+    def test_renamed_copy_at_the_same_venue_is_caught(
+        self, client, make_user, login, make_venue
+    ):
+        login(make_user())
+        venue = make_venue()
+        client.post("/submit", data=self._payload(venue, name="Kanonenfieber"))
+        resp = client.post(
+            "/submit",
+            data=self._payload(venue, name="Kanonenfieber, Mental Cruelty"),
+        )
+        assert b"already listed" in resp.data
+        assert Event.query.count() == 1
+
+    def test_confirmed_duplicate_is_submitted(
+        self, client, make_user, login, make_venue
+    ):
+        login(make_user())
+        venue = make_venue()
+        data = self._payload(venue)
+        client.post("/submit", data=data)
+        resp = client.post("/submit", data={**data, "confirm_duplicate": "1"})
+        assert resp.status_code == 302
+        assert Event.query.filter_by(name="Double Submit Show").count() == 2
+
+    def test_a_different_show_that_night_goes_straight_through(
+        self, client, make_user, login, make_venue
+    ):
+        login(make_user())
+        client.post("/submit", data=self._payload(make_venue(name="Hall A")))
+        other = make_venue(name="Club B", city="Basel", plz="4000", canton="BS")
+        resp = client.post("/submit", data=self._payload(other, name="Other Band"))
+        assert resp.status_code == 302
+        assert Event.query.count() == 2
 
 
 def _png_upload(filename="flyer.png"):
@@ -929,7 +965,7 @@ class TestSubmitLeavesNoOrphanedFlyers:
         assert resp.status_code == 302
         assert list(Path(app.config["UPLOAD_FOLDER"]).iterdir()) == []
 
-    def test_duplicate_submit_removes_its_flyer(
+    def test_duplicate_submit_saves_no_second_flyer(
         self, app, client, make_user, login, make_venue
     ):
         from pathlib import Path

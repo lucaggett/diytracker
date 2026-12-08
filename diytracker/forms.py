@@ -121,9 +121,7 @@ class EventForm(FlaskForm):
         _l("Ticket Link"), validators=[Optional(), SafeLink(), Length(max=200)]
     )
 
-    # Venue Selection Field
-    venue_selection = StringField(_l("Venue"), validators=[Optional()])
-    venue_id = HiddenField("Venue ID")  # To store the selected venue's ID
+    venue_id = HiddenField("Venue ID")  # the picked venue's id, or "new"
 
     # Venue Details Fields (for new venues)
     venue_name = StringField(_l("Venue Name"), validators=[Optional()])

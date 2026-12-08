@@ -55,7 +55,7 @@ systemctl list-timers 'diytracker-job@*'
 Day-to-day:
 
 ```bash
-sudo systemctl start diytracker-job@scrape     # scrape now
+sudo systemctl start diytracker-job@scrape.service   # scrape now (full unit name: sudoers matches it literally)
 journalctl -u diytracker-job@scrape -e         # what the last runs did
 systemctl --failed                             # any job whose last run failed
 ```
@@ -66,8 +66,10 @@ Deploys need nothing extra: the next run of each job picks up the new code.
 
 `deploy/deploy.sh` runs the whole day-to-day procedure on the server:
 `git pull --ff-only`, `uv sync`, `sudo systemctl restart diytracker`, then
-waits for the service to report active. It needs a passwordless sudo rule
-scoped to exactly that restart command.
+waits for the service to report active. It needs passwordless sudo, which
+`sudoers-diytracker` grants for systemctl on the diytracker units only:
+restart, stop/start (for `scripts/recover_db.sh`) and starting a job by hand.
+`security_audit.sh` knows these rules and reports any other NOPASSWD rule.
 
 One-time setup on the server (after pulling these files):
 

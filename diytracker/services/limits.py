@@ -1,6 +1,8 @@
-from flask import request, session
+from flask import request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+
+from diytracker.services.auth import is_logged_in
 
 # In-memory storage is per-process; with 4 gunicorn workers the effective
 # limit is up to 4x the configured rate, which is fine for brute-force
@@ -10,7 +12,7 @@ from flask_limiter.util import get_remote_address
 def _exempt_from_default_limit():
     # Static files (nginx serves these in production, so this only matters in
     # dev) and logged-in users are never the traffic the ceiling is aimed at.
-    return request.endpoint == "static" or "user_id" in session
+    return request.endpoint == "static" or is_logged_in()
 
 
 # The default is a ceiling, not a throttle: no human browsing the site comes

@@ -16,6 +16,7 @@ from flask import (
     session,
     url_for,
 )
+from flask_babel import gettext as _
 from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
@@ -30,7 +31,7 @@ from diytracker.services.archive import (
     archive_directory,
     archive_month_events,
 )
-from diytracker.services.auth import safe_redirect_target
+from diytracker.services.auth import is_logged_in, safe_redirect_target
 from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
@@ -42,9 +43,6 @@ from diytracker.services.i18n import (
     SUPPORTED_LOCALES,
     canton_in,
     validate_lang,
-)
-from diytracker.services.i18n import (
-    gettext as _,
 )
 from diytracker.services.ics import build_calendar
 from diytracker.services.limits import limiter
@@ -142,7 +140,7 @@ def _skip_calendar_cache():
     # Logged-in users and requests with pending flash messages must not be
     # cached: the cache is keyed only on locale, so their rendered flashes
     # would be served to every visitor until the entry expires.
-    return "user_id" in session or bool(session.get("_flashes"))
+    return is_logged_in() or bool(session.get("_flashes"))
 
 
 def _path_locale_cache_key(*_args, **_kwargs):
@@ -157,7 +155,7 @@ def _path_locale_cache_key(*_args, **_kwargs):
 def _public_cache_headers(response):
     if request.endpoint != "public.calendar_view" or response.status_code != 200:
         return response
-    if "user_id" in session:
+    if is_logged_in():
         return response
     # Content varies by locale (session cookie + Accept-Language), so shared
     # caches need more than Accept-Encoding to key on.
@@ -215,9 +213,14 @@ def calendar_view():
         .all()
     )
 
+    # The filter panel's canton labels, in the page's language (the page is
+    # cached per locale). LI isn't a canton but has venues on the calendar.
+    canton_names = {code: _(name) for code, name in CANTONS.items()}
+    canton_names["LI"] = _("Liechtenstein")
     return render_template(
         "calendar.html",
         grouped_events=_group_events_by_date(events),
+        canton_names=canton_names,
     )
 
 

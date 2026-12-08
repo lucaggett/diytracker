@@ -1,4 +1,5 @@
 import io
+import json
 from datetime import datetime, timedelta
 
 from flask import (
@@ -13,6 +14,7 @@ from flask import (
     send_file,
     url_for,
 )
+from flask_babel import gettext as _
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
@@ -24,7 +26,15 @@ from diytracker.forms import (
     VenueForm,
     get_canton_choices,
 )
-from diytracker.models import Event, PageText, ScrapeSuspect, Venue, db
+from diytracker.models import (
+    Event,
+    Genre,
+    PageText,
+    ParentGenre,
+    ScrapeSuspect,
+    Venue,
+    db,
+)
 from diytracker.services import db_stats
 from diytracker.services.analytics import (
     REPORT_PATH,
@@ -34,21 +44,38 @@ from diytracker.services.analytics import (
     stats_age_seconds,
 )
 from diytracker.services.audit import record
-from diytracker.services.auth import admin_required, current_user
+from diytracker.services.auth import (
+    admin_required,
+    current_user,
+    safe_redirect_target,
+)
 from diytracker.services.cache import bust_cache
 from diytracker.services.calendar_image import generate_weekly_calendar_image
 from diytracker.services.event_views import event_popularity
 from diytracker.services.events import (
     clean_genre_string,
-    compute_event_hash,
     detach_scrape_approvals,
     resolve_venue_from_form,
     upcoming_filter,
 )
-from diytracker.services.genre_catalog import OTHER, parent_genre_names
-from diytracker.services.i18n import gettext as _
+from diytracker.services.genre_catalog import (
+    OTHER,
+    TaxonomyError,
+    add_genre,
+    create_parent,
+    delete_parent,
+    genre_slugs,
+    move_parent,
+    parent_genre_names,
+    recompute_event_parents,
+    rename_parent,
+)
+from diytracker.services.genre_catalog import set_genre_parent as assign_genre_parent
+from diytracker.services.i18n import SUPPORTED_LOCALES
+from diytracker.services.ingest_dedup import find_calendar_duplicates
 from diytracker.services.labels import all_label_choices
 from diytracker.services.notifications import notify_label_event_edited
+from diytracker.services.page_texts import valid_page_text_keys
 from diytracker.services.page_views import read_page_views
 from diytracker.services.scraper import (
     SCRAPE_INTERVAL_HOURS,
@@ -57,7 +84,9 @@ from diytracker.services.scraper import (
     is_running,
     next_scheduled_scrape,
 )
+from diytracker.services.seo import slugify
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
+from diytracker.utils import CANTONS
 
 bp = Blueprint("admin", __name__)
 
@@ -186,35 +215,6 @@ def edit_event(event_id):
             return redirect(url_for("admin.edit_event", event_id=event_id))
 
         genre = clean_genre_string(form.genre.data or [])
-        # event_hash is the dedup key the queue approval checks against, so it
-        # has to follow the edit. Leaving it at its pre-edit value made it
-        # describe an event that no longer exists, and a re-scrape of the
-        # edited show would then be approved as a fresh one.
-        new_hash = compute_event_hash(
-            form.name.data,
-            form.date.data,
-            form.doors.data,
-            genre,
-            form.acts.data,
-            form.ticket_link.data,
-            form.ticket_price.data,
-            venue.id,
-        )
-        clash = Event.query.filter(
-            Event.event_hash == new_hash, Event.id != event.id
-        ).first()
-        if clash is not None:
-            # The UNIQUE index would raise IntegrityError on the commit. Say
-            # what happened instead of 500ing, and change nothing.
-            flash(
-                _(
-                    "These values match event #%(id)s, which is already on the "
-                    "calendar. Change something or delete the other event first.",
-                    id=clash.id,
-                )
-            )
-            return redirect(url_for("admin.edit_event", event_id=event_id))
-
         old_label_id = event.label_id
         event.name = form.name.data
         event.date = form.date.data
@@ -228,7 +228,6 @@ def edit_event(event_id):
         event.genre = genre
         event.label_id = int(form.label_id.data) if form.label_id.data else None
         event.venue_id = venue.id
-        event.event_hash = new_hash
 
         saved = save_flyer_file(
             form.flyer.data, current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
@@ -256,6 +255,23 @@ def edit_event(event_id):
         if event.label is not None and event.label.promoter_id != actor.id:
             notify_label_event_edited(event.label.promoter, event, event.label)
         flash(_("Event updated successfully!"))
+        # Told, not stopped: an admin editing may well be merging two listings
+        # by hand, and the other copy is theirs to delete.
+        duplicates = find_calendar_duplicates(
+            event.date.date(),
+            event.name,
+            venue.name,
+            venue.city,
+            exclude_event_id=event.id,
+        )
+        if duplicates:
+            flash(
+                _(
+                    "This now looks like a show already on the calendar: "
+                    "%(shows)s. Delete one of them if they are the same.",
+                    shows=", ".join(f"#{m['id']} {m['title']}" for m in duplicates),
+                )
+            )
         return redirect(url_for("admin.admin"))
 
     return render_template("edit_event.html", form=form, event=event)
@@ -563,7 +579,6 @@ def statistics():
 @bp.route("/admin/scrape-suspects", methods=["GET"])
 @admin_required
 def scrape_suspects():
-    import json
 
     suspects = ScrapeSuspect.query.order_by(ScrapeSuspect.last_seen.desc()).all()
     rows = [
@@ -619,9 +634,6 @@ def weekly_calendar_image():
 @bp.route("/admin/page-texts")
 @admin_required
 def page_texts():
-    from diytracker.services.genre_catalog import genre_slugs
-    from diytracker.services.seo import slugify
-    from diytracker.utils import CANTONS
 
     # Which locales already have a text, per page: {(kind, key): {locales}}.
     locales_by_page = {}
@@ -640,8 +652,6 @@ def page_texts():
 @bp.route("/admin/page-texts/<kind>/<key>", methods=["GET", "POST"])
 @admin_required
 def edit_page_text(kind, key):
-    from diytracker.services.i18n import SUPPORTED_LOCALES
-    from diytracker.services.page_texts import valid_page_text_keys
 
     if kind not in ("canton", "genre") or key not in valid_page_text_keys()[kind]:
         abort(404)
@@ -688,16 +698,14 @@ def _genres_url(section=None):
 
 def _genre_back():
     """Where a genre form posts back to: /genres, never off-site."""
-    back = request.form.get("back") or ""
-    if back.startswith("/genres") and "//" not in back:
+    back = safe_redirect_target(request.form.get("back"))
+    if back and back.startswith("/genres"):
         return redirect(back)
     return redirect(_genres_url())
 
 
 def _parent_or_none(raw_id):
     """The ParentGenre for a form value; "" means unassigned (None)."""
-    from diytracker.models import ParentGenre
-
     if not raw_id:
         return None
     try:
@@ -725,7 +733,6 @@ def genre_detail(slug):
 @bp.route("/admin/genres/parents", methods=["POST"])
 @admin_required
 def create_parent_genre():
-    from diytracker.services.genre_catalog import TaxonomyError, create_parent
 
     try:
         parent = create_parent(request.form.get("name"), current_user())
@@ -739,8 +746,6 @@ def create_parent_genre():
 @bp.route("/admin/genres/parents/<int:parent_id>/rename", methods=["POST"])
 @admin_required
 def rename_parent_genre(parent_id):
-    from diytracker.models import ParentGenre
-    from diytracker.services.genre_catalog import TaxonomyError, rename_parent
 
     parent = db.get_or_404(ParentGenre, parent_id)
     old_name = parent.name
@@ -759,8 +764,6 @@ def rename_parent_genre(parent_id):
 @bp.route("/admin/genres/parents/<int:parent_id>/delete", methods=["POST"])
 @admin_required
 def delete_parent_genre(parent_id):
-    from diytracker.models import ParentGenre
-    from diytracker.services.genre_catalog import delete_parent
 
     parent = db.get_or_404(ParentGenre, parent_id)
     name = parent.name
@@ -778,8 +781,6 @@ def delete_parent_genre(parent_id):
 @bp.route("/admin/genres/parents/<int:parent_id>/move", methods=["POST"])
 @admin_required
 def move_parent_genre(parent_id):
-    from diytracker.models import ParentGenre
-    from diytracker.services.genre_catalog import move_parent
 
     parent = db.get_or_404(ParentGenre, parent_id)
     direction = request.form.get("direction")
@@ -792,12 +793,10 @@ def move_parent_genre(parent_id):
 @bp.route("/admin/genres/genre/<int:genre_id>/parent", methods=["POST"])
 @admin_required
 def set_genre_parent(genre_id):
-    from diytracker.models import Genre
-    from diytracker.services.genre_catalog import set_genre_parent as assign
 
     genre = db.get_or_404(Genre, genre_id)
     parent = _parent_or_none(request.form.get("parent_id"))
-    assign(genre, parent, current_user())
+    assign_genre_parent(genre, parent, current_user())
     flash(
         _(
             "'%(name)s' now files under %(parent)s.",
@@ -815,13 +814,6 @@ def set_genre_parent(genre_id):
 @bp.route("/admin/genres/unassigned", methods=["GET", "POST"])
 @admin_required
 def genre_orphans():
-    from diytracker.models import Genre
-    from diytracker.services.genre_catalog import (
-        TaxonomyError,
-        add_genre,
-        recompute_event_parents,
-    )
-    from diytracker.services.genre_catalog import set_genre_parent as assign
 
     if request.method == "GET":
         return redirect(_genres_url("other"), code=301)
@@ -853,7 +845,7 @@ def genre_orphans():
     actor = current_user()
     try:
         for genre, parent in genre_moves:
-            assign(genre, parent, actor, recompute=False)
+            assign_genre_parent(genre, parent, actor, recompute=False)
         for name, parent in token_adds:
             add_genre(name, parent, actor, recompute=False)
     except TaxonomyError as exc:

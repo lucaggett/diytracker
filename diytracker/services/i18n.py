@@ -1,21 +1,8 @@
 from flask import abort, g, request, session
+from flask_babel import gettext
 
 SUPPORTED_LOCALES = ("de", "fr", "it", "en")
 DEFAULT_LOCALE = "de"
-
-try:
-    from flask_babel import gettext as _babel_gettext  # type: ignore[import-not-found]
-
-    HAS_BABEL = True
-except ImportError:
-    HAS_BABEL = False
-
-    def _babel_gettext(s, **kwargs):
-        return s % kwargs if kwargs else s
-
-
-def gettext(s, **kwargs):
-    return _babel_gettext(s, **kwargs)
 
 
 def canton_in(name):

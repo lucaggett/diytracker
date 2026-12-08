@@ -35,8 +35,8 @@ import secrets
 
 from flask import g
 
-# Third-party origins the pages legitimately load from.
-_CDN = "https://cdn.jsdelivr.net"  # choices.js + flatpickr on the event forms
+# Third-party origins the pages legitimately load from. Scripts and styles
+# are all served from static/ (vendor/ for third-party code), never a CDN.
 _TILES = "https://tile.openstreetmap.org"  # leaflet map tiles
 
 # Responses that are not our own templates and must not get the CSP: the
@@ -52,8 +52,8 @@ def _csp(nonce):
     return "; ".join(
         [
             "default-src 'self'",
-            f"script-src 'self' 'nonce-{nonce}' {_CDN}",
-            f"style-src 'self' 'unsafe-inline' {_CDN}",
+            f"script-src 'self' 'nonce-{nonce}'",
+            "style-src 'self' 'unsafe-inline'",
             f"img-src 'self' data: {_TILES}",
             "font-src 'self' data:",
             "connect-src 'self'",

@@ -10,6 +10,7 @@ from flask import (
     request,
     url_for,
 )
+from flask_babel import gettext as _
 from sqlalchemy.orm import joinedload
 
 from diytracker.forms import (
@@ -24,7 +25,6 @@ from diytracker.services.audit import record
 from diytracker.services.auth import current_user, promoter_required
 from diytracker.services.cache import bust_cache
 from diytracker.services.events import upcoming_filter
-from diytracker.services.i18n import gettext as _
 from diytracker.services.labels import (
     label_stats,
     likely_queue_matches,

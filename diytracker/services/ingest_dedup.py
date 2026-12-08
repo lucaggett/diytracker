@@ -114,7 +114,12 @@ def _match(kind, record_id, title, venue, city, date, time, signals):
 
 
 def find_duplicate_matches(
-    start_date, city, venue_name, title, exclude_scraped_id=None
+    start_date,
+    city,
+    venue_name,
+    title,
+    exclude_scraped_id=None,
+    exclude_event_id=None,
 ):
     """Return match dicts for calendar/queue events colliding with this one.
 
@@ -127,7 +132,8 @@ def find_duplicate_matches(
     At ingest time the row being checked isn't in the session yet, so it can't
     self-match. When re-scanning rows that are already staged (the queue-dedup
     script, and the queue-duplicates page) pass their id as
-    ``exclude_scraped_id`` to keep them from matching themselves.
+    ``exclude_scraped_id`` to keep them from matching themselves; an edited
+    calendar event passes ``exclude_event_id`` for the same reason.
     """
     if start_date is None:
         return []
@@ -137,9 +143,10 @@ def find_duplicate_matches(
     # Calendar: Event.date is local wall-clock, so bound the day naively.
     day_start = datetime.combine(start_date, time_type.min)
     day_end = day_start + timedelta(days=1)
-    for event in Event.query.filter(
-        Event.date >= day_start, Event.date < day_end
-    ).all():
+    calendar_q = Event.query.filter(Event.date >= day_start, Event.date < day_end)
+    if exclude_event_id is not None:
+        calendar_q = calendar_q.filter(Event.id != exclude_event_id)
+    for event in calendar_q.all():
         venue = event.venue
         signals = _match_signals(
             city,
@@ -189,6 +196,30 @@ def find_duplicate_matches(
                 )
             )
     return matches
+
+
+def find_calendar_duplicates(
+    start_date, title, venue_name, city, exclude_event_id=None
+):
+    """Calendar events that are the same show as this one: the strong matches
+    (same title, or same venue and city) on the same day.
+
+    The one duplicate check for everything that writes to the calendar:
+    /submit, queue approval and the admin edit page. It replaced
+    Event.event_hash, which only caught byte-identical copies and went stale
+    as soon as an event was edited or its venue merged.
+    """
+    return [
+        m
+        for m in find_duplicate_matches(
+            start_date,
+            city,
+            venue_name,
+            title,
+            exclude_event_id=exclude_event_id,
+        )
+        if m["kind"] == "calendar" and is_strong_match(m)
+    ]
 
 
 def describe_duplicates(matches):

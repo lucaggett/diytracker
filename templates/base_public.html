@@ -29,7 +29,7 @@
   {% block banner_preload -%}
   <link rel="preload" as="image" href="{{ url_for('static', filename='img/banner.webp') }}" type="image/webp">
   {%- endblock %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}?v={{ css_version }}">
+  <link rel="stylesheet" href="{{ static_url('css/output.css') }}">
   {% block json_ld %}{% endblock %}
   {% block head_extra %}{% endblock %}
 </head>

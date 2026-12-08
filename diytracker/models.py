@@ -40,7 +40,19 @@ def _sqlite_pragmas(dbapi_connection, _connection_record):
 
 class Event(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    event_hash = db.Column(db.String(100), nullable=False, unique=True)
+    # Retired: this used to be a SHA-256 of the event's fields, used as the
+    # duplicate key. It only ever caught byte-identical copies, and went stale
+    # on every edit and venue merge (half of production's rows no longer
+    # matched their own hash). Duplicates are now found by
+    # services.ingest_dedup.find_calendar_duplicates. The column is NOT NULL
+    # UNIQUE in production, so until a migration drops it, new rows get a
+    # random value.
+    event_hash = db.Column(
+        db.String(100),
+        nullable=False,
+        unique=True,
+        default=lambda: uuid.uuid4().hex,
+    )
     name = db.Column(db.String(100), nullable=False)
     date = db.Column(db.DateTime, nullable=False)
     # Add a foreign key to the Venue model

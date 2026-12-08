@@ -375,11 +375,9 @@ def merge_group(survivor, losers):
 
     # Bulk UPDATE bypasses the ORM onupdate, so bump updated_at by hand —
     # the sitemap <lastmod> must reflect the venue change on these events.
-    # event_hash is deliberately NOT recomputed even though it includes
-    # venue_id: two events that were duplicates across the two venues would
-    # then hash identically and the UNIQUE index would abort the merge
-    # mid-way. scripts/merge_duplicate_venues.py reports those collisions
-    # instead (_find_event_collisions) so they can be resolved by hand.
+    # Two events that were the same show at the two venues end up side by
+    # side; scripts/merge_duplicate_venues.py reports those
+    # (_find_event_collisions) so they can be resolved by hand.
     stats["events_repointed"] = Event.query.filter(
         Event.venue_id.in_(loser_ids)
     ).update(

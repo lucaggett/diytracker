@@ -10,7 +10,8 @@
 #   sudo systemctl enable --now diytracker-job@scrape.timer \
 #       diytracker-job@stats.timer diytracker-job@suspect-report.timer
 #
-# Run one by hand:   sudo systemctl start diytracker-job@scrape
+# Run one by hand:   sudo systemctl start diytracker-job@scrape.service
+#                    (the full name: deploy/sudoers-diytracker matches it literally)
 # Logs:              journalctl -u diytracker-job@scrape
 #
 # systemd never starts this unit while the same instance is still running, so

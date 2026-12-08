@@ -1,6 +1,6 @@
-"""Service-layer tests: event hashing, venue get-or-create/dedup, scrape import."""
+"""Service-layer tests: venue get-or-create/dedup, scrape import."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from diytracker.models import (
     Event,
@@ -11,7 +11,6 @@ from diytracker.models import (
     db,
     utcnow,
 )
-from diytracker.services.events import compute_event_hash
 from diytracker.services.venue import (
     PLACEHOLDER_VENUE_NAME,
     find_dedup_candidates,
@@ -22,23 +21,6 @@ from diytracker.services.venue import (
     resolve_existing_venue,
     select_survivor,
 )
-
-
-class TestComputeEventHash:
-    def test_deterministic(self):
-        args = ("Show", date(2026, 7, 1), time(20, 0), "Punk", "A,B", "", "15", 1)
-        assert compute_event_hash(*args) == compute_event_hash(*args)
-
-    def test_sensitive_to_each_field(self):
-        base = ["Show", date(2026, 7, 1), time(20, 0), "Punk", "A,B", "", "15", 1]
-        baseline = compute_event_hash(*base)
-        # Changing any single component yields a different hash.
-        for i, new in enumerate(
-            ["Other", date(2026, 7, 2), time(21, 0), "Metal", "C", "link", "20", 2]
-        ):
-            variant = base.copy()
-            variant[i] = new
-            assert compute_event_hash(*variant) != baseline
 
 
 class TestGetOrCreateVenue:

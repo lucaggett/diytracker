@@ -21,6 +21,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # For the English catalog: msgstr simply mirrors msgid.
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "de": {
+        # Duplicate check on /submit and admin edit; 403/429 pages; canton filter
+        "403 · Not for you": "403 · Nicht für dich",
+        "429 · Slow down": "429 · Langsamer",
+        "BACKSTAGE": "BACKSTAGE",
+        "Error 403": "Fehler 403",
+        "Error 429": "Fehler 429",
+        "SLOW DOWN": "LANGSAMER",
+        "You do not have access to this page.": "Du hast keinen Zugriff auf diese Seite.",
+        "Too many requests in a short time. Wait a minute and try again.": "Zu viele Anfragen in kurzer Zeit. Warte eine Minute und versuch es nochmals.",
+        "I have checked — this is a different show. Submit it.": "Ich habe es geprüft — das ist ein anderes Konzert. Einreichen.",
+        "Submitting anyway lists it a second time. If you picked a flyer, select it again: browsers drop it when the page reloads.": "Trotzdem einreichen listet es ein zweites Mal. Falls du einen Flyer gewählt hast, wähle ihn nochmals aus: Browser verwerfen ihn beim Neuladen der Seite.",
+        "This now looks like a show already on the calendar: %(shows)s. Delete one of them if they are the same.": "Das sieht jetzt aus wie ein Konzert, das schon im Kalender steht: %(shows)s. Lösche eines davon, falls es dasselbe ist.",
+        "Liechtenstein": "Liechtenstein",
         # Flash / runtime messages
         "Invalid email or password.": "E-Mail oder Passwort ungültig.",
         "Links must start with http:// or https://.": "Links müssen mit http:// oder https:// beginnen.",
@@ -37,7 +50,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "Event updated successfully!": "Event erfolgreich aktualisiert!",
         "Event deleted successfully!": "Event erfolgreich gelöscht!",
         "That queue entry has already been resolved.": "Dieser Queue-Eintrag wurde bereits bearbeitet.",
-        "These values match event #%(id)s, which is already on the calendar. Change something or delete the other event first.": "Diese Angaben entsprechen Event #%(id)s, der bereits im Kalender steht. Ändere etwas oder lösche zuerst den anderen Event.",
         # Form labels / fields
         "Event Name": "Eventname",
         "Event Date": "Eventdatum",
@@ -699,6 +711,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "e.g. Noise Rock": "z. B. Noise Rock",
     },
     "fr": {
+        # Duplicate check on /submit and admin edit; 403/429 pages; canton filter
+        "403 · Not for you": "403 · Pas pour toi",
+        "429 · Slow down": "429 · Doucement",
+        "BACKSTAGE": "BACKSTAGE",
+        "Error 403": "Erreur 403",
+        "Error 429": "Erreur 429",
+        "SLOW DOWN": "DOUCEMENT",
+        "You do not have access to this page.": "Tu n'as pas accès à cette page.",
+        "Too many requests in a short time. Wait a minute and try again.": "Trop de requêtes en peu de temps. Attends une minute et réessaie.",
+        "I have checked — this is a different show. Submit it.": "J'ai vérifié — c'est un autre concert. L'envoyer.",
+        "Submitting anyway lists it a second time. If you picked a flyer, select it again: browsers drop it when the page reloads.": "L'envoyer quand même le publie une deuxième fois. Si tu avais choisi un flyer, sélectionne-le à nouveau : les navigateurs l'oublient au rechargement de la page.",
+        "This now looks like a show already on the calendar: %(shows)s. Delete one of them if they are the same.": "Cela ressemble maintenant à un concert déjà au calendrier : %(shows)s. Supprime l'un des deux s'il s'agit du même.",
+        "Liechtenstein": "Liechtenstein",
         "Invalid email or password.": "E-mail ou mot de passe invalide.",
         "Links must start with http:// or https://.": "Les liens doivent commencer par http:// ou https://.",
         "This invite link is invalid or has expired.": "Ce lien d'invitation est invalide ou a expiré.",
@@ -714,7 +739,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "Event updated successfully!": "Événement mis à jour avec succès !",
         "Event deleted successfully!": "Événement supprimé avec succès !",
         "That queue entry has already been resolved.": "Cette entrée de la file a déjà été traitée.",
-        "These values match event #%(id)s, which is already on the calendar. Change something or delete the other event first.": "Ces informations correspondent à l'événement #%(id)s, déjà au calendrier. Modifie quelque chose ou supprime d'abord l'autre événement.",
         "Event Name": "Nom de l'événement",
         "Event Date": "Date de l'événement",
         "End Date": "Date de fin",
@@ -1367,6 +1391,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "e.g. Noise Rock": "p. ex. Noise Rock",
     },
     "it": {
+        # Duplicate check on /submit and admin edit; 403/429 pages; canton filter
+        "403 · Not for you": "403 · Non per te",
+        "429 · Slow down": "429 · Rallenta",
+        "BACKSTAGE": "BACKSTAGE",
+        "Error 403": "Errore 403",
+        "Error 429": "Errore 429",
+        "SLOW DOWN": "RALLENTA",
+        "You do not have access to this page.": "Non hai accesso a questa pagina.",
+        "Too many requests in a short time. Wait a minute and try again.": "Troppe richieste in poco tempo. Aspetta un minuto e riprova.",
+        "I have checked — this is a different show. Submit it.": "Ho controllato — è un altro concerto. Invialo.",
+        "Submitting anyway lists it a second time. If you picked a flyer, select it again: browsers drop it when the page reloads.": "Inviandolo comunque verrà pubblicato una seconda volta. Se avevi scelto un flyer, selezionalo di nuovo: i browser lo perdono quando la pagina si ricarica.",
+        "This now looks like a show already on the calendar: %(shows)s. Delete one of them if they are the same.": "Ora sembra un concerto già in calendario: %(shows)s. Eliminane uno se sono lo stesso.",
+        "Liechtenstein": "Liechtenstein",
         "Invalid email or password.": "E-mail o password non validi.",
         "Links must start with http:// or https://.": "I link devono iniziare con http:// o https://.",
         "This invite link is invalid or has expired.": "Questo link d'invito non è valido o è scaduto.",
@@ -1382,7 +1419,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "Event updated successfully!": "Evento aggiornato con successo!",
         "Event deleted successfully!": "Evento eliminato con successo!",
         "That queue entry has already been resolved.": "Questa voce della coda è già stata gestita.",
-        "These values match event #%(id)s, which is already on the calendar. Change something or delete the other event first.": "Questi dati corrispondono all'evento #%(id)s, già presente nel calendario. Modifica qualcosa o elimina prima l'altro evento.",
         "Event Name": "Nome dell'evento",
         "Event Date": "Data dell'evento",
         "End Date": "Data di fine",

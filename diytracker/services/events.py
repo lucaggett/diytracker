@@ -2,7 +2,6 @@
 plus the one definition of what "upcoming" means.
 """
 
-import hashlib
 from datetime import datetime
 
 from sqlalchemy import or_
@@ -36,19 +35,6 @@ def detach_scrape_approvals(event_id):
     return ScrapedEvent.query.filter_by(approved_event_id=event_id).update(
         {"approved_event_id": None}
     )
-
-
-def compute_event_hash(
-    name, date, doors, genre_str, acts, ticket_link, ticket_price, venue_id
-):
-    """Stable hash used to deduplicate events. All args should be strings or
-    types with a consistent __str__ (datetime, time). genre_str must be a
-    cleaned comma-joined string, not a raw list.
-    """
-    payload = (
-        f"{name}{date}{doors}{genre_str}{acts}{ticket_link}{ticket_price}{venue_id}"
-    )
-    return hashlib.sha256(payload.encode()).hexdigest()
 
 
 # Event.status values, matching EventForm's choices.
@@ -147,19 +133,14 @@ def create_event(
     submitter_id=None,
     label_id=None,
     status="scheduled",
-    reject_duplicate=False,
 ):
-    """Build an Event with its dedup hash and add it to the session.
+    """Build an Event and add it to the session.
 
     Does not commit — the caller owns the transaction (queue approval also
-    marks the ScrapedEvent in the same commit). With `reject_duplicate`,
-    returns None instead when an event with the same hash already exists.
+    marks the ScrapedEvent in the same commit). Duplicate detection is the
+    caller's job, before this is called: see
+    services.ingest_dedup.find_calendar_duplicates.
     """
-    event_hash = compute_event_hash(
-        name, date, doors, genre, acts, ticket_link, ticket_price, venue_id
-    )
-    if reject_duplicate and Event.query.filter_by(event_hash=event_hash).first():
-        return None
     event = Event(
         name=name,
         date=date,
@@ -174,7 +155,6 @@ def create_event(
         ticket_link=ticket_link,
         ticket_price=ticket_price,
         venue_id=venue_id,
-        event_hash=event_hash,
         submitter_id=submitter_id,
         label_id=label_id,
         status=status,

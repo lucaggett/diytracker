@@ -3,8 +3,8 @@
 {% block title %}{{ _('Submit Event') }} · diytracker.ch{% endblock %}
 
 {% block head_extra %}
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="{{ static_url('vendor/choices/choices.min.css') }}">
+  <link rel="stylesheet" href="{{ static_url('vendor/flatpickr/flatpickr.min.css') }}">
 {% endblock %}
 
 {% block content %}

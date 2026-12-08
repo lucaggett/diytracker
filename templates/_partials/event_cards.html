@@ -35,21 +35,6 @@
           <div class="event-container space-y-2">
             {% for event in day_events %}
                 <div class="event-item bg-paper border border-ink p-3 cursor-pointer"
-                     data-event-id="{{ event.id }}"
-                     data-event-name="{{ event.name|e }}"
-                     data-event-date="{{ event.date.strftime('%Y-%m-%d') }}"
-                     data-event-doors="{{ event.doors.strftime('%H:%M') }}"
-                     data-venue-name="{{ event.venue.name|e }}"
-                     data-venue-address="{{ event.venue.address|e }}"
-                     data-venue-city="{{ event.venue.city|e }}"
-                     data-venue-canton="{{ event.venue.canton|e }}"
-                     data-venue-plz="{{ event.venue.plz|e }}"
-                     data-ticket-price="{{ event.ticket_price|e }}"
-                     data-ticket-link="{{ event.ticket_link|e }}"
-                     data-venue-coords="{{ event.venue.coords|e }}"
-                     data-genre="{{ event.genre|e }}"
-                     data-acts="{{ event.acts|e }}"
-                     data-flyer="{{ event.flyer|e }}"
                      data-tags="canton:{{ normalise_canton(event.venue.canton)|e }}{% set _parents = parent_genres(event.genre) %}{% if _parents %},genre:{{ ';'.join(_parents)|e }}{% endif %}{% if event.other_tags %},{% for tag in event.other_tags.split(',') %}various:{{ tag.strip()|e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}"
                      onclick="toggleEventDetails(this)">
 
