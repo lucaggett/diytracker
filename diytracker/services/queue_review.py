@@ -19,7 +19,9 @@ Rows whose show is already over are never worth reviewing, flagged or not, so
 ``purge_past`` rejects them; the routes run it before reading the queue.
 
 Plain functions returning dataclasses (never ORM objects) and raising
-AdminError, so the route above decides how the failure surfaces.
+AdminError, so the route above decides how the failure surfaces. They stage
+their changes and never commit: callers wrap them in
+``services.transaction.unit_of_work()``.
 """
 
 from dataclasses import dataclass, field
@@ -138,8 +140,6 @@ def purge_past(today=None, actor="system"):
             actor=actor,
             detail=f"past show purged: title={rec.title!r} date={_fmt_date(rec.start_date)}",
         )
-    if rows:
-        db.session.commit()
     return len(rows)
 
 
@@ -204,7 +204,6 @@ def discard(scraped_id, actor="tui"):
     rec = _get_flagged(scraped_id)
     row = _row(rec)
     _discard(rec, actor)
-    db.session.commit()
     return row
 
 
@@ -212,7 +211,6 @@ def unflag(scraped_id, actor="tui"):
     """False positive: clear the flag so it returns to the web queue."""
     rec = _get_flagged(scraped_id)
     _unflag(rec, actor)
-    db.session.commit()
     return _row(rec)
 
 
@@ -231,7 +229,6 @@ def _resolve_many(scraped_ids, actor, apply):
     ).all()
     for rec in rows:
         apply(rec, actor)
-    db.session.commit()
     return len(rows)
 
 

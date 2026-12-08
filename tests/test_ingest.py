@@ -9,7 +9,15 @@ import pytest
 from PIL import Image
 
 from diytracker.models import Event, ScrapedEvent, db
-from diytracker.services.ingest import ingest_event, parse_date, parse_time
+from diytracker.services.ingest import ingest_event as stage_event
+from diytracker.services.ingest import parse_date, parse_time
+
+
+def ingest_event(*args, **kwargs):
+    """ingest_event as its callers use it: staged, then committed."""
+    result = stage_event(*args, **kwargs)
+    db.session.commit()
+    return result
 
 
 def _future(days=14):
@@ -88,8 +96,8 @@ class TestIngestCore:
         assert result.status == "duplicate"
 
     def test_in_batch_dedup_without_commit(self, app):
-        assert ingest_event(_payload(), commit=False).status == "created"
-        assert ingest_event(_payload(), commit=False).status == "duplicate"
+        assert stage_event(_payload()).status == "created"
+        assert stage_event(_payload()).status == "duplicate"
         db.session.commit()
         assert ScrapedEvent.query.count() == 1
 
@@ -282,7 +290,7 @@ class TestIngestDedup:
         assert len(first.review_reason) <= 300
 
     def test_sibling_flag_rides_on_the_batch_commit(self, app):
-        """The scraper ingests with commit=False; a rollback must undo the flag."""
+        """The scraper commits per batch; a rollback must undo the flag."""
         first = ingest_event(
             _konzi(
                 title="Grind Night",
@@ -290,9 +298,8 @@ class TestIngestDedup:
                 venue_name="Ebrietas",
             )
         ).record
-        ingest_event(
-            _konzi(title="Grind Night", source_id="sib-b", venue_name="Ebrietas"),
-            commit=False,
+        stage_event(
+            _konzi(title="Grind Night", source_id="sib-b", venue_name="Ebrietas")
         )
         db.session.rollback()
         db.session.refresh(first)

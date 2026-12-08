@@ -110,9 +110,7 @@ def main():
                 flyer = load_flyer(rec, flyers_dir)
                 if rec.get("flyer_image") and flyer is None:
                     missing_flyers += 1
-                result = ingest_event(
-                    eventbot_to_payload(rec), flyer=flyer, commit=False
-                )
+                result = ingest_event(eventbot_to_payload(rec), flyer=flyer)
                 counts[result.status] += 1
                 if result.status == "invalid":
                     print(f"  skipped {rec.get('id')}: {result.reason}")

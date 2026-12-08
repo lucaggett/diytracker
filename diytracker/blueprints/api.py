@@ -8,6 +8,7 @@ from diytracker.services.cache import cache
 from diytracker.services.genre_catalog import listed_genre_names
 from diytracker.services.ingest import ingest_event
 from diytracker.services.limits import limiter
+from diytracker.services.transaction import unit_of_work
 
 bp = Blueprint("api", __name__)
 
@@ -84,9 +85,10 @@ def ingest():
     if not isinstance(payload, dict):
         return jsonify({"error": "expected a JSON object payload"}), 400
 
-    result = ingest_event(
-        payload, flyer=flyer, upload_folder=current_app.config.get("UPLOAD_FOLDER")
-    )
+    with unit_of_work():
+        result = ingest_event(
+            payload, flyer=flyer, upload_folder=current_app.config.get("UPLOAD_FOLDER")
+        )
     if result.status == "created":
         return jsonify({"status": "created", "id": result.record.id}), 201
     if result.status == "duplicate":

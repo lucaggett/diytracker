@@ -4,6 +4,8 @@ from difflib import SequenceMatcher
 from flask_babel import gettext
 
 from diytracker.models import Event, Venue, VenueAccessibility, db, utcnow
+from diytracker.services.cache import bust_cache
+from diytracker.services.transaction import after_commit
 from diytracker.utils import (
     ALLOWED_VENUE_CANTONS,
     resolve_canton,
@@ -72,6 +74,56 @@ def get_or_create_venue(name, address, city, canton, plz, coords=""):
     db.session.add(venue)
     db.session.flush()
     return venue, True
+
+
+class VenueInUseError(ValueError):
+    """The venue still has events; *count* of them, *sample* the first few."""
+
+    def __init__(self, count, sample):
+        super().__init__(f"venue still has {count} events")
+        self.count = count
+        self.sample = sample
+
+
+def update_venue(venue, *, name, address, city, canton, plz, coords):
+    """Stage an admin edit of *venue*'s details. Blank optional fields are
+    stored as NULL.
+    """
+    venue.name = name.strip()
+    venue.address = (address or "").strip() or None
+    venue.city = city.strip()
+    venue.canton = canton or None
+    venue.plz = plz.strip()
+    venue.coords = (coords or "").strip() or None
+    # Name, city and canton show on public pages and decide the canton
+    # bucket, so the edit invalidates cached data like any event write.
+    after_commit(bust_cache)
+
+
+def delete_venue(venue):
+    """Stage deleting a venue no event uses; raises VenueInUseError if any
+    still does (they have to be reassigned or deleted first).
+    """
+    events = Event.query.filter_by(venue_id=venue.id)
+    count = events.count()
+    if count:
+        sample = events.order_by(Event.date.asc()).limit(3).all()
+        raise VenueInUseError(count, sample)
+    # The accessibility row goes with the venue: its NOT NULL FK would
+    # otherwise reject the delete.
+    if venue.accessibility:
+        db.session.delete(venue.accessibility)
+    db.session.delete(venue)
+    after_commit(bust_cache)
+
+
+def rotate_accessibility_link(venue):
+    """Stage a new accessibility-form token; the old link stops working."""
+    venue.generate_accessibility_token()
+    # Only the sitemap's lastmod actually moves here (the token never reaches
+    # a public page), but every venue write clearing the cache is a rule
+    # worth keeping exception-free, and this runs a few times a year.
+    after_commit(bust_cache)
 
 
 def canonical_venue_name(name, city):

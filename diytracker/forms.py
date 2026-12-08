@@ -132,6 +132,24 @@ class EventForm(FlaskForm):
     venue_plz = StringField(_l("ZIP Code"), validators=[Optional()])
     venue_coords = StringField(_l("Coordinates"), validators=[Optional()])
 
+    def fill_from(self, event):
+        """Prefill the edit page from *event*. Returns False when its venue
+        no longer exists (the venue fields are then left empty).
+        """
+        self.label_id.data = str(event.label_id) if event.label_id else ""
+        self.venue_id.data = str(event.venue_id)
+        self.genre.data = [genre.name for genre in event.genres]
+        self.end_date.data = event.end_date
+        self.is_festival.data = event.is_festival
+        venue = event.venue
+        self.venue_name.data = venue.name if venue else ""
+        self.venue_address.data = venue.address if venue else ""
+        self.venue_city.data = venue.city if venue else ""
+        self.venue_canton.data = venue.canton if venue else ""
+        self.venue_plz.data = venue.plz if venue else ""
+        self.venue_coords.data = (venue.coords or "") if venue else ""
+        return venue is not None
+
 
 EventEditForm = EventForm
 

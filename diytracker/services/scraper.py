@@ -308,14 +308,15 @@ def _scrape_and_import(app):
                     _record_skipped(row.get("url"), "petzi", "not a concert")
                     counts["skipped"] += 1
                     continue
-                # commit=False: batch commit below; in-batch url dupes are
-                # still caught because ingest's dedup queries autoflush.
+                # ingest_event only stages: this job is the entry point and
+                # commits in chunks below. In-batch url dupes are still
+                # caught because ingest's dedup queries autoflush.
                 # Guarded per row for the same reason the parsers above are:
                 # one unexpected payload must not cost every row staged
                 # before it, which is what an escape to the outer handler
                 # (skipping the commit) used to do.
                 try:
-                    result = ingest_event(row, commit=False)
+                    result = ingest_event(row)
                 except Exception:
                     app.logger.exception(
                         f"Scrape: ingest failed for {row.get('source')} "

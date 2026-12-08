@@ -46,6 +46,8 @@ The blueprints contain 22 `db.session.commit()` calls. Worst offenders:
 - Label create/edit/delete in `promoter.py:201-315` should become `services/labels.py` mutation functions.
 - Excel export (`admin.py:401-488`), sitemap queries (`public.py:735-818`) and ICS filter building (`public.py:597-645`) should move to services.
 
+*Done for events and the queue (2026-12-08):* `services/queue_approval.py` (`ApprovalValues`, `approve` → `Approved`/`NeedsConfirmation`, `reject`), `events.EventData`/`event_data_from_form`/`create_event`/`update_event`/`delete_event`, `EventForm.fill_from`, and venue edit/delete/link in `services/venue.py`. The commit rule below is in place as `services/transaction.py` (`unit_of_work`, `after_commit`); `queue_review`, `genre_catalog` and `ingest_event` only stage. Still open: labels (`services/labels.py`), the Excel export, sitemap and ICS query building, and the remaining self-committing routes (auth, promoter claims, page texts, scrape suspects) and counters.
+
 **One commit rule:** services never commit; the route (or a `with unit_of_work():` helper) commits once. Today `events.py` follows this, while `genre_catalog` (4 commits) and `queue_review` (4 commits) commit internally. That is the root cause of the split commits in P0 #8. Add an `IntegrityError` handler for the check-then-insert races (label name/slug, genre name, event hash).
 
 ### 3. Magic strings and free-text value sets

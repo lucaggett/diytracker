@@ -43,7 +43,6 @@ from diytracker.services.analytics import (
     read_stats,
     stats_age_seconds,
 )
-from diytracker.services.audit import record
 from diytracker.services.auth import (
     admin_required,
     current_user,
@@ -52,10 +51,12 @@ from diytracker.services.auth import (
 from diytracker.services.cache import bust_cache
 from diytracker.services.calendar_image import generate_weekly_calendar_image
 from diytracker.services.event_views import event_popularity
+from diytracker.services.events import delete_event as delete_event_service
 from diytracker.services.events import (
-    detach_scrape_approvals,
+    event_data_from_form,
     resolve_venue_from_form,
     upcoming_filter,
+    update_event,
 )
 from diytracker.services.genre_catalog import (
     OTHER,
@@ -64,13 +65,10 @@ from diytracker.services.genre_catalog import (
     delete_parent,
     find_genre,
     genre_slugs,
-    invalidate_taxonomy,
     merge_genre,
     move_parent,
     parent_genre_names,
     rename_parent,
-    resolve_genres,
-    set_event_genres,
 )
 from diytracker.services.genre_catalog import set_genre_parent as assign_genre_parent
 from diytracker.services.i18n import SUPPORTED_LOCALES
@@ -87,8 +85,15 @@ from diytracker.services.scraper import (
     next_scheduled_scrape,
 )
 from diytracker.services.seo import slugify
+from diytracker.services.transaction import unit_of_work
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
-from diytracker.services.venue import outside_switzerland_message
+from diytracker.services.venue import (
+    VenueInUseError,
+    outside_switzerland_message,
+    rotate_accessibility_link,
+    update_venue,
+)
+from diytracker.services.venue import delete_venue as delete_venue_service
 from diytracker.utils import CANTONS
 
 bp = Blueprint("admin", __name__)
@@ -179,82 +184,34 @@ def edit_event(event_id):
     event = Event.query.get_or_404(event_id)
     form = EventEditForm(obj=event)
     form.label_id.choices = all_label_choices()
-    if request.method == "GET":
-        form.label_id.data = str(event.label_id) if event.label_id else ""
-        form.venue_id.data = str(event.venue_id)
-        if event.venue is None:
-            # Dangling venue_id (venue was deleted out from under this event).
-            flash(
-                _(
-                    "This event's venue no longer exists. Please select or "
-                    "create a venue below."
-                )
+    if request.method == "GET" and not form.fill_from(event):
+        # Dangling venue_id (venue was deleted out from under this event).
+        flash(
+            _(
+                "This event's venue no longer exists. Please select or "
+                "create a venue below."
             )
-            form.venue_name.data = ""
-            form.venue_address.data = ""
-            form.venue_city.data = ""
-            form.venue_canton.data = ""
-            form.venue_plz.data = ""
-            form.venue_coords.data = ""
-        else:
-            form.venue_name.data = event.venue.name
-            form.venue_address.data = event.venue.address
-            form.venue_city.data = event.venue.city
-            form.venue_canton.data = event.venue.canton
-            form.venue_plz.data = event.venue.plz
-            form.venue_coords.data = event.venue.coords or ""
-        form.genre.data = [genre.name for genre in event.genres]
-        form.end_date.data = event.end_date
-        form.is_festival.data = event.is_festival
+        )
     if request.method == "POST" and form.validate_on_submit():
-        # Resolve the venue BEFORE touching the event: this runs queries, so
-        # it autoflushes, and bailing out afterwards would push half-applied
-        # edits into the transaction on the way to the redirect.
-        venue, _created, error = resolve_venue_from_form(form)
-        if error:
-            flash(
-                outside_switzerland_message()
-                if error == "outside_switzerland"
-                else _("Selected venue does not exist.")
-            )
-            return redirect(url_for("admin.edit_event", event_id=event_id))
-
         actor = current_user()
-        genres = resolve_genres(form.genre.data or [], actor)
-        old_label_id = event.label_id
-        event.name = form.name.data
-        event.date = form.date.data
-        event.end_date = form.end_date.data
-        event.is_festival = form.is_festival.data
-        event.doors = form.doors.data
-        event.acts = form.acts.data
-        event.ticket_price = form.ticket_price.data
-        event.ticket_link = form.ticket_link.data
-        event.status = form.status.data
-        set_event_genres(event, genres)
-        event.label_id = int(form.label_id.data) if form.label_id.data else None
-        event.venue_id = venue.id
-
-        saved = save_flyer_file(
-            form.flyer.data, current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
-        )
-        if saved:
-            event.flyer = saved
-
-        label_note = (
-            f" label {old_label_id}->{event.label_id}"
-            if event.label_id != old_label_id
-            else ""
-        )
-        record(
-            "event.edit",
-            "event",
-            event.id,
-            actor=actor,
-            detail=f"name={event.name!r} date={event.date}{label_note}",
-        )
-        db.session.commit()
-        bust_cache()
+        with unit_of_work():
+            # The venue before anything else: a bail-out after touching the
+            # event would leave half the edit staged.
+            venue, _created, error = resolve_venue_from_form(form)
+            if error:
+                db.session.rollback()
+                flash(
+                    outside_switzerland_message()
+                    if error == "outside_switzerland"
+                    else _("Selected venue does not exist.")
+                )
+                return redirect(url_for("admin.edit_event", event_id=event_id))
+            flyer = save_flyer_file(
+                form.flyer.data,
+                current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER),
+            )
+            data = event_data_from_form(form, actor, flyer=flyer, with_status=True)
+            update_event(event, data, venue=venue, actor=actor)
         # After the commit, and never fatal: an SMTP failure must not
         # break the edit that already happened.
         if event.label is not None and event.label.promoter_id != actor.id:
@@ -289,20 +246,8 @@ def delete_event(event_id):
     if not form.validate_on_submit():
         abort(400)
     event = Event.query.get_or_404(event_id)
-    detach_scrape_approvals(event.id)
-    record(
-        "event.delete",
-        "event",
-        event.id,
-        actor=current_user(),
-        detail=(
-            f"name={event.name!r} date={event.date} "
-            f"venue={event.venue.name if event.venue else None!r}"
-        ),
-    )
-    db.session.delete(event)
-    db.session.commit()
-    bust_cache()
+    with unit_of_work():
+        delete_event_service(event, current_user())
     flash(_("Event deleted successfully!"))
     return redirect(url_for("admin.admin"))
 
@@ -327,16 +272,16 @@ def edit_venue(venue_id):
     form = VenueForm(obj=venue)
     form.canton.choices = [("", _("— none —")), *get_canton_choices()]
     if request.method == "POST" and form.validate_on_submit():
-        venue.name = form.name.data.strip()
-        venue.address = (form.address.data or "").strip() or None
-        venue.city = form.city.data.strip()
-        venue.canton = form.canton.data or None
-        venue.plz = form.plz.data.strip()
-        venue.coords = (form.coords.data or "").strip() or None
-        db.session.commit()
-        # Venue name/city/canton appear on cached public pages and decide the
-        # venue's canton bucket, so this write invalidates them like any other.
-        bust_cache()
+        with unit_of_work():
+            update_venue(
+                venue,
+                name=form.name.data,
+                address=form.address.data,
+                city=form.city.data,
+                canton=form.canton.data,
+                plz=form.plz.data,
+                coords=form.coords.data,
+            )
         flash(_("Venue updated successfully!"))
         return redirect(url_for("admin.venues"))
     return render_template("edit_venue.html", form=form, venue=venue)
@@ -349,34 +294,23 @@ def delete_venue(venue_id):
     if not form.validate_on_submit():
         abort(400)
     venue = Venue.query.get_or_404(venue_id)
-    event_count = Event.query.filter_by(venue_id=venue.id).count()
-    if event_count > 0:
-        sample = (
-            Event.query.filter_by(venue_id=venue.id)
-            .order_by(Event.date.asc())
-            .limit(3)
-            .all()
-        )
-        names = ", ".join(e.name for e in sample)
-        more = _(" and %(k)d more", k=event_count - 3) if event_count > 3 else ""
+    try:
+        with unit_of_work():
+            delete_venue_service(venue)
+    except VenueInUseError as exc:
+        names = ", ".join(e.name for e in exc.sample)
+        more = _(" and %(k)d more", k=exc.count - 3) if exc.count > 3 else ""
         flash(
             _(
                 'Cannot delete venue "%(venue)s": it still has %(n)d event(s) '
                 "(%(names)s%(more)s). Reassign or delete those events first.",
                 venue=venue.name,
-                n=event_count,
+                n=exc.count,
                 names=names,
                 more=more,
             )
         )
         return redirect(url_for("admin.venues"))
-    # The accessibility row goes with the venue — its NOT NULL FK would
-    # otherwise reject the delete.
-    if venue.accessibility:
-        db.session.delete(venue.accessibility)
-    db.session.delete(venue)
-    db.session.commit()
-    bust_cache()
     flash(_("Venue deleted."))
     return redirect(url_for("admin.venues"))
 
@@ -388,12 +322,8 @@ def delete_venue(venue_id):
 @admin_required
 def generate_accessibility_link(venue_id):
     venue = Venue.query.get_or_404(venue_id)
-    venue.generate_accessibility_token()
-    db.session.commit()
-    # Only the sitemap's lastmod actually moves here (the token never reaches
-    # a public page), but every venue write busting the cache is a rule worth
-    # keeping exception-free — and this one runs a few times a year.
-    bust_cache()
+    with unit_of_work():
+        rotate_accessibility_link(venue)
     link = url_for(
         "public.accessibility_form", token=venue.accessibility_token, _external=True
     )
@@ -740,7 +670,8 @@ def genre_detail(slug):
 def create_parent_genre():
 
     try:
-        parent = create_parent(request.form.get("name"), current_user())
+        with unit_of_work():
+            parent = create_parent(request.form.get("name"), current_user())
     except TaxonomyError as exc:
         flash(str(exc))
         return redirect(_genres_url())
@@ -755,9 +686,9 @@ def rename_parent_genre(parent_id):
     parent = db.get_or_404(ParentGenre, parent_id)
     old_name = parent.name
     try:
-        rename_parent(parent, request.form.get("name"), current_user())
+        with unit_of_work():
+            rename_parent(parent, request.form.get("name"), current_user())
     except TaxonomyError as exc:
-        db.session.rollback()
         flash(str(exc))
         return redirect(_genres_url(parent.slug))
     if parent.name != old_name:
@@ -772,7 +703,8 @@ def delete_parent_genre(parent_id):
 
     parent = db.get_or_404(ParentGenre, parent_id)
     name = parent.name
-    orphaned = delete_parent(parent, current_user())
+    with unit_of_work():
+        orphaned = delete_parent(parent, current_user())
     flash(
         _(
             "Parent genre '%(name)s' deleted; %(count)d genres are now unassigned.",
@@ -791,7 +723,8 @@ def move_parent_genre(parent_id):
     direction = request.form.get("direction")
     if direction not in ("up", "down"):
         abort(400)
-    move_parent(parent, direction)
+    with unit_of_work():
+        move_parent(parent, direction)
     return redirect(_genres_url())
 
 
@@ -801,7 +734,8 @@ def set_genre_parent(genre_id):
 
     genre = db.get_or_404(Genre, genre_id)
     parent = _parent_or_none(request.form.get("parent_id"))
-    assign_genre_parent(genre, parent, current_user())
+    with unit_of_work():
+        assign_genre_parent(genre, parent, current_user())
     flash(
         _(
             "'%(name)s' now files under %(parent)s.",
@@ -812,10 +746,8 @@ def set_genre_parent(genre_id):
     return _genre_back()
 
 
-# TEMPORARY: bulk assignment for the genres that were added to the catalog
-# before parents were assignable (the "Other" section of /genres). Remove
-# this route, together with that section's form, once production has none
-# left.
+# Bulk filing for the genres without a parent: the "Other" section of
+# /genres, where unlisted genres from scrapes and free entry end up.
 @bp.route("/admin/genres/unassigned", methods=["GET", "POST"])
 @admin_required
 def genre_orphans():
@@ -835,10 +767,9 @@ def genre_orphans():
 
     # One transaction for the whole form.
     actor = current_user()
-    for genre, parent in genre_moves:
-        assign_genre_parent(genre, parent, actor, commit=False)
-    db.session.commit()
-    invalidate_taxonomy()
+    with unit_of_work():
+        for genre, parent in genre_moves:
+            assign_genre_parent(genre, parent, actor)
     flash(_("%(count)d genres assigned.", count=len(genre_moves)))
     return redirect(_genres_url("other"))
 
@@ -853,7 +784,8 @@ def merge_genres():
         flash(_("Pick two genres from the list."))
         return redirect(_genres_url("other"))
     try:
-        moved = merge_genre(source, target, current_user())
+        with unit_of_work():
+            moved = merge_genre(source, target, current_user())
     except TaxonomyError as exc:
         flash(str(exc))
         return redirect(_genres_url("other"))

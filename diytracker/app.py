@@ -26,6 +26,7 @@ from diytracker.paths import (
     TEMPLATES_DIR,
     ensure_runtime_dirs,
 )
+from diytracker.services import transaction  # noqa: F401 - registers commit hooks
 from diytracker.services.abuse import init_abuse_guard
 from diytracker.services.auth import current_user
 from diytracker.services.cache import cache

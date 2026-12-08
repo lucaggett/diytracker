@@ -91,6 +91,7 @@ def app(tmp_path):
         from diytracker.services.genre_catalog import seed_taxonomy
 
         seed_taxonomy()
+        db.session.commit()
         try:
             yield flask_app
         finally:

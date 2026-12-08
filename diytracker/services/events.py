@@ -1,12 +1,18 @@
-"""Event assembly shared by the submit, queue-approve and admin-edit routes,
+"""Event writes shared by the submit, queue-approve and admin-edit routes,
 plus the one definition of what "upcoming" means.
+
+Writes only stage (see services/transaction.py): the routes commit.
 """
 
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from sqlalchemy import or_
 
 from diytracker.models import Event, ScrapedEvent, Venue, db
+from diytracker.services.audit import record
+from diytracker.services.cache import bust_cache
+from diytracker.services.transaction import after_commit
 from diytracker.services.venue import (
     VenueOutsideSwitzerlandError,
     get_or_create_venue,
@@ -112,53 +118,127 @@ def resolve_venue_from_form(form, require_new_venue_details=False):
     return venue, created, None
 
 
-def create_event(
-    *,
-    name,
-    date,
-    doors,
-    genres,
-    acts,
-    venue_id,
-    ticket_link="",
-    ticket_price="",
-    end_date=None,
-    is_festival=False,
-    description=None,
-    source_url=None,
-    flyer=None,
-    submitter_id=None,
-    label_id=None,
-    status="scheduled",
-):
-    """Build an Event and add it to the session.
-
-    Does not commit — the caller owns the transaction (queue approval also
-    marks the ScrapedEvent in the same commit). Duplicate detection is the
-    caller's job, before this is called: see
-    services.ingest_dedup.find_calendar_duplicates. *genres* are Genre rows,
-    from genre_catalog.resolve_genres().
+@dataclass
+class EventData:
+    """What an event is, apart from its venue: the fields the submit form,
+    the admin edit and queue approval all set. *genres* are Genre rows, from
+    genre_catalog.resolve_genres().
     """
-    event = Event(
-        name=name,
-        date=date,
-        end_date=end_date,
-        is_festival=is_festival,
-        doors=doors,
-        acts=acts,
-        description=description,
-        source_url=source_url,
+
+    name: str
+    date: datetime
+    doors: object  # datetime.time
+    genres: list = field(default_factory=list)
+    acts: str = ""
+    ticket_price: str = ""
+    ticket_link: str = ""
+    end_date: object = None  # datetime.date
+    is_festival: bool = False
+    status: str = "scheduled"
+    label_id: int | None = None
+    description: str | None = None
+    source_url: str | None = None
+    # A saved upload's path; None keeps the current flyer on update.
+    flyer: str | None = None
+
+
+def event_data_from_form(form, actor, *, flyer=None, with_status=False):
+    """The one mapping from EventForm to EventData.
+
+    *flyer* is the already saved upload (saving is the route's job, once its
+    checks have passed). The status is only taken when *with_status*: the
+    public submit form doesn't show the field, so a posted value there is
+    ignored and the event starts "scheduled".
+    """
+    # Lazy import: genre_catalog imports upcoming_filter from this module.
+    from diytracker.services.genre_catalog import resolve_genres
+
+    return EventData(
+        name=form.name.data,
+        date=form.date.data,
+        end_date=form.end_date.data,
+        is_festival=form.is_festival.data,
+        doors=form.doors.data,
+        genres=resolve_genres(form.genre.data or [], actor),
+        acts=form.acts.data,
+        ticket_price=form.ticket_price.data,
+        ticket_link=form.ticket_link.data,
+        status=form.status.data if with_status else "scheduled",
+        label_id=int(form.label_id.data) if form.label_id.data else None,
         flyer=flyer,
-        ticket_link=ticket_link,
-        ticket_price=ticket_price,
-        venue_id=venue_id,
-        submitter_id=submitter_id,
-        label_id=label_id,
-        status=status,
     )
+
+
+def _apply(event, data, venue):
     # Lazy import: genre_catalog imports upcoming_filter from this module.
     from diytracker.services.genre_catalog import set_event_genres
 
-    set_event_genres(event, genres)
+    event.name = data.name
+    event.date = data.date
+    event.end_date = data.end_date
+    event.is_festival = data.is_festival
+    event.doors = data.doors
+    event.acts = data.acts
+    event.ticket_price = data.ticket_price
+    event.ticket_link = data.ticket_link
+    event.status = data.status
+    event.label_id = data.label_id
+    event.venue_id = venue.id
+    if data.description is not None:
+        event.description = data.description
+    if data.source_url is not None:
+        event.source_url = data.source_url
+    if data.flyer:
+        event.flyer = data.flyer
+    set_event_genres(event, data.genres)
+
+
+def create_event(data, *, venue, submitter):
+    """Stage a new event from *data* at *venue*. Duplicate detection is the
+    caller's job, before this is called: see
+    services.ingest_dedup.find_calendar_duplicates.
+    """
+    event = Event(submitter_id=submitter.id if submitter else None)
+    _apply(event, data, venue)
     db.session.add(event)
+    after_commit(bust_cache)
     return event
+
+
+def update_event(event, data, *, venue, actor):
+    """Stage an edit of *event* and its audit entry. Returns the label id it
+    had before, so the caller can tell the label's promoter after the commit.
+    """
+    old_label_id = event.label_id
+    _apply(event, data, venue)
+    label_note = (
+        f" label {old_label_id}->{event.label_id}"
+        if event.label_id != old_label_id
+        else ""
+    )
+    record(
+        "event.edit",
+        "event",
+        event.id,
+        actor=actor,
+        detail=f"name={event.name!r} date={event.date}{label_note}",
+    )
+    after_commit(bust_cache)
+    return old_label_id
+
+
+def delete_event(event, actor):
+    """Stage deleting *event*, with its audit entry."""
+    detach_scrape_approvals(event.id)
+    record(
+        "event.delete",
+        "event",
+        event.id,
+        actor=actor,
+        detail=(
+            f"name={event.name!r} date={event.date} "
+            f"venue={event.venue.name if event.venue else None!r}"
+        ),
+    )
+    db.session.delete(event)
+    after_commit(bust_cache)

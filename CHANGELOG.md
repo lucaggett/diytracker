@@ -9,6 +9,13 @@ phase (breaking changes can happen in a minor bump).
 
 ## [Unreleased]
 
+- **Event and queue logic moved out of the routes into services, with one rule for commits.**
+  - New `services/transaction.py`. Services only stage changes; routes, CLI commands and jobs commit through `unit_of_work()`, which rolls everything back if any step fails. A service schedules what its change invalidates (the cache, the genre taxonomy) with `after_commit()`, which runs only after a successful commit.
+  - New `services/queue_approval.py`. `ApprovalValues.from_staged()` holds the override and fallback rules, and `approve()` returns `Approved` or `NeedsConfirmation` (venue candidates, duplicates, the same night, a missing canton), or raises `QueueActionRefusedError`. Also `reject()`/`reject_many()`. The `/queue` route went from about 280 lines to two short functions, and a POST no longer runs the page's listing query first.
+  - `services/events.py`: `EventData`, one `event_data_from_form()`, and `create_event()`/`update_event()`/`delete_event()`. The hand-written copies of the event form in `/submit` and the admin edit are gone; the edit page's prefill is `EventForm.fill_from(event)`.
+  - `services/venue.py`: `update_venue()`, `delete_venue()` (raises `VenueInUseError`) and `rotate_accessibility_link()`.
+  - Stopped committing: `queue_review` (`purge_past`, `discard`, `unflag`, `discard_many`, `unflag_many`), every `genre_catalog` write (including `seed_taxonomy`; the `commit=` parameters are gone) and `ingest_event` (its `commit=` parameter is gone).
+  - Still committing on their own, to move later: the label and promoter-claim routes, auth, page texts, clearing scrape suspects, and the view/suspect counters.
 - **Event genres are links to catalog genres, not text** (migration `0004_event_genres`).
   - A new `event_genre` table links each event to its genres, in order. `event.genre` (the text) and `event.parent_genres` (the `,Metal,Punk,` string an ORM listener kept in sync, recomputed for every event after each taxonomy edit) are dropped. An event's parent genres now follow the taxonomy as soon as it changes.
   - The migration splits each event's genre text on `,` `·` `/` `|` `;`, drops noise words such as "concert", applies the spelling aliases and matches the catalog loosely. Tokens the catalog doesn't know become new genres without a parent ("Other") that are **unlisted**: events keep them, but the submit form's picker doesn't offer them.
@@ -83,6 +90,7 @@ phase (breaking changes can happen in a minor bump).
   - `CSP_ENFORCE = False` in `diytracker/services/security.py` switches back to Report-Only if a page breaks.
 - **Fixed: a calendar page showing a flash message could be cached by a shared HTTP cache.** Rendering takes the message out of the session before the response headers are set, so the check never saw it and the page went out as `public, max-age=300`.
 - **Server-side (required):**
+  - The services change needs nothing on the server, and nothing in diytracker-admin: the admin tool vendors the models and doesn't import these services. Its vendor sync check passes against this change.
   - **Back up the database before the deploy with migration 0004.** `deploy/deploy.sh` runs it (`flask db upgrade`). It rewrites how genres are stored, and like every migration here it can't be undone; the backup is the way back.
   - After deploying the CSP change, click through the site once with the browser's developer tools open, then check `journalctl -u diytracker --since today | grep csp-report` is empty (see "Security headers" in `deploy/README.md`).
   - **For the deploy with the translation change, pull by hand first.** The running `deploy.sh` is the old, unwrapped one, and its own `git pull` would rewrite it mid-run. Then the new script compiles the catalogs itself:

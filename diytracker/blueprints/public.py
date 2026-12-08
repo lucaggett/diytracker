@@ -60,6 +60,7 @@ from diytracker.services.seo import (
     slugify,
     venue_json_ld,
 )
+from diytracker.services.transaction import unit_of_work
 from diytracker.utils import CANTONS, resolve_canton
 
 bp = Blueprint("public", __name__)
@@ -291,11 +292,11 @@ def accessibility_form(token):
         info = VenueAccessibility(venue_id=venue.id)
     form = AccessibilityForm(obj=info)
     if form.validate_on_submit():
-        form.populate_obj(info)
-        info.venue_id = venue.id
-        info.updated_at = utcnow()
-        db.session.add(info)
-        db.session.commit()
+        with unit_of_work():
+            form.populate_obj(info)
+            info.venue_id = venue.id
+            info.updated_at = utcnow()
+            db.session.add(info)
         flash(_("Accessibility info saved — thank you!"))
         return redirect(url_for("public.accessibility_form", token=token))
     return render_template("accessibility_form.html", form=form, venue=venue, info=info)

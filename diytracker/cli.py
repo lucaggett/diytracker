@@ -70,11 +70,18 @@ def init_db_command():
     the seed writes nothing once parent genres exist.
     """
     from flask_migrate import upgrade
+    from sqlalchemy.exc import IntegrityError
 
     from diytracker.services.genre_catalog import seed_taxonomy
+    from diytracker.services.transaction import unit_of_work
 
     upgrade()
-    seed_taxonomy()
+    try:
+        with unit_of_work():
+            seed_taxonomy()
+    except IntegrityError:
+        # Seeded concurrently by another process; theirs won.
+        pass
     click.echo("Database is at the latest revision and seeded.")
 
 

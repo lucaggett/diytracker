@@ -374,12 +374,20 @@ diytracker/              The application package.
                          analytics, weekly calendar image.
     api.py               JSON endpoints: genre/venue lookups, POST /api/ingest.
 
-  services/
+  services/              Business logic. Services only stage changes in the
+                         session; routes, CLI commands and jobs commit, through
+                         transaction.unit_of_work(). A service schedules what
+                         its change invalidates (caches) with after_commit().
+    transaction.py       unit_of_work() and after_commit(): the commit rule.
+    events.py            EventData, event_data_from_form(), create/update/
+                         delete_event(), upcoming_filter().
+    queue_approval.py    Approving (venue and duplicate gates) and rejecting
+                         staged events; backs /queue.
     scraper.py           Scrape-and-import run + its shared state (see above).
     i18n.py              Locale selection and URL-locale helpers.
     cache.py             Flask-Caching wrapper (data and non-HTML only).
     contact.py           SMTP for the contact form.
-    events.py / venue.py Shared business logic used by multiple blueprints.
+    venue.py             Venue matching, creation, edits, deletion, merging.
     ingest_dedup.py      Fuzzy same-day duplicate matching for everything
                          entering the queue (see "Ingest" above).
     queue_review.py      Triage for staged events the ingest dedup flagged;

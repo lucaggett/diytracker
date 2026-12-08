@@ -118,14 +118,14 @@ def _as_filestorage(flyer):
     return FileStorage(stream=io.BytesIO(data), filename=filename)
 
 
-def ingest_event(payload, flyer=None, upload_folder=None, commit=True):
+def ingest_event(payload, flyer=None, upload_folder=None):
     """Validate, normalise and stage one event; returns an IngestResult.
 
     Dedup: `url` against ScrapedEvent.url and Event.source_url (an event
     already approved from that URL stays gone from the queue), then
-    (source, source_id). With commit=False the row is added to the session
-    but not committed — batch callers commit once at the end; in-batch
-    duplicates are still caught because the dedup queries autoflush.
+    (source, source_id). The row is added to the session, not committed: the
+    caller commits (once per batch for the scraper). In-batch duplicates are
+    still caught because the dedup queries autoflush.
     """
     source = _clean(payload, "source")
     title = _clean(payload, "title")
@@ -223,6 +223,4 @@ def ingest_event(payload, flyer=None, upload_folder=None, commit=True):
         record.needs_review = has_strong_match(matches)
         flag_colliding_queue_rows(matches, title, city)
     db.session.add(record)
-    if commit:
-        db.session.commit()
     return IngestResult("created", None, record)

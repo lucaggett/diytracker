@@ -24,7 +24,6 @@ import re
 from flask import g
 from flask_babel import lazy_gettext as _
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 
 from diytracker.models import (
     Event,
@@ -38,6 +37,7 @@ from diytracker.models import (
 from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache, cache
 from diytracker.services.seo import slugify
+from diytracker.services.transaction import after_commit
 
 OTHER = "Other"
 
@@ -313,32 +313,27 @@ def seed_taxonomy():
     soon as any parent genre exists, so admin deletions and renames stick.
     Seed genres already in the catalog (matched by loose spelling) keep their
     row and only get the parent if they have none; missing ones are added.
-    Run by `flask init-db` (and the test fixtures).
+    Run by `flask init-db` (and the test fixtures). Stages only; the caller
+    commits.
     """
     if db.session.query(ParentGenre.id).first() is not None:
         return
     existing = {loose_key(genre.name): genre for genre in Genre.query.all()}
-    try:
-        for position, (parent_name, genre_names) in enumerate(SEED_TAXONOMY):
-            parent = ParentGenre(
-                name=parent_name, slug=slugify(parent_name), position=position
-            )
-            db.session.add(parent)
-            for name in genre_names:
-                genre = existing.get(loose_key(name))
-                if genre is None:
-                    genre = Genre(name=name)
-                    existing[loose_key(name)] = genre
-                    db.session.add(genre)
-                if genre.parent is None and genre.parent_id is None:
-                    genre.parent = parent
-                    genre.listed = True
-        db.session.commit()
-    except IntegrityError:
-        # Seeded concurrently by another process; theirs won.
-        db.session.rollback()
-        return
-    invalidate_taxonomy()
+    for position, (parent_name, genre_names) in enumerate(SEED_TAXONOMY):
+        parent = ParentGenre(
+            name=parent_name, slug=slugify(parent_name), position=position
+        )
+        db.session.add(parent)
+        for name in genre_names:
+            genre = existing.get(loose_key(name))
+            if genre is None:
+                genre = Genre(name=name)
+                existing[loose_key(name)] = genre
+                db.session.add(genre)
+            if genre.parent is None and genre.parent_id is None:
+                genre.parent = parent
+                genre.listed = True
+    _changed()
 
 
 # ---------------------------------------------------------------------------
@@ -479,7 +474,8 @@ def unlisted_genres():
 
 
 # ---------------------------------------------------------------------------
-# Writes (admin). Each commits and invalidates the cached taxonomy.
+# Writes (admin). Each stages its change (the caller commits, see
+# services/transaction.py) and schedules the cached taxonomy's invalidation.
 # ---------------------------------------------------------------------------
 
 
@@ -487,9 +483,13 @@ class TaxonomyError(ValueError):
     """A rejected taxonomy edit; the message is shown to the admin."""
 
 
-def _commit():
-    db.session.commit()
-    invalidate_taxonomy()
+def _changed():
+    """Stage a taxonomy change: this request stops using its copy now, and
+    every cached copy goes once the change is committed.
+    """
+    db.session.flush()
+    g.pop("_genre_taxonomy", None)
+    after_commit(invalidate_taxonomy)
 
 
 def _clean_name(name):
@@ -535,7 +535,7 @@ def create_parent(name, actor):
     db.session.add(parent)
     db.session.flush()
     record("parent_genre_create", "parent_genre", parent.id, actor, name)
-    _commit()
+    _changed()
     return parent
 
 
@@ -564,7 +564,7 @@ def rename_parent(parent, new_name, actor):
         actor,
         f"{old_name} -> {new_name}",
     )
-    _commit()
+    _changed()
     return parent
 
 
@@ -584,7 +584,7 @@ def delete_parent(parent, actor):
         f"{parent.name} ({orphaned} genres unassigned)",
     )
     db.session.delete(parent)
-    _commit()
+    _changed()
     return orphaned
 
 
@@ -598,11 +598,10 @@ def move_parent(parent, direction):
     other = index - 1 if direction == "up" else index + 1
     if 0 <= other < len(ordered):
         ordered[index].position, ordered[other].position = other, index
-    db.session.commit()
-    invalidate_taxonomy()
+    _changed()
 
 
-def set_genre_parent(genre, parent, actor, commit=True):
+def set_genre_parent(genre, parent, actor):
     """File *genre* under *parent* (a ParentGenre, or None for unassigned).
     Filing it under a parent also lists it in the picker: someone has looked
     at it.
@@ -619,15 +618,12 @@ def set_genre_parent(genre, parent, actor, commit=True):
         actor,
         f"{genre.name} -> {parent.name if parent else OTHER}",
     )
-    if commit:
-        _commit()
+    _changed()
 
 
-def add_genre(name, parent, actor, commit=True):
+def add_genre(name, parent, actor):
     """Add *name* to the catalog under *parent*, or re-file (and list) the
     existing row of that name. Returns (genre, created).
-
-    commit=False leaves the commit to the caller, for batches.
     """
     name = _clean_name(name)
     if not name:
@@ -637,7 +633,7 @@ def add_genre(name, parent, actor, commit=True):
     genre = find_genre(name)
     if genre is not None:
         genre.listed = True
-        set_genre_parent(genre, parent, actor, commit=commit)
+        set_genre_parent(genre, parent, actor)
         return genre, False
     genre = Genre(name=name, added_by_id=getattr(actor, "id", None), parent=parent)
     db.session.add(genre)
@@ -649,8 +645,7 @@ def add_genre(name, parent, actor, commit=True):
         actor,
         f"{name} -> {parent.name if parent else OTHER}",
     )
-    if commit:
-        _commit()
+    _changed()
     return genre, True
 
 
@@ -683,7 +678,9 @@ def merge_genre(source, target, actor):
         f"{source.name} -> {target.name} ({moved} events)",
     )
     db.session.delete(source)
-    _commit()
+    _changed()
+    # The link rows changed under the ORM (plain UPDATE/DELETE above); the
+    # flush in _changed() wrote everything pending, so this loses nothing.
     db.session.expire_all()
     return moved
 
@@ -704,4 +701,4 @@ def delete_genre(genre, actor):
         )
     record("genre_delete", "genre", genre.id, actor, genre.name)
     db.session.delete(genre)
-    _commit()
+    _changed()
