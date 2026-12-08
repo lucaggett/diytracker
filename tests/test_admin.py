@@ -40,6 +40,17 @@ class TestEventManagement:
         assert ev.genre_names == "Techno"
         assert ev.parent_genre_names == ["Electronic"]
 
+    def test_edit_page_preselects_the_events_genres(
+        self, client, admin, login, make_event
+    ):
+        # The picker (static/js/event_form.js) gets the event's genres,
+        # unlisted ones included, so saving the form doesn't drop them.
+        login(admin)
+        ev = make_event(genre="Punk, Polka")
+        html = client.get(f"/admin/edit_event/{ev.id}").get_data(as_text=True)
+        assert 'preselectedGenres: ["Punk", "Polka"]' in html
+        assert "Polka" not in client.get("/get_genres").get_json()["genres"]
+
     def test_edit_event_sets_status(self, client, admin, login, make_event):
         login(admin)
         ev = make_event()

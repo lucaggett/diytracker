@@ -41,6 +41,7 @@ from diytracker.services.genre_catalog import (
     event_counts,
     find_genre,
     resolve_genres,
+    split_genre_tokens,
     upcoming_genre_counts,
 )
 from diytracker.services.genre_catalog import delete_genre as delete_catalog_genre
@@ -107,6 +108,8 @@ def _scraped_event_to_dict(rec):
         else None
     )
     data["_scraped_id"] = rec.id
+    # The edit row's genre picker starts from these.
+    data["_genre_tokens"] = split_genre_tokens(rec.styles)
     return data
 
 
@@ -251,7 +254,10 @@ def event_queue():
         plz = _ov("override_postal_code", data.get("postal_code") or "")
         region = _ov("override_region", data.get("region") or "")
         street = _ov("override_street_address", data.get("street_address"))
-        raw_genre = _ov("override_genre", data.get("styles") or "")
+        # The edit row's picker posts one value per genre; the confirmation
+        # page sends them back as one comma-joined value.
+        picked = [v.strip() for v in request.form.getlist("override_genre")]
+        raw_genre = ", ".join(v for v in picked if v) or (data.get("styles") or "")
         acts = _ov("override_acts", data.get("performers") or "")
         ticket_price = _ov("override_ticket_price", data.get("ticket_price") or "")
         # This path never goes through EventForm, so the href scheme check

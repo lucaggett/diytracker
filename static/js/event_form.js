@@ -10,48 +10,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const msg = cfg.messages || {};
     const preselectedGenres = cfg.preselectedGenres || [];
 
-    // Choices.js for Genre with DB-backed autocomplete + free-text
+    // Genre picker (static/js/genre_picker.js), the catalog from /get_genres.
     const genreSelect = document.getElementById('genre');
-    let genreChoices;
-    fetch('/get_genres')
-        .then(r => r.json())
-        .then(data => {
-            genreChoices = new Choices(genreSelect, {
-                removeItemButton: true,
-                shouldSort: false,
-                searchResultLimit: 20,
-                allowHTML: false,
-                duplicateItemsAllowed: false,
-                addItems: true,
-                addItemText: (value) => `${msg.pressEnterToAdd} "<b>${value}</b>"`,
-                placeholderValue: msg.genrePlaceholder,
-            });
-            genreChoices.setChoices(
-                data.genres.map(g => ({
-                    value: g,
-                    label: g,
-                    selected: preselectedGenres.includes(g)
-                })),
-                'value', 'label', true
-            );
-            preselectedGenres.forEach(g => {
-                if (!data.genres.includes(g)) {
-                    genreChoices.setChoices([{ value: g, label: g, selected: true }], 'value', 'label', false);
-                }
-            });
-        });
-
-    genreSelect.addEventListener('search', function (e) {
-        const query = e.detail.value.trim();
-        if (query && genreChoices) {
-            const existing = genreChoices._currentState.choices.find(
-                c => c.value.toLowerCase() === query.toLowerCase()
-            );
-            if (!existing) {
-                genreChoices.setChoices([{ value: query, label: query }], 'value', 'label', false);
-            }
+    // The event's own genres (edit page) start selected, unlisted ones too.
+    preselectedGenres.forEach(g => {
+        if (!Array.from(genreSelect.options).some(o => o.value === g)) {
+            genreSelect.add(new Option(g, g, true, true));
         }
     });
+    fetch('/get_genres')
+        .then(r => r.json())
+        .then(data => window.makeGenrePicker(genreSelect, data.genres, msg))
+        .catch(() => window.makeGenrePicker(genreSelect, [], msg));
 
     // Flatpickr for the date, end-date and doors-time fields
     flatpickr('#date', {

@@ -34,6 +34,17 @@ class TestSubmitEvent:
         assert ev.genre_names == "Punk, Hardcore"
         assert ev.parent_genre_names == ["Hardcore", "Punk"]  # display order
 
+    def test_returned_form_keeps_the_picked_genres(self, client, make_user, login):
+        # A form sent back with an error hands the genres back to the picker.
+        login(make_user())
+        resp = client.post(
+            "/submit",
+            data={"name": "", "date": _future(), "genre": ["Punk", "Zeuhl"]},
+        )
+        assert resp.status_code == 200
+        assert 'preselectedGenres: ["Punk", "Zeuhl"]' in resp.get_data(as_text=True)
+        assert Event.query.count() == 0
+
     def test_submit_reuses_existing_venue(self, client, make_user, login, make_venue):
         login(make_user())
         venue = make_venue(name="Dachstock", city="Bern", plz="3000")
@@ -373,6 +384,37 @@ class TestEventQueue:
         ev = Event.query.one()
         assert ev.name == "Edited Name"
         assert ev.genre_names == "Techno"
+
+    def test_edit_row_has_genre_picker_and_venue_autofill(self, client, admin, login):
+        login(admin)
+        self._make_scraped(styles="Black Metal / crust, Konzert")
+        html = client.get("/queue").get_data(as_text=True)
+        picker = html.split('name="override_genre"')[1].split("</select>")[0]
+        assert "data-genre-picker" in picker
+        # Pre-split, noise dropped, each one selected so it posts without JS.
+        assert picker.count("selected") == 2
+        assert ">Black Metal<" in picker and ">crust<" in picker
+        assert 'list="queue-venues"' in html
+        assert "js/queue.js" in html
+        assert "choices.min.js" in html
+
+    def test_picked_genres_post_as_several_values(self, client, admin, login):
+        login(admin)
+        rec = self._make_scraped(styles="Metal")
+        client.post(
+            "/queue",
+            data={
+                "scraped_id": str(rec.id),
+                "override_genre": ["Punk", " ", "Hardcore"],
+            },
+        )
+        assert Event.query.one().genre_names == "Punk, Hardcore"
+
+    def test_empty_genre_pick_keeps_scraped_genres(self, client, admin, login):
+        login(admin)
+        rec = self._make_scraped(styles="Doom Metal")
+        client.post("/queue", data={"scraped_id": str(rec.id), "override_genre": ""})
+        assert Event.query.one().genre_names == "Doom Metal"
 
     def test_source_filter(self, client, admin, login):
         login(admin)
