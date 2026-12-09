@@ -573,10 +573,10 @@ msgstr "Liechtenstein"
 #: diytracker/blueprints/public.py:254
 msgid ""
 "Your message could not be sent — please write to us directly at "
-"kontakt@diytracker.ch."
+"info@diytracker.ch."
 msgstr ""
 "Nachricht konnte nicht gesendet werden — bitte schreib uns direkt an "
-"kontakt@diytracker.ch."
+"info@diytracker.ch."
 
 #: diytracker/blueprints/public.py:264
 msgid "Thanks! We will get back to you as soon as possible."

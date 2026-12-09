@@ -1,0 +1,25 @@
+# Rotate the app's own logs in logs/ (gunicorn access/error logs, contact
+# form, notifications, scraper, suspect report). Without this they grow
+# forever, and the privacy policy (templates/legal/datenschutz_*.html)
+# promises that server logs, which hold IPs and contact-form messages, are
+# kept at most 90 days. Change both together.
+#
+# copytruncate: gunicorn and the Python FileHandlers keep their files open
+# and never reopen them, so the file is copied and truncated in place.
+#
+# Install:
+#   sudo install -m 644 deploy/logrotate-diytracker /etc/logrotate.d/diytracker
+#   sudo logrotate --debug /etc/logrotate.d/diytracker
+/home/diytrackeruser/diytracker/logs/*.log
+/home/diytrackeruser/diytracker/logs/*_log_diytracker
+{
+    su diytrackeruser diytrackeruser
+    daily
+    rotate 90
+    maxage 90
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

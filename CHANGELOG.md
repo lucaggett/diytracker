@@ -12,6 +12,11 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Legal pages finished: the Terms of Use (AGB) are live, and the privacy policy matches what the site does.**
+  - `/<lang>/agb` serves the Terms in all four languages instead of "WIP", and it's in the sitemap. The draft banner is gone, the place of jurisdiction is the Canton of Aargau, and the takedown address is `info@diytracker.ch`.
+  - Privacy policy, all four languages: added the contact form (name, email and message, forwarded by email, with a copy in the log for 90 days), the email provider as a recipient, anonymous visit counts from the server logs, and the session cookie's language setting for logged-in contributors (visitors who aren't logged in get no cookie). Removed "accounts are deleted after prolonged inactivity", which nothing implemented.
+  - `kontakt@diytracker.ch` is replaced by `info@diytracker.ch` everywhere, including the contact form's error message (catalogs updated).
+  - New `deploy/logrotate-diytracker`: the logs in `logs/` (gunicorn access log with IPs, contact-form log) were never rotated, so the policy's "logs kept at most 90 days" wasn't true. They now rotate daily and are deleted after 90 days.
 - **Event and queue logic moved out of the routes into services, with one rule for commits.**
   - New `services/transaction.py`. Services only stage changes; routes, CLI commands and jobs commit through `unit_of_work()`, which rolls everything back if any step fails. A service schedules what its change invalidates (the cache, the genre taxonomy) with `after_commit()`, which runs only after a successful commit.
   - New `services/queue_approval.py`. `ApprovalValues.from_staged()` holds the override and fallback rules, and `approve()` returns `Approved` or `NeedsConfirmation` (venue candidates, duplicates, the same night, a missing canton), or raises `QueueActionRefusedError`. Also `reject()`/`reject_many()`. The `/queue` route went from about 280 lines to two short functions, and a POST no longer runs the page's listing query first.
@@ -106,6 +111,7 @@ in git history (`git log -p -- CHANGELOG.md`).
   - `deploy/deploy.sh` takes an optional commit SHA. It fast-forwards to that commit, refuses one that isn't on `main`, and treats an older commit as a no-op instead of a rollback. Before migrating, it now always backs the database up to `instance/backups/` and keeps the 5 newest backups.
   - Hardening: all actions are pinned to commit SHAs (Dependabot keeps them current); permissions are granted per job and default to none; only the formatting job keeps the checkout's push credentials; every job has a timeout; and a new job runs actionlint and zizmor on the workflows. The repeated uv setup is now a local composite action (`.github/actions/setup-python-env`). Dependabot waits 7 days before proposing a new release and also groups action updates. Runs on `main` are no longer cancelled by a newer push, so a deploy can't be stopped part-way.
 - **Server-side (required):**
+  - Install log rotation once: `sudo install -m 644 deploy/logrotate-diytracker /etc/logrotate.d/diytracker`, and check that `/etc/logrotate.d/nginx` keeps nginx's access logs between 30 and 90 days (see "Log rotation" in `deploy/README.md`).
   - The services change needs nothing on the server, and nothing in diytracker-admin: the admin tool vendors the models and doesn't import these services. Its vendor sync check passes against this change.
   - **Back up the database before the deploy with migration 0004.** `deploy/deploy.sh` runs it (`flask db upgrade`). It rewrites how genres are stored, and like every migration here it can't be undone; the backup is the way back.
   - After deploying the CSP change, click through the site once with the browser's developer tools open, then check `journalctl -u diytracker --since today | grep csp-report` is empty (see "Security headers" in `deploy/README.md`).

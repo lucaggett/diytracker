@@ -91,9 +91,6 @@ def _pull_lang_prefix(endpoint, values):
     if not values:
         return
     g.url_locale = values.pop("lang_prefix", None)
-    # Legal pages carry their locale in <lang> instead; mirror it (but leave
-    # it in values — the view still takes it) so Babel translates the page
-    # chrome in the URL's language too.
     if endpoint == "public.legal":
         g.url_locale = values.get("lang")
 
@@ -125,9 +122,6 @@ def _get_contact_logger():
 
 @bp.after_request
 def _remember_locale_for_backstage(response):
-    # Backstage pages have no locale in their URL; they follow the language of
-    # the last public page a logged-in user viewed. Anonymous visitors get no
-    # cookie from this: for them the URL is the whole story.
     if (
         is_logged_in()
         and is_localized_request()
@@ -218,9 +212,7 @@ def calendar_view():
 
 
 @localized_route("/about", methods=["GET", "POST"])
-# Each POST sends a real email through our SMTP account. The honeypot stops
-# dumb bots; this stops anyone who fills the form correctly from flooding the
-# inbox or getting the sending account throttled.
+# Sending email on a public POST is generally a bad idea, so we ratelimit rather aggressively
 @limiter.limit("5 per hour", methods=["POST"])
 def about():
     form = CollaboratorRequestForm()
@@ -251,7 +243,7 @@ def about():
                 current_app.logger.exception("Failed to send collaborator email")
                 flash(
                     _(
-                        "Your message could not be sent — please write to us directly at kontakt@diytracker.ch."
+                        "Your message could not be sent — please write to us directly at info@diytracker.ch."
                     )
                 )
                 return redirect(url_for("public.about"))
@@ -268,19 +260,13 @@ def about():
 
 @localized_route("/help")
 def help_page():
-    # Prose, not UI chrome: the body lives in one template per locale under
-    # templates/help/, the same way the legal documents do, so paragraphs
-    # never go through the .po files.
     return render_template("help.html")
 
 
-# AGB is still a placeholder until its draft passes review; impressum and
-# datenschutz are live minimal versions (see templates/legal/).
+# The documents themselves live in templates/legal/, one file per locale.
 @bp.route("/<lang>/<any(impressum, agb, datenschutz):doc>")
 def legal(lang, doc):
     validate_lang(lang)
-    if doc == "agb":
-        return "WIP"
     return render_template("legal.html", doc=doc)
 
 
@@ -739,14 +725,13 @@ def _sitemap_cache_key():
 @cache.cached(make_cache_key=_sitemap_cache_key)
 def sitemap():
     # Localized pages appear once per locale, each carrying the full
-    # hreflang alternate set. agb is excluded while its route still returns
-    # a "WIP" placeholder.
+    # hreflang alternate set.
     pages = []
     pages += _sitemap_entries("public.calendar_view", "daily")
     pages += _sitemap_entries("public.about", "monthly")
     pages += _sitemap_entries("public.help_page", "monthly")
     pages += _sitemap_entries("public.venue_map", "weekly")
-    for doc in ("impressum", "datenschutz"):
+    for doc in ("impressum", "agb", "datenschutz"):
         pages += _sitemap_entries("public.legal", "yearly", doc=doc)
 
     for slug in sorted(canton_directory()):

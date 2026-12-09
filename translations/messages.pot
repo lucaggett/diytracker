@@ -565,7 +565,7 @@ msgstr ""
 #: diytracker/blueprints/public.py:254
 msgid ""
 "Your message could not be sent — please write to us directly at "
-"kontakt@diytracker.ch."
+"info@diytracker.ch."
 msgstr ""
 
 #: diytracker/blueprints/public.py:264

@@ -167,6 +167,23 @@ sudo systemctl start diytracker
 sudo systemctl start diytracker-job@scrape.timer diytracker-job@stats.timer diytracker-job@suspect-report.timer
 ```
 
+## Log rotation (`logrotate-diytracker`)
+
+The privacy policy promises that server logs are kept at most 90 days. The
+app's own logs in `logs/` (gunicorn access/error logs, contact form,
+notifications, scraper, suspect report) rotate daily and are deleted after
+90 days:
+
+```bash
+sudo install -m 644 deploy/logrotate-diytracker /etc/logrotate.d/diytracker
+sudo logrotate --debug /etc/logrotate.d/diytracker   # dry run
+```
+
+nginx's own access logs in `/var/log/nginx/` rotate under
+`/etc/logrotate.d/nginx`. Make sure that file keeps them for at least 30 days
+(the stats window, `STATS_WINDOW_DAYS`) and at most 90 (`rotate` ≤ 90 with
+`daily`, or add `maxage 90`).
+
 ## nginx (`nginx-diytracker.conf`)
 
 Reference copy of the nginx site config — the live one is
