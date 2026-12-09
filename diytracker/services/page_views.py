@@ -144,5 +144,5 @@ def generate_page_view_stats() -> tuple[bool, str]:
 def read_page_views() -> dict | None:
     try:
         return json.loads(PAGE_VIEWS_PATH.read_text())
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return None

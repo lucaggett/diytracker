@@ -4,7 +4,7 @@ canton landing pages, past-event notices, and the sitemap upgrades."""
 import json
 import re
 import xml.etree.ElementTree as ET
-from datetime import timedelta, timezone
+from datetime import UTC, timedelta
 
 import pytest
 
@@ -134,7 +134,7 @@ class TestEventJsonLd:
         ev = make_event()
         html = client.get(f"/events/{ev.id}/").data.decode()
         ld = extract_json_ld(html, "MusicEvent")
-        assert ld["validFrom"] == ev.created_at.replace(tzinfo=timezone.utc).isoformat()
+        assert ld["validFrom"] == ev.created_at.replace(tzinfo=UTC).isoformat()
 
     def test_description_falls_back_to_genre_and_acts(self, client, make_event):
         ev = make_event(description=None, genre="Doom Metal, Punk")

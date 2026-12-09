@@ -433,7 +433,7 @@ def fetch_taptab() -> list[dict[str, str]]:
             start = datetime.strptime(
                 item["pub_date"][:25].strip(), "%a, %d %b %Y %H:%M:%S"
             )
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             # Fall back to the date encoded in the permalink slug.
             match = re.search(r"/(\d{4})-(\d{2})-(\d{2})", item.get("link", ""))
             if match:
@@ -548,7 +548,7 @@ def fetch_badbonn() -> list[dict[str, str]]:
     for anchor in soup.select("a[data-date]"):
         try:
             start = datetime.strptime(anchor["data-date"].strip(), "%d.%m.%Y")
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             continue
         if not _is_current(start.date()):
             continue

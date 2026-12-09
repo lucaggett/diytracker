@@ -1,7 +1,7 @@
 import secrets
 import sqlite3
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
@@ -37,7 +37,7 @@ def utcnow():
     compared against datetime.now() — comparing them to this would treat every
     event as ending an hour or two late.
     """
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 @sa_event.listens_for(Engine, "connect")

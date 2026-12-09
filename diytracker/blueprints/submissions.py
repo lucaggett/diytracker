@@ -190,7 +190,7 @@ def _approve_from_queue():
     """POST /queue: approve one row, with the edit row's overrides."""
     try:
         scraped_id = int(request.form.get("scraped_id"))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         scraped_id = None
     rec = db.session.get(ScrapedEvent, scraped_id) if scraped_id else None
     if rec is None:

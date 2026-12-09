@@ -49,7 +49,7 @@ def _run_after_commit(session):
         # into an error page or skip the other callbacks.
         try:
             fn()
-        except Exception:  # noqa: PERF203 - a handful of callbacks per commit
+        except Exception:
             log.exception("after_commit callback %r failed", fn)
 
 

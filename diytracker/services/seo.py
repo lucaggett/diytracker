@@ -7,7 +7,7 @@ The JSON-LD builders return plain dicts; templates render them with
 
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from flask import current_app, request, url_for
@@ -259,7 +259,7 @@ def event_json_ld(event):
     # created_at is nullable (backfilled), updated_at never is — one of the
     # two always gives an honest lower bound for when the listing went live.
     valid_from = event.created_at or event.updated_at
-    ld["validFrom"] = valid_from.replace(tzinfo=timezone.utc).isoformat()
+    ld["validFrom"] = valid_from.replace(tzinfo=UTC).isoformat()
 
     performers = parse_acts(event.acts)
     if performers:

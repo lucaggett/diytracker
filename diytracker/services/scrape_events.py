@@ -26,9 +26,9 @@ import re
 import sys
 import time
 import warnings
-from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo
@@ -38,6 +38,9 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 from diytracker.paths import INSTANCE_DIR, LOGS_DIR
 from diytracker.utils import resolve_canton, split_leading_plz
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # Messages go nowhere until configure_logging() attaches handlers — the web
 # app imports this module only for the parsers and must not open log files
@@ -620,7 +623,7 @@ def parse_petzi_event(url: str) -> dict[str, str] | None:
                 event["start_date"] = iso_date
                 event["end_date"] = iso_date
                 logger.debug(f"PETZI date: {iso_date}")
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             pass
 
     # Venue and city.  The venue appears in an <h4> after the date
@@ -776,7 +779,7 @@ def _parse_ical_datetime(value: str, params: str) -> datetime | None:
     try:
         if value.endswith("Z"):
             parsed = datetime.strptime(value, "%Y%m%dT%H%M%SZ")
-            return to_swiss_local(parsed.replace(tzinfo=timezone.utc))
+            return to_swiss_local(parsed.replace(tzinfo=UTC))
         if "T" in value:
             return datetime.strptime(value, "%Y%m%dT%H%M%S")
             # A TZID we don't recognise is still far likelier to be local

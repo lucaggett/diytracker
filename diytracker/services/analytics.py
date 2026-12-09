@@ -109,7 +109,7 @@ def _iter_log_lines(files: list[Path], valid_dates: set[str] | None):
                 for line in f:
                     if valid_dates is None or _extract_log_date(line) in valid_dates:
                         yield line
-        except OSError:  # noqa: PERF203 - one unreadable log mustn't stop the rest
+        except OSError:
             continue
 
 
@@ -275,7 +275,7 @@ def write_stats(day_map: dict, today) -> None:
 def read_stats() -> dict | None:
     try:
         return json.loads(STATS_PATH.read_text())
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return None
 
 

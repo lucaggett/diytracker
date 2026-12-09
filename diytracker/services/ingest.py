@@ -86,7 +86,7 @@ def parse_date(value):
         return value
     try:
         return datetime.strptime(str(value).strip(), "%Y-%m-%d").date()
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -96,7 +96,7 @@ def parse_time(value):
         return value
     try:
         return datetime.strptime(str(value).strip(), "%H:%M").time()
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 

@@ -137,7 +137,7 @@ def main():
     try:
         with open(state_path, encoding="utf-8") as f:
             forwarded = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
+    except FileNotFoundError, json.JSONDecodeError:
         forwarded = {}
 
     sent = skipped = 0

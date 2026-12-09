@@ -35,7 +35,7 @@ def resolve_txt(name):
     try:
         answers = dns.resolver.resolve(name, "TXT")
         return [b"".join(r.strings).decode() for r in answers]
-    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.DNSException):
+    except dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.DNSException:
         return []
 
 
@@ -164,7 +164,7 @@ def check_ptr():
         for rdata in answers:
             ptr = str(rdata)
             print(f"{PASS} PTR record: {ip} → {ptr}")
-    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+    except dns.resolver.NXDOMAIN, dns.resolver.NoAnswer:
         print(f"{FAIL} No PTR record for {ip} — your mail provider should set this")
     except dns.exception.DNSException as e:
         print(f"{FAIL} PTR lookup failed: {e}")
@@ -176,7 +176,7 @@ def check_mx():
         answers = dns.resolver.resolve(DOMAIN, "MX")
         for rdata in answers:
             print(f"{PASS} MX: {rdata.preference} {rdata.exchange}")
-    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+    except dns.resolver.NXDOMAIN, dns.resolver.NoAnswer:
         print(f"{FAIL} No MX records found for {DOMAIN}")
 
 

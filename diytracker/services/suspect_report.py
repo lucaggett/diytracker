@@ -62,7 +62,7 @@ def get_last_report_time():
     try:
         with LAST_REPORT_FILE.open() as f:
             return datetime.fromisoformat(f.read().strip())
-    except (FileNotFoundError, ValueError):
+    except FileNotFoundError, ValueError:
         return None
 
 

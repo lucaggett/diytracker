@@ -55,7 +55,7 @@ The blueprints contain 22 `db.session.commit()` calls. Worst offenders:
 - The 23 `VenueAccessibility` columns have their value sets only in comments.
 - `ActionLog.action`, `PageText.kind` and the `"user_id" in session` check (4 places) are also bare strings.
 
-Introduce `StrEnum`s (Python 3.11+, or `str, Enum` on 3.10) as the single source of truth for each set, and derive form choices, JSON-LD and ICS mappings from them. Once Alembic is in place, add CHECK constraints. Add an `is_logged_in()` helper to `services/auth.py`.
+Introduce `StrEnum`s as the single source of truth for each set, and derive form choices, JSON-LD and ICS mappings from them. Once Alembic is in place, add CHECK constraints. Add an `is_logged_in()` helper to `services/auth.py`.
 
 ### 4. Dependency direction and import cycles
 - **Models depend on the request context.** `models.py:490` lazily imports `genre_catalog`, which caches the taxonomy on `flask.g`. Break the cycle by making the parent-genre computation a pure function `parent_genres(genre, taxonomy)`. The listener then loads the taxonomy itself, and `genre_catalog` stays a service.

@@ -18,10 +18,13 @@ matches venues by name and PLZ, so "improving" these strings here would create
 a second venue next to the real one.
 """
 
-from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from diytracker.services import venue_parsers as vp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 @dataclass(frozen=True)

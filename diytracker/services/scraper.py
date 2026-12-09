@@ -49,7 +49,7 @@ def get_last_scrape_time():
     try:
         with LAST_SCRAPE_FILE.open() as f:
             return datetime.fromisoformat(f.read().strip())
-    except (FileNotFoundError, ValueError):
+    except FileNotFoundError, ValueError:
         return None
 
 
@@ -82,7 +82,7 @@ def next_scheduled_scrape():
             check=True,
         ).stdout.strip()
         return datetime.fromtimestamp(int(out.removeprefix("@")))
-    except (OSError, subprocess.SubprocessError, ValueError):
+    except OSError, subprocess.SubprocessError, ValueError:
         return None
 
 
@@ -99,7 +99,7 @@ def _pid_alive(pid):
 def _read_progress():
     try:
         return json.loads(PROGRESS_FILE.read_text())
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
 
 
