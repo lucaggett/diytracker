@@ -1,0 +1,96 @@
+# Repository Coverage
+
+[Full report](https://htmlpreview.github.io/?https://github.com/lucaggett/diytracker/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+| Name                                     |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
+|----------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
+| diytracker/\_\_init\_\_.py               |        0 |        0 |        0 |        0 |    100% |           |
+| diytracker/app.py                        |      127 |       15 |       14 |        3 |     82% |58-62, 71-72, 111, 144-145, 154-155, 189-191 |
+| diytracker/blueprints/\_\_init\_\_.py    |        0 |        0 |        0 |        0 |    100% |           |
+| diytracker/blueprints/admin.py           |      459 |       53 |       98 |       14 |     86% |109, 114-121, 249, 289, 297, 346-\>351, 395-\>411, 397, 455-467, 478-481, 553, 607-\>599, 616-\>620, 650-651, 681, 693-695, 696-\>699, 706-717, 724-730, 767-\>765, 791-793, 824-\>826, 836-837 |
+| diytracker/blueprints/api.py             |       55 |        1 |       12 |        0 |     99% |        34 |
+| diytracker/blueprints/auth.py            |       50 |        2 |       14 |        2 |     94% |    71, 75 |
+| diytracker/blueprints/promoter.py        |      167 |        5 |       34 |        4 |     96% |81, 179, 260-261, 295 |
+| diytracker/blueprints/public.py          |      356 |        6 |       88 |        3 |     98% |318, 345, 632-634, 894 |
+| diytracker/blueprints/submissions.py     |      289 |       18 |       70 |        7 |     93% |108-\>110, 193-194, 234-235, 279, 297, 353, 361-363, 410, 450, 454-456, 473-\>483, 479-481 |
+| diytracker/cli.py                        |       43 |       12 |       12 |        1 |     76% | 61, 72-85 |
+| diytracker/config.py                     |       56 |       14 |        4 |        0 |     73% |23, 80-102 |
+| diytracker/forms.py                      |      139 |        0 |        2 |        0 |    100% |           |
+| diytracker/models.py                     |      295 |       13 |        4 |        1 |     95% |50-\>exit, 131, 224, 322, 350, 371, 405, 421, 520, 536, 555, 572, 594, 615 |
+| diytracker/paths.py                      |       13 |        0 |        2 |        0 |    100% |           |
+| diytracker/services/\_\_init\_\_.py      |        0 |        0 |        0 |        0 |    100% |           |
+| diytracker/services/abuse.py             |       23 |        3 |        8 |        2 |     84% | 54, 65-66 |
+| diytracker/services/analytics.py         |      180 |       10 |       46 |        2 |     95% |112-113, 172-175, 181-184, 302 |
+| diytracker/services/archive.py           |       32 |        2 |        4 |        0 |     94% |     80-81 |
+| diytracker/services/audit.py             |        8 |        0 |        2 |        0 |    100% |           |
+| diytracker/services/auth.py              |       33 |        0 |       10 |        0 |    100% |           |
+| diytracker/services/cache.py             |        7 |        0 |        0 |        0 |    100% |           |
+| diytracker/services/calendar\_image.py   |      232 |       30 |       92 |       14 |     83% |48-57, 101-\>99, 108-\>107, 110, 122-\>121, 124, 156-158, 175-187, 248, 253, 315-316, 336, 340-\>348, 342-\>344 |
+| diytracker/services/cantons.py           |       22 |        1 |        4 |        1 |     92% |        37 |
+| diytracker/services/contact.py           |        6 |        0 |        0 |        0 |    100% |           |
+| diytracker/services/db\_stats.py         |       61 |        0 |       12 |        0 |    100% |           |
+| diytracker/services/errors.py            |        1 |        0 |        0 |        0 |    100% |           |
+| diytracker/services/event\_views.py      |       61 |        2 |       18 |        0 |     97% |     65-66 |
+| diytracker/services/events.py            |       96 |        2 |       20 |        2 |     97% |  107, 193 |
+| diytracker/services/genre\_catalog.py    |      258 |        9 |       86 |        9 |     95% |301-\>296, 333-\>327, 468-470, 503, 520, 550, 552-\>560, 630, 632, 657 |
+| diytracker/services/genres.py            |       31 |        0 |       10 |        2 |     95% |40-\>42, 56-\>42 |
+| diytracker/services/human\_traffic.py    |      147 |        6 |       46 |        2 |     96% |141-142, 144, 218, 221-222 |
+| diytracker/services/i18n.py              |       32 |        2 |        8 |        0 |     95% |     29-30 |
+| diytracker/services/ics.py               |       89 |        6 |       38 |       13 |     85% |93, 103, 104-\>106, 133, 135-\>137, 143-\>145, 145-\>147, 147-\>149, 150, 153, 174-\>176, 178, 180-\>182 |
+| diytracker/services/ingest.py            |       80 |        1 |       28 |        1 |     98% |        96 |
+| diytracker/services/ingest\_dedup.py     |       78 |        2 |       32 |        3 |     95% |139, 185-\>181, 276 |
+| diytracker/services/labels.py            |       71 |        0 |       28 |        0 |    100% |           |
+| diytracker/services/limits.py            |        7 |        1 |        0 |        0 |     86% |        15 |
+| diytracker/services/mail.py              |       33 |        0 |        6 |        0 |    100% |           |
+| diytracker/services/notifications.py     |       16 |        0 |        2 |        0 |    100% |           |
+| diytracker/services/page\_texts.py       |       13 |        0 |        0 |        0 |    100% |           |
+| diytracker/services/page\_views.py       |       66 |        1 |       18 |        1 |     98% |       106 |
+| diytracker/services/queue\_approval.py   |      104 |        0 |       26 |        1 |     99% | 107-\>110 |
+| diytracker/services/queue\_review.py     |       73 |        2 |       10 |        2 |     95% |  109, 111 |
+| diytracker/services/scrape\_detection.py |      156 |       16 |       62 |        9 |     86% |129, 143, 173, 194, 212, 229-232, 243-245, 247, 251, 269-271 |
+| diytracker/services/scrape\_events.py    |      540 |       64 |      264 |       68 |     81% |123, 177, 238-\>243, 329, 331-\>349, 337-\>349, 339-\>349, 349-\>325, 355-358, 359-\>428, 397, 403-\>409, 405-\>404, 407-\>404, 412-\>428, 416-\>415, 421-\>428, 437, 442-\>446, 448-\>451, 455-\>490, 476-\>490, 486-487, 493-\>507, 498-\>507, 500-\>507, 509-\>527, 512-\>514, 514-\>516, 516-\>522, 519-\>521, 529-\>540, 532-\>534, 574-\>581, 584-\>589, 586-\>584, 589-\>594, 591-\>594, 596-\>601, 602-\>607, 604-\>602, 607-\>629, 613-\>629, 623-624, 631-\>652, 638, 644-\>646, 649-651, 654-\>659, 667-\>669, 671-\>661, 675-\>679, 681-\>685, 683-\>685, 686-\>690, 692-\>697, 695-\>693, 698-\>704, 705-\>710, 707-\>705, 711-\>715, 744, 775, 784-788, 806-\>808, 822, 824, 827-828, 859-\>862, 878-881, 944-995, 999 |
+| diytracker/services/scraper.py           |      172 |       28 |       32 |        5 |     81% |51, 57-59, 94-95, 182, 237-244, 276-287, 296, 337 |
+| diytracker/services/search.py            |       37 |        0 |       10 |        0 |    100% |           |
+| diytracker/services/seasonal.py          |        9 |        0 |        2 |        0 |    100% |           |
+| diytracker/services/security.py          |       37 |        0 |        6 |        1 |     98% | 129-\>136 |
+| diytracker/services/seo.py               |      144 |        4 |       64 |       13 |     92% |197, 218, 219-\>221, 221-\>223, 223-\>225, 243, 265-\>268, 272-\>275, 276, 290-\>292, 292-\>294, 294-\>297, 339-\>342 |
+| diytracker/services/suspect\_report.py   |      120 |        3 |       28 |        5 |     95% |80, 83, 100, 105-\>97, 173-\>179 |
+| diytracker/services/tags.py              |      110 |        1 |       32 |        1 |     99% |       189 |
+| diytracker/services/transaction.py       |       31 |        0 |        4 |        0 |    100% |           |
+| diytracker/services/uploads.py           |       46 |        2 |       12 |        2 |     93% |    48, 54 |
+| diytracker/services/venue.py             |      215 |        1 |      104 |        4 |     98% |62-\>66, 139, 150-\>146, 214-\>187 |
+| diytracker/services/venue\_parsers.py    |      519 |      168 |      214 |       31 |     66% |75, 109, 128-129, 146-147, 218, 224, 265, 268, 309-311, 313, 354-355, 357, 394-395, 397, 436-440, 442, 475-476, 479-481, 502, 506, 510, 551-552, 554, 586, 592-593, 595, 627, 630-631, 634-641, 673, 676, 679-680, 682, 714, 717-718, 720, 725-726, 769, 772, 778-779, 818, 821-822, 824, 862, 872-894, 925-962, 974-979, 990-1008, 1026-1058, 1062 |
+| diytracker/services/venue\_sources.py    |       40 |        0 |        0 |        0 |    100% |           |
+| diytracker/utils.py                      |       71 |        1 |       26 |        1 |     98% |       542 |
+| **TOTAL**                                | **6156** |  **507** | **1768** |  **230** | **89%** |           |
+
+
+## Setup coverage badge
+
+Below are examples of the badges you can use in your main branch `README` file.
+
+### Direct image
+
+[![Coverage badge](https://raw.githubusercontent.com/lucaggett/diytracker/python-coverage-comment-action-data/badge.svg)](https://htmlpreview.github.io/?https://github.com/lucaggett/diytracker/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+This is the one to use if your repository is private or if you don't want to customize anything.
+
+### [Shields.io](https://shields.io) Json Endpoint
+
+[![Coverage badge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lucaggett/diytracker/python-coverage-comment-action-data/endpoint.json)](https://htmlpreview.github.io/?https://github.com/lucaggett/diytracker/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+Using this one will allow you to [customize](https://shields.io/endpoint) the look of your badge.
+It won't work with private repositories. It won't be refreshed more than once per five minutes.
+
+### [Shields.io](https://shields.io) Dynamic Badge
+
+[![Coverage badge](https://img.shields.io/badge/dynamic/json?color=brightgreen&label=coverage&query=%24.message&url=https%3A%2F%2Fraw.githubusercontent.com%2Flucaggett%2Fdiytracker%2Fpython-coverage-comment-action-data%2Fendpoint.json)](https://htmlpreview.github.io/?https://github.com/lucaggett/diytracker/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+This one will always be the same color. It won't work for private repos. I'm not even sure why we included it.
+
+## What is that?
+
+This branch is part of the
+[python-coverage-comment-action](https://github.com/marketplace/actions/python-coverage-comment)
+GitHub Action. All the files in this branch are automatically generated and may be
+overwritten at any moment.
