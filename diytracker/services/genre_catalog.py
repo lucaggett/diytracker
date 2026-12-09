@@ -463,16 +463,6 @@ def event_counts():
     )
 
 
-def unlisted_genres():
-    """Unlisted genres, most used first: [(genre, event count)]."""
-    counts = event_counts()
-    rows = Genre.query.filter_by(listed=False).all()
-    return sorted(
-        ((genre, counts.get(genre.id, 0)) for genre in rows),
-        key=lambda pair: (-pair[1], pair[0].name.lower()),
-    )
-
-
 # ---------------------------------------------------------------------------
 # Writes (admin). Each stages its change (the caller commits, see
 # services/transaction.py) and schedules the cached taxonomy's invalidation.
