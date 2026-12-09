@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_91bdb027c5db34c2_suspect_report_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-09 10:22 +0000
+            created at 2026-12-09 10:43 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -91,7 +91,7 @@
     <p class="pln"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">import</span> <span class="nam">re</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="key">import</span> <span class="nam">unicodedata</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="nam">datetime</span> <span class="key">import</span> <span class="nam">datetime</span><span class="op">,</span> <span class="nam">timezone</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="nam">datetime</span> <span class="key">import</span> <span class="nam">UTC</span><span class="op">,</span> <span class="nam">datetime</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t"><span class="key">from</span> <span class="nam">zoneinfo</span> <span class="key">import</span> <span class="nam">ZoneInfo</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t"><span class="key">from</span> <span class="nam">flask</span> <span class="key">import</span> <span class="nam">current_app</span><span class="op">,</span> <span class="nam">request</span><span class="op">,</span> <span class="nam">url_for</span>&nbsp;</span><span class="r"></span></p>
@@ -343,7 +343,7 @@
     <p class="pln"><span class="n"><a id="t259" href="#t259">259</a></span><span class="t">    <span class="com"># created_at is nullable (backfilled), updated_at never is &#8212; one of the</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t260" href="#t260">260</a></span><span class="t">    <span class="com"># two always gives an honest lower bound for when the listing went live.</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t261" href="#t261">261</a></span><span class="t">    <span class="nam">valid_from</span> <span class="op">=</span> <span class="nam">event</span><span class="op">.</span><span class="nam">created_at</span> <span class="key">or</span> <span class="nam">event</span><span class="op">.</span><span class="nam">updated_at</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t262" href="#t262">262</a></span><span class="t">    <span class="nam">ld</span><span class="op">[</span><span class="str">&quot;validFrom&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">valid_from</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="nam">tzinfo</span><span class="op">=</span><span class="nam">timezone</span><span class="op">.</span><span class="nam">utc</span><span class="op">)</span><span class="op">.</span><span class="nam">isoformat</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t262" href="#t262">262</a></span><span class="t">    <span class="nam">ld</span><span class="op">[</span><span class="str">&quot;validFrom&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">valid_from</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="nam">tzinfo</span><span class="op">=</span><span class="nam">UTC</span><span class="op">)</span><span class="op">.</span><span class="nam">isoformat</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t263" href="#t263">263</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t264" href="#t264">264</a></span><span class="t">    <span class="nam">performers</span> <span class="op">=</span> <span class="nam">parse_acts</span><span class="op">(</span><span class="nam">event</span><span class="op">.</span><span class="nam">acts</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="par run show_par"><span class="n"><a id="t265" href="#t265">265</a></span><span class="t">    <span class="key">if</span> <span class="nam">performers</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">265&#x202F;&#x219B;&#x202F;268</span><span class="annotate long">line 265 didn't jump to line 268 because the condition on line 265 was always true</span></span></p>
@@ -482,7 +482,7 @@
             <a class="nav" href="z_91bdb027c5db34c2_suspect_report_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-09 10:22 +0000
+            created at 2026-12-09 10:43 +0000
         </p>
     </div>
 </footer>
