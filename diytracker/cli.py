@@ -132,30 +132,44 @@ def acts_classify_command():
 @acts_group.command("import")
 @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 def acts_import_command(path):
-    """Load researched origins from a CSV (slug,name,origin,place,evidence).
-    Admin decisions are kept; research and tag rows are overwritten.
+    """Load researched origins from a CSV (slug,name,origin,place,evidence,
+    alias_of). A row with alias_of is another spelling of that band. Admin
+    decisions are kept; research and tag rows are overwritten.
     """
     import csv
 
-    from diytracker.services.acts import ORIGINS, set_origin
+    from diytracker.services.acts import ORIGINS, set_alias, set_origin
     from diytracker.services.cache import bust_cache
     from diytracker.services.transaction import unit_of_work
 
     written = kept = 0
     with path.open(newline="", encoding="utf-8") as f, unit_of_work():
         for row in csv.DictReader(f):
-            if row["origin"] not in ORIGINS:
+            alias_of = (row.get("alias_of") or "").strip()
+            if alias_of:
+                if alias_of == row["slug"]:
+                    raise click.ClickException(f"{row['slug']}: alias of itself")
+                stored = set_alias(
+                    row["slug"],
+                    alias_of,
+                    "research",
+                    name=row["name"],
+                    evidence=row.get("evidence", "")[:300],
+                )
+            elif row["origin"] not in ORIGINS:
                 raise click.ClickException(
                     f"{row['slug']}: unknown origin {row['origin']!r}"
                 )
-            if set_origin(
-                row["slug"],
-                row["origin"],
-                "research",
-                name=row["name"],
-                place=row.get("place", ""),
-                evidence=row.get("evidence", "")[:300],
-            ):
+            else:
+                stored = set_origin(
+                    row["slug"],
+                    row["origin"],
+                    "research",
+                    name=row["name"],
+                    place=row.get("place", ""),
+                    evidence=row.get("evidence", "")[:300],
+                )
+            if stored:
                 written += 1
             else:
                 kept += 1
@@ -173,7 +187,9 @@ def acts_export_command(path):
 
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["slug", "name", "origin", "place", "source", "evidence"])
+        writer.writerow(
+            ["slug", "name", "origin", "place", "source", "evidence", "alias_of"]
+        )
         for act in Act.query.order_by(Act.slug):
             writer.writerow(
                 [
@@ -183,6 +199,7 @@ def acts_export_command(path):
                     act.place or "",
                     act.source,
                     act.evidence or "",
+                    act.alias_of or "",
                 ]
             )
     click.echo(f"Wrote {path}.")

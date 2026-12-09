@@ -183,6 +183,9 @@ class ActOriginForm(FlaskForm):
         ]
     )
     place = StringField(validators=[Optional(), Length(max=100)])
+    # Optional: the band this is another spelling of (name or slug). Its
+    # shows then count there, and the decision fields are ignored.
+    same_as = StringField(validators=[Optional(), Length(max=120)])
 
 
 class DeleteScrapedEventForm(FlaskForm):

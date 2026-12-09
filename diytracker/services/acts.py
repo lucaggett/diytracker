@@ -15,6 +15,7 @@ no row, or an "unknown" one, gets no page until someone decides.
 
 import re
 from collections import Counter
+from difflib import SequenceMatcher
 
 from diytracker.models import Act, Event, db
 from diytracker.services.cache import cache
@@ -31,11 +32,19 @@ MIN_SHOWS_PAST_ONLY = 2
 
 # --- Line-up parsing ---------------------------------------------------------
 
-_BRACKETED = re.compile(r"[(\[]\s*([^)\]]{1,60}?)\s*[)\]]")
-_SPLIT = re.compile(r"\n|,|\||//| \+ |;")
-# Collaborations ("Blaufinger x Plutopower2000"), split only after the
-# descriptor is cut, so "PISSE - LE REZ-USINE x BONGO JOE" stays one act.
-_COLLAB = re.compile(r" [xX] ")
+# A bracket glued to letters on its right is part of the name, not a tag:
+# "In'litnm(e)nt". "Farabi(Japan)" is still a tag.
+_BRACKETED = re.compile(r"[(\[]\s*([^)\]]{1,60}?)\s*[)\]](?!\w)")
+# "&" separates acts only right after a tag, "Ektomorf (HUN) & Fear Lab (CH)";
+# elsewhere it is as often part of the name ("betty & the surf-maniacs").
+_SPLIT = re.compile(r"\n|,|\||//| \+ |;|(?<=\x01)\s+&\s+")
+# Collaborations ("Blaufinger x Plutopower2000", "VIRAL PAIN X FRANST", "The
+# Monsters vs. The Attycs"), split only after the descriptor is cut, so
+# "PISSE - LE REZ-USINE x BONGO JOE" stays one act.
+_COLLAB = re.compile(r" [xX] | vs\.? ", re.IGNORECASE)
+# A credit for a party slot: everything in it goes, collaborators too
+# ("by Sternsnoops x KIFF Allstars").
+_CREDIT = re.compile(r"^[\s\-–—•*·>]*by\s", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"\x01(\d+)\x01")
 # What follows these is a genre, a venue or a note: "Morbyda / Blackened
 # Speed Metal", "PISSE - LE REZ-USINE", "PICTURE THIS @ Alhambra". Spaces
@@ -92,6 +101,15 @@ _NOT_A_BAND = re.compile(
     r"^(?:dj|djs|by)\b|after\s*-?\s*party|aftershow|warm-?up|\bdj[- ]set\b",
     re.IGNORECASE,
 )
+# Dates left over from day headers ("Mittwoch, 01. Juli 2026" splits at the
+# comma): "01. Juli 2026", "3 août", "12.06.", "12.06.2026".
+_DATE = re.compile(
+    r"^\d{1,2}\.?\s*(?:jan|feb|m[äa]r|apr|ma[iy]|jun|jul|aug|ao[uû]|sep|o[ck]t"
+    r"|nov|de[zc]|d[ée]c|janv|f[ée]v|avr|juin|juil|gen|giu|lug|ago|set|ott|dic)"
+    r"[a-zéû]*\.?(?:\s+\d{2,4})?$"
+    r"|^\d{1,2}\.\d{1,2}\.(?:\d{2,4})?$",
+    re.IGNORECASE,
+)
 _MAX_CHARS = 60
 _MAX_WORDS = 6
 
@@ -119,6 +137,8 @@ def split_lineup(raw, event_name=None):
         pieces = []
         for piece in _SPLIT.split(stashed):
             head = _DESCRIPTOR.split(piece, maxsplit=1)[0]
+            if _CREDIT.match(head):
+                continue
             tags = [tags_by_index[int(i)] for i in _PLACEHOLDER.findall(piece)]
             pieces += [(part, tags) for part in _COLLAB.split(head)]
         for piece, piece_tags in pieces:
@@ -153,7 +173,7 @@ def _clean_name(piece):
         return ""
     if name.casefold().startswith(("special guest", "support:", "+ guest")):
         return ""
-    if _NOT_A_BAND.search(name):
+    if _NOT_A_BAND.search(name) or _DATE.match(name):
         return ""
     if len(name) > _MAX_CHARS or len(name.split()) > _MAX_WORDS:
         return ""
@@ -382,54 +402,183 @@ def _local_place(code, word):
 # --- The directory ----------------------------------------------------------
 
 
-@cache.memoize()
-def act_directory():
-    """{slug: {...}} for every act in any line-up, with its stored origin.
+# Halves of "A & B" that never make it a pair of bands ("SiAM! & Band").
+_GENERIC_PARTNERS = frozenset(
+    {"band", "the band", "his band", "her band", "friends", "guests", "co"}
+)
 
-    Built from all events (not a two-year window), so a band never loses its
-    page because its old shows aged out. Keys per act: name, event_ids,
-    upcoming_ids, venue_ids, tags, origin, place, source, has_page.
+
+def _compact(slug):
+    # "cry-o-state-cannibalism" and "cryostate-cannibalism" are one band.
+    return slug.replace("-", "")
+
+
+@cache.memoize()
+def _directory():
+    """(acts, links): the act directory, and for each slug a line-up can
+    produce, the [(display name, directory slug)] it stands for.
+
+    Spellings fold into one act: slugs that differ only in hyphens, and
+    slugs with an Act row whose alias_of names another. "A & B" counts as
+    two acts when either half also plays on its own.
     """
     upcoming = {row.id for row in db.session.query(Event.id).filter(upcoming_filter())}
-    acts = {}
-    spellings = {}
+    stored = {act.slug: act for act in Act.query}
     rows = db.session.query(
         Event.id, Event.name, Event.acts, Event.venue_id, Event.updated_at
     ).filter(Event.acts.isnot(None))
-    for event_id, event_name, raw, venue_id, updated_at in rows:
-        for name, tags in split_lineup(raw, event_name):
-            slug = slugify(name)
-            entry = acts.setdefault(
-                slug,
-                {
-                    "slug": slug,
-                    "event_ids": [],
-                    "upcoming_ids": [],
-                    "venue_ids": set(),
-                    "tags": Counter(),
-                    "lastmod": None,
-                },
-            )
-            if updated_at and (
-                entry["lastmod"] is None or updated_at > entry["lastmod"]
-            ):
-                entry["lastmod"] = updated_at
-            entry["event_ids"].append(event_id)
-            if event_id in upcoming:
-                entry["upcoming_ids"].append(event_id)
-            entry["venue_ids"].add(venue_id)
-            entry["tags"].update(tags)
-            spellings.setdefault(slug, Counter())[name] += 1
+    lineups = [
+        (event_id, venue_id, updated_at, split_lineup(raw, event_name))
+        for event_id, event_name, raw, venue_id, updated_at in rows
+    ]
 
-    stored = {act.slug: act for act in Act.query}
+    # "A & B" slugs that stand for two acts → their halves.
+    solo = {slugify(name) for *_, names in lineups for name, _ in names}
+    pairs = {}
+    for *_, names in lineups:
+        for name, _tags in names:
+            slug = slugify(name)
+            if slug not in pairs:
+                pairs[slug] = _split_pair(name, slug, solo, stored)
+
+    def halves(name):
+        return pairs.get(slugify(name)) or [name]
+
+    # Each name slug → the slug of the act it belongs to.
+    seen = Counter(
+        slugify(half)
+        for *_, names in lineups
+        for name, _tags in names
+        for half in halves(name)
+    )
+    seen.update(dict.fromkeys(stored, 0))
+    canonical = _canonical_slugs(seen, stored)
+
+    acts = {}
+    spellings = {}
+    for event_id, venue_id, updated_at, names in lineups:
+        for name, tags in names:
+            for half in halves(name):
+                slug = canonical[slugify(half)]
+                entry = acts.setdefault(
+                    slug,
+                    {
+                        "slug": slug,
+                        "event_ids": [],
+                        "upcoming_ids": [],
+                        "venue_ids": set(),
+                        "tags": Counter(),
+                        "lastmod": None,
+                    },
+                )
+                spellings.setdefault(slug, Counter())[half] += 1
+                if entry["event_ids"] and entry["event_ids"][-1] == event_id:
+                    continue  # two spellings in one line-up
+                if updated_at and (
+                    entry["lastmod"] is None or updated_at > entry["lastmod"]
+                ):
+                    entry["lastmod"] = updated_at
+                entry["event_ids"].append(event_id)
+                if event_id in upcoming:
+                    entry["upcoming_ids"].append(event_id)
+                entry["venue_ids"].add(venue_id)
+                entry["tags"].update(tags)
+
     for slug, entry in acts.items():
         act = stored.get(slug)
         entry["name"] = act.name if act else _preferred_spelling(spellings[slug])
+        entry["spellings"] = sorted(set(spellings[slug]) - {entry["name"]})
         entry["origin"] = act.origin if act else "unknown"
         entry["place"] = (act.place or "") if act else ""
         entry["source"] = act.source if act else None
         entry["has_page"] = entry["origin"] == "local" and meets_show_threshold(entry)
-    return acts
+
+    links = {
+        slug: [(half, canonical[slugify(half)]) for half in pair]
+        for slug, pair in pairs.items()
+        if pair
+    }
+    links.update(
+        (slug, [(None, target)])
+        for slug, target in canonical.items()
+        if slug not in links
+    )
+    return acts, links
+
+
+def _split_pair(name, slug, solo, stored):
+    """The halves of "A & B" when it is two bands: one half plays on its own
+    elsewhere, and nobody stored a decision for the pair. Else None.
+    """
+    if " & " not in name or slug in stored:
+        return None
+    halves = [half.strip() for half in name.split(" & ")]
+    if any(
+        not slugify(half) or half.casefold() in _GENERIC_PARTNERS for half in halves
+    ):
+        return None
+    if any(slugify(half) in solo for half in halves):
+        return halves
+    return None
+
+
+def _canonical_slugs(seen, stored):
+    """{slug: slug of its act} for every slug in *seen* ({slug: shows}).
+
+    Explicit aliases first, then variants that differ only in hyphens. In a
+    group, the act with the strongest stored decision keeps its slug, so a
+    decided band's URL never moves; undecided groups take the most-seen one.
+    """
+    # An alias also catches its own hyphen variants, as a decision does.
+    alias_rows = {_compact(slug): act for slug, act in stored.items() if act.alias_of}
+
+    def follow(slug):
+        for _ in range(5):  # alias chains are short; this also stops cycles
+            act = stored.get(slug)
+            if act is None:
+                act = alias_rows.get(_compact(slug))
+            if act is None or not act.alias_of or act.alias_of == slug:
+                break
+            slug = act.alias_of
+        return slug
+
+    target = {slug: follow(slug) for slug in seen}
+    shows = Counter()
+    for slug, t in target.items():
+        shows[t] += seen[slug]
+    groups = {}
+    for slug in set(target.values()):
+        groups.setdefault(_compact(slug), []).append(slug)
+
+    def rank(slug):
+        act = stored.get(slug)
+        decided = act is not None and not act.alias_of
+        weight = _SOURCE_RANK[act.source] if decided else -1
+        return (weight, shows[slug], [-ord(c) for c in slug])
+
+    winner = {}
+    for members in groups.values():
+        best = max(members, key=rank)
+        for member in members:
+            winner[member] = best
+    return {slug: winner[t] for slug, t in target.items()}
+
+
+def act_directory():
+    """{slug: {...}} for every act in any line-up, with its stored origin.
+
+    Built from all events (not a two-year window), so a band never loses its
+    page because its old shows aged out. Keys per act: name, spellings,
+    event_ids, upcoming_ids, venue_ids, tags, origin, place, source,
+    has_page.
+    """
+    return _directory()[0]
+
+
+def canonical_slug(slug):
+    """The directory slug for *slug*, which may be another spelling."""
+    links = _directory()[1].get(slug)
+    return links[0][1] if links and len(links) == 1 else slug
 
 
 def meets_show_threshold(entry):
@@ -450,11 +599,15 @@ def act_links(event):
     """[(name, slug or None)] for an event's line-up; slug only when the act
     has a page.
     """
-    directory = act_directory()
+    directory, resolved = _directory()
     links = []
     for name, _tags in split_lineup(event.acts, event.name):
-        entry = directory.get(slugify(name))
-        links.append((name, entry["slug"] if entry and entry["has_page"] else None))
+        slug = slugify(name)
+        for display, target in resolved.get(slug, [(name, slug)]):
+            entry = directory.get(target)
+            links.append(
+                (display or name, target if entry and entry["has_page"] else None)
+            )
     return links
 
 
@@ -479,8 +632,34 @@ def set_origin(slug, origin, source, *, name=None, place=None, evidence=None):
         act.name = name
     act.origin = origin
     act.source = source
+    act.alias_of = None
     if place is not None:
         act.place = place or None
+    if evidence is not None:
+        act.evidence = evidence or None
+    return True
+
+
+def set_alias(slug, target, source, *, name=None, evidence=None):
+    """Stage *slug* as another spelling of *target*: its shows count for
+    that band and its URL redirects there. Same source rule as set_origin.
+    """
+    if source not in SOURCES:
+        raise ValueError(f"unknown source: {source!r}")
+    if not target or target == slug:
+        raise ValueError(f"{slug}: alias_of must name another band")
+    act = Act.query.filter_by(slug=slug).first()
+    if act is not None and _SOURCE_RANK[act.source] > _SOURCE_RANK[source]:
+        return False
+    if act is None:
+        act = Act(slug=slug, name=name or slug)
+        db.session.add(act)
+    if name:
+        act.name = name
+    act.origin = "unknown"
+    act.source = source
+    act.alias_of = target
+    act.place = None
     if evidence is not None:
         act.evidence = evidence or None
     return True
@@ -500,3 +679,179 @@ def classify_unrowed_from_tags():
         set_origin(slug, origin, "tag", name=entry["name"], place=place)
         counts[origin] += 1
     return dict(counts)
+
+
+# --- Matching a new line-up -------------------------------------------------
+
+# A misspelling scores high against the band it belongs to ("goodbye-jonnys"
+# vs "goodbye-johnnys": 0.96); two different short names rarely do.
+_SIMILAR_CUTOFF = 0.85
+_MAX_SUGGESTIONS = 3
+
+
+def _similar(slug, directory):
+    """[(slug, entry)] of up to three known acts whose slug is close to
+    *slug*: a probable misspelling, offered for the admin to confirm.
+    """
+    key = _compact(slug)
+    if len(key) < 4:
+        return []
+    scored = []
+    for other, entry in directory.items():
+        other_key = _compact(other)
+        if abs(len(other_key) - len(key)) > max(2, len(key) // 4):
+            continue
+        matcher = SequenceMatcher(None, key, other_key)
+        if matcher.quick_ratio() < _SIMILAR_CUTOFF:
+            continue
+        ratio = matcher.ratio()
+        if ratio >= _SIMILAR_CUTOFF:
+            scored.append((ratio, len(entry["event_ids"]), other, entry))
+    scored.sort(key=lambda s: (-s[0], -s[1], s[2]))
+    return [(other, entry) for _r, _n, other, entry in scored[:_MAX_SUGGESTIONS]]
+
+
+def match_lineup(raw, event_name=None):
+    """What each act in a line-up that is about to be published matches.
+
+    [{name, slug, tags, match, kind, suggestions, tag_origin, tag_place}] in
+    line-up
+    order. *slug* is the name's own slug, the key the queue's choices are
+    posted under. kind:
+
+    - "known": the name (or a hyphen variant, or an alias) is already a
+      band; *match* is its directory entry. The event joins it by itself.
+    - "new": no band by that name. *suggestions* are close spellings of
+      known bands, [(slug, entry)], which the admin may pick instead.
+
+    *tag_origin* is what the line-up's own tag says ("(CH)" → "local"), so a
+    new band can be classified the moment it arrives.
+    """
+    directory, resolved = _directory()
+    by_compact = {}
+    for slug, entry in directory.items():
+        by_compact.setdefault(_compact(slug), entry["slug"])
+    out = []
+    for name, tags in split_lineup(raw, event_name):
+        own = slugify(name)
+        # A spelling no line-up has used yet still folds by its hyphens.
+        default = [(name, by_compact.get(_compact(own), own))]
+        for display, target in resolved.get(own, default):
+            shown = display or name
+            origin, place = classify_from_tags(Counter(tags))
+            slug = slugify(shown)
+            entry = directory.get(target)
+            item = {
+                "name": shown,
+                "slug": slug,
+                "tags": tags,
+                "tag_origin": origin,
+                "tag_place": place,
+                "match": None,
+                "kind": "new",
+                "suggestions": [],
+            }
+            if entry is not None:
+                item.update(match=entry, kind="known")
+            else:
+                item["suggestions"] = _similar(slug, directory)
+            out.append(item)
+    return out
+
+
+NEW_BAND = "new"
+NEW_LOCAL = "new:local"
+NEW_FOREIGN = "new:foreign"
+
+
+def apply_lineup_choices(raw, event_name, choices, source="admin"):
+    """Stage what the queue decided about the bands of a line-up that has
+    just been published. Returns a list of "slug=decision" strings for the
+    audit log.
+
+    *choices*: {name slug: value} with value "new" (default), "new:local",
+    "new:foreign", or the slug of a known band this name is another spelling
+    of. Keys that aren't in the line-up any more (the admin edited the acts)
+    are ignored. Whatever the admin doesn't decide, the line-up's own tags
+    may: a new band billed "(CH)" is stored as local with source "tag".
+    """
+    directory = _directory()[0]
+    applied = []
+    for item in match_lineup(raw, event_name):
+        slug, name = item["slug"], item["name"]
+        if item["kind"] == "known":
+            entry = item["match"]
+            # A known band nobody has decided on yet: its tag may decide it.
+            if entry["source"] is None and item["tag_origin"] != "unknown":
+                set_origin(
+                    entry["slug"],
+                    item["tag_origin"],
+                    "tag",
+                    name=entry["name"],
+                    place=item["tag_place"],
+                )
+                applied.append(f"{entry['slug']}={item['tag_origin']}(tag)")
+            continue
+        choice = (choices.get(slug) or NEW_BAND).strip()
+        if choice in (NEW_LOCAL, NEW_FOREIGN):
+            origin = choice.split(":", 1)[1]
+            set_origin(slug, origin, source, name=name)
+            applied.append(f"{slug}={origin}")
+        elif choice != NEW_BAND:
+            target = canonical_slug(slugify(choice))
+            if target and target != slug and target in directory:
+                set_alias(slug, target, source, name=name)
+                applied.append(f"{slug}->{target}")
+        elif item["tag_origin"] != "unknown":
+            set_origin(
+                slug, item["tag_origin"], "tag", name=name, place=item["tag_place"]
+            )
+            applied.append(f"{slug}={item['tag_origin']}(tag)")
+    return applied
+
+
+def choices_from_form(form):
+    """{name slug: choice} from a band picker's fields: ``band__<slug>`` is
+    the select, ``band_other__<slug>`` the free "same as…" field, which wins
+    when filled. Used by the queue and the submit page.
+    """
+    choices = {
+        key.removeprefix("band__"): value
+        for key, value in form.items()
+        if key.startswith("band__") and value
+    }
+    for key, value in form.items():
+        if key.startswith("band_other__") and value.strip():
+            choices[key.removeprefix("band_other__")] = value.strip()
+    return choices
+
+
+def lineup_preview(raw, event_name=None):
+    """match_lineup() as plain JSON for the submit page's live picker."""
+
+    def brief(entry):
+        return {
+            "slug": entry["slug"],
+            "name": entry["name"],
+            "shows": len(entry["event_ids"]),
+            "origin": entry["origin"],
+        }
+
+    return [
+        {
+            "name": item["name"],
+            "slug": item["slug"],
+            "kind": item["kind"],
+            "tag_origin": item["tag_origin"],
+            "match": brief(item["match"]) if item["match"] else None,
+            "suggestions": [brief(entry) for _slug, entry in item["suggestions"]],
+        }
+        for item in match_lineup(raw, event_name)
+    ]
+
+
+def known_band_names():
+    """Every band name in the directory, for the "same as…" autocomplete."""
+    return sorted(
+        {entry["name"] for entry in act_directory().values()}, key=str.casefold
+    )

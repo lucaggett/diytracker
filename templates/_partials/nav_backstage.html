@@ -14,11 +14,16 @@
     ('submissions.event_queue', _('Queue')),
     ('admin.admin', _('Events')),
     ('admin.venues', _('Venues')),
+    ('admin.bands', _('Bands')),
+    ('admin.scrape_suspects', _('Suspects')),
+  ] if _is_admin else [] %}
+{# Used less often: collapsed behind "More" so the bar stays one short row. #}
+{% set more_links = [
     ('admin.page_texts', _('Page Texts')),
     ('admin.analytics', _('Analytics')),
     ('admin.statistics', _('Statistics')),
-    ('admin.scrape_suspects', _('Suspects')),
   ] if _is_admin else [] %}
+{% set _more_active = _active in more_links|map('first')|list %}
 {% macro nav_item(endpoint, label, active) -%}
   <a href="{{ url_for(endpoint) }}"{% if active %} aria-current="page"{% endif %}
      class="{{ 'text-bleed underline underline-offset-4' if active else 'hover:text-bleed' }}">{{ label }}</a>
@@ -32,7 +37,7 @@
 <nav class="bg-ink text-paper font-mono text-xs uppercase tracking-wider border-b border-bleed">
   <div class="max-w-6xl mx-auto px-4 py-2">
 
-    {# Desktop: one row, shared tools ┊ admin tools #}
+    {# Desktop: one row, shared tools ┊ admin tools, then "More" (no JS) #}
     <div class="hidden md:flex flex-wrap gap-4 items-center">
       <a href="{{ url_for('public.calendar_view') }}" class="hover:text-bleed">← {{ _('Calendar') }}</a>
       <span class="text-smudge">|</span>
@@ -40,6 +45,14 @@
       {% if admin_links %}
         <span class="text-smudge">┊</span>
         {% for ep, label in admin_links %}{{ nav_item(ep, label, _active == ep) }}{% endfor %}
+      {% endif %}
+      {% if more_links %}
+        <details class="relative">
+          <summary class="cursor-pointer list-none select-none {{ 'text-bleed underline underline-offset-4' if _more_active else 'hover:text-bleed' }}">{{ _('More') }} ▾</summary>
+          <div class="absolute left-0 top-full mt-2 z-50 bg-ink border border-bleed p-4 flex flex-col gap-3 min-w-40 whitespace-nowrap">
+            {% for ep, label in more_links %}{{ nav_item(ep, label, _active == ep) }}{% endfor %}
+          </div>
+        </details>
       {% endif %}
       {{ logout_form() }}
     </div>
@@ -54,6 +67,10 @@
           {% if admin_links %}
             <span class="border-t border-smudge" aria-hidden="true"></span>
             {% for ep, label in admin_links %}{{ nav_item(ep, label, _active == ep) }}{% endfor %}
+          {% endif %}
+          {% if more_links %}
+            <span class="border-t border-smudge" aria-hidden="true"></span>
+            {% for ep, label in more_links %}{{ nav_item(ep, label, _active == ep) }}{% endfor %}
           {% endif %}
         </div>
       </details>

@@ -22,7 +22,7 @@ from sqlalchemy.orm import joinedload
 
 from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
 from diytracker.models import Event, Label, Venue, VenueAccessibility, db, utcnow
-from diytracker.services.acts import act_links, band_pages
+from diytracker.services.acts import act_links, band_pages, canonical_slug
 from diytracker.services.archive import (
     adjacent_months,
     archive_directory,
@@ -548,6 +548,10 @@ def band_page(act_slug):
     # nobody has classified yet, has no page.
     info = band_pages().get(act_slug)
     if info is None:
+        # Another spelling of a band with a page: send it to the band's URL.
+        target = canonical_slug(act_slug)
+        if target != act_slug and target in band_pages():
+            return redirect(url_for("public.band_page", act_slug=target), code=301)
         abort(404)
     events = (
         Event.query.options(joinedload(Event.venue))

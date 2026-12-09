@@ -24,6 +24,7 @@ from datetime import datetime
 from datetime import time as time_type
 
 from diytracker.models import ScrapedEvent, Venue, db, utcnow
+from diytracker.services.acts import apply_lineup_choices
 from diytracker.services.audit import record
 from diytracker.services.events import EventData, create_event, normalise_event_status
 from diytracker.services.genre_catalog import resolve_genres
@@ -208,13 +209,16 @@ def approve(
     venue_choice="",
     duplicate_confirmed=False,
     same_date_confirmed=False,
+    band_choices=None,
 ):
     """Publish *rec* as an event, unless something needs the admin's answer
     first.
 
     Two gates before anything is staged: the venue, then duplicates.
     *venue_choice* is the answer to the first ("new", or an existing venue's
-    id); the two flags answer the second. Raises QueueActionRefusedError.
+    id); the two flags answer the second. *band_choices* says which line-up
+    names are new bands and which are other spellings of known ones (see
+    acts.apply_lineup_choices). Raises QueueActionRefusedError.
     """
     if rec.status != ScrapedEvent.STATUS_PENDING:
         raise QueueActionRefusedError("not_pending")
@@ -284,6 +288,9 @@ def approve(
             # canton; rejecting stays the way out for a show really abroad.
             return NeedsConfirmation(forced_venue="new", canton_missing=True)
 
+    # Matched before the event exists: once it is flushed, a cold directory
+    # would count this line-up's own names as known bands.
+    bands = apply_lineup_choices(values.acts, values.name, band_choices or {})
     event = create_event(
         EventData(
             name=values.name,
@@ -330,6 +337,7 @@ def approve(
                 else ""
             )
             + (f" same_date_checked={len(same_date)}" if same_date else "")
+            + (f" bands={bands}" if bands else "")
         ),
     )
     return Approved(event)

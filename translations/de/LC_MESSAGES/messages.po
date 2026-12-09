@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:07+0100\n"
+"POT-Creation-Date: 2026-12-09 20:45+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -20,7 +20,7 @@ msgstr ""
 msgid "Links must start with http:// or https://."
 msgstr "Links müssen mit http:// oder https:// beginnen."
 
-#: diytracker/forms.py:86 templates/event_queue.html:157
+#: diytracker/forms.py:86 templates/event_queue.html:159
 msgid "Event Name"
 msgstr "Eventname"
 
@@ -42,10 +42,10 @@ msgstr "Festival"
 msgid "Doors Open Time"
 msgstr "Einlasszeit"
 
-#: diytracker/forms.py:96 diytracker/forms.py:413
+#: diytracker/forms.py:96 diytracker/forms.py:416
 #: templates/_partials/event_cards.html:80 templates/admin.html:88
 #: templates/calendar.html:137 templates/event_page.html:102
-#: templates/event_queue.html:169 templates/genre.html:17
+#: templates/event_queue.html:171 templates/genre.html:17
 msgid "Genre"
 msgstr "Genre"
 
@@ -56,12 +56,12 @@ msgid "Tags"
 msgstr "Tags"
 
 #: diytracker/forms.py:102 templates/_partials/event_cards.html:80
-#: templates/event_queue.html:178
+#: templates/event_queue.html:180
 msgid "Acts"
 msgstr "Acts"
 
-#: diytracker/forms.py:103 templates/_partials/event_form.html:90
-#: templates/event_queue.html:107 templates/queue_approve_confirm.html:38
+#: diytracker/forms.py:103 templates/_partials/event_form.html:98
+#: templates/event_queue.html:108 templates/queue_approve_confirm.html:42
 #: templates/queue_duplicates.html:56
 msgid "Flyer"
 msgstr "Flyer"
@@ -82,12 +82,12 @@ msgstr "Abgesagt"
 msgid "Postponed"
 msgstr "Verschoben"
 
-#: diytracker/forms.py:118 diytracker/forms.py:228 templates/label_page.html:15
+#: diytracker/forms.py:118 diytracker/forms.py:231 templates/label_page.html:15
 #: templates/promoter_dashboard.html:124
 msgid "Label"
 msgstr "Label"
 
-#: diytracker/forms.py:121 templates/event_queue.html:203
+#: diytracker/forms.py:121 templates/event_queue.html:208
 msgid "Ticket Price"
 msgstr "Ticketpreis"
 
@@ -95,232 +95,232 @@ msgstr "Ticketpreis"
 msgid "Ticket Link"
 msgstr "Ticketlink"
 
-#: diytracker/forms.py:132 diytracker/forms.py:239
-#: templates/event_queue.html:182
+#: diytracker/forms.py:132 diytracker/forms.py:242
+#: templates/event_queue.html:187
 msgid "Venue Name"
 msgstr "Venuename"
 
-#: diytracker/forms.py:133 diytracker/forms.py:240
+#: diytracker/forms.py:133 diytracker/forms.py:243
 msgid "Venue Address"
 msgstr "Venueadresse"
 
-#: diytracker/forms.py:134 diytracker/forms.py:241
-#: templates/event_queue.html:187 templates/queue_approve_confirm.html:46
-#: templates/queue_approve_confirm.html:126 templates/queue_duplicates.html:64
+#: diytracker/forms.py:134 diytracker/forms.py:244
+#: templates/event_queue.html:192 templates/queue_approve_confirm.html:50
+#: templates/queue_approve_confirm.html:130 templates/queue_duplicates.html:64
 #: templates/queue_duplicates.html:105 templates/venues.html:39
 msgid "City"
 msgstr "Stadt"
 
-#: diytracker/forms.py:135 diytracker/forms.py:242 templates/calendar.html:136
-#: templates/canton.html:14 templates/event_queue.html:195
-#: templates/queue_approve_confirm.html:61 templates/venues.html:40
+#: diytracker/forms.py:135 diytracker/forms.py:245 templates/calendar.html:136
+#: templates/canton.html:14 templates/event_queue.html:200
+#: templates/queue_approve_confirm.html:65 templates/venues.html:40
 msgid "Canton"
 msgstr "Kanton"
 
-#: diytracker/forms.py:136 diytracker/forms.py:243 templates/venues.html:41
+#: diytracker/forms.py:136 diytracker/forms.py:246 templates/venues.html:41
 msgid "ZIP Code"
 msgstr "PLZ"
 
-#: diytracker/forms.py:137 diytracker/forms.py:244
+#: diytracker/forms.py:137 diytracker/forms.py:247
 msgid "Coordinates"
 msgstr "Koordinaten"
 
-#: diytracker/forms.py:163 diytracker/forms.py:399
+#: diytracker/forms.py:163 diytracker/forms.py:402
 msgid "Email"
 msgstr "E-Mail"
 
-#: diytracker/forms.py:164 diytracker/forms.py:232
+#: diytracker/forms.py:164 diytracker/forms.py:235
 msgid "Password"
 msgstr "Passwort"
 
 #: diytracker/forms.py:179 templates/admin_bands.html:15
-#: templates/admin_bands.html:54
+#: templates/admin_bands.html:55
 msgid "Local"
 msgstr "Lokal"
 
 #: diytracker/forms.py:180 templates/admin_bands.html:15
-#: templates/admin_bands.html:54
+#: templates/admin_bands.html:55
 msgid "Foreign"
 msgstr "Ausland"
 
 #: diytracker/forms.py:181 templates/admin_bands.html:15
-#: templates/admin_bands.html:54 templates/admin_statistics.html:169
+#: templates/admin_bands.html:55 templates/admin_statistics.html:169
 #: templates/venue_accessibility.html:11
 msgid "Unknown"
 msgstr "Unbekannt"
 
 #: diytracker/forms.py:182 templates/admin_bands.html:15
-#: templates/admin_bands.html:54
+#: templates/admin_bands.html:55
 msgid "Not a band"
 msgstr "Keine Band"
 
-#: diytracker/forms.py:193
+#: diytracker/forms.py:196
 msgid "Label Name"
 msgstr "Labelname"
 
-#: diytracker/forms.py:195 templates/event_page.html:142
-#: templates/event_queue.html:215
+#: diytracker/forms.py:198 templates/event_page.html:142
+#: templates/event_queue.html:220
 msgid "Description"
 msgstr "Beschreibung"
 
-#: diytracker/forms.py:198
+#: diytracker/forms.py:201
 msgid "Website"
 msgstr "Website"
 
-#: diytracker/forms.py:201
+#: diytracker/forms.py:204
 msgid "Social link"
 msgstr "Social-Media-Link"
 
-#: diytracker/forms.py:204
+#: diytracker/forms.py:207
 msgid "Second social link"
 msgstr "Zweiter Social-Media-Link"
 
-#: diytracker/forms.py:207
+#: diytracker/forms.py:210
 msgid "Contact email"
 msgstr "Kontakt-E-Mail"
 
-#: diytracker/forms.py:209
+#: diytracker/forms.py:212
 msgid "Logo"
 msgstr "Logo"
 
-#: diytracker/forms.py:210
+#: diytracker/forms.py:213
 msgid "Remove the current logo"
 msgstr "Aktuelles Logo entfernen"
 
-#: diytracker/forms.py:234
+#: diytracker/forms.py:237
 msgid "Confirm Password"
 msgstr "Passwort bestätigen"
 
-#: diytracker/forms.py:256
+#: diytracker/forms.py:259
 msgid "German"
 msgstr "Deutsch"
 
-#: diytracker/forms.py:257
+#: diytracker/forms.py:260
 msgid "French"
 msgstr "Französisch"
 
-#: diytracker/forms.py:258
+#: diytracker/forms.py:261
 msgid "Italian"
 msgstr "Italienisch"
 
-#: diytracker/forms.py:259
+#: diytracker/forms.py:262
 msgid "English"
 msgstr "Englisch"
 
-#: diytracker/forms.py:300 templates/venue_accessibility.html:71
+#: diytracker/forms.py:303 templates/venue_accessibility.html:71
 msgid "Step-free entrance"
 msgstr "Stufenfreier Eingang"
 
-#: diytracker/forms.py:303
+#: diytracker/forms.py:306
 msgid "Entrance notes"
 msgstr "Hinweise zum Eingang"
 
-#: diytracker/forms.py:306 templates/venue_accessibility.html:72
+#: diytracker/forms.py:309 templates/venue_accessibility.html:72
 msgid "Step-free throughout interior"
 msgstr "Stufenfrei im gesamten Innenbereich"
 
-#: diytracker/forms.py:309 templates/venue_accessibility.html:73
+#: diytracker/forms.py:312 templates/venue_accessibility.html:73
 msgid "Accessible toilet"
 msgstr "Rollstuhlgerechte Toilette"
 
-#: diytracker/forms.py:312
+#: diytracker/forms.py:315
 msgid "Toilet notes"
 msgstr "Hinweise zur Toilette"
 
-#: diytracker/forms.py:315 templates/venue_accessibility.html:76
+#: diytracker/forms.py:318 templates/venue_accessibility.html:76
 msgid "Dedicated wheelchair spaces"
 msgstr "Rollstuhlplätze vorhanden"
 
-#: diytracker/forms.py:318
+#: diytracker/forms.py:321
 msgid "Number of wheelchair spaces"
 msgstr "Anzahl Rollstuhlplätze"
 
-#: diytracker/forms.py:321 templates/venue_accessibility.html:83
+#: diytracker/forms.py:324 templates/venue_accessibility.html:83
 msgid "Floor surface"
 msgstr "Bodenbelag"
 
-#: diytracker/forms.py:326 templates/venue_accessibility.html:93
+#: diytracker/forms.py:329 templates/venue_accessibility.html:93
 msgid "Strobe / flashing lights"
 msgstr "Stroboskop / Blitzlichter"
 
-#: diytracker/forms.py:329
+#: diytracker/forms.py:332
 msgid "Warning given before strobes"
 msgstr "Vorwarnung vor Stroboskoplicht"
 
-#: diytracker/forms.py:332 templates/venue_accessibility.html:95
+#: diytracker/forms.py:335 templates/venue_accessibility.html:95
 msgid "Smoke / haze machines"
 msgstr "Nebel- / Hazermaschinen"
 
-#: diytracker/forms.py:335 templates/venue_accessibility.html:96
+#: diytracker/forms.py:338 templates/venue_accessibility.html:96
 msgid "Typical sound level"
 msgstr "Typischer Geräuschpegel"
 
-#: diytracker/forms.py:338
+#: diytracker/forms.py:341
 msgid "Quiet / low-stimulation room available"
 msgstr "Ruhe- / reizarmer Raum vorhanden"
 
-#: diytracker/forms.py:343
+#: diytracker/forms.py:346
 msgid "Free earplugs provided"
 msgstr "Gratis Ohrstöpsel vorhanden"
 
-#: diytracker/forms.py:346
+#: diytracker/forms.py:349
 msgid "Sensory-friendly events / nights"
 msgstr "Reizarme Veranstaltungen / Abende"
 
-#: diytracker/forms.py:351
+#: diytracker/forms.py:354
 msgid "Hearing loop (induction loop)"
 msgstr "Hörschleife (Induktionsschleife)"
 
-#: diytracker/forms.py:354
+#: diytracker/forms.py:357
 msgid "Sign language interpretation at events"
 msgstr "Gebärdensprachdolmetschen bei Veranstaltungen"
 
-#: diytracker/forms.py:361 templates/venue_accessibility.html:112
+#: diytracker/forms.py:364 templates/venue_accessibility.html:112
 msgid "Refrigerator for medication"
 msgstr "Kühlschrank für Medikamente"
 
-#: diytracker/forms.py:364
+#: diytracker/forms.py:367
 msgid "First aid kit on site"
 msgstr "Erste-Hilfe-Kasten vor Ort"
 
-#: diytracker/forms.py:367
+#: diytracker/forms.py:370
 msgid "AED (defibrillator) on site"
 msgstr "AED (Defibrillator) vor Ort"
 
-#: diytracker/forms.py:372 templates/venue_accessibility.html:125
+#: diytracker/forms.py:375 templates/venue_accessibility.html:125
 msgid "Accessible parking"
 msgstr "Behindertenparkplatz"
 
-#: diytracker/forms.py:375
+#: diytracker/forms.py:378
 msgid "Public transport access"
 msgstr "Öffentliche Verkehrsanbindung"
 
-#: diytracker/forms.py:378 templates/venue_accessibility.html:132
+#: diytracker/forms.py:381 templates/venue_accessibility.html:132
 msgid "Gender-neutral toilets"
 msgstr "Geschlechtsneutrale Toiletten"
 
-#: diytracker/forms.py:381
+#: diytracker/forms.py:384
 msgid "Rest / seating areas inside"
 msgstr "Ruhebereiche / Sitzgelegenheiten innen"
 
-#: diytracker/forms.py:384
+#: diytracker/forms.py:387
 msgid "Guide dogs & assistance animals welcome"
 msgstr "Blindenführhunde & Assistenztiere willkommen"
 
-#: diytracker/forms.py:389
+#: diytracker/forms.py:392
 msgid "Quiet / alternative entrance option"
 msgstr "Ruhiger / alternativer Eingang"
 
-#: diytracker/forms.py:392
+#: diytracker/forms.py:395
 msgid "Additional accessibility notes"
 msgstr "Weitere Hinweise zur Barrierefreiheit"
 
-#: diytracker/forms.py:397 templates/admin.html:120 templates/admin.html:149
-#: templates/admin_bands.html:52 templates/venues.html:38
+#: diytracker/forms.py:400 templates/admin.html:120 templates/admin.html:149
+#: templates/admin_bands.html:53 templates/venues.html:38
 msgid "Name"
 msgstr "Name"
 
-#: diytracker/forms.py:402
+#: diytracker/forms.py:405
 msgid "Message"
 msgstr "Nachricht"
 
@@ -428,7 +428,7 @@ msgstr "Zug"
 msgid "Zürich"
 msgstr "Zürich"
 
-#: diytracker/blueprints/admin.py:197
+#: diytracker/blueprints/admin.py:202
 msgid ""
 "This event's venue no longer exists. Please select or create a venue "
 "below."
@@ -436,15 +436,15 @@ msgstr ""
 "Das Venue dieses Events existiert nicht mehr. Bitte unten ein Venue "
 "auswählen oder neu anlegen."
 
-#: diytracker/blueprints/admin.py:212 diytracker/blueprints/submissions.py:393
+#: diytracker/blueprints/admin.py:217 diytracker/blueprints/submissions.py:426
 msgid "Selected venue does not exist."
 msgstr "Ausgewähltes Venue existiert nicht."
 
-#: diytracker/blueprints/admin.py:225
+#: diytracker/blueprints/admin.py:230
 msgid "Event updated successfully!"
 msgstr "Event erfolgreich aktualisiert!"
 
-#: diytracker/blueprints/admin.py:238
+#: diytracker/blueprints/admin.py:243
 #, python-format
 msgid ""
 "This now looks like a show already on the calendar: %(shows)s. Delete one"
@@ -453,34 +453,38 @@ msgstr ""
 "Das sieht jetzt aus wie ein Konzert, das schon im Kalender steht: "
 "%(shows)s. Lösche eines davon, falls es dasselbe ist."
 
-#: diytracker/blueprints/admin.py:259
+#: diytracker/blueprints/admin.py:264
 #, python-format
 msgid "Event #%(id)d doesn't exist; nothing was deleted."
 msgstr "Event #%(id)d existiert nicht; es wurde nichts gelöscht."
 
-#: diytracker/blueprints/admin.py:263
+#: diytracker/blueprints/admin.py:268
 msgid "Event deleted successfully!"
 msgstr "Event erfolgreich gelöscht!"
 
-#: diytracker/blueprints/admin.py:318
+#: diytracker/blueprints/admin.py:308
+msgid "A band can't be another spelling of itself."
+msgstr "Eine Band kann keine andere Schreibweise von sich selbst sein."
+
+#: diytracker/blueprints/admin.py:330
 #, python-format
 msgid "Saved %(name)s."
 msgstr "%(name)s gespeichert."
 
-#: diytracker/blueprints/admin.py:340
+#: diytracker/blueprints/admin.py:352
 msgid "— none —"
 msgstr "— keiner —"
 
-#: diytracker/blueprints/admin.py:352
+#: diytracker/blueprints/admin.py:364
 msgid "Venue updated successfully!"
 msgstr "Venue erfolgreich aktualisiert!"
 
-#: diytracker/blueprints/admin.py:369
+#: diytracker/blueprints/admin.py:381
 #, python-format
 msgid " and %(k)d more"
 msgstr " und %(k)d weitere"
 
-#: diytracker/blueprints/admin.py:372
+#: diytracker/blueprints/admin.py:384
 #, python-format
 msgid ""
 "Cannot delete venue \"%(venue)s\": it still has %(n)d event(s) "
@@ -490,65 +494,65 @@ msgstr ""
 "Event(s) (%(names)s%(more)s). Diese Events zuerst neu zuweisen oder "
 "löschen."
 
-#: diytracker/blueprints/admin.py:381
+#: diytracker/blueprints/admin.py:393
 msgid "Venue deleted."
 msgstr "Venue gelöscht."
 
-#: diytracker/blueprints/admin.py:544
+#: diytracker/blueprints/admin.py:556
 msgid "No report has been generated yet. Use the form to create one."
 msgstr "Es wurde noch kein Report erstellt. Erstelle einen über das Formular."
 
-#: diytracker/blueprints/admin.py:602
+#: diytracker/blueprints/admin.py:614
 #, python-format
 msgid "Cleared %(n)d suspect(s)."
 msgstr "%(n)d Verdächtige gelöscht."
 
-#: diytracker/blueprints/admin.py:679
+#: diytracker/blueprints/admin.py:691
 msgid "Page text saved."
 msgstr "Seitentext gespeichert."
 
-#: diytracker/blueprints/admin.py:745
+#: diytracker/blueprints/admin.py:757
 #, python-format
 msgid "Parent genre '%(name)s' added."
 msgstr "Obergenre «%(name)s» hinzugefügt."
 
-#: diytracker/blueprints/admin.py:762
+#: diytracker/blueprints/admin.py:774
 #, python-format
 msgid "Renamed '%(old)s' to '%(new)s'."
 msgstr "«%(old)s» in «%(new)s» umbenannt."
 
-#: diytracker/blueprints/admin.py:777
+#: diytracker/blueprints/admin.py:789
 #, python-format
 msgid "Parent genre '%(name)s' deleted; %(count)d genres are now unassigned."
 msgstr ""
 "Obergenre «%(name)s» gelöscht; %(count)d Genres sind jetzt nicht "
 "zugeordnet."
 
-#: diytracker/blueprints/admin.py:808 diytracker/blueprints/submissions.py:462
+#: diytracker/blueprints/admin.py:820 diytracker/blueprints/submissions.py:502
 #, python-format
 msgid "'%(name)s' now files under %(parent)s."
 msgstr "«%(name)s» ist jetzt unter %(parent)s eingeordnet."
 
-#: diytracker/blueprints/admin.py:840
+#: diytracker/blueprints/admin.py:852
 #, python-format
 msgid "%(count)d genres assigned."
 msgstr "%(count)d Genres zugeordnet."
 
-#: diytracker/blueprints/admin.py:851
+#: diytracker/blueprints/admin.py:863
 msgid "Pick two genres from the list."
 msgstr "Wähle zwei Genres aus der Liste."
 
-#: diytracker/blueprints/admin.py:861 diytracker/blueprints/admin.py:911
+#: diytracker/blueprints/admin.py:873 diytracker/blueprints/admin.py:923
 #, python-format
 msgid "Merged into %(name)s: %(num)d events moved."
 msgstr "Mit %(name)s zusammengeführt: %(num)d Events verschoben."
 
-#: diytracker/blueprints/admin.py:890
+#: diytracker/blueprints/admin.py:902
 #, python-format
 msgid "Tag renamed to '%(name)s'."
 msgstr "Tag in '%(name)s' umbenannt."
 
-#: diytracker/blueprints/admin.py:901
+#: diytracker/blueprints/admin.py:913
 msgid "Pick two tags from the list."
 msgstr "Wähle zwei Tags aus der Liste."
 
@@ -663,24 +667,26 @@ msgstr ""
 "%(genre)s-Venues in der Schweiz — zurzeit keine Shows angekündigt; neue "
 "Daten kommen laufend dazu."
 
-#: diytracker/blueprints/public.py:577
+#: diytracker/blueprints/public.py:581
 #, python-format
 msgid "%(band)s — concerts and dates"
 msgstr "%(band)s — Konzerte und Daten"
 
-#: diytracker/blueprints/public.py:581
+#: diytracker/blueprints/public.py:585
 #, python-format
 msgid ""
 "Next show: %(date)s at %(venue)s, %(city)s. %(num)d shows listed — dates,"
 " venues and tickets."
-msgstr "Nächste Show: %(date)s im %(venue)s, %(city)s. %(num)d Shows gelistet — Daten, Venues und Tickets."
+msgstr ""
+"Nächste Show: %(date)s im %(venue)s, %(city)s. %(num)d Shows gelistet — "
+"Daten, Venues und Tickets."
 
-#: diytracker/blueprints/public.py:590
+#: diytracker/blueprints/public.py:594
 #, python-format
 msgid "%(num)d past shows by %(band)s — dates, venues and line-ups."
 msgstr "%(num)d vergangene Shows von %(band)s — Daten, Venues und Line-ups."
 
-#: diytracker/blueprints/public.py:622
+#: diytracker/blueprints/public.py:626
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -689,97 +695,97 @@ msgstr ""
 "Kommende Shows von %(label)s — Daten, Venues, Preise und Infos zur "
 "Barrierefreiheit."
 
-#: diytracker/blueprints/public.py:721
+#: diytracker/blueprints/public.py:725
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "DIY-, Punk- und Underground-Konzerte in der Schweiz."
 
-#: diytracker/blueprints/submissions.py:181
+#: diytracker/blueprints/submissions.py:188
 msgid "That venue no longer exists."
 msgstr "Diesen Ort gibt es nicht mehr."
 
-#: diytracker/blueprints/submissions.py:183
+#: diytracker/blueprints/submissions.py:190
 msgid "Invalid event selection."
 msgstr "Ungültige Eventauswahl."
 
-#: diytracker/blueprints/submissions.py:223
+#: diytracker/blueprints/submissions.py:233
 msgid "Event approved and added to calendar!"
 msgstr "Event freigegeben und zum Kalender hinzugefügt!"
 
-#: diytracker/blueprints/submissions.py:286
+#: diytracker/blueprints/submissions.py:302
 msgid "That queue entry has already been resolved."
 msgstr "Dieser Queue-Eintrag wurde bereits bearbeitet."
 
-#: diytracker/blueprints/submissions.py:288
+#: diytracker/blueprints/submissions.py:304
 msgid "Event removed from queue."
 msgstr "Event aus der Queue entfernt."
 
-#: diytracker/blueprints/submissions.py:302
+#: diytracker/blueprints/submissions.py:318
 #, python-format
 msgid "%(num)d events removed from queue."
 msgstr "%(num)d Events aus der Warteschlange entfernt."
 
-#: diytracker/blueprints/submissions.py:342
+#: diytracker/blueprints/submissions.py:358
 #, python-format
 msgid "%(num)d entries discarded."
 msgstr "%(num)d Einträge verworfen."
 
-#: diytracker/blueprints/submissions.py:344
+#: diytracker/blueprints/submissions.py:360
 #, python-format
 msgid "%(num)d entries unflagged — they are back in the queue."
 msgstr "%(num)d Einträge entmarkiert — sie sind zurück in der Warteschlange."
 
-#: diytracker/blueprints/submissions.py:365
+#: diytracker/blueprints/submissions.py:381
 #, python-format
 msgid "Discarded “%(title)s”."
 msgstr "„%(title)s“ verworfen."
 
-#: diytracker/blueprints/submissions.py:367
+#: diytracker/blueprints/submissions.py:383
 #, python-format
 msgid "Unflagged “%(title)s” — it's back in the queue."
 msgstr ""
 "Markierung von „%(title)s“ aufgehoben — es ist zurück in der "
 "Warteschlange."
 
-#: diytracker/blueprints/submissions.py:391
+#: diytracker/blueprints/submissions.py:424
 msgid "Please provide all required venue details for a new venue."
 msgstr "Bitte alle erforderlichen Angaben zum neuen Venue ausfüllen."
 
-#: diytracker/blueprints/submissions.py:410
+#: diytracker/blueprints/submissions.py:450
 msgid "Venue already exists. Using existing venue."
 msgstr "Venue existiert bereits. Bestehender Eintrag wird verwendet."
 
-#: diytracker/blueprints/submissions.py:422
+#: diytracker/blueprints/submissions.py:462
 msgid "Event submitted successfully!"
 msgstr "Event erfolgreich eingereicht!"
 
-#: diytracker/blueprints/submissions.py:458
-#: diytracker/blueprints/submissions.py:482
+#: diytracker/blueprints/submissions.py:498
+#: diytracker/blueprints/submissions.py:522
 #, python-format
 msgid "Genre '%(name)s' added."
 msgstr "Genre '%(name)s' hinzugefügt."
 
-#: diytracker/blueprints/submissions.py:472
-#: diytracker/blueprints/submissions.py:557
+#: diytracker/blueprints/submissions.py:512
+#: diytracker/blueprints/submissions.py:597
 #, python-format
 msgid "'%(name)s' is already in the list."
 msgstr "'%(name)s' ist bereits in der Liste."
 
-#: diytracker/blueprints/submissions.py:529
+#: diytracker/blueprints/submissions.py:569
 #, python-format
 msgid "Genre '%(name)s' removed."
 msgstr "Genre '%(name)s' entfernt."
 
-#: diytracker/blueprints/submissions.py:555
+#: diytracker/blueprints/submissions.py:595
 #, python-format
 msgid "Tag '%(name)s' added."
 msgstr "Tag '%(name)s' hinzugefügt."
 
-#: diytracker/blueprints/submissions.py:583
+#: diytracker/blueprints/submissions.py:623
 #, python-format
 msgid "Tag '%(name)s' removed from %(num)d events and deleted."
 msgstr "Tag '%(name)s' von %(num)d Events entfernt und gelöscht."
 
-#: diytracker/blueprints/submissions.py:589
+#: diytracker/blueprints/submissions.py:629
 #, python-format
 msgid "Tag '%(name)s' removed."
 msgstr "Tag '%(name)s' entfernt."
@@ -1027,12 +1033,12 @@ msgid "MANAGE EVENTS"
 msgstr "EVENTS VERWALTEN"
 
 #: templates/admin.html:10 templates/archive_index.html:25
-#: templates/event_queue.html:48 templates/queue_approve_confirm.html:80
+#: templates/event_queue.html:49 templates/queue_approve_confirm.html:84
 msgid "events"
 msgstr "Events"
 
 #: templates/admin.html:10 templates/archive_index.html:25
-#: templates/event_queue.html:48
+#: templates/event_queue.html:49
 msgid "event"
 msgstr "Event"
 
@@ -1087,7 +1093,9 @@ msgstr "Sammle Statistiken…"
 msgid "Venues"
 msgstr "Venues"
 
-#: templates/admin.html:73 templates/admin_bands.html:3
+#: templates/_partials/nav_backstage.html:17
+#: templates/_partials/queue_macros.html:35 templates/admin.html:73
+#: templates/admin_bands.html:3 templates/submit_event.html:34
 msgid "Bands"
 msgstr "Bands"
 
@@ -1100,7 +1108,7 @@ msgid "Week of"
 msgstr "Woche vom"
 
 #: templates/admin.html:91 templates/admin_bands.html:14
-#: templates/event_queue.html:29
+#: templates/event_queue.html:30
 msgid "All"
 msgstr "Alle"
 
@@ -1126,16 +1134,16 @@ msgstr "ID"
 
 #: templates/_partials/event_cards.html:69 templates/admin.html:121
 #: templates/admin.html:150 templates/admin_statistics.html:36
-#: templates/event_page.html:81 templates/event_queue.html:79
+#: templates/event_page.html:81 templates/event_queue.html:80
 #: templates/promoter_dashboard.html:123
-#: templates/queue_approve_confirm.html:44
-#: templates/queue_approve_confirm.html:124 templates/queue_duplicates.html:62
+#: templates/queue_approve_confirm.html:48
+#: templates/queue_approve_confirm.html:128 templates/queue_duplicates.html:62
 #: templates/queue_duplicates.html:103
 msgid "Date"
 msgstr "Datum"
 
 #: templates/admin.html:122 templates/admin.html:152
-#: templates/event_queue.html:83 templates/venues.html:44
+#: templates/event_queue.html:84 templates/venues.html:44
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -1145,16 +1153,16 @@ msgstr "Beheben"
 
 #: templates/admin.html:151 templates/admin_statistics.html:37
 #: templates/edit_venue.html:9 templates/event_page.html:87
-#: templates/event_queue.html:81 templates/queue_approve_confirm.html:45
-#: templates/queue_approve_confirm.html:125 templates/queue_duplicates.html:63
+#: templates/event_queue.html:82 templates/queue_approve_confirm.html:49
+#: templates/queue_approve_confirm.html:129 templates/queue_duplicates.html:63
 #: templates/queue_duplicates.html:104 templates/venue_page.html:24
 msgid "Venue"
 msgstr "Venue"
 
-#: templates/admin.html:164 templates/event_queue.html:137
+#: templates/admin.html:164 templates/event_queue.html:139
 #: templates/promoter_dashboard.html:76
-#: templates/queue_approve_confirm.html:115
-#: templates/queue_approve_confirm.html:154 templates/queue_duplicates.html:88
+#: templates/queue_approve_confirm.html:119
+#: templates/queue_approve_confirm.html:158 templates/queue_duplicates.html:88
 #: templates/venues.html:67
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -1175,7 +1183,7 @@ msgstr ""
 msgid "Delete this event?"
 msgstr "Diesen Event löschen?"
 
-#: templates/admin.html:173 templates/event_queue.html:145
+#: templates/admin.html:173 templates/event_queue.html:147
 #: templates/genre_manage.html:50 templates/genre_manage.html:151
 #: templates/genre_manage.html:283 templates/promoter_dashboard.html:81
 #: templates/venues.html:83 templates/venues.html:89
@@ -1232,7 +1240,11 @@ msgid ""
 "Only local bands (Switzerland, Liechtenstein, border region) get a public"
 " page, once they have an upcoming show or two shows in all. Bands nobody "
 "has decided on yet are listed first."
-msgstr "Nur lokale Bands (Schweiz, Liechtenstein, Grenzregion) bekommen eine öffentliche Seite, sobald sie eine kommende Show oder insgesamt zwei Shows haben. Bands, über die noch niemand entschieden hat, stehen zuoberst."
+msgstr ""
+"Nur lokale Bands (Schweiz, Liechtenstein, Grenzregion) bekommen eine "
+"öffentliche Seite, sobald sie eine kommende Show oder insgesamt zwei "
+"Shows haben. Bands, über die noch niemand entschieden hat, stehen "
+"zuoberst."
 
 #: templates/admin_bands.html:24 templates/band_page.html:15
 msgid "Band"
@@ -1250,28 +1262,49 @@ msgstr "Gespielt im"
 msgid "Decision"
 msgstr "Entscheid"
 
-#: templates/admin_bands.html:41
+#: templates/admin_bands.html:38
+msgid "also"
+msgstr "auch"
+
+#: templates/admin_bands.html:42
 msgid "upcoming"
 msgstr "kommend"
 
-#: templates/admin_bands.html:42
+#: templates/admin_bands.html:43
 msgid "latest show"
 msgstr "letzte Show"
 
-#: templates/admin_bands.html:53
+#: templates/admin_bands.html:54
 msgid "Origin"
 msgstr "Herkunft"
 
-#: templates/admin_bands.html:58 templates/admin_bands.html:59
+#: templates/admin_bands.html:59 templates/admin_bands.html:60
 msgid "Place"
 msgstr "Ort"
 
-#: templates/admin_bands.html:60 templates/edit_page_text.html:27
+#: templates/admin_bands.html:61
+msgid "same as…"
+msgstr "gleich wie…"
+
+#: templates/admin_bands.html:62
+msgid ""
+"Optional: the band this is another spelling of. Its shows then count "
+"there."
+msgstr ""
+"Optional: die Band, deren andere Schreibweise das ist. Ihre Shows zählen "
+"dann dort."
+
+#: templates/_partials/queue_macros.html:64 templates/admin_bands.html:63
+#: templates/submit_event.html:44
+msgid "Same band as"
+msgstr "Gleiche Band wie"
+
+#: templates/admin_bands.html:64 templates/edit_page_text.html:27
 #: templates/label_form.html:60
 msgid "Save"
 msgstr "Speichern"
 
-#: templates/_partials/nav_backstage.html:19 templates/admin_statistics.html:3
+#: templates/_partials/nav_backstage.html:24 templates/admin_statistics.html:3
 msgid "Statistics"
 msgstr "Statistik"
 
@@ -1289,7 +1322,7 @@ msgstr "Vergangene Events anzeigen"
 
 #: templates/admin_statistics.html:35 templates/edit_event.html:14
 #: templates/event_page.html:3 templates/event_page.html:58
-#: templates/event_queue.html:80 templates/promoter_dashboard.html:122
+#: templates/event_queue.html:81 templates/promoter_dashboard.html:122
 msgid "Event"
 msgstr "Event"
 
@@ -1449,7 +1482,7 @@ msgstr "Vergangene Shows"
 
 #: templates/_partials/footer_public.html:23
 #: templates/_partials/nav_backstage.html:10 templates/band_page.html:57
-#: templates/event_queue.html:82 templates/page_texts.html:29
+#: templates/event_queue.html:83 templates/page_texts.html:29
 msgid "Genres"
 msgstr "Genres"
 
@@ -1493,7 +1526,7 @@ msgstr "Nach Band, Venue oder Stadt suchen"
 msgid "Band, venue or city"
 msgstr "Band, Venue oder Stadt"
 
-#: templates/calendar.html:54 templates/event_queue.html:37
+#: templates/calendar.html:54 templates/event_queue.html:38
 #: templates/promoter_claim.html:76 templates/search.html:3
 #: templates/search.html:12 templates/search.html:29
 msgid "Search"
@@ -1632,131 +1665,131 @@ msgstr "Zum Kalender hinzufügen"
 msgid "Queue"
 msgstr "Queue"
 
-#: templates/event_queue.html:11
+#: templates/event_queue.html:12
 msgid "QUEUE"
 msgstr "QUEUE"
 
-#: templates/event_queue.html:17
+#: templates/event_queue.html:18
 msgid "From"
 msgstr "Von"
 
-#: templates/event_queue.html:22
+#: templates/event_queue.html:23
 msgid "To"
 msgstr "Bis"
 
-#: templates/event_queue.html:27
+#: templates/event_queue.html:28
 msgid "Source"
 msgstr "Quelle"
 
-#: templates/event_queue.html:38
+#: templates/event_queue.html:39
 msgid "Title, venue, city, organizer…"
 msgstr "Titel, Venue, Stadt, Veranstalter…"
 
-#: templates/event_queue.html:43
+#: templates/event_queue.html:44
 msgid "Filter"
 msgstr "Filter"
 
-#: templates/event_queue.html:46
+#: templates/event_queue.html:47
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: templates/event_queue.html:55
+#: templates/event_queue.html:56
 #, python-format
 msgid "%(num)d possible duplicates waiting for review"
 msgstr "%(num)d mögliche Duplikate warten auf Überprüfung"
 
-#: templates/event_queue.html:65 templates/queue_duplicates.html:30
+#: templates/event_queue.html:66 templates/queue_duplicates.html:30
 msgid "With selected:"
 msgstr "Mit Auswahl:"
 
-#: templates/event_queue.html:66
+#: templates/event_queue.html:67
 msgid "Reason (optional)"
 msgstr "Grund (optional)"
 
-#: templates/event_queue.html:70
+#: templates/event_queue.html:71
 msgid "Remove all selected events from the queue?"
 msgstr "Alle ausgewählten Events aus der Warteschlange entfernen?"
 
-#: templates/event_queue.html:71
+#: templates/event_queue.html:72
 msgid "Reject selected"
 msgstr "Ausgewählte ablehnen"
 
-#: templates/event_queue.html:100
+#: templates/event_queue.html:101
 msgid "Also that night"
 msgstr "Ebenfalls an dem Abend"
 
-#: templates/event_queue.html:117
+#: templates/event_queue.html:118
 msgid "via"
 msgstr "via"
 
-#: templates/event_queue.html:133 templates/queue_approve_confirm.html:172
+#: templates/event_queue.html:135 templates/queue_approve_confirm.html:176
 msgid "Approve"
 msgstr "Freigeben"
 
-#: templates/event_queue.html:161
+#: templates/event_queue.html:163
 msgid "Date (YYYY-MM-DD)"
 msgstr "Datum (YYYY-MM-DD)"
 
-#: templates/event_queue.html:165
+#: templates/event_queue.html:167
 msgid "Doors Open (HH:MM)"
 msgstr "Einlass (HH:MM)"
 
-#: templates/event_queue.html:191
+#: templates/event_queue.html:196
 msgid "Postal Code"
 msgstr "PLZ"
 
-#: templates/event_queue.html:199
+#: templates/event_queue.html:204
 msgid "Street Address"
 msgstr "Strasse"
 
-#: templates/event_queue.html:207
+#: templates/event_queue.html:212
 msgid "Ticket URL"
 msgstr "Ticket-URL"
 
-#: templates/event_queue.html:211
+#: templates/event_queue.html:216
 msgid "Source URL"
 msgstr "Quellen-URL"
 
-#: templates/event_queue.html:222
+#: templates/event_queue.html:227
 msgid "Approve with Changes"
 msgstr "Mit Änderungen freigeben"
 
-#: templates/_partials/forms.html:51 templates/event_queue.html:226
-#: templates/queue_approve_confirm.html:175
+#: templates/_partials/forms.html:51 templates/event_queue.html:231
+#: templates/queue_approve_confirm.html:179
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: templates/event_queue.html:241 templates/promoter_claim.html:94
+#: templates/event_queue.html:249 templates/promoter_claim.html:94
 #: templates/queue_duplicates.html:153
 msgid "Previous"
 msgstr "Zurück"
 
-#: templates/event_queue.html:243 templates/promoter_claim.html:96
+#: templates/event_queue.html:251 templates/promoter_claim.html:96
 #: templates/queue_duplicates.html:155
 #, python-format
 msgid "Page %(page)s of %(pages)s"
 msgstr "Seite %(page)s von %(pages)s"
 
-#: templates/event_queue.html:246 templates/promoter_claim.html:99
+#: templates/event_queue.html:254 templates/promoter_claim.html:99
 #: templates/queue_duplicates.html:158
 msgid "Next"
 msgstr "Weiter"
 
-#: templates/event_queue.html:252
+#: templates/event_queue.html:260
 msgid "No events awaiting approval."
 msgstr "Keine Events zur Freigabe."
 
 #: templates/_partials/event_form_scripts.html:12
-#: templates/event_queue.html:264
+#: templates/event_queue.html:272
 msgid "Press Enter to add"
 msgstr "Enter drücken, um hinzuzufügen"
 
 #: templates/_partials/event_form_scripts.html:13
-#: templates/event_queue.html:265
+#: templates/event_queue.html:273
 msgid "Search or type to add genres"
 msgstr "Suchen oder Genre tippen"
 
-#: templates/event_queue.html:281
+#: templates/event_queue.html:289
 msgid "Remove this event from the queue? Reason (optional):"
 msgstr "Dieses Event aus der Warteschlange entfernen? Grund (optional):"
 
@@ -2062,7 +2095,7 @@ msgstr "Optional. Wird auf deiner öffentlichen Labelseite angezeigt."
 msgid "Optional. Shown publicly as a contact address for bookings."
 msgstr "Optional. Wird öffentlich als Kontaktadresse für Bookings angezeigt."
 
-#: templates/_partials/event_form.html:92 templates/label_form.html:46
+#: templates/_partials/event_form.html:100 templates/label_form.html:46
 msgid "Optional. JPG or PNG formats only."
 msgstr "Optional. Nur JPG oder PNG."
 
@@ -2131,7 +2164,7 @@ msgstr "kommende Events"
 msgid "Venue page"
 msgstr "Venue-Seite"
 
-#: templates/_partials/nav_backstage.html:17 templates/page_texts.html:4
+#: templates/_partials/nav_backstage.html:22 templates/page_texts.html:4
 msgid "Page Texts"
 msgstr "Seitentexte"
 
@@ -2377,15 +2410,15 @@ msgstr "Es wurde noch nichts veröffentlicht"
 msgid "CONFIRM APPROVAL"
 msgstr "FREIGABE BESTÄTIGEN"
 
-#: templates/queue_approve_confirm.html:33
+#: templates/queue_approve_confirm.html:37
 msgid "About to publish"
 msgstr "Wird veröffentlicht"
 
-#: templates/queue_approve_confirm.html:57
+#: templates/queue_approve_confirm.html:61
 msgid "Which canton?"
 msgstr "Welcher Kanton?"
 
-#: templates/queue_approve_confirm.html:59
+#: templates/queue_approve_confirm.html:63
 msgid ""
 "Only venues in Switzerland and Liechtenstein go on the calendar. Enter "
 "the canton code, or reject the entry in the queue if the show is abroad."
@@ -2394,11 +2427,11 @@ msgstr ""
 "Gib das Kantonskürzel an, oder lehne den Eintrag in der Queue ab, wenn "
 "das Konzert im Ausland ist."
 
-#: templates/queue_approve_confirm.html:69
+#: templates/queue_approve_confirm.html:73
 msgid "Which venue is this?"
 msgstr "Welcher Ort ist das?"
 
-#: templates/queue_approve_confirm.html:71
+#: templates/queue_approve_confirm.html:75
 #, python-format
 msgid ""
 "“%(name)s” is close to venues that already exist. Picking the wrong one "
@@ -2407,16 +2440,16 @@ msgstr ""
 "„%(name)s“ ähnelt Orten, die es schon gibt. Die falsche Wahl legt "
 "denselben Ort ein zweites Mal an — darum braucht es hier eine Antwort."
 
-#: templates/queue_approve_confirm.html:90
+#: templates/queue_approve_confirm.html:94
 msgid "None of these — create a new venue"
 msgstr "Keiner davon — neuen Ort anlegen"
 
-#: templates/_partials/event_form.html:103
-#: templates/queue_approve_confirm.html:102
+#: templates/_partials/event_form.html:111
+#: templates/queue_approve_confirm.html:106
 msgid "This looks like a show that is already listed"
 msgstr "Dieses Konzert scheint bereits eingetragen zu sein"
 
-#: templates/queue_approve_confirm.html:104
+#: templates/queue_approve_confirm.html:108
 msgid ""
 "Approving anyway publishes it a second time. Reject this queue entry "
 "instead if it is the same show."
@@ -2424,23 +2457,23 @@ msgstr ""
 "Eine Freigabe veröffentlicht es ein zweites Mal. Ist es dasselbe Konzert,"
 " lehne diesen Eintrag stattdessen ab."
 
-#: templates/queue_approve_confirm.html:116 templates/queue_duplicates.html:97
+#: templates/queue_approve_confirm.html:120 templates/queue_duplicates.html:97
 msgid "On the calendar"
 msgstr "Im Kalender"
 
-#: templates/queue_approve_confirm.html:120 templates/queue_duplicates.html:92
+#: templates/queue_approve_confirm.html:124 templates/queue_duplicates.html:92
 msgid "In the queue"
 msgstr "In der Warteschlange"
 
-#: templates/queue_approve_confirm.html:134
+#: templates/queue_approve_confirm.html:138
 msgid "I have checked — this is a different show. Publish it."
 msgstr "Ich habe es geprüft — das ist ein anderes Konzert. Veröffentlichen."
 
-#: templates/queue_approve_confirm.html:141
+#: templates/queue_approve_confirm.html:145
 msgid "Already on the calendar that night"
 msgstr "Bereits an diesem Abend im Kalender"
 
-#: templates/queue_approve_confirm.html:143
+#: templates/queue_approve_confirm.html:147
 #, python-format
 msgid ""
 "These shows are listed for %(date)s. Read them before publishing — a copy"
@@ -2452,7 +2485,7 @@ msgstr ""
 "Schreibweise des Orts oder anderer Stadt eingetragen wurde, wird "
 "automatisch nicht erkannt."
 
-#: templates/queue_approve_confirm.html:164
+#: templates/queue_approve_confirm.html:168
 msgid "I have read the list — this show is not among them."
 msgstr "Ich habe die Liste gelesen — dieses Konzert ist nicht dabei."
 
@@ -2612,6 +2645,61 @@ msgstr "Manuelle Einreichung"
 #: templates/submit_event.html:14
 msgid "SUBMIT EVENT"
 msgstr "EVENT EINREICHEN"
+
+#: templates/_partials/queue_macros.html:40 templates/submit_event.html:35
+msgid "Known band: this show joins it."
+msgstr "Bekannte Band: diese Show wird ihr zugeordnet."
+
+#: templates/_partials/queue_macros.html:48 templates/submit_event.html:36
+msgid "Not a known band yet."
+msgstr "Noch keine bekannte Band."
+
+#: templates/_partials/queue_macros.html:43 templates/submit_event.html:37
+#, python-format
+msgid "shows: %(num)s"
+msgstr "Shows: %(num)s"
+
+#: templates/_partials/queue_macros.html:53 templates/submit_event.html:38
+msgid "New band"
+msgstr "Neue Band"
+
+#: templates/_partials/queue_macros.html:55 templates/submit_event.html:39
+msgid "New band · local"
+msgstr "Neue Band · lokal"
+
+#: templates/_partials/queue_macros.html:56 templates/submit_event.html:40
+msgid "New band · foreign"
+msgstr "Neue Band · ausländisch"
+
+#: templates/_partials/queue_macros.html:53 templates/submit_event.html:41
+msgid "from tag"
+msgstr "laut Tag"
+
+#: templates/_partials/queue_macros.html:58 templates/submit_event.html:42
+#, python-format
+msgid "Same as %(name)s (shows: %(num)s)"
+msgstr "Gleich wie %(name)s (Shows: %(num)s)"
+
+#: templates/_partials/queue_macros.html:63 templates/submit_event.html:43
+msgid "or same as…"
+msgstr "oder gleich wie…"
+
+#: templates/_partials/queue_macros.html:50 templates/submit_event.html:45
+#, python-format
+msgid "What is %(name)s?"
+msgstr "Was ist %(name)s?"
+
+#: templates/_partials/queue_macros.html:32 templates/submit_event.html:46
+msgid "local"
+msgstr "lokal"
+
+#: templates/_partials/queue_macros.html:32 templates/submit_event.html:47
+msgid "foreign"
+msgstr "ausländisch"
+
+#: templates/_partials/queue_macros.html:32 templates/submit_event.html:48
+msgid "not a band"
+msgstr "keine Band"
 
 #: templates/venue_accessibility.html:8
 msgid "Yes"
@@ -2898,65 +2986,65 @@ msgstr "Optional, wenn der Eventname angegeben ist."
 msgid "List the acts performing"
 msgstr "Auftretende Acts eintragen"
 
-#: templates/_partials/event_form.html:55
+#: templates/_partials/event_form.html:63
 msgid "Optional. The show will appear on the label's page."
 msgstr "Optional. Die Show erscheint auf der Labelseite."
 
-#: templates/_partials/event_form.html:58
+#: templates/_partials/event_form.html:66
 msgid "Ticket Details"
 msgstr "Ticket-Details"
 
-#: templates/_partials/event_form.html:60
+#: templates/_partials/event_form.html:68
 msgid "Enter the ticket price"
 msgstr "Ticketpreis eingeben"
 
-#: templates/_partials/event_form.html:61
-#: templates/_partials/event_form.html:76
-#: templates/_partials/event_form.html:88
+#: templates/_partials/event_form.html:69
+#: templates/_partials/event_form.html:84
+#: templates/_partials/event_form.html:96
 msgid "Optional."
 msgstr "Optional."
 
-#: templates/_partials/event_form.html:61
+#: templates/_partials/event_form.html:69
 msgid "Enter the ticket purchase link"
 msgstr "Ticketkauflink eingeben"
 
-#: templates/_partials/event_form.html:63
+#: templates/_partials/event_form.html:71
 msgid "Venue Details"
 msgstr "Venue-Details"
 
-#: templates/_partials/event_form.html:66
+#: templates/_partials/event_form.html:74
 msgid "Select Venue"
 msgstr "Venue auswählen"
 
-#: templates/_partials/event_form.html:71
+#: templates/_partials/event_form.html:79
 msgid "New Venue"
 msgstr "Neues Venue"
 
-#: templates/_partials/event_form.html:75
+#: templates/_partials/event_form.html:83
 msgid "Enter the venue name"
 msgstr "Venuename eingeben"
 
-#: templates/_partials/event_form.html:76
+#: templates/_partials/event_form.html:84
 msgid "Enter the venue address"
 msgstr "Venueadresse eingeben"
 
-#: templates/_partials/event_form.html:80
+#: templates/_partials/event_form.html:88
 msgid "Enter the city"
 msgstr "Stadt eingeben"
 
-#: templates/_partials/event_form.html:83
+#: templates/_partials/event_form.html:91
 msgid "Enter ZIP code"
 msgstr "PLZ eingeben"
 
-#: templates/_partials/event_form.html:88
+#: templates/_partials/event_form.html:96
 msgid "Enter coordinates"
 msgstr "Koordinaten eingeben"
 
-#: templates/_partials/event_form.html:94
+#: templates/_partials/event_form.html:102
 msgid "Current:"
 msgstr "Aktuell:"
 
-#: templates/_partials/event_form.html:105
+#: templates/_partials/event_form.html:113
 msgid ""
 "Submitting anyway lists it a second time. If you picked a flyer, select "
 "it again: browsers drop it when the page reloads."
@@ -2965,7 +3053,7 @@ msgstr ""
 "gewählt hast, wähle ihn nochmals aus: Browser verwerfen ihn beim Neuladen"
 " der Seite."
 
-#: templates/_partials/event_form.html:118
+#: templates/_partials/event_form.html:126
 msgid "I have checked — this is a different show. Submit it."
 msgstr "Ich habe es geprüft — das ist ein anderes Konzert. Einreichen."
 
@@ -3010,8 +3098,8 @@ msgid "Validation"
 msgstr "Validierung"
 
 #: templates/_partials/header_nav.html:11
-#: templates/_partials/nav_backstage.html:37
-#: templates/_partials/nav_backstage.html:49
+#: templates/_partials/nav_backstage.html:42
+#: templates/_partials/nav_backstage.html:62
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -3025,7 +3113,7 @@ msgid "Submit"
 msgstr "Einreichen"
 
 #: templates/_partials/header_nav.html:26
-#: templates/_partials/nav_backstage.html:29
+#: templates/_partials/nav_backstage.html:34
 msgid "Logout"
 msgstr "Logout"
 
@@ -3038,14 +3126,18 @@ msgid "Help"
 msgstr "Hilfe"
 
 #: templates/_partials/nav_backstage.html:18
-msgid "Analytics"
-msgstr "Analytics"
-
-#: templates/_partials/nav_backstage.html:20
 msgid "Suspects"
 msgstr "Verdächtige"
 
+#: templates/_partials/nav_backstage.html:23
+msgid "Analytics"
+msgstr "Analytics"
+
 #: templates/_partials/nav_backstage.html:51
+msgid "More"
+msgstr "Mehr"
+
+#: templates/_partials/nav_backstage.html:64
 msgid "Menu"
 msgstr "Menü"
 
@@ -3429,4 +3521,10 @@ msgstr "Sicherung raus, Kabel kaputt, irgendwas zwischen Bühne und Mischpult."
 #~ "frei». Sie erscheinen auf den "
 #~ "Eventkarten und lassen sich im Kalender"
 #~ " filtern."
+
+#~ msgid "%(num)d shows"
+#~ msgstr ""
+
+#~ msgid "Same as %(name)s (%(num)d shows)"
+#~ msgstr ""
 

@@ -21,3 +21,52 @@
     {% endfor %}
   </span>
 {%- endmacro %}
+
+{# The line-up of a queue row, act by act. A name that is already a band
+   joins it on approval by itself; a new one gets a picker: a new band, or
+   another spelling of a known one (close spellings are offered; any other
+   band can be typed into "same as…"). With *form_id* the fields belong to
+   that form, so the picker can sit in the row outside it. #}
+{% macro band_picker(bands, form_id=None) -%}
+  {% if bands %}
+  {% set origins = {'local': _('local'), 'foreign': _('foreign'), 'not_a_band': _('not a band')} %}
+  {% set form_attr = ('form="' ~ form_id ~ '"')|safe if form_id else '' %}
+  <div class="mt-2 text-xs" data-band-picker>
+    <div class="uppercase tracking-widest text-smudge font-semibold mb-1">{{ _('Bands') }}</div>
+    <ul class="space-y-1">
+      {% for b in bands %}
+      <li class="flex flex-wrap items-center gap-2">
+        {% if b.kind == 'known' %}
+          <span title="{{ _('Known band: this show joins it.') }}">✓ {{ b.name }}</span>
+          <span class="text-smudge">
+            {%- if b.match.slug != b.slug %}→ {{ b.match.name }} · {% endif -%}
+            {{ _('shows: %(num)s', num=b.match.event_ids|length) }}
+            {%- if b.match.origin in origins %} · {{ origins[b.match.origin] }}{% endif -%}
+          </span>
+        {% else %}
+          <span class="{{ 'text-bleed font-semibold' if b.suggestions else '' }}"
+                title="{{ _('Not a known band yet.') }}">{{ '?' if b.suggestions else '+' }} {{ b.name }}</span>
+          <select name="band__{{ b.slug }}" {{ form_attr }}
+                  aria-label="{{ _('What is %(name)s?', name=b.name) }}"
+                  class="border border-ink/40 bg-paper px-1 text-xs">
+            <option value="new" selected>
+              {{- _('New band') }}{% if b.tag_origin in origins %} ({{ origins[b.tag_origin] }}, {{ _('from tag') }}){% endif -%}
+            </option>
+            <option value="new:local">{{ _('New band · local') }}</option>
+            <option value="new:foreign">{{ _('New band · foreign') }}</option>
+            {% for slug, entry in b.suggestions %}
+            <option value="{{ slug }}">{{ _('Same as %(name)s (shows: %(num)s)', name=entry.name, num=entry.event_ids|length) }}</option>
+            {% endfor %}
+          </select>
+          <input type="text" name="band_other__{{ b.slug }}" {{ form_attr }}
+                 list="queue-bands" autocomplete="off" maxlength="120"
+                 placeholder="{{ _('or same as…') }}"
+                 aria-label="{{ _('Same band as') }}"
+                 class="border border-ink/40 bg-paper px-1 text-xs w-36">
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+{%- endmacro %}
