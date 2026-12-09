@@ -1,5 +1,6 @@
 import io
 import json
+from collections import Counter
 from datetime import datetime, timedelta
 
 from flask import (
@@ -19,6 +20,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from diytracker.forms import (
+    ActOriginForm,
     DeleteEventForm,
     DeleteVenueForm,
     EventEditForm,
@@ -38,6 +40,7 @@ from diytracker.models import (
 )
 from diytracker.services import db_stats
 from diytracker.services import tags as tag_catalog
+from diytracker.services.acts import act_directory, meets_show_threshold, set_origin
 from diytracker.services.analytics import (
     REPORT_PATH,
     TIMEFRAMES,
@@ -45,6 +48,7 @@ from diytracker.services.analytics import (
     read_stats,
     stats_age_seconds,
 )
+from diytracker.services.audit import record
 from diytracker.services.auth import (
     admin_required,
     current_user,
@@ -87,7 +91,7 @@ from diytracker.services.scraper import (
     next_scheduled_scrape,
 )
 from diytracker.services.seo import slugify
-from diytracker.services.transaction import unit_of_work
+from diytracker.services.transaction import after_commit, unit_of_work
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import (
     VenueInUseError,
@@ -248,10 +252,71 @@ def delete_event(event_id):
     if not form.validate_on_submit():
         abort(400)
     event = Event.query.get_or_404(event_id)
+    replaced_by = form.replaced_by.data
+    if replaced_by and (
+        replaced_by == event.id or db.session.get(Event, replaced_by) is None
+    ):
+        flash(_("Event #%(id)d doesn't exist; nothing was deleted.", id=replaced_by))
+        return redirect(url_for("admin.admin"))
     with unit_of_work():
-        delete_event_service(event, current_user())
+        delete_event_service(event, current_user(), replaced_by=replaced_by)
     flash(_("Event deleted successfully!"))
     return redirect(url_for("admin.admin"))
+
+
+@bp.route("/admin/bands", methods=["GET"])
+@admin_required
+def bands():
+    # Acts with enough shows for a page, undecided ones first: those are the
+    # ones waiting on a human. ?origin= narrows to one origin.
+    wanted = request.args.get("origin") or None
+    rows = [
+        entry
+        for entry in act_directory().values()
+        if meets_show_threshold(entry) and (wanted is None or entry["origin"] == wanted)
+    ]
+    rank = {"unknown": 0, "local": 1, "foreign": 2, "not_a_band": 3}
+    rows.sort(key=lambda e: (rank[e["origin"]], -len(e["event_ids"]), e["slug"]))
+    counts = Counter(
+        e["origin"] for e in act_directory().values() if meets_show_threshold(e)
+    )
+    venue_names = dict(db.session.query(Venue.id, Venue.name))
+    return render_template(
+        "admin_bands.html",
+        rows=rows,
+        counts=counts,
+        wanted=wanted,
+        venue_names=venue_names,
+        form=ActOriginForm(),
+    )
+
+
+@bp.route("/admin/bands", methods=["POST"])
+@admin_required
+def set_band_origin():
+    form = ActOriginForm()
+    if not form.validate_on_submit():
+        abort(400)
+    actor = current_user()
+    with unit_of_work():
+        set_origin(
+            form.slug.data,
+            form.origin.data,
+            "admin",
+            name=form.name.data.strip(),
+            place=(form.place.data or "").strip(),
+        )
+        record(
+            "act.origin",
+            "act",
+            0,
+            actor=actor,
+            detail=f"slug={form.slug.data} origin={form.origin.data} "
+            f"name={form.name.data!r} place={form.place.data!r}",
+        )
+        after_commit(bust_cache)
+    flash(_("Saved %(name)s.", name=form.name.data))
+    return redirect(url_for("admin.bands", origin=request.args.get("origin") or None))
 
 
 @bp.route("/admin/venues", methods=["GET"])

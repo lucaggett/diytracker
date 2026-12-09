@@ -3,8 +3,12 @@
 Venue.canton is nullable free text (2-letter codes from ingest, full names
 in older data), so each venue is resolved through resolve_canton(), which
 also falls back to inferring the canton from the city name. Venues that
-resolve to nothing stay on the main calendar but get no canton page. Only
-cantons with at least one upcoming event get a landing page.
+resolve to nothing stay on the main calendar but get no canton page.
+
+Two directories: canton_directory() holds the cantons with an upcoming event
+(footer, filters, llms.txt), known_canton_directory() every canton with a
+venue. Pages and the sitemap use the known one, so a canton going quiet for a
+few weeks keeps its URL (and its ranking) instead of flapping to 404.
 """
 
 from diytracker.models import Event, Venue, db
@@ -41,6 +45,27 @@ def canton_directory():
         )
         entry["venue_ids"].append(venue_id)
         entry["event_count"] += count
+    return directory
+
+
+@cache.memoize()
+def known_canton_directory():
+    """Like canton_directory(), but for every canton with at least one venue,
+    whether or not anything is coming up there (event_count may be 0).
+    """
+    directory = {}
+    for venue_id, canton, city in db.session.query(Venue.id, Venue.canton, Venue.city):
+        code = resolve_canton(canton, city)
+        name = CANTONS.get(code)
+        if name is None:
+            continue
+        entry = directory.setdefault(
+            slugify(name),
+            {"code": code, "name": name, "venue_ids": [], "event_count": 0},
+        )
+        entry["venue_ids"].append(venue_id)
+    for slug, info in canton_directory().items():
+        directory[slug]["event_count"] = info["event_count"]
     return directory
 
 

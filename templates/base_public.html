@@ -15,7 +15,7 @@
   <meta property="og:description" content="{{ self.meta_description() }}">
   <meta property="og:url" content="{{ self.canonical() }}">
   {% block og_image -%}
-  <meta property="og:image" content="{{ url_for('static', filename='img/banner.webp', _external=True) }}">
+  <meta property="og:image" content="{{ canonical_url(url_for('static', filename='img/banner.webp')) }}">
   {%- endblock %}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ self.title() }}">

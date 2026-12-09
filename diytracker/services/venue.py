@@ -5,6 +5,7 @@ from flask_babel import gettext
 
 from diytracker.models import Event, Venue, VenueAccessibility, db, utcnow
 from diytracker.services.cache import bust_cache
+from diytracker.services.redirects import record_redirect
 from diytracker.services.transaction import after_commit
 from diytracker.utils import (
     ALLOWED_VENUE_CANTONS,
@@ -483,6 +484,8 @@ def merge_group(survivor, losers):
     survivor.updated_at = utcnow()
 
     for loser in losers:
+        # The loser's URL keeps working: /venues/<loser>/ 301s to the survivor.
+        record_redirect("venue", loser.id, survivor.id)
         db.session.delete(loser)
     db.session.flush()
     return stats

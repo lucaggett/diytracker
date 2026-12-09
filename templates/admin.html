@@ -68,6 +68,11 @@
       {{ _('Venues') }}
     </a>
 
+    <a href="{{ url_for('admin.bands') }}"
+       class="bg-paper text-ink border-2 border-ink text-xs uppercase tracking-widest px-4 py-2 hover:bg-ink hover:text-paper transition-colors">
+      {{ _('Bands') }}
+    </a>
+
     <a href="{{ url_for('admin.export_excel') }}"
        class="bg-paper text-ink border-2 border-ink text-xs uppercase tracking-widest px-4 py-2 hover:bg-ink hover:text-paper transition-colors">
       {{ _('Export Excel') }}
@@ -160,6 +165,10 @@
           <span class="text-smudge mx-1">·</span>
           <form action="{{ url_for('admin.delete_event', event_id=event.id) }}" method="POST" class="inline">
             {{ delete_form.hidden_tag() }}
+            <input type="number" name="replaced_by" min="1" inputmode="numeric"
+                   placeholder="{{ _('dup of #') }}"
+                   title="{{ _('Optional: the ID of the event this one duplicates. Its page then redirects there.') }}"
+                   class="w-20 border border-ink/40 bg-paper px-1 text-xs">
             <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest"
                     data-confirm="{{ _('Delete this event?')|forceescape }}">{{ _('Delete') }}</button>
           </form>

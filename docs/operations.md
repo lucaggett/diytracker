@@ -38,3 +38,38 @@ Run from the repo root with `uv run python scripts/<name>.py`:
   mail domain. Needs `dnspython` (`uv run --with dnspython ...`).
 - `generate_goaccess_report.py [--timeframe 7d]`: builds a GoAccess HTML
   report from the nginx access logs into `instance/nginx_report.html`.
+
+## Redirects for removed pages
+
+A venue merged into another, or an event deleted as a duplicate, keeps its
+URL: the `url_redirect` table maps the old ID to the one that replaced it, and
+`/venues/<id>/` / `/events/<id>/` answer 301. The app writes these rows itself
+in `merge_group` (so `scripts/merge_duplicate_venues.py`) and when an event is
+deleted from `/admin` with "dup of #" filled in.
+
+Anything that deletes venues or events straight in the database, including
+the admin tool's dedup screens, writes no row, and those URLs 404. Add one by
+hand:
+
+```
+uv run flask --app diytracker.app:create_app add-redirect venue OLD_ID NEW_ID
+uv run flask --app diytracker.app:create_app add-redirect event OLD_ID NEW_ID
+```
+
+Search Console's Pages report ("Not found (404)") lists the old URLs worth
+redirecting.
+
+## Band pages
+
+`/bands/<slug>/` pages exist only for local acts (Switzerland, Liechtenstein,
+border region) that have an upcoming show or two shows in all. Each band's
+origin is stored in the `act` table; `/admin/bands` lists the undecided ones
+first. After new shows come in:
+
+```
+uv run flask --app diytracker.app:create_app acts classify          # "(CH)"/"(DE)" tags
+uv run flask --app diytracker.app:create_app acts import data/act_origins.csv
+uv run flask --app diytracker.app:create_app acts export /tmp/acts.csv
+```
+
+An admin decision is never overwritten by an import or by `classify`.
