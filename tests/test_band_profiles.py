@@ -481,6 +481,39 @@ class TestSeed:
         assert not ok and problems == ["already has a profile"]
         assert BandProfile.query.one().bio.startswith("Noise from Zürich. https://")
 
+    def test_overwrite_replaces_a_prefilled_profile(self, app, vorax):
+        folder = app.config["UPLOAD_FOLDER"]
+        with unit_of_work():
+            bands.seed_profile(vorax[0], SEED_ENTRY, folder, lambda url: _png_bytes())
+        first_logo = BandProfile.query.one().logo
+        entry = {**SEED_ENTRY, "bio": "New bio.", "blocks": SEED_ENTRY["blocks"][-1:]}
+        ok, problems = bands.seed_profile(vorax[0], entry, folder, lambda url: None)
+        assert not ok and problems == ["already has a profile"]
+        with unit_of_work():
+            ok, problems = bands.seed_profile(
+                vorax[0], entry, folder, lambda url: None, overwrite=True
+            )
+        assert ok and problems == ["avatar not loaded", "kept the previous logo"]
+        profile = BandProfile.query.one()
+        assert profile.bio == "New bio."
+        assert [b.label for b in profile.blocks] == ["Bandcamp"]
+        assert profile.logo == first_logo
+
+    def test_overwrite_never_touches_a_claimed_page(
+        self, app, vorax, member, login, client
+    ):
+        login(member)
+        client.post("/band/vorax/", data=_post_data())
+        ok, problems = bands.seed_profile(
+            vorax[0],
+            SEED_ENTRY,
+            app.config["UPLOAD_FOLDER"],
+            lambda url: None,
+            overwrite=True,
+        )
+        assert not ok and problems == ["claimed by the band, never overwritten"]
+        assert BandProfile.query.one().bio.startswith("Noise from Zürich. https://")
+
     def test_seed_refuses_a_bad_block(self, app, vorax):
         entry = {**SEED_ENTRY, "blocks": [["link", "x", "javascript:alert(1)"]]}
         ok, problems = bands.seed_profile(
@@ -542,6 +575,9 @@ class TestSeed:
         # A second run leaves the page alone.
         out = runner.invoke(bands_seed_command, [str(path)]).output
         assert "vorax: skipped (already has a profile)" in out
+        out = runner.invoke(bands_seed_command, [str(path), "--overwrite"]).output
+        assert "vorax: overwritten" in out
+        assert ActionLog.query.filter_by(action="band.seed").count() == 2
 
 
 def test_band_linktrees_file_is_valid():

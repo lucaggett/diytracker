@@ -100,48 +100,79 @@ jobs:
         if: github.event_name == 'pull_request'
         run: uv run ruff format --check --diff .
 
-  format:
-    name: Format (auto-commit on main)
+  autofix:
+    name: Generated files (auto-commit on main)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Only pushes to main auto-format. PRs are gated by the lint job instead:
-    # pushing to a contributor's branch needs write access we don't have on
-    # forks, and the push would not re-trigger CI anyway.
+    # Only pushes to main regenerate files. PRs are gated by the lint job
+    # (formatting) and only warned by the tailwind job (CSS): pushing to a
+    # contributor's branch needs write access we don't have on forks, and the
+    # push would not re-trigger CI anyway.
     if: github.event_name == 'push'
-    # Never lay a formatting commit on top of a red commit.
-    needs: [test, lint]
+    # Never lay a generated commit on top of a red commit.
+    needs: [test, lint, i18n, tailwind]
     permissions:
       contents: write
+    outputs:
+      # The commit the deploy job ships: the tested commit itself, or the
+      # commit made here on top of it.
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       # The only job that keeps the checkout's credentials: it pushes.
+      # Checks out the tested commit, not the branch tip: main may already
+      # have moved on, and a commit made here must sit on what was tested.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: # zizmor: ignore[artipacked] it pushes; no artifacts are uploaded
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
 
       - uses: ./.github/actions/setup-python-env
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: ruff format
         run: uv run ruff format .
 
-      - name: Commit and push formatting fixes
+      # static/css/output.css is committed and served straight to visitors.
+      # Building it here means a forgotten local rebuild (or a local Tailwind
+      # that differs from the one in package-lock.json) never ships stale CSS.
+      - name: Build Tailwind CSS
+        run: npx @tailwindcss/cli -i ./static/css/styles.css -o ./static/css/output.css --minify
+
+      - name: Commit and push generated files
+        id: commit
         # Note: this push does not re-trigger CI (pushes made with
         # GITHUB_TOKEN never do). That is acceptable only because the commit
-        # it lands on already passed `test` and `lint` via `needs:` above,
-        # and `ruff format` changes layout, never behaviour. For the same
-        # reason the deploy job ships the commit that was tested, not this
-        # one: the formatting commit goes out with the next deploy.
-        env:
-          BRANCH: ${{ github.ref_name }}
+        # it lands on already passed every check via `needs:` above, and it
+        # changes only generated output: ruff's layout and the compiled CSS.
+        # The deploy job ships this commit, so the rebuilt CSS goes out now.
+        # If main moved on meanwhile, the push is rejected (not a fast-
+        # forward), this job fails and nothing deploys; the newer push's own
+        # run regenerates and deploys instead.
         run: |
           if [ -z "$(git status --porcelain)" ]; then
-            echo "Already formatted, nothing to commit."
+            echo "Generated files are up to date, nothing to commit."
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          RUFF_VERSION="$(uv run ruff --version)"
+          changes=""
+          if ! git diff --quiet -- static/css/output.css; then
+            changes="rebuild CSS"
+          fi
+          if [ -n "$(git status --porcelain -- . ':!static/css/output.css')" ]; then
+            changes="${changes:+$changes, }auto-format with $(uv run ruff --version)"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "style: auto-format with ${RUFF_VERSION}"
-          git push origin "HEAD:${BRANCH}"
+          git commit -am "chore: $changes"
+          git push origin HEAD:refs/heads/main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   i18n:
     name: i18n (translation status)
@@ -190,16 +221,13 @@ jobs:
       - name: Build Tailwind CSS
         run: npx @tailwindcss/cli -i ./static/css/styles.css -o ./static/css/output.css --minify
 
-      # static/css/output.css is committed and served straight to visitors, so
-      # a template change without a rebuild silently ships stale CSS. Building
-      # alone never caught that — the diff is the actual check.
-      - name: Check the committed CSS is up to date
+      # Building is the real check here (a broken styles.css or config fails
+      # the job). A stale committed output.css is only a warning: the autofix
+      # job rebuilds and commits it on main, so forgetting it locally is fine.
+      - name: Check whether the committed CSS is up to date
         run: |
           if ! git diff --quiet -- static/css/output.css; then
-            echo "::error::static/css/output.css is stale. Rebuild it with:"
-            echo "  npx @tailwindcss/cli -i ./static/css/styles.css -o ./static/css/output.css --minify"
-            git diff --stat -- static/css/output.css
-            exit 1
+            echo "::warning::static/css/output.css differs from a fresh build; CI rebuilds and commits it once this lands on main."
           fi
 
   workflows:
@@ -239,7 +267,8 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main'
       && vars.AUTO_DEPLOY == 'true'
-    needs: [test, lint, i18n, tailwind]
+    # autofix in turn needs test, lint, i18n and tailwind.
+    needs: [autofix]
     environment:
       name: production
       url: https://diytracker.ch
@@ -253,8 +282,11 @@ jobs:
     steps:
       # The key is only accepted with a forced command on the server
       # (deploy/ci_deploy.sh): all it can do is deploy a commit of main.
+      # Ships autofix's commit: the tested commit plus its rebuilt CSS and
+      # formatting, or the tested commit itself when nothing changed.
       - name: Deploy the tested commit over SSH
         env:
+          DEPLOY_SHA: ${{ needs.autofix.outputs.sha }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST || 'diytrackeruser@diytracker.ch' }}
@@ -265,4 +297,4 @@ jobs:
           # Pinned host key: never trust-on-first-use from a CI runner.
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
-            "$DEPLOY_HOST" "$GITHUB_SHA"
+            "$DEPLOY_HOST" "$DEPLOY_SHA"

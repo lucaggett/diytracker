@@ -481,11 +481,16 @@ def _fetch_seed_image(url):
     return data if len(data) <= SEED_IMAGE_MAX_BYTES else None
 
 
-def seed_profile(act, entry, upload_folder, fetch_image=None):
+def seed_profile(act, entry, upload_folder, fetch_image=None, overwrite=False):
     """Stage a pre-filled profile for *act* from one data/band_linktrees.json
-    entry: bio, blocks and the avatar as logo. Returns (created, problems).
-    Never touches a band that already has a profile, and runs the blocks
-    through the editor's own validation; any bad block skips the band.
+    entry: bio, blocks and the avatar as logo. Returns (written, problems).
+    Runs the blocks through the editor's own validation; any bad block skips
+    the band.
+
+    A band that already has a profile is left alone, unless *overwrite*: then
+    a pre-filled profile gets the entry's bio, blocks and logo (theme, header
+    image and the show_* switches stay as they are). A page a band member can
+    edit is never overwritten: that is the band's own work, with no history.
     """
     from io import BytesIO
 
@@ -493,8 +498,12 @@ def seed_profile(act, entry, upload_folder, fetch_image=None):
 
     from diytracker.services.uploads import save_flyer_file
 
-    if profile_for(act) is not None:
-        return False, ["already has a profile"]
+    existing = profile_for(act)
+    if existing is not None:
+        if not overwrite:
+            return False, ["already has a profile"]
+        if BandMember.query.filter_by(act_id=act.id).first() is not None:
+            return False, ["claimed by the band, never overwritten"]
     form = MultiDict()
     for kind, label, url in entry.get("blocks", []):
         form.add("block_kind", kind)
@@ -520,8 +529,12 @@ def seed_profile(act, entry, upload_folder, fetch_image=None):
             )
     if entry.get("avatar") and logo is None:
         problems.append("avatar not loaded")
+        if existing is not None and existing.logo:
+            # A failed download must not wipe the logo an earlier run got.
+            logo = existing.logo
+            problems.append("kept the previous logo")
 
-    profile = profile_for(act, create=True)
+    profile = existing or profile_for(act, create=True)
     profile.bio = (entry.get("bio") or "").strip()[:1500] or None
     profile.logo = logo
     replace_blocks(profile, blocks)

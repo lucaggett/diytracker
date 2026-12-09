@@ -212,11 +212,18 @@ def bands_group():
 
 @bands_group.command("seed")
 @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
-def bands_seed_command(path):
+@click.option(
+    "--overwrite",
+    is_flag=True,
+    help="Replace the bio, links and logo of pages seeded before. Pages a "
+    "band member can edit are still never touched.",
+)
+def bands_seed_command(path, overwrite):
     """Pre-fill band pages from a JSON file of researched public links
     (data/band_linktrees.json): bio, links and players, and the avatar as
     logo. Bands that already have a profile are skipped, so it is safe to
-    run again. The pages keep inviting the band to take them over.
+    run again; --overwrite re-applies the file to pre-filled pages. The pages
+    keep inviting the band to take them over.
     """
     import json
 
@@ -237,19 +244,23 @@ def bands_seed_command(path):
         if act is None or slug not in pages:
             click.echo(f"{slug}: skipped, no band page")
             continue
+        existed = bands.profile_for(act) is not None
         with unit_of_work():
-            ok, problems = bands.seed_profile(act, entry, folder)
+            ok, problems = bands.seed_profile(act, entry, folder, overwrite=overwrite)
             if ok:
                 record(
                     "band.seed",
                     "act",
                     act.id,
                     actor="cli",
-                    detail=f"slug={slug} source={entry.get('source', '')}"[:300],
+                    detail=(
+                        f"slug={slug} source={entry.get('source', '')}"
+                        + (" overwrite=1" if existed else "")
+                    )[:300],
                 )
         if ok:
             created += 1
-        note = "seeded" if ok else "skipped"
+        note = ("overwritten" if existed else "seeded") if ok else "skipped"
         click.echo(
             f"{slug}: {note}" + (f" ({'; '.join(problems)})" if problems else "")
         )

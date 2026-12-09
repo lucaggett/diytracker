@@ -7,8 +7,10 @@ For the code layout, see [architecture.md](architecture.md); for the production 
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) (manages Python + dependencies)
-- Node.js, only to rebuild Tailwind CSS. Not needed if you keep the
-  prebuilt `static/css/output.css`.
+- Node.js, only to rebuild Tailwind CSS while working on templates. Not
+  needed otherwise: CI rebuilds `static/css/output.css` on every push to
+  `main` and commits it if it changed, so a forgotten rebuild never ships
+  stale CSS.
 
 ## Setup
 
@@ -24,8 +26,10 @@ uv sync
 # the app logs a warning at startup when one is out of date)
 uv run pybabel compile -d translations -D messages
 
-# Tailwind (only needed if you edit templates or tailwind.config.js)
-npm install
+# Tailwind (only needed to see template or tailwind.config.js changes
+# locally; CI rebuilds and commits output.css on main either way).
+# npm ci installs exactly the Tailwind in package-lock.json, the one CI uses.
+npm ci
 npx @tailwindcss/cli -i ./static/css/styles.css -o ./static/css/output.css --minify --watch
 ```
 

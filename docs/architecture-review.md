@@ -111,8 +111,9 @@ Each item is independent. Fix it with a regression test, and keep
   `import_eventbot.py` into `flask` commands with smoke tests.
 - CI auto-commits formatting fixes to main. Gate on `ruff format --check`
   plus a pre-commit hook instead.
-- `static/css/output.css` is committed, with a CI job that checks it's up to
-  date. Build it at deploy time instead.
+- `static/css/output.css` is committed; CI rebuilds and commits it on `main`
+  (the `autofix` job). Building it at deploy time would remove the bot
+  commit but needs Node on the server.
 - Tailwind v4 still loads a v3 `tailwind.config.js` through `@config`. Move
   the theme to `@theme`.
 - `deploy.sh` patches `PATH` to find `uv`, and the MOTD script reads
