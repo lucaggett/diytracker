@@ -1,0 +1,191 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'band.dashboard' %}
+{% from '_partials/forms.html' import field, LBL, INP, INP_COMPACT with context %}
+
+{# The band's page editor: the form on the left, a live preview on the
+   right. The preview is the real _partials/band_zone.html, rendered with
+   the stored values; static/js/band_editor.js keeps it in step with the
+   form as the band types, and the server re-validates everything on save. #}
+
+{% block title %}{{ act.name }} · {{ _('Band page') }} · diytracker.ch{% endblock %}
+
+{% macro block_row(kind, label='', url='') %}
+<li class="block-row border-2 border-ink bg-paper p-2 flex gap-2 items-start" draggable="true" data-kind="{{ kind }}">
+  <span class="drag-handle cursor-grab select-none text-smudge px-1 pt-1" aria-hidden="true">⠿</span>
+  <input type="hidden" name="block_kind" value="{{ kind }}">
+  <div class="flex-1 min-w-0">
+    <p class="text-[0.65rem] uppercase tracking-widest text-smudge mb-1">
+      {% if kind == 'link' %}{{ _('Link') }}{% elif kind == 'heading' %}{{ _('Heading') }}{% elif kind == 'divider' %}{{ _('Divider') }}{% else %}{{ _('Player') }}{% endif %}
+    </p>
+    {% if kind == 'divider' %}
+      <input type="hidden" name="block_label" value="">
+      <input type="hidden" name="block_url" value="">
+    {% else %}
+      <input type="text" name="block_label" value="{{ label }}" maxlength="120"
+             class="{{ INP_COMPACT }} mb-1"
+             placeholder="{% if kind == 'link' %}{{ _('Button text, e.g. New LP on Bandcamp') }}{% elif kind == 'heading' %}{{ _('Heading, e.g. Listen') }}{% else %}{{ _('Optional title, e.g. Play our new single') }}{% endif %}"
+             aria-label="{{ _('Text') }}">
+      {% if kind == 'heading' %}
+        <input type="hidden" name="block_url" value="">
+      {% else %}
+        <input type="{{ 'url' if kind == 'link' else 'text' }}" name="block_url" value="{{ url }}" maxlength="2000"
+               class="{{ INP_COMPACT }}"
+               placeholder="{{ 'https://…' if kind == 'link' else _('Bandcamp, Spotify, YouTube or SoundCloud link or embed code') }}"
+               aria-label="{{ _('Address') }}">
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="flex flex-col gap-1 text-xs">
+    <button type="button" class="block-up hover:text-bleed" aria-label="{{ _('Move up') }}">↑</button>
+    <button type="button" class="block-down hover:text-bleed" aria-label="{{ _('Move down') }}">↓</button>
+    <button type="button" class="block-remove hover:text-bleed" aria-label="{{ _('Remove') }}">×</button>
+  </div>
+</li>
+{% endmacro %}
+
+{% block content %}
+<header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <p class="text-xs uppercase tracking-widest text-smudge">{{ _('Band page') }}</p>
+    <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ act.name }}</h1>
+  </div>
+  {% if has_page %}
+  <a href="{{ url_for('public.band_page', act_slug=act.slug) }}" target="_blank" rel="noopener"
+     class="text-xs uppercase tracking-widest text-bleed hover:underline">{{ _('View the public page') }} ↗</a>
+  {% endif %}
+</header>
+
+{% if not has_page %}
+<div class="border-2 border-bleed p-4 mb-6 text-sm">
+  {{ _('This band has no public page right now: it needs an upcoming show or two shows in all. You can still prepare it here.') }}
+</div>
+{% endif %}
+
+<div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] gap-8 items-start">
+
+  <form method="POST" enctype="multipart/form-data" id="band-editor" class="space-y-8">
+    {{ form.hidden_tag() }}
+
+    <fieldset class="border-2 border-ink bg-paper p-5">
+      <legend class="px-2 text-xs uppercase tracking-widest font-bold">{{ _('Look') }}</legend>
+
+      <div class="grid grid-cols-3 gap-3 mb-2">
+        {% for f in (form.bg, form.text, form.accent) %}
+        <div>
+          {{ f.label(class=LBL, for=f.id) }}
+          <div class="flex items-center gap-2">
+            {{ f(type='color', class='w-10 h-10 border-2 border-ink bg-paper cursor-pointer p-0', **{'data-theme': f.name}) }}
+            <code class="text-xs" data-hex-for="{{ f.name }}">{{ f.data }}</code>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="text-xs mb-4" id="contrast-meter" aria-live="polite"
+         data-ok="{{ _('Contrast %(ratio)s:1 — readable.', ratio='{ratio}') }}"
+         data-bad="{{ _('Contrast %(ratio)s:1 — too low, needs %(min)s:1. Pick a lighter or darker text color.', ratio='{ratio}', min=min_contrast) }}"></p>
+
+      <div class="grid sm:grid-cols-2 gap-x-4">
+        {{ field(form.display_font, compact=true, **{'data-theme': 'display_font'}) }}
+        {{ field(form.body_font, compact=true, **{'data-theme': 'body_font'}) }}
+        {{ field(form.texture, compact=true, **{'data-theme': 'texture'}) }}
+        {{ field(form.buttons, compact=true, **{'data-theme': 'buttons'}) }}
+        {{ field(form.align, compact=true, **{'data-theme': 'align'}) }}
+      </div>
+
+      <details class="mt-3 text-xs">
+        <summary class="cursor-pointer uppercase tracking-widest text-smudge">{{ _('Start from a preset') }}</summary>
+        <div class="flex flex-wrap gap-2 mt-3" id="theme-presets">
+          {% for key, label, preset in [
+              ('house', _('diytracker'), {'bg': '#0a0a0a', 'text': '#ece7dc', 'accent': '#c21a1a', 'display_font': 'house', 'body_font': 'mono', 'texture': 'grain', 'buttons': 'stamp', 'align': 'center'}),
+              ('zine', _('Zine'), {'bg': '#ece7dc', 'text': '#0a0a0a', 'accent': '#1a4ec2', 'display_font': 'serif', 'body_font': 'serif', 'texture': 'halftone', 'buttons': 'outline', 'align': 'left'}),
+              ('crust', _('Crust'), {'bg': '#1b1a17', 'text': '#d9d4c7', 'accent': '#6b6259', 'display_font': 'heavy', 'body_font': 'mono', 'texture': 'scanlines', 'buttons': 'misreg', 'align': 'center'}),
+              ('synth', _('Synth'), {'bg': '#120a2a', 'text': '#f2e9ff', 'accent': '#ff2e88', 'display_font': 'sans', 'body_font': 'sans', 'texture': 'scanlines', 'buttons': 'pill', 'align': 'center'}),
+              ('garage', _('Garage'), {'bg': '#f5d400', 'text': '#0a0a0a', 'accent': '#0a0a0a', 'display_font': 'heavy', 'body_font': 'sans', 'texture': 'stripes', 'buttons': 'solid', 'align': 'left'}),
+              ('folk', _('Folk'), {'bg': '#e8e1cf', 'text': '#2b2a24', 'accent': '#5a6b3a', 'display_font': 'serif', 'body_font': 'serif', 'texture': 'grain', 'buttons': 'pill', 'align': 'center'}),
+            ] %}
+          <button type="button" class="theme-preset border-2 border-ink px-3 py-1 uppercase tracking-widest hover:bg-ink hover:text-paper"
+                  data-preset='{{ preset | tojson }}'>{{ label }}</button>
+          {% endfor %}
+        </div>
+      </details>
+    </fieldset>
+
+    <fieldset class="border-2 border-ink bg-paper p-5">
+      <legend class="px-2 text-xs uppercase tracking-widest font-bold">{{ _('About') }}</legend>
+      {{ field(form.bio, rows=4, hint=_('A few lines about the band. Links are clickable. Also used as the page description in search results.'), **{'data-bio': ''}) }}
+
+      {% call field(form.logo, hint=_('Optional. JPG, PNG or GIF. Shown square.'), accept='image/png,image/jpeg,image/gif', **{'data-image': 'logo'}) %}
+        {% if zone.logo %}
+        <label class="mt-2 flex items-center gap-2 text-xs uppercase tracking-widest cursor-pointer">
+          {{ form.remove_logo(class="w-4 h-4 accent-bleed", **{'data-remove': 'logo'}) }} {{ form.remove_logo.label.text }}
+        </label>
+        {% endif %}
+      {% endcall %}
+
+      {% call field(form.header_image, hint=_('Optional. A wide photo or artwork across the top.'), accept='image/png,image/jpeg,image/gif', **{'data-image': 'header'}) %}
+        {% if zone.header_image %}
+        <label class="mt-2 flex items-center gap-2 text-xs uppercase tracking-widest cursor-pointer">
+          {{ form.remove_header_image(class="w-4 h-4 accent-bleed", **{'data-remove': 'header'}) }} {{ form.remove_header_image.label.text }}
+        </label>
+        {% endif %}
+      {% endcall %}
+    </fieldset>
+
+    <fieldset class="border-2 border-ink bg-paper p-5">
+      <legend class="px-2 text-xs uppercase tracking-widest font-bold">{{ _('Links and players') }}</legend>
+      <p class="text-xs text-smudge mb-3">
+        {{ _('Your next show is always on top, filled in from diytracker. Drag the rows (or use the arrows) to order the rest. Players load only when a visitor clicks them.') }}
+      </p>
+      <ol id="block-list" class="space-y-2 mb-3" data-max="{{ max_blocks }}">
+        {% for b in editor_blocks %}{{ block_row(b.kind, b.label, b.url) }}{% endfor %}
+      </ol>
+      <div class="flex flex-wrap gap-2 text-xs">
+        {% for kind, label in [('link', _('+ Link')), ('heading', _('+ Heading')), ('divider', _('+ Divider')), ('embed', _('+ Player'))] %}
+        <button type="button" class="add-block border-2 border-ink px-3 py-1 uppercase tracking-widest hover:bg-ink hover:text-paper" data-kind="{{ kind }}">{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% for kind in ('link', 'heading', 'divider', 'embed') %}
+      <template id="block-template-{{ kind }}">{{ block_row(kind) }}</template>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset class="border-2 border-ink bg-paper p-5 space-y-2">
+      <legend class="px-2 text-xs uppercase tracking-widest font-bold">{{ _('From diytracker') }}</legend>
+      <p class="text-xs text-smudge mb-2">{{ _('Your shows, past shows and venues are always listed below your links.') }}</p>
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        {{ form.show_flyer_wall(class="w-4 h-4 accent-bleed") }} {{ form.show_flyer_wall.label.text }}
+      </label>
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        {{ form.show_calendar_feed(class="w-4 h-4 accent-bleed") }} {{ form.show_calendar_feed.label.text }}
+      </label>
+    </fieldset>
+
+    <div class="flex items-center gap-4">
+      <button type="submit" class="bg-ink text-paper text-xs uppercase tracking-widest px-6 py-3 hover:bg-bleed transition-colors cursor-pointer">{{ _('Save') }} →</button>
+      <span class="text-xs text-smudge" id="unsaved-note" hidden>{{ _('Unsaved changes') }}</span>
+    </div>
+  </form>
+
+  <aside class="lg:sticky lg:top-4">
+    <p class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('Preview') }}</p>
+    <div class="border-2 border-ink max-h-[85vh] overflow-y-auto" id="band-preview" data-preview>
+      {% with preview=true, edit_url=none %}{% include '_partials/band_zone.html' %}{% endwith %}
+      <div class="bg-paper text-ink text-xs text-smudge px-4 py-3 border-t-2 border-ink">
+        {{ _('Below this: your shows, flyer wall and calendar feed, in the diytracker style.') }}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce() }}">
+  window.BAND_EDITOR_CONFIG = {{ {
+    'minContrast': min_contrast,
+    'play': _('Play'),
+    'platforms': platforms,
+    'confirmLeave': _('You have unsaved changes.'),
+  } | tojson }};
+</script>
+<script src="{{ static_url('js/band_editor.js') }}" defer></script>
+{% endblock %}

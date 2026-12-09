@@ -1,0 +1,83 @@
+{# The band's own zone of /bands/<slug>/: a link-in-bio stack in the band's
+   colors, fonts and button style. Shared by the public page and the
+   editor's live preview (band_edit.html), so the two can't drift apart.
+
+   Context vars:
+     zone        — services/bands.zone_context(): name, place, claimed, bio,
+                   logo, header_image, theme, style, blocks
+     next_show   — the band's next Event, or None
+     preview     — true in the editor: the name is not the page's <h1>, and
+                   links don't navigate away from the form
+     edit_url    — optional: shown to accounts that may edit the band
+
+   Every theme value is validated in services/bands.clean_theme(); style
+   holds only #rrggbb colors. #}
+{% set t = zone.theme %}
+<section id="band-zone" class="band-zone"
+         style="{{ zone.style }}"
+         data-texture="{{ t.texture }}" data-buttons="{{ t.buttons }}"
+         data-display="{{ t.display_font }}" data-body="{{ t.body_font }}"
+         data-align="{{ t.align }}">
+  <img class="band-header-image" data-band-header
+       alt="" {% if zone.header_image %}src="/{{ zone.header_image.lstrip('/') }}"{% else %}hidden{% endif %}>
+  <div class="band-stack max-w-md mx-auto px-5 pt-6 pb-12">
+    {% if not preview %}
+    <a href="{{ url_for('public.calendar_view') }}"
+       class="band-muted inline-block font-mono text-xs uppercase tracking-widest hover:underline underline-offset-4 mb-6">&larr; {{ _('Back to calendar') }}</a>
+    {% endif %}
+
+    <img class="band-logo w-28 h-28 object-cover mb-4 border-2" data-band-logo
+         style="border-color: var(--band-text)"
+         alt="{{ zone.name }}" {% if zone.logo %}src="/{{ zone.logo.lstrip('/') }}"{% else %}hidden{% endif %}>
+
+    <p class="band-muted font-mono text-xs uppercase tracking-widest mb-2">
+      {{ _('Band') }}{% if zone.place %} · {{ zone.place }}{% endif %}
+    </p>
+    {% if preview %}
+    <p class="band-name text-5xl">{{ zone.name }}</p>
+    {% else %}
+    <h1 class="band-name text-5xl sm:text-6xl">{{ zone.name }}</h1>
+    {% endif %}
+
+    <p class="band-bio text-sm mt-4 whitespace-pre-line" data-band-bio {% if not zone.bio %}hidden{% endif %}>{{ zone.bio | linkify }}</p>
+
+    <div class="mt-8 flex flex-col gap-3 text-left" data-band-blocks>
+      {% if next_show %}
+      {% set show_url = url_for('public.event_page', event_id=next_show.id) %}
+      <a href="{{ '#' if preview else show_url }}" class="band-btn band-next">
+        <span class="band-btn-text">
+          <span class="block font-mono text-[0.65rem] uppercase tracking-widest opacity-80 mb-1">{{ _('Next show') }}</span>
+          <span class="band-next-date block">{{ format_date(next_show.date) }}</span>
+          <span class="block text-sm mt-1">{{ next_show.venue.name }}, {{ next_show.venue.city }}</span>
+        </span>
+        <span class="band-platform">{{ _('Tickets & info') }} →</span>
+      </a>
+      {% endif %}
+
+      {% for block in zone.blocks %}
+        {% if block.kind == 'link' %}
+        <a href="{{ '#' if preview else block.url }}" {% if not preview %}rel="nofollow noopener" target="_blank"{% endif %} class="band-btn">
+          <span class="band-btn-text">{{ block.text }}</span>
+          {% if block.platform and block.text != block.platform %}<span class="band-platform">{{ block.platform }}</span>{% endif %}
+        </a>
+        {% elif block.kind == 'heading' %}
+        <h2 class="band-heading">{{ block.label }}</h2>
+        {% elif block.kind == 'divider' %}
+        <hr class="band-divider">
+        {% elif block.kind == 'embed' %}
+        <div class="band-embed" data-src="{{ block.src }}" data-provider="{{ block.provider }}" data-height="{{ block.height or '' }}">
+          <button type="button" class="band-btn band-embed-load">
+            <span class="band-btn-text">▶ {{ block.label or _('Play') }}</span>
+            <span class="band-platform">{{ block.provider | capitalize }}</span>
+          </button>
+          <p class="band-muted text-[0.65rem] font-mono mt-1">{{ _('Loads the player from %(host)s.', host=block.src.split('/')[2]) }}</p>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if edit_url %}
+    <p class="mt-10"><a href="{{ edit_url }}" class="band-muted font-mono text-xs uppercase tracking-widest underline underline-offset-4">✎ {{ _('Edit this page') }}</a></p>
+    {% endif %}
+  </div>
+</section>

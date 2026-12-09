@@ -1,0 +1,442 @@
+"""Band pages a band edits itself: who may edit, the theme, the blocks.
+
+The public /bands/<slug>/ page has two zones. The top is the band's own: a
+link-in-bio stack in its colors, fonts and button style. Below the torn
+edge is diytracker's: the shows, the flyer wall and the calendar feed, in
+the house style. Everything a band can set is validated here against fixed
+choices, and colors are #rrggbb only, because they are written into an
+inline style and nothing free-form may reach CSS.
+"""
+
+import json
+import re
+from urllib.parse import parse_qs, quote, urlparse
+
+from flask_babel import lazy_gettext as _l
+
+from diytracker.models import Act, BandBlock, BandMember, BandProfile, Event, db
+from diytracker.utils import is_safe_link
+
+# --- Theme ------------------------------------------------------------------
+
+_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+# The allowed values; their labels are translated in the editor template,
+# and the values end up in data-attributes the CSS keys on.
+DISPLAY_FONTS = ("house", "mono", "serif", "sans", "heavy")
+BODY_FONTS = ("mono", "serif", "sans")
+TEXTURES = ("none", "grain", "halftone", "scanlines", "stripes")
+BUTTON_STYLES = ("stamp", "outline", "solid", "pill", "misreg")
+ALIGNS = ("center", "left")
+
+# The default is the house hero: ink ground, paper type, bleed red.
+DEFAULT_THEME = {
+    "bg": "#0a0a0a",
+    "text": "#ece7dc",
+    "accent": "#c21a1a",
+    "display_font": "house",
+    "body_font": "mono",
+    "texture": "grain",
+    "buttons": "stamp",
+    "align": "center",
+}
+
+_CHOICES = {
+    "display_font": DISPLAY_FONTS,
+    "body_font": BODY_FONTS,
+    "texture": TEXTURES,
+    "buttons": BUTTON_STYLES,
+    "align": ALIGNS,
+}
+
+# WCAG AA for body text. The band's text sits directly on its background,
+# so that pair must pass; button text picks ink or white by itself.
+MIN_CONTRAST = 4.5
+
+
+def _luminance(hex_color):
+    def channel(value):
+        c = value / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (int(hex_color[i : i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+
+def contrast(a, b):
+    """WCAG contrast ratio of two #rrggbb colors, 1.0–21.0."""
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def on_color(background):
+    """Ink or white, whichever reads better on *background*."""
+    return (
+        "#0a0a0a"
+        if contrast(background, "#0a0a0a") >= contrast(background, "#ffffff")
+        else "#ffffff"
+    )
+
+
+def clean_theme(raw):
+    """A complete, valid theme from *raw* (dict or JSON text): unknown keys
+    dropped, bad values replaced by the default. Never raises.
+    """
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+    theme = dict(DEFAULT_THEME)
+    for key in ("bg", "text", "accent"):
+        value = raw.get(key)
+        if isinstance(value, str) and _HEX.match(value):
+            theme[key] = value.lower()
+    for key, allowed in _CHOICES.items():
+        if raw.get(key) in allowed:
+            theme[key] = raw[key]
+    if contrast(theme["bg"], theme["text"]) < MIN_CONTRAST:
+        theme["bg"], theme["text"] = DEFAULT_THEME["bg"], DEFAULT_THEME["text"]
+    return theme
+
+
+def theme_problems(raw):
+    """Why *raw* (a dict from the editor form) can't be saved as it is, as
+    translated messages. Empty when it is fine.
+    """
+    for key in ("bg", "text", "accent"):
+        if not (isinstance(raw.get(key), str) and _HEX.match(raw[key])):
+            return [_l("Colors must be written as #rrggbb.")]
+    ratio = contrast(raw["bg"], raw["text"])
+    if ratio < MIN_CONTRAST:
+        shown = round(ratio, 1)
+        return [
+            _l(
+                "The text color is too close to the background "
+                "(contrast %(ratio)s:1, needs at least %(min)s:1).",
+                ratio=shown,
+                min=MIN_CONTRAST,
+            )
+        ]
+    return []
+
+
+def theme_style(theme):
+    """The inline style that carries *theme* (already clean) as CSS custom
+    properties. Every value is a validated hex color.
+    """
+    return (
+        f"--band-bg:{theme['bg']};--band-text:{theme['text']};"
+        f"--band-accent:{theme['accent']};--band-on-accent:{on_color(theme['accent'])};"
+    )
+
+
+# --- Blocks -----------------------------------------------------------------
+
+BLOCK_KINDS = ("link", "heading", "divider", "embed")
+MAX_BLOCKS = 40
+
+# Host suffix → the platform name shown as a small tag on the link button.
+PLATFORMS = (
+    ("bandcamp.com", "Bandcamp"),
+    ("instagram.com", "Instagram"),
+    ("spotify.com", "Spotify"),
+    ("youtube.com", "YouTube"),
+    ("youtu.be", "YouTube"),
+    ("soundcloud.com", "SoundCloud"),
+    ("music.apple.com", "Apple Music"),
+    ("tiktok.com", "TikTok"),
+    ("facebook.com", "Facebook"),
+    ("deezer.com", "Deezer"),
+    ("tidal.com", "Tidal"),
+    ("linktr.ee", "Linktree"),
+    ("discogs.com", "Discogs"),
+    ("patreon.com", "Patreon"),
+    ("ko-fi.com", "Ko-fi"),
+    ("bigcartel.com", "Big Cartel"),
+)
+
+
+def platform_of(url):
+    """The platform name for a link, or None for a plain website."""
+    host = (urlparse(url).hostname or "").lower()
+    for suffix, name in PLATFORMS:
+        if host == suffix or host.endswith("." + suffix):
+            return name
+    return None
+
+
+_IFRAME_SRC = re.compile(r"""<iframe[^>]*\ssrc=["']([^"']+)["']""", re.IGNORECASE)
+_YOUTUBE_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+_SPOTIFY_KINDS = ("track", "album", "playlist", "artist", "episode", "show")
+_SPOTIFY_ID = re.compile(r"^[A-Za-z0-9]{10,40}$")
+_BANDCAMP_PATH = re.compile(r"^[A-Za-z0-9=/_.-]{1,300}$")
+
+# The hosts a click-to-load player may frame; services/security.py lists
+# them in frame-src.
+EMBED_HOSTS = (
+    "https://bandcamp.com",
+    "https://open.spotify.com",
+    "https://www.youtube-nocookie.com",
+    "https://w.soundcloud.com",
+)
+
+
+def embed_src(raw):
+    """(provider, player URL) for what a band pasted: a page URL or the
+    whole <iframe> embed code from Bandcamp, Spotify, YouTube or
+    SoundCloud. The player URL is rebuilt from the parts we recognise, never
+    passed through. None when nothing is recognised.
+    """
+    raw = (raw or "").strip()
+    match = _IFRAME_SRC.search(raw)
+    if match:
+        raw = match.group(1).replace("&amp;", "&")
+    if raw.startswith("//"):
+        raw = "https:" + raw
+    parsed = urlparse(raw)
+    if parsed.scheme not in ("http", "https"):
+        return None
+    host = (parsed.hostname or "").lower()
+    parts = [p for p in parsed.path.split("/") if p]
+
+    if host == "youtu.be" and parts:
+        video = parts[0]
+    elif host.endswith(("youtube.com", "youtube-nocookie.com")):
+        query = parse_qs(parsed.query)
+        if parts[:1] == ["watch"]:
+            video = (query.get("v") or [""])[0]
+        elif len(parts) >= 2 and parts[0] in ("embed", "shorts", "live"):
+            video = parts[1]
+        else:
+            video = ""
+    else:
+        video = None
+    if video is not None:
+        if not _YOUTUBE_ID.match(video):
+            return None
+        return "youtube", f"https://www.youtube-nocookie.com/embed/{video}"
+
+    if host == "open.spotify.com":
+        if parts and parts[0].startswith("intl-"):
+            parts = parts[1:]
+        if parts[:1] == ["embed"]:
+            parts = parts[1:]
+        if (
+            len(parts) >= 2
+            and parts[0] in _SPOTIFY_KINDS
+            and _SPOTIFY_ID.match(parts[1])
+        ):
+            return "spotify", f"https://open.spotify.com/embed/{parts[0]}/{parts[1]}"
+        return None
+
+    if host == "bandcamp.com" and parts[:1] == ["EmbeddedPlayer"]:
+        path = "/".join(parts[1:])
+        if _BANDCAMP_PATH.match(path):
+            return "bandcamp", f"https://bandcamp.com/EmbeddedPlayer/{path}/"
+        return None
+
+    if host == "w.soundcloud.com" and parts[:1] == ["player"]:
+        track = (parse_qs(parsed.query).get("url") or [""])[0]
+        if is_safe_link(track) and (urlparse(track).hostname or "").endswith(
+            "soundcloud.com"
+        ):
+            return (
+                "soundcloud",
+                "https://w.soundcloud.com/player/?url=" + quote(track, safe=""),
+            )
+        return None
+    return None
+
+
+def embed_height(provider, src):
+    """Pixel height for a provider's player: what its own embed code uses."""
+    if provider == "spotify":
+        return 152 if "/embed/track/" in src or "/embed/episode/" in src else 352
+    if provider == "bandcamp":
+        return 470 if "size=large" in src else 120
+    if provider == "soundcloud":
+        return 166
+    return None  # YouTube: 16:9, sized by CSS
+
+
+def parse_blocks(form):
+    """([(kind, label, url)], [message]) from the editor's parallel
+    block_kind / block_label / block_url lists, in the order posted. Empty
+    rows are dropped; bad rows are reported, never silently mangled.
+    """
+    kinds = form.getlist("block_kind")
+    labels = form.getlist("block_label")
+    urls = form.getlist("block_url")
+    blocks, problems = [], []
+    for i, kind in enumerate(kinds):
+        label = (labels[i] if i < len(labels) else "").strip()[:120]
+        url = (urls[i] if i < len(urls) else "").strip()
+        if kind not in BLOCK_KINDS:
+            continue
+        if kind == "divider":
+            blocks.append(("divider", None, None))
+        elif kind == "heading":
+            if label:
+                blocks.append(("heading", label, None))
+        elif kind == "link":
+            if not url and not label:
+                continue
+            if not is_safe_link(url) or len(url) > 500:
+                problems.append(
+                    _l(
+                        "“%(label)s”: links must start with http:// or https://.",
+                        label=label or url,
+                    )
+                )
+                continue
+            blocks.append(("link", label or None, url))
+        elif kind == "embed":
+            if not url:
+                continue
+            found = embed_src(url)
+            if found is None:
+                problems.append(
+                    _l(
+                        "Couldn't make a player from “%(url)s”. Paste a "
+                        "Bandcamp, Spotify, YouTube or SoundCloud link or "
+                        "embed code.",
+                        url=url[:80],
+                    )
+                )
+                continue
+            blocks.append(("embed", label or None, found[1]))
+    if len(blocks) > MAX_BLOCKS:
+        problems.append(_l("A page can hold at most %(num)d blocks.", num=MAX_BLOCKS))
+    return blocks, problems
+
+
+def replace_blocks(profile, blocks):
+    """Stage *profile*'s blocks as exactly *blocks*, in order."""
+    profile.blocks.clear()
+    db.session.flush()
+    for position, (kind, label, url) in enumerate(blocks):
+        profile.blocks.append(
+            BandBlock(position=position, kind=kind, label=label, url=url)
+        )
+
+
+def block_view(block):
+    """What the template needs for one block (a BandBlock or a dict)."""
+    kind = block.kind
+    url = block.url
+    view = {"kind": kind, "label": block.label, "url": url}
+    if kind == "link":
+        view["platform"] = platform_of(url)
+        view["text"] = block.label or view["platform"] or _bare(url)
+    elif kind == "embed":
+        found = embed_src(url)
+        if found is None:
+            return None
+        view["provider"], view["src"] = found
+        view["height"] = embed_height(*found)
+    return view
+
+
+def _bare(url):
+    return url.split("://", 1)[-1].rstrip("/")
+
+
+# --- Who may edit -----------------------------------------------------------
+
+
+def act_for(slug):
+    return Act.query.filter_by(slug=slug).first()
+
+
+def can_edit(user, act):
+    if user is None or act is None:
+        return False
+    if user.is_admin:
+        return True
+    return (
+        BandMember.query.filter_by(act_id=act.id, submitter_id=user.id).first()
+        is not None
+    )
+
+
+def bands_of(user):
+    """The Act rows *user* may edit through membership, by name."""
+    if user is None:
+        return []
+    return (
+        Act.query.join(BandMember, BandMember.act_id == Act.id)
+        .filter(BandMember.submitter_id == user.id)
+        .order_by(Act.name.asc())
+        .all()
+    )
+
+
+def members_by_act():
+    """{act_id: [BandMember]} for the admin list."""
+    grouped = {}
+    for member in BandMember.query.join(BandMember.submitter).all():
+        grouped.setdefault(member.act_id, []).append(member)
+    return grouped
+
+
+def profile_for(act, create=False):
+    if act is None:
+        return None
+    profile = BandProfile.query.filter_by(act_id=act.id).first()
+    if profile is None and create:
+        profile = BandProfile(act_id=act.id, theme=json.dumps(DEFAULT_THEME))
+        db.session.add(profile)
+        db.session.flush()
+    return profile
+
+
+# --- What the page shows from the line-ups ----------------------------------
+
+FLYER_WALL_LIMIT = 24
+
+
+def flyer_wall(event_ids):
+    """Flyers of the band's shows, newest first, one per image."""
+    if not event_ids:
+        return []
+    events = (
+        Event.query.filter(Event.id.in_(event_ids), Event.flyer.isnot(None))
+        .order_by(Event.date.desc())
+        .all()
+    )
+    seen, wall = set(), []
+    for event in events:
+        if event.flyer and event.flyer not in seen:
+            seen.add(event.flyer)
+            wall.append(event)
+        if len(wall) >= FLYER_WALL_LIMIT:
+            break
+    return wall
+
+
+# --- The band's zone of the page --------------------------------------------
+
+
+def zone_context(name, place, profile, theme=None, blocks=None):
+    """Everything the band zone (_partials/band_zone.html) renders, for the
+    public page and the editor's preview alike. *theme* and *blocks* override
+    the stored ones (the editor re-renders unsaved input).
+    """
+    if theme is None:
+        theme = clean_theme(profile.theme if profile else None)
+    if blocks is None:
+        blocks = list(profile.blocks) if profile else []
+    return {
+        "name": name,
+        "place": place,
+        "claimed": profile is not None,
+        "bio": profile.bio if profile else None,
+        "logo": profile.logo if profile else None,
+        "header_image": profile.header_image if profile else None,
+        "theme": theme,
+        "style": theme_style(theme),
+        "blocks": [view for view in map(block_view, blocks) if view],
+    }

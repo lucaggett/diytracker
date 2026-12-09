@@ -453,6 +453,92 @@ class Act(db.Model):
         return f"<Act {self.slug}: {self.origin} ({self.source})>"
 
 
+class BandMember(db.Model):
+    """An account allowed to edit one band's page. Granted by an admin on
+    /admin/bands; an account can hold several bands and a band several
+    accounts. Admins can edit every band without a row here.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    act_id = db.Column(
+        db.Integer, db.ForeignKey("act.id", ondelete="CASCADE"), nullable=False
+    )
+    submitter_id = db.Column(
+        db.Integer, db.ForeignKey("submitter.id", ondelete="CASCADE"), nullable=False
+    )
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
+
+    act = db.relationship("Act")
+    submitter = db.relationship(
+        "Submitter",
+        backref=db.backref("band_memberships", lazy=True, passive_deletes=True),
+    )
+
+    __table_args__ = (
+        db.Index("ux_band_member_act_submitter", "act_id", "submitter_id", unique=True),
+    )
+
+
+class BandProfile(db.Model):
+    """What a band wrote about itself for its /bands/<slug>/ page: bio,
+    images, theme, and which optional sections show. The shows, flyers and
+    venues on the page still come from the line-ups.
+
+    theme is JSON, validated against services/bands.THEME_FIELDS on every
+    write and again on read, so a bad value can never reach a <style>.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    act_id = db.Column(
+        db.Integer, db.ForeignKey("act.id", ondelete="CASCADE"), nullable=False
+    )
+    bio = db.Column(db.Text, nullable=True)
+    logo = db.Column(db.String(200), nullable=True)  # same convention as Event.flyer
+    header_image = db.Column(db.String(200), nullable=True)
+    theme = db.Column(db.Text, nullable=True)
+    show_flyer_wall = db.Column(
+        db.Boolean, nullable=False, default=True, server_default=db.text("1")
+    )
+    show_calendar_feed = db.Column(
+        db.Boolean, nullable=False, default=True, server_default=db.text("1")
+    )
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    act = db.relationship("Act")
+    blocks = db.relationship(
+        "BandBlock",
+        order_by="BandBlock.position",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy=True,
+    )
+
+    __table_args__ = (db.Index("ux_band_profile_act_id", "act_id", unique=True),)
+
+
+class BandBlock(db.Model):
+    """One entry in a band page's link list, in display order: a link
+    button, a section heading, a divider, or a click-to-load player embed.
+    url is SafeLink-checked for links; for embeds it is the player URL
+    services/bands.embed_src() derived from what the band pasted.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("band_profile.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    position = db.Column(db.Integer, nullable=False)
+    kind = db.Column(db.String(10), nullable=False)  # see bands.BLOCK_KINDS
+    label = db.Column(db.String(120), nullable=True)
+    url = db.Column(db.String(500), nullable=True)
+
+    __table_args__ = (
+        db.Index("ix_band_block_profile_position", "profile_id", "position"),
+    )
+
+
 class UrlRedirect(db.Model):
     """A venue or event page that no longer exists and the one that replaced
     it: a merged-away venue points at the venue it was merged into, a deleted

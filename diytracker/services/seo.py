@@ -35,6 +35,7 @@ RESERVED_SLUGS = frozenset(
         "admin",
         "agb",
         "archive",
+        "band",
         "bands",
         "api",
         "calendar.ics",

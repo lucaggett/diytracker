@@ -9,6 +9,7 @@
     ('submissions.submit_event_link', _('Submit')),
     ('submissions.manage_genres', _('Genres')),
   ] + ([('promoter.dashboard', _('Labels'))] if _is_promoter else [])
+    + ([('band.dashboard', _('My band'))] if _user and _user.band_memberships else [])
     + [('public.help_page', _('Help'))] %}
 {% set admin_links = [
     ('submissions.event_queue', _('Queue')),

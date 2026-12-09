@@ -188,6 +188,89 @@ class ActOriginForm(FlaskForm):
     same_as = StringField(validators=[Optional(), Length(max=120)])
 
 
+class BandMemberForm(FlaskForm):
+    # /admin/bands: give an existing account edit rights on one band.
+    slug = HiddenField(validators=[DataRequired()])
+    email = StringField(validators=[DataRequired(), Email(), Length(max=100)])
+
+
+class RemoveBandMemberForm(FlaskForm):
+    pass
+
+
+def _theme_choices(values, labels):
+    return [(value, labels[value]) for value in values]
+
+
+class BandProfileForm(FlaskForm):
+    """The band's own page editor. The blocks post as parallel lists
+    (block_kind/block_label/block_url) and are read by
+    services/bands.parse_blocks, not by this form.
+    """
+
+    bio = TextAreaField(_l("About the band"), validators=[Optional(), Length(max=1500)])
+    logo = FileField(_l("Logo or band photo"), validators=[Optional()])
+    remove_logo = BooleanField(_l("Remove the current logo"))
+    header_image = FileField(_l("Header image"), validators=[Optional()])
+    remove_header_image = BooleanField(_l("Remove the current header image"))
+
+    bg = StringField(_l("Background"), validators=[DataRequired(), Length(max=7)])
+    text = StringField(_l("Text"), validators=[DataRequired(), Length(max=7)])
+    accent = StringField(_l("Accent"), validators=[DataRequired(), Length(max=7)])
+    display_font = SelectField(
+        _l("Name font"),
+        choices=_theme_choices(
+            ("house", "mono", "serif", "sans", "heavy"),
+            {
+                "house": _l("Rubber stamp (diytracker)"),
+                "mono": _l("Typewriter"),
+                "serif": _l("Newspaper"),
+                "sans": _l("Plain"),
+                "heavy": _l("Heavy"),
+            },
+        ),
+    )
+    body_font = SelectField(
+        _l("Text font"),
+        choices=_theme_choices(
+            ("mono", "serif", "sans"),
+            {"mono": _l("Typewriter"), "serif": _l("Newspaper"), "sans": _l("Plain")},
+        ),
+    )
+    texture = SelectField(
+        _l("Background texture"),
+        choices=_theme_choices(
+            ("none", "grain", "halftone", "scanlines", "stripes"),
+            {
+                "none": _l("None"),
+                "grain": _l("Photocopy grain"),
+                "halftone": _l("Halftone dots"),
+                "scanlines": _l("Scanlines"),
+                "stripes": _l("Stripes"),
+            },
+        ),
+    )
+    buttons = SelectField(
+        _l("Buttons"),
+        choices=_theme_choices(
+            ("stamp", "outline", "solid", "pill", "misreg"),
+            {
+                "stamp": _l("Stamp (offset shadow)"),
+                "outline": _l("Outline"),
+                "solid": _l("Solid"),
+                "pill": _l("Rounded"),
+                "misreg": _l("Misprint"),
+            },
+        ),
+    )
+    align = SelectField(
+        _l("Alignment"),
+        choices=[("center", _l("Centered")), ("left", _l("Left"))],
+    )
+    show_flyer_wall = BooleanField(_l("Show the flyer wall"))
+    show_calendar_feed = BooleanField(_l("Offer a calendar subscription"))
+
+
 class DeleteScrapedEventForm(FlaskForm):
     pass
 

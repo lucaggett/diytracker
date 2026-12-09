@@ -22,13 +22,14 @@ from sqlalchemy.orm import joinedload
 
 from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
 from diytracker.models import Event, Label, Venue, VenueAccessibility, db, utcnow
+from diytracker.services import bands as band_service
 from diytracker.services.acts import act_links, band_pages, canonical_slug
 from diytracker.services.archive import (
     adjacent_months,
     archive_directory,
     archive_month_events,
 )
-from diytracker.services.auth import is_logged_in
+from diytracker.services.auth import current_user, is_logged_in
 from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory, known_canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
@@ -595,15 +596,37 @@ def band_page(act_slug):
             num=len(past),
             band=name,
         )
+    act = band_service.act_for(act_slug)
+    profile = band_service.profile_for(act)
+    zone = band_service.zone_context(name, info["place"], profile)
+    if profile and profile.bio:
+        page_description = profile.bio[:155].strip()
+    og_source = profile and (profile.header_image or profile.logo)
+    user = current_user() if is_logged_in() else None
     return render_template(
         "band_page.html",
         band=info,
+        band_slug=act_slug,
         name=name,
         place=info["place"],
+        zone=zone,
+        next_show=upcoming[0] if upcoming else None,
+        edit_url=(
+            url_for("band.edit", slug=act_slug)
+            if band_service.can_edit(user, act)
+            else None
+        ),
         grouped_events=_group_events_by_date(upcoming),
         past_events=past,
         venues=venues,
         genres=genres,
+        flyers=(
+            band_service.flyer_wall(info["event_ids"])
+            if profile is None or profile.show_flyer_wall
+            else []
+        ),
+        show_calendar_feed=profile is None or profile.show_calendar_feed,
+        og_image=canonical_url("/" + og_source.lstrip("/")) if og_source else None,
         page_title=page_title,
         page_description=page_description,
         band_ld=band_json_ld(name, info["place"], canonical_url(), upcoming),
@@ -666,7 +689,7 @@ def _ics_feed_cache_key():
     # the cache — one French fetch and every later subscriber, in any
     # language, got "Concerts DIY..." and /fr/events/<id>/ links.
     args = request.args
-    parts = [args.get(name, "") for name in ("canton", "genre", "label")]
+    parts = [args.get(name, "") for name in ("canton", "genre", "label", "band")]
     # And today's date, so a cached feed never outlives midnight with
     # yesterday's events still in it.
     today = datetime.now().date().isoformat()
@@ -679,7 +702,7 @@ def _ics_feed_cache_key():
 def calendar_ics():
     """Subscribable feed of upcoming shows, optionally filtered.
 
-    ?canton=<slug>, ?genre=<slug> and ?label=<slug> resolve through the same
+    ?canton=<slug>, ?genre=<slug>, ?label=<slug> and ?band=<slug> resolve through the same
     directories the landing pages use; an unknown slug 404s rather than
     silently returning the unfiltered feed, so a shared subscription URL can
     never quietly widen into everything.
@@ -714,6 +737,14 @@ def calendar_ics():
         label = Label.query.filter_by(slug=label_slug).first_or_404()
         query = query.filter(Event.label_id == label.id)
         name_parts.append(label.name)
+
+    band_slug = request.args.get("band")
+    if band_slug:
+        info = band_pages().get(band_slug)
+        if info is None:
+            abort(404)
+        query = query.filter(Event.id.in_(info["event_ids"]))
+        name_parts.append(info["name"])
 
     events = query.order_by(Event.date.asc()).all()
     name = "diytracker.ch"

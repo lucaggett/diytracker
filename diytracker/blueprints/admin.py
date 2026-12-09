@@ -21,23 +21,29 @@ from sqlalchemy.orm import joinedload
 
 from diytracker.forms import (
     ActOriginForm,
+    BandMemberForm,
     DeleteEventForm,
     DeleteVenueForm,
     EventEditForm,
     PageTextForm,
+    RemoveBandMemberForm,
     VenueForm,
     get_canton_choices,
 )
 from diytracker.models import (
+    Act,
+    BandMember,
     Event,
     Genre,
     PageText,
     ParentGenre,
     ScrapeSuspect,
+    Submitter,
     Tag,
     Venue,
     db,
 )
+from diytracker.services import bands as band_service
 from diytracker.services import db_stats
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
@@ -293,6 +299,10 @@ def bands():
         wanted=wanted,
         venue_names=venue_names,
         form=ActOriginForm(),
+        member_form=BandMemberForm(),
+        remove_member_form=RemoveBandMemberForm(),
+        act_ids=dict(db.session.query(Act.slug, Act.id)),
+        members=band_service.members_by_act(),
     )
 
 
@@ -329,6 +339,74 @@ def set_band_origin():
         after_commit(bust_cache)
     flash(_("Saved %(name)s.", name=form.name.data))
     return redirect(url_for("admin.bands", origin=request.args.get("origin") or None))
+
+
+def _back_to_bands():
+    return redirect(url_for("admin.bands", origin=request.args.get("origin") or None))
+
+
+@bp.route("/admin/bands/members", methods=["POST"])
+@admin_required
+def add_band_member():
+    """Let an existing account edit one band's page. Accounts are created in
+    the diytracker-admin tool; this only grants the band.
+    """
+    form = BandMemberForm()
+    if not form.validate_on_submit():
+        flash(_("Enter a valid email address."), "error")
+        return _back_to_bands()
+    act = band_service.act_for(form.slug.data)
+    if act is None:
+        abort(404)
+    email = form.email.data.strip()
+    user = Submitter.query.filter(func.lower(Submitter.email) == email.lower()).first()
+    if user is None:
+        flash(
+            _(
+                "There is no account for %(email)s. Create it in diytracker-admin "
+                "first, then grant the band.",
+                email=email,
+            ),
+            "error",
+        )
+        return _back_to_bands()
+    if BandMember.query.filter_by(act_id=act.id, submitter_id=user.id).first():
+        flash(
+            _("%(email)s can already edit %(band)s.", email=user.email, band=act.name)
+        )
+        return _back_to_bands()
+    with unit_of_work():
+        db.session.add(BandMember(act_id=act.id, submitter_id=user.id))
+        record(
+            "band.grant",
+            "act",
+            act.id,
+            actor=current_user(),
+            detail=f"slug={act.slug} email={user.email}",
+        )
+    flash(_("%(email)s can now edit %(band)s.", email=user.email, band=act.name))
+    return _back_to_bands()
+
+
+@bp.route("/admin/bands/members/<int:member_id>/delete", methods=["POST"])
+@admin_required
+def remove_band_member(member_id):
+    form = RemoveBandMemberForm()
+    if not form.validate_on_submit():
+        abort(400)
+    member = db.get_or_404(BandMember, member_id)
+    act, user = member.act, member.submitter
+    with unit_of_work():
+        db.session.delete(member)
+        record(
+            "band.revoke",
+            "act",
+            act.id,
+            actor=current_user(),
+            detail=f"slug={act.slug} email={user.email}",
+        )
+    flash(_("%(email)s can no longer edit %(band)s.", email=user.email, band=act.name))
+    return _back_to_bands()
 
 
 @bp.route("/admin/venues", methods=["GET"])

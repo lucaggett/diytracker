@@ -32,11 +32,14 @@ import secrets
 
 from flask import current_app, g, request
 
+from diytracker.services.bands import EMBED_HOSTS
 from diytracker.services.limits import limiter
 
 # Third-party origins the pages legitimately load from. Scripts and styles
 # are all served from static/ (vendor/ for third-party code), never a CDN.
 _TILES = "https://tile.openstreetmap.org"  # leaflet map tiles
+# Band page players (services/bands.EMBED_HOSTS), framed only after a click.
+_PLAYERS = " ".join(EMBED_HOSTS)
 
 # Responses that are not our own templates and must not get the CSP: the
 # goaccess analytics report is third-party HTML with its own inline scripts
@@ -67,6 +70,7 @@ def _csp(nonce):
             f"img-src 'self' data: {_TILES}",
             "font-src 'self' data:",
             "connect-src 'self'",
+            f"frame-src {_PLAYERS}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
