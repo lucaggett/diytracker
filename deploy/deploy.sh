@@ -45,7 +45,7 @@ main() {
     fi
 
     echo "==> uv sync"
-    uv sync
+    uv sync --locked --no-dev
 
     # The .mo files are build output, not committed: compile them from the
     # .po files every deploy, or the site falls back to English.
