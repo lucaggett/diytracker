@@ -1,0 +1,16 @@
+# Documentation
+
+The [project README](../README.md) explains what diytracker is. The files here
+are for working on it.
+
+| File | What's in it |
+|---|---|
+| [development.md](development.md) | Running it locally, environment, schema changes (Alembic), translations |
+| [architecture.md](architecture.md) | Code layout, the request lifecycle, background jobs |
+| [ingest.md](ingest.md) | How events reach the queue: submissions, scrapers, the push API, the Signal eventbot, duplicate detection |
+| [scrapers.md](scrapers.md) | The aggregator and venue scrapers, and how to add one |
+| [genres-and-tags.md](genres-and-tags.md) | The genre taxonomy, tags, and who may change what |
+| [operations.md](operations.md) | The production server and user management |
+| [../deploy/README.md](../deploy/README.md) | Server setup: systemd units, nginx, deploys (manual and from CI) |
+| [architecture-review.md](architecture-review.md) | An architecture and code review of the app |
+| [venue_permission_emails.md](venue_permission_emails.md) | Drafts asking venues whether their pages may be read |

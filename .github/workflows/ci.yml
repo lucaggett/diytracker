@@ -183,7 +183,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # --minify to match the documented local command (README / CLAUDE.md);
+      # --minify to match the documented local command (docs/development.md);
       # a build with different flags produces a different file and could never
       # be compared against the committed one.
       - name: Build Tailwind CSS
