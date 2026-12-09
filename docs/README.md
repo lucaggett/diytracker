@@ -12,5 +12,5 @@ are for working on it.
 | [genres-and-tags.md](genres-and-tags.md) | The genre taxonomy, tags, and who may change what |
 | [operations.md](operations.md) | The production server and user management |
 | [../deploy/README.md](../deploy/README.md) | Server setup: systemd units, nginx, deploys (manual and from CI) |
-| [architecture-review.md](architecture-review.md) | An architecture and code review of the app |
+| [architecture-review.md](architecture-review.md) | Open architecture and code debt, from the 2026-12 reviews |
 | [venue_permission_emails.md](venue_permission_emails.md) | Drafts asking venues whether their pages may be read |

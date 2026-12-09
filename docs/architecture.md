@@ -76,7 +76,7 @@ scripts/                 Operational tools: eventbot forwarder/importer, i18n
                          Run with `uv run python scripts/<name>.py`.
 
 templates/               Jinja templates. `base_public.html` and
-                         `base_admin.html` are the two layouts; `_partials/`
+                         `base_backstage.html` are the two layouts; `_partials/`
                          holds shared fragments.
 
 static/                  Tailwind output, fonts, favicon, user-uploaded
