@@ -49,6 +49,14 @@
   {{ field(form.genre, hint=_('Type a genre and press Enter to add it.')) }}
   {{ field(form.tags, hint=_('Optional. Pick a tag or type a new one and press Enter, e.g. "all ages" or "benefit".')) }}
   {{ field(form.acts, hint=_('Optional if Event Name is provided.'), placeholder=_('List the acts performing')) }}
+  {# Submit page only: static/js/band_picker.js fills this in as the acts
+     are typed. Without JS, known names still join their bands. #}
+  {% if known_bands is defined %}
+    <div id="band-picker" class="-mt-2 mb-4 text-xs" hidden aria-live="polite"></div>
+    <datalist id="known-bands">
+      {% for name in known_bands %}<option value="{{ name }}">{% endfor %}
+    </datalist>
+  {% endif %}
 
   {# Only rendered once at least one label exists ("" is always a choice). #}
   {% if form.label_id.choices|length > 1 %}

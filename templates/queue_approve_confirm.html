@@ -22,6 +22,10 @@
     <input type="hidden" name="{{ key }}" value="{{ value }}">
     {% endif %}
   {% endfor %}
+  {# The band picks from the queue row, carried through the same way. #}
+  {% for key, value in band_choices.items() %}
+    <input type="hidden" name="{{ key }}" value="{{ value }}">
+  {% endfor %}
   {# A venue already chosen on a previous step, when this round is only
      asking about the duplicate — otherwise the answer would be forgotten. #}
   {% if forced_venue and not venue_candidates %}

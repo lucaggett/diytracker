@@ -40,7 +40,12 @@ from diytracker.models import (
 )
 from diytracker.services import db_stats
 from diytracker.services import tags as tag_catalog
-from diytracker.services.acts import act_directory, meets_show_threshold, set_origin
+from diytracker.services.acts import (
+    act_directory,
+    meets_show_threshold,
+    set_alias,
+    set_origin,
+)
 from diytracker.services.analytics import (
     REPORT_PATH,
     TIMEFRAMES,
@@ -298,22 +303,29 @@ def set_band_origin():
     if not form.validate_on_submit():
         abort(400)
     actor = current_user()
+    same_as = slugify((form.same_as.data or "").strip())
+    if same_as == form.slug.data:
+        flash(_("A band can't be another spelling of itself."), "error")
+        return redirect(
+            url_for("admin.bands", origin=request.args.get("origin") or None)
+        )
     with unit_of_work():
-        set_origin(
-            form.slug.data,
-            form.origin.data,
-            "admin",
-            name=form.name.data.strip(),
-            place=(form.place.data or "").strip(),
-        )
-        record(
-            "act.origin",
-            "act",
-            0,
-            actor=actor,
-            detail=f"slug={form.slug.data} origin={form.origin.data} "
-            f"name={form.name.data!r} place={form.place.data!r}",
-        )
+        if same_as:
+            set_alias(form.slug.data, same_as, "admin", name=form.name.data.strip())
+            detail = f"slug={form.slug.data} alias_of={same_as}"
+        else:
+            set_origin(
+                form.slug.data,
+                form.origin.data,
+                "admin",
+                name=form.name.data.strip(),
+                place=(form.place.data or "").strip(),
+            )
+            detail = (
+                f"slug={form.slug.data} origin={form.origin.data} "
+                f"name={form.name.data!r} place={form.place.data!r}"
+            )
+        record("act.origin", "act", 0, actor=actor, detail=detail)
         after_commit(bust_cache)
     flash(_("Saved %(name)s.", name=form.name.data))
     return redirect(url_for("admin.bands", origin=request.args.get("origin") or None))

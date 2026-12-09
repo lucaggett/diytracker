@@ -24,6 +24,12 @@ from diytracker.models import (
 )
 from diytracker.services import queue_approval, queue_review
 from diytracker.services import tags as tag_catalog
+from diytracker.services.acts import (
+    apply_lineup_choices,
+    choices_from_form,
+    known_band_names,
+    match_lineup,
+)
 from diytracker.services.auth import admin_required, current_user, login_required
 from diytracker.services.errors import AdminError
 from diytracker.services.events import (
@@ -135,7 +141,7 @@ def parse_scraped_events(date_from=None, date_to=None, source=None, q=None, page
     return [_scraped_event_to_dict(rec) for rec in pagination.items], pagination
 
 
-def _approval_confirmation(rec, values, asked):
+def _approval_confirmation(rec, values, asked, band_choices=None):
     """Stop an approval and ask, instead of writing a near-duplicate.
 
     Renders the staged entry beside whatever it ran into (*asked*, a
@@ -157,6 +163,7 @@ def _approval_confirmation(rec, values, asked):
         rec=_scraped_event_to_dict(rec),
         scraped_id=rec.id,
         overrides={f"override_{k}": v for k, v in values.as_overrides().items()},
+        band_choices={f"band__{k}": v for k, v in (band_choices or {}).items()},
         venue_candidates=[
             {
                 "id": v.id,
@@ -215,11 +222,14 @@ def _approve_from_queue():
                 venue_choice=request.form.get("confirm_venue_id", ""),
                 duplicate_confirmed=request.form.get("confirm_duplicate") == "1",
                 same_date_confirmed=request.form.get("confirm_same_date") == "1",
+                band_choices=choices_from_form(request.form),
             )
     except queue_approval.QueueActionRefusedError as exc:
         return _queue_refused(exc)
     if isinstance(outcome, queue_approval.NeedsConfirmation):
-        return _approval_confirmation(rec, values, outcome)
+        return _approval_confirmation(
+            rec, values, outcome, choices_from_form(request.form)
+        )
     flash(_("Event approved and added to calendar!"))
     return redirect(url_for("submissions.event_queue", **_queue_redirect_args()))
 
@@ -258,9 +268,15 @@ def event_queue():
         ScrapedEvent.status == ScrapedEvent.STATUS_PENDING,
         ScrapedEvent.needs_review.is_(True),
     ).count()
+    for event in events:
+        event["_bands"] = match_lineup(event["performers"], event["title"])
     return render_template(
         "event_queue.html",
         events=events,
+        # For the "same as…" fields: every band with a show or a decision.
+        known_bands=known_band_names()
+        if any(b["kind"] == "new" for e in events for b in e["_bands"])
+        else [],
         pagination=pagination,
         filter_date_from=(filter_date_from or now).isoformat(),
         filter_date_to=(filter_date_to or (now + relativedelta(months=2))).isoformat(),
@@ -368,6 +384,23 @@ def resolve_queue_duplicate(scraped_id, action):
     return redirect(url_for("submissions.queue_duplicates"))
 
 
+def _render_submit(form, **context):
+    """The submit page, with the band picker's autocomplete and whatever it
+    had picked (a page sent back for an answer keeps its choices).
+    """
+    return render_template(
+        "submit_event.html",
+        form=form,
+        known_bands=known_band_names(),
+        band_fields={
+            key: value
+            for key, value in request.form.items()
+            if key.startswith(("band__", "band_other__"))
+        },
+        **context,
+    )
+
+
 @bp.route("/submit", methods=["GET", "POST"])
 @login_required
 def submit_event_link():
@@ -386,7 +419,7 @@ def submit_event_link():
                     # Re-rendered, not redirected: the submitter keeps what
                     # they typed and only has to pick the canton.
                     flash(outside_switzerland_message())
-                    return render_template("submit_event.html", form=form)
+                    return _render_submit(form)
                 flash(
                     _("Please provide all required venue details for a new venue.")
                     if error == "missing_details"
@@ -403,8 +436,15 @@ def submit_event_link():
                 # Nothing is kept from this attempt: a venue created above is
                 # only flushed, and the flyer has not been saved yet.
                 db.session.rollback()
-                return render_template(
-                    "submit_event.html", form=form, duplicates=duplicates
+                return _render_submit(form, duplicates=duplicates)
+            # Before the event exists, as in the queue. A submitter's answer
+            # counts like a line-up tag: research and admin decisions win.
+            if form.acts.data:
+                apply_lineup_choices(
+                    form.acts.data,
+                    form.name.data,
+                    choices_from_form(request.form),
+                    source="admin" if submitter.is_admin else "tag",
                 )
             if not created and form.venue_id.data in (None, "", "new"):
                 flash(_("Venue already exists. Using existing venue."))
@@ -422,7 +462,7 @@ def submit_event_link():
         flash(_("Event submitted successfully!"))
         return redirect(url_for("public.calendar_view"))
 
-    return render_template("submit_event.html", form=form)
+    return _render_submit(form)
 
 
 @bp.route("/genres", methods=["GET", "POST"])

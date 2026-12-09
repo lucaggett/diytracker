@@ -26,4 +26,28 @@
 {% set preselected_genres = form.genre.data or [] %}
 {% set preselected_tags = form.tags.data or [] %}
 {% include '_partials/event_form_scripts.html' %}
+<script nonce="{{ csp_nonce() }}">
+  window.BAND_PICKER_CONFIG = {
+    url: {{ url_for('api.lineup_match') | tojson }},
+    fields: {{ band_fields | tojson }},
+    messages: {
+      bands: {{ _('Bands') | tojson }},
+      known: {{ _('Known band: this show joins it.') | tojson }},
+      unknown: {{ _('Not a known band yet.') | tojson }},
+      shows: {{ _('shows: %(num)s', num='{num}') | tojson }},
+      newBand: {{ _('New band') | tojson }},
+      newLocal: {{ _('New band · local') | tojson }},
+      newForeign: {{ _('New band · foreign') | tojson }},
+      fromTag: {{ _('from tag') | tojson }},
+      sameAs: {{ _('Same as %(name)s (shows: %(num)s)', name='{name}', num='{num}') | tojson }},
+      orSameAs: {{ _('or same as…') | tojson }},
+      sameBandAs: {{ _('Same band as') | tojson }},
+      whatIs: {{ _('What is %(name)s?', name='{name}') | tojson }},
+      local: {{ _('local') | tojson }},
+      foreign: {{ _('foreign') | tojson }},
+      notABand: {{ _('not a band') | tojson }}
+    }
+  };
+</script>
+<script src="{{ static_url('js/band_picker.js') }}"></script>
 {% endblock %}

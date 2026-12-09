@@ -7,6 +7,7 @@
 {% endblock %}
 
 {% block content %}
+{% from '_partials/queue_macros.html' import band_picker %}
 <header class="mb-6">
   <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('QUEUE') }}</h1>
 </header>
@@ -120,13 +121,14 @@
                 <a href="{{ event.url }}" target="_blank" rel="noopener"
                    class="text-xs text-bleed hover:underline uppercase tracking-widest">source ↗</a>
               {% endif %}
+              {{ band_picker(event._bands, 'approve-' ~ event._scraped_id) }}
             </div>
           </div>
         </td>
         <td class="px-3 py-2">{{ event.venue_name }}, {{ event.city }}</td>
         <td class="px-3 py-2 text-xs text-smudge">{{ event.styles or '' }}</td>
         <td class="px-3 py-2 text-right whitespace-nowrap">
-          <form method="post" class="inline">
+          <form method="post" class="inline" id="approve-{{ event._scraped_id }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="scraped_id" value="{{ event._scraped_id }}">
             <button type="submit"
@@ -177,6 +179,9 @@
               <div>
                 <label class="{{ lbl }}">{{ _('Acts') }}</label>
                 <input type="text" name="override_acts" value="{{ event.performers or '' }}" class="{{ inp }}">
+                {# Names typed in here that aren't listed below follow the
+                   automatic rules: known bands join, new ones stay new. #}
+                {{ band_picker(event._bands) }}
               </div>
               <div>
                 <label class="{{ lbl }}">{{ _('Venue Name') }}</label>
@@ -234,6 +239,9 @@
   </table>
 </div>
 <datalist id="queue-venues"></datalist>
+<datalist id="queue-bands">
+  {% for name in known_bands %}<option value="{{ name }}">{% endfor %}
+</datalist>
 {% if pagination.pages > 1 %}
 <nav class="mt-4 flex items-center justify-between font-mono text-xs">
   {% if pagination.has_prev %}

@@ -73,3 +73,17 @@ uv run flask --app diytracker.app:create_app acts export /tmp/acts.csv
 ```
 
 An admin decision is never overwritten by an import or by `classify`.
+
+New shows from the queue need no step: approving a row lists its line-up,
+known bands are matched by themselves, and each new name can be marked as a
+new band (local/foreign) or as another spelling of a known one right there.
+The submit page (`/submit`) has the same picker. Picks by a non-admin
+submitter are stored like a line-up tag, the weakest source, so they never
+overwrite a research or admin decision. Tags in the line-up ("(CH)")
+classify new bands as they arrive. Shows added on the admin edit page or
+the promoter pages still rely on `flask acts classify`.
+
+Spellings that differ only in hyphens or spaces are merged automatically. For
+a real misspelling, give the row an `alias_of` (the slug of the band it
+belongs to) in the CSV, or fill in "same as…" on `/admin/bands`: its shows
+then count for that band and its URL redirects there.

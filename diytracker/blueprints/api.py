@@ -4,6 +4,8 @@ import json
 from flask import Blueprint, current_app, jsonify, request
 
 from diytracker.models import Venue
+from diytracker.services.acts import lineup_preview
+from diytracker.services.auth import login_required
 from diytracker.services.cache import cache
 from diytracker.services.genre_catalog import listed_genre_names
 from diytracker.services.ingest import ingest_event
@@ -51,6 +53,19 @@ def get_venues():
         for venue in venues
     ]
     return jsonify({"venues": venue_list})
+
+
+@bp.route("/api/lineup_match")
+@login_required
+@limiter.limit("600 per hour")
+def lineup_match():
+    """The submit page's band picker: what each act of a typed line-up
+    matches (services/acts.match_lineup). Logged in only: it lists bands
+    nobody has reviewed yet.
+    """
+    raw = (request.args.get("acts") or "")[:2000]
+    name = (request.args.get("name") or "")[:200] or None
+    return jsonify({"acts": lineup_preview(raw, name)})
 
 
 @bp.route("/api/ingest", methods=["POST"])

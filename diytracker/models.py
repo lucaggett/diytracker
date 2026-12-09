@@ -441,6 +441,10 @@ class Act(db.Model):
     place = db.Column(db.String(100), nullable=True)
     source = db.Column(db.String(10), nullable=False)
     evidence = db.Column(db.String(300), nullable=True)
+    # Set when this slug is another spelling of a band ("The Goodbye Jonnys"
+    # → "the-goodbye-johnnys"): its shows count for that band, and its URL
+    # redirects there. origin is then ignored.
+    alias_of = db.Column(db.String(120), nullable=True)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
     __table_args__ = (db.Index("ux_act_slug", "slug", unique=True),)
