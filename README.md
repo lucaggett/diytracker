@@ -30,12 +30,6 @@
 **diytracker** is a hand-curated, non-commercial calendar of DIY, punk,
 hardcore, metal and underground shows across Switzerland.
 
-The places it exists for — squats, autonomous centres, small bars and
-self-run venues — rarely show up on ticket platforms. Their shows are
-announced on a venue's own website, on a flyer, or in a group chat, and you
-only hear about them if you already know where to look. diytracker gathers
-them in one place. No ticket sales, no ads, no company behind it.
-
 ## What's on the site
 
 - **The calendar** of upcoming shows, filterable by canton, genre and tags
