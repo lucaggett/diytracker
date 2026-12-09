@@ -85,11 +85,34 @@ def init_db_command():
     click.echo("Database is at the latest revision and seeded.")
 
 
+@click.command("add-redirect")
+@click.argument("kind", type=click.Choice(["venue", "event"]))
+@click.argument("old_id", type=int)
+@click.argument("new_id", type=int)
+def add_redirect_command(kind, old_id, new_id):
+    """301 /<kind>s/OLD_ID/ to NEW_ID, for pages removed before redirects
+    were recorded (e.g. venues merged earlier; see GSC's 404 list).
+    """
+    from diytracker.models import Event, Venue, db
+    from diytracker.services.redirects import record_redirect
+    from diytracker.services.transaction import unit_of_work
+
+    model = Venue if kind == "venue" else Event
+    if db.session.get(model, old_id) is not None:
+        raise click.ClickException(f"{kind} {old_id} still exists; nothing to do.")
+    if db.session.get(model, new_id) is None:
+        raise click.ClickException(f"{kind} {new_id} doesn't exist.")
+    with unit_of_work():
+        record_redirect(kind, old_id, new_id)
+    click.echo(f"/{kind}s/{old_id}/ now redirects to /{kind}s/{new_id}/.")
+
+
 def register_commands(app):
     for command in (
         scrape_command,
         stats_command,
         suspect_report_command,
         init_db_command,
+        add_redirect_command,
     ):
         app.cli.add_command(command)

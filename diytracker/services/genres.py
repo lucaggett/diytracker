@@ -2,10 +2,18 @@
 
 One pass over the upcoming events and their genres (loaded together). "Other"
 is excluded on purpose: it is a catch-all, not a genre anyone
-searches for, and would make a thin, incoherent page. Only genres with at
-least one upcoming event get a landing page.
+searches for, and would make a thin, incoherent page.
+
+genre_directory() holds the genres with an upcoming event (footer, filters,
+llms.txt); known_genre_directory() also keeps genres that had a show in the
+last two years. Pages and the sitemap use the known one, so a genre going
+quiet keeps its URL instead of flapping to 404.
 """
 
+from datetime import datetime
+
+from dateutil.relativedelta import relativedelta
+from sqlalchemy import or_
 from sqlalchemy.orm import contains_eager
 
 from diytracker.models import Event, Venue
@@ -15,19 +23,16 @@ from diytracker.services.genre_catalog import OTHER, genre_slugs
 from diytracker.services.seo import slugify
 from diytracker.utils import CANTONS, resolve_canton
 
+# How far back a genre's shows keep its page alive: the same two-year horizon
+# the sitemap uses for past events.
+KNOWN_HORIZON = relativedelta(years=2)
 
-@cache.memoize()
-def genre_directory():
-    """{slug: {"name", "event_count", "venue_ids", "canton_slugs"}} for every
-    parent genre (except Other) with an upcoming event. Venues and cantons are
-    resolved the same way as canton_directory(); venues whose canton resolves
-    to nothing still count for the genre but add no canton link. Cached;
-    bust_cache() on any event/venue write invalidates it.
-    """
+
+def _build_directory(event_filter):
     events = (
         Event.query.join(Venue, Event.venue_id == Venue.id)
         .options(contains_eager(Event.venue))
-        .filter(upcoming_filter())
+        .filter(event_filter)
         .all()
     )
 
@@ -59,6 +64,33 @@ def genre_directory():
     return {
         slug: by_name[name] for slug, name in genre_slugs().items() if name in by_name
     }
+
+
+@cache.memoize()
+def genre_directory():
+    """{slug: {"name", "event_count", "venue_ids", "canton_slugs"}} for every
+    parent genre (except Other) with an upcoming event. Venues and cantons are
+    resolved the same way as canton_directory(); venues whose canton resolves
+    to nothing still count for the genre but add no canton link. Cached;
+    bust_cache() on any event/venue write invalidates it.
+    """
+    return _build_directory(upcoming_filter())
+
+
+@cache.memoize()
+def known_genre_directory():
+    """Every parent genre with a show in the last two years or coming up.
+
+    Same shape as genre_directory(), but event_count counts upcoming shows
+    only (0 for a quiet genre) while venue_ids and canton_slugs cover the
+    whole window, so a genre page between shows still lists where it plays.
+    """
+    since = datetime.now() - KNOWN_HORIZON
+    directory = _build_directory(or_(Event.date >= since, upcoming_filter()))
+    upcoming = genre_directory()
+    for slug, info in directory.items():
+        info["event_count"] = upcoming[slug]["event_count"] if slug in upcoming else 0
+    return directory
 
 
 def top_genres(limit=6):

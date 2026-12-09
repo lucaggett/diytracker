@@ -421,6 +421,30 @@ class ParentGenre(db.Model):
         return f"<ParentGenre {self.id}: {self.name}>"
 
 
+class UrlRedirect(db.Model):
+    """A venue or event page that no longer exists and the one that replaced
+    it: a merged-away venue points at the venue it was merged into, a deleted
+    duplicate event at the event that stayed. The page routes 301 old IDs here
+    so the old URL's ranking and links carry over. old_id/new_id are not
+    foreign keys: the old row is gone by design. Written via
+    services/redirects.py, which keeps chains collapsed (A→B, B→C becomes
+    A→C, B→C).
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(10), nullable=False)  # "venue" | "event"
+    old_id = db.Column(db.Integer, nullable=False)
+    new_id = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
+
+    __table_args__ = (
+        db.Index("ux_url_redirect_kind_old_id", "kind", "old_id", unique=True),
+    )
+
+    def __repr__(self):
+        return f"<UrlRedirect {self.kind} {self.old_id} -> {self.new_id}>"
+
+
 class GenreSlugRedirect(db.Model):
     """A landing-page slug a parent genre used before a rename; the genre
     page 301s it to the parent's current slug.

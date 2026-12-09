@@ -204,6 +204,28 @@ class TestCanonical:
         finally:
             app.config["CANONICAL_HOST"] = ""
 
+    def test_og_image_uses_canonical_host(self, app, client, make_event):
+        ev = make_event(flyer="static/uploads/flyer.png")
+        app.config["CANONICAL_HOST"] = "https://diytracker.ch"
+        try:
+            event_html = client.get(f"/events/{ev.id}/").data.decode()
+            home_html = client.get("/about").data.decode()
+        finally:
+            app.config["CANONICAL_HOST"] = ""
+        assert (
+            'property="og:image" '
+            'content="https://diytracker.ch/static/uploads/flyer.png"' in event_html
+        )
+        assert (
+            'property="og:image" content="https://diytracker.ch/static/img/banner.webp'
+            in home_html
+        )
+
+    def test_robots_disallows_localized_search(self, client):
+        body = client.get("/robots.txt").data.decode()
+        for path in ("/search", "/fr/search", "/it/search", "/en/search"):
+            assert f"Disallow: {path}\n" in body
+
 
 class TestCantonPages:
     def test_canton_page_renders_events(self, client, make_event):
@@ -263,11 +285,42 @@ class TestCantonPages:
         assert resp.status_code == 200
         assert "Werk21" in resp.data.decode()
 
-    def test_canton_without_upcoming_events_404s(self, client, make_venue, make_event):
-        make_event(venue=make_venue(city="Basel", canton="BS"), days_from_now=-30)
-        assert client.get("/basel-stadt/").status_code == 404
+    def test_canton_without_upcoming_events_stays_live(
+        self, client, make_venue, make_event
+    ):
+        # A quiet month must not drop the canton's URL out of the index.
+        make_event(
+            venue=make_venue(name="Hirscheneck", city="Basel", canton="BS"),
+            days_from_now=-30,
+        )
+        resp = client.get("/en/basel-stadt/")
+        html = resp.data.decode()
+        assert resp.status_code == 200
+        assert "Hirscheneck" in html
+        assert 'href="/en/archive/"' in html
+        assert "no shows announced right now" in html
         # City slugs are no longer routes at all.
         assert client.get("/basel/").status_code == 404
+
+    def test_canton_without_venues_404s(self, client, make_event):
+        make_event()  # ZH only
+        assert client.get("/graubuenden/").status_code == 404
+
+    def test_quiet_canton_in_sitemap_not_footer(self, client, make_venue, make_event):
+        make_event()  # keeps ZH active
+        make_event(venue=make_venue(city="Basel", canton="BS"), days_from_now=-30)
+        assert (
+            "http://localhost/basel-stadt/" in client.get("/sitemap.xml").data.decode()
+        )
+        assert 'href="/en/basel-stadt/"' not in client.get("/en/").data.decode()
+
+    def test_quiet_canton_ics_feed_is_empty_not_404(
+        self, client, make_venue, make_event
+    ):
+        make_event(venue=make_venue(city="Basel", canton="BS"), days_from_now=-30)
+        resp = client.get("/calendar.ics?canton=basel-stadt")
+        assert resp.status_code == 200
+        assert b"BEGIN:VEVENT" not in resp.data
 
     def test_footer_links_canton_pages(self, client, make_event):
         make_event()
@@ -323,8 +376,25 @@ class TestGenrePages:
         make_event(genre="Yodel")  # unknown token -> parent genre Other
         assert client.get("/genre/other/").status_code == 404
 
-    def test_genre_without_upcoming_events_404s(self, client, make_event):
-        make_event(genre="Ska", days_from_now=-30)
+    def test_genre_with_only_past_events_stays_live(self, client, make_event):
+        ev = make_event(genre="Ska", days_from_now=-30)
+        resp = client.get("/en/genre/reggae-ska/")
+        html = resp.data.decode()
+        assert resp.status_code == 200
+        # The venues it played still show, and the canton links stay.
+        assert ev.venue.name in html
+        assert 'href="/en/zuerich/"' in html
+        assert "no shows announced right now" in html
+        assert "http://localhost/genre/reggae-ska/" in (
+            client.get("/sitemap.xml").data.decode()
+        )
+
+    def test_genre_never_played_404s(self, client, make_event):
+        make_event(genre="Punk")
+        assert client.get("/genre/reggae-ska/").status_code == 404
+
+    def test_genre_outside_two_year_window_404s(self, client, make_event):
+        make_event(genre="Ska", days_from_now=-800)
         assert client.get("/genre/reggae-ska/").status_code == 404
 
     def test_genre_not_a_canton_slug(self, client, make_event):

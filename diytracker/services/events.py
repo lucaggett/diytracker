@@ -12,6 +12,7 @@ from sqlalchemy import or_
 from diytracker.models import Event, ScrapedEvent, Venue, db
 from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache
+from diytracker.services.redirects import record_redirect
 from diytracker.services.tags import resolve_tags, set_event_tags
 from diytracker.services.transaction import after_commit
 from diytracker.services.venue import (
@@ -234,8 +235,12 @@ def update_event(event, data, *, venue, actor):
     return old_label_id
 
 
-def delete_event(event, actor):
-    """Stage deleting *event*, with its audit entry."""
+def delete_event(event, actor, replaced_by=None):
+    """Stage deleting *event*, with its audit entry.
+
+    replaced_by: the ID of the event this one duplicated. Its URL then 301s
+    there instead of 404ing, so links and ranking carry over.
+    """
     detach_scrape_approvals(event.id)
     record(
         "event.delete",
@@ -245,7 +250,10 @@ def delete_event(event, actor):
         detail=(
             f"name={event.name!r} date={event.date} "
             f"venue={event.venue.name if event.venue else None!r}"
+            + (f" replaced_by={replaced_by}" if replaced_by else "")
         ),
     )
+    if replaced_by:
+        record_redirect("event", event.id, replaced_by)
     db.session.delete(event)
     after_commit(bust_cache)

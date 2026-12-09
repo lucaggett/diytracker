@@ -6,7 +6,7 @@
    'static/uploads/x.png'); resolved as-is they would break under /events/<id>/. #}
 {% set flyer_src = ('/' ~ event.flyer.lstrip('/') if '://' not in event.flyer else event.flyer) if event.flyer else None %}
 
-{% set flyer_url = (flyer_src if '://' in flyer_src else request.host_url.rstrip('/') ~ flyer_src) if flyer_src else None %}
+{% set flyer_url = (flyer_src if '://' in flyer_src else canonical_url(flyer_src)) if flyer_src else None %}
 
 {% block title %}{{ display_name }}{% if event.venue.city %} · {{ event.venue.city }}{% endif %} · {{ event.date.strftime('%d.%m.%Y') }} · diytracker.ch{% endblock %}
 {% block meta_description %}{{ display_name }} — {{ event.venue.name }}, {{ event.venue.city }} · {{ event.date.strftime('%d.%m.%Y') }}{% if event.genre_names %} · {{ event.genre_names }}{% endif %}{% if event.name and event.acts %} · {{ event.acts.replace('\n', ', ') | truncate(80) }}{% endif %}{% endblock %}

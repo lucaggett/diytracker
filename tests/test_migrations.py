@@ -176,3 +176,30 @@ def test_event_genres_become_links(migration_app):
     columns = {row[1] for row in _sql("PRAGMA table_info(event)")}
     assert "genre" not in columns
     assert "parent_genres" not in columns
+
+
+def test_url_redirects_seed_event_397(migration_app):
+    upgrade(revision="0005_event_tags")
+    now = "2026-01-01 00:00:00"
+    _sql(
+        "INSERT INTO venue (id, name, city, canton, plz, updated_at) "
+        "VALUES (1, 'Kiff', 'Aarau', 'AG', '5000', ?)",
+        a=now,
+    )
+    _sql(
+        "INSERT INTO event (id, name, date, venue_id, ticket_price, doors, "
+        "updated_at, created_at) VALUES (557, 'Show', ?, 1, '20', '20:00:00', ?, ?)",
+        a=now,
+        b=now,
+        c=now,
+    )
+
+    upgrade()
+
+    rows = _sql("SELECT kind, old_id, new_id FROM url_redirect").fetchall()
+    assert rows == [("event", 397, 557)]
+
+
+def test_url_redirects_no_seed_in_new_database(migration_app):
+    upgrade()
+    assert _sql("SELECT COUNT(*) FROM url_redirect").scalar() == 0

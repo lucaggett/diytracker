@@ -29,11 +29,11 @@ from diytracker.services.archive import (
 )
 from diytracker.services.auth import is_logged_in
 from diytracker.services.cache import cache
-from diytracker.services.cantons import canton_directory
+from diytracker.services.cantons import canton_directory, known_canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
 from diytracker.services.events import upcoming_filter
 from diytracker.services.genre_catalog import genre_slug_redirect, parent_filter
-from diytracker.services.genres import genre_directory
+from diytracker.services.genres import genre_directory, known_genre_directory
 from diytracker.services.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
@@ -44,6 +44,7 @@ from diytracker.services.i18n import (
 from diytracker.services.ics import build_calendar
 from diytracker.services.limits import limiter
 from diytracker.services.page_texts import get_page_text
+from diytracker.services.redirects import lookup_redirect
 from diytracker.services.scrape_detection import HONEYPOT_PATH
 from diytracker.services.search import (
     normalise_query,
@@ -296,17 +297,21 @@ def venue_accessibility(venue_id):
     )
 
 
+def _redirect_or_404(kind, endpoint, id_arg, old_id):
+    """301 to the page that replaced a merged or deleted one (same locale:
+    url_defaults re-adds the prefix), else 404.
+    """
+    new_id = lookup_redirect(kind, old_id)
+    if new_id is None:
+        abort(404)
+    return redirect(url_for(endpoint, **{id_arg: new_id}), code=301)
+
+
 @localized_route("/events/<int:event_id>/")
 def event_page(event_id):
-    # Event 397 was deleted by mistake; forward its (widely shared) URL to
-    # the recreated event.
-    if event_id == 397:
-        return redirect(url_for("public.event_page", event_id=557), code=301)
-    event = (
-        Event.query.options(joinedload(Event.venue))
-        .filter_by(id=event_id)
-        .first_or_404()
-    )
+    event = Event.query.options(joinedload(Event.venue)).filter_by(id=event_id).first()
+    if event is None:
+        return _redirect_or_404("event", "public.event_page", "event_id", event_id)
     # Past events stay live (they hold rankings for band/venue queries) but
     # get a visible notice plus pointers to what's coming up instead.
     now = datetime.now()
@@ -327,13 +332,14 @@ def event_page(event_id):
         )
     canton_name = CANTONS.get(resolve_canton(event.venue.canton, event.venue.city))
     canton_slug = slugify(canton_name) if canton_name else None
-    if canton_slug not in canton_directory():
+    if canton_slug not in known_canton_directory():
         canton_slug = canton_name = None
-    # Parent-genre links, limited to genres that have a live landing page.
+    # Parent-genre links, limited to genres that have a landing page.
+    known_genres = known_genre_directory()
     genre_links = [
         (slugify(name), name)
         for name in event.parent_genre_names
-        if slugify(name) in genre_directory()
+        if slugify(name) in known_genres
     ]
     return render_template(
         "event_page.html",
@@ -391,7 +397,9 @@ def venue_map():
 
 @localized_route("/venues/<int:venue_id>/")
 def venue_page(venue_id):
-    venue = Venue.query.get_or_404(venue_id)
+    venue = db.session.get(Venue, venue_id)
+    if venue is None:
+        return _redirect_or_404("venue", "public.venue_page", "venue_id", venue_id)
     events = (
         Event.query.filter(Event.venue_id == venue.id, upcoming_filter())
         .order_by(Event.date.asc())
@@ -411,8 +419,10 @@ def venue_page(venue_id):
 def canton_page(canton_slug):
     # The canton_slug converter excludes reserved segments at routing time
     # (so /logout etc. keep their behavior), and static rules take
-    # precedence anyway; unknown-but-valid slugs 404 here.
-    info = canton_directory().get(canton_slug)
+    # precedence anyway; unknown-but-valid slugs 404 here. A canton with
+    # venues but nothing coming up still resolves: its URL keeps its ranking
+    # through a quiet month, and the page lists the venues.
+    info = known_canton_directory().get(canton_slug)
     if info is None:
         abort(404)
     events = (
@@ -431,12 +441,19 @@ def canton_page(canton_slug):
     page_title = _(
         "DIY & punk concerts %(in_canton)s", in_canton=canton_in(info["name"])
     )
-    page_description = _(
-        "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — "
-        "dates, venues, prices and accessibility info.",
-        num=len(events),
-        in_canton=canton_in(info["name"]),
-    )
+    if events:
+        page_description = _(
+            "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — "
+            "dates, venues, prices and accessibility info.",
+            num=len(events),
+            in_canton=canton_in(info["name"]),
+        )
+    else:
+        page_description = _(
+            "DIY, punk and underground venues %(in_canton)s — no shows "
+            "announced right now; new dates are added as they come in.",
+            in_canton=canton_in(info["name"]),
+        )
     return render_template(
         "canton.html",
         canton=info["name"],
@@ -458,9 +475,10 @@ def canton_page(canton_slug):
 
 @localized_route("/genre/<genre_slug>/")
 def genre_page(genre_slug):
-    # Like canton pages, only genres with an upcoming event resolve; the
-    # directory maps slugs to canonical parent genre names ("Other" excluded).
-    info = genre_directory().get(genre_slug)
+    # Genres with a show in the last two years or coming up resolve, so a
+    # quiet genre keeps its URL; the directory maps slugs to canonical parent
+    # genre names ("Other" excluded).
+    info = known_genre_directory().get(genre_slug)
     if info is None:
         # A parent genre renamed in the admin keeps its old address alive.
         new_slug = genre_slug_redirect(genre_slug)
@@ -481,19 +499,26 @@ def genre_page(genre_slug):
         .order_by(Venue.name.asc())
         .all()
     )
-    live_cantons = canton_directory()
+    known_cantons = known_canton_directory()
     cantons = sorted(
-        (slug, live_cantons[slug]["name"])
+        (slug, known_cantons[slug]["name"])
         for slug in info["canton_slugs"]
-        if slug in live_cantons
+        if slug in known_cantons
     )
     page_title = _("%(genre)s concerts in Switzerland", genre=info["name"])
-    page_description = _(
-        "%(num)d upcoming %(genre)s shows in Switzerland — dates, "
-        "venues, prices and accessibility info.",
-        num=len(events),
-        genre=info["name"],
-    )
+    if events:
+        page_description = _(
+            "%(num)d upcoming %(genre)s shows in Switzerland — dates, "
+            "venues, prices and accessibility info.",
+            num=len(events),
+            genre=info["name"],
+        )
+    else:
+        page_description = _(
+            "%(genre)s venues in Switzerland — no shows announced right now; "
+            "new dates are added as they come in.",
+            genre=info["name"],
+        )
     return render_template(
         "genre.html",
         genre=info["name"],
@@ -599,7 +624,7 @@ def calendar_ics():
 
     canton_slug = request.args.get("canton")
     if canton_slug:
-        info = canton_directory().get(canton_slug)
+        info = known_canton_directory().get(canton_slug)
         if info is None:
             abort(404)
         query = query.filter(Event.venue_id.in_(info["venue_ids"]))
@@ -607,7 +632,7 @@ def calendar_ics():
 
     genre_slug = request.args.get("genre")
     if genre_slug:
-        info = genre_directory().get(genre_slug)
+        info = known_genre_directory().get(genre_slug)
         if info is None:
             abort(404)
         query = query.filter(parent_filter(info["name"]))
@@ -734,10 +759,10 @@ def sitemap():
     for doc in ("impressum", "agb", "datenschutz"):
         pages += _sitemap_entries("public.legal", "yearly", doc=doc)
 
-    for slug in sorted(canton_directory()):
+    for slug in sorted(known_canton_directory()):
         pages += _sitemap_entries("public.canton_page", "daily", canton_slug=slug)
 
-    for slug in sorted(genre_directory()):
+    for slug in sorted(known_genre_directory()):
         pages += _sitemap_entries("public.genre_page", "daily", genre_slug=slug)
 
     for label in Label.query.order_by(Label.slug.asc()).all():
@@ -828,6 +853,9 @@ def robots():
             # Unbounded query space: every ?q= is a distinct URL with no value
             # to an index, and the results page carries noindex to match.
             "Disallow: /search",
+            "Disallow: /fr/search",
+            "Disallow: /it/search",
+            "Disallow: /en/search",
             # Retired language-switch redirects (now 410 Gone); harvested
             # copies of these URLs still circulate.
             "Disallow: /set-language/",

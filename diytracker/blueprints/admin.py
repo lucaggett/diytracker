@@ -248,8 +248,14 @@ def delete_event(event_id):
     if not form.validate_on_submit():
         abort(400)
     event = Event.query.get_or_404(event_id)
+    replaced_by = form.replaced_by.data
+    if replaced_by and (
+        replaced_by == event.id or db.session.get(Event, replaced_by) is None
+    ):
+        flash(_("Event #%(id)d doesn't exist; nothing was deleted.", id=replaced_by))
+        return redirect(url_for("admin.admin"))
     with unit_of_work():
-        delete_event_service(event, current_user())
+        delete_event_service(event, current_user(), replaced_by=replaced_by)
     flash(_("Event deleted successfully!"))
     return redirect(url_for("admin.admin"))
 

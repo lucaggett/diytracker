@@ -165,7 +165,8 @@ class LoginForm(FlaskForm):
 
 
 class DeleteEventForm(FlaskForm):
-    pass
+    # Optional: the event this one duplicated. Its URL then 301s there.
+    replaced_by = IntegerField(validators=[Optional()])
 
 
 class DeleteScrapedEventForm(FlaskForm):

@@ -27,7 +27,9 @@
   {% if grouped_events %}
     {% include '_partials/event_cards.html' %}
   {% else %}
-  <p class="text-sm text-smudge">{{ _('No upcoming events right now.') }}</p>
+  <p class="text-sm text-smudge">{{ _('No upcoming events right now.') }}
+    <a href="{{ url_for('public.archive_index') }}" class="text-bleed underline">{{ _('Browse past shows in the archive') }}</a>.
+  </p>
   {% endif %}
 
   {% set ics_path = url_for('public.calendar_ics', canton=canton_slug) %}
