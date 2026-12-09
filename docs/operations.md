@@ -29,3 +29,12 @@ There is no signup, and no user management in the web UI: creating an account
 means the admin tool's Users screen or its `user` subcommands. See that repo's
 README. Invite emails go out through this app's SMTP settings, read from the
 same `.env`.
+
+## One-off scripts
+
+Run from the repo root with `uv run python scripts/<name>.py`:
+
+- `check_email_config.py`: checks SPF, DKIM, DMARC and reverse DNS for the
+  mail domain. Needs `dnspython` (`uv run --with dnspython ...`).
+- `generate_goaccess_report.py [--timeframe 7d]`: builds a GoAccess HTML
+  report from the nginx access logs into `instance/nginx_report.html`.
