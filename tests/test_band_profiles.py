@@ -5,7 +5,7 @@ import json
 import pytest
 
 from diytracker.models import ActionLog, BandMember, BandProfile, db
-from diytracker.services import bands
+from diytracker.services import bands, seasonal
 from diytracker.services.acts import set_origin
 from diytracker.services.cache import bust_cache
 from diytracker.services.transaction import unit_of_work
@@ -19,6 +19,7 @@ GOOD_THEME = {
     "texture": "halftone",
     "buttons": "pill",
     "align": "left",
+    "seasonal": False,
 }
 
 
@@ -46,7 +47,8 @@ def member(make_user, vorax):
 
 
 def _post_data(**overrides):
-    data = dict(GOOD_THEME)
+    # An unchecked checkbox posts nothing; "False" would read as checked.
+    data = {k: v for k, v in GOOD_THEME.items() if k != "seasonal"}
     data.update(
         {
             "bio": "Noise from Zürich. https://vorax.example",
@@ -85,6 +87,12 @@ class TestTheme:
         assert bands.clean_theme(json.dumps(GOOD_THEME)) == GOOD_THEME
         assert bands.clean_theme("{not json") == bands.DEFAULT_THEME
         assert bands.clean_theme(None) == bands.DEFAULT_THEME
+
+    def test_seasonal_is_off_unless_exactly_true(self):
+        assert bands.DEFAULT_THEME["seasonal"] is False
+        assert bands.clean_theme({"seasonal": True})["seasonal"] is True
+        for value in ("yes", 1, "true", None):
+            assert bands.clean_theme({"seasonal": value})["seasonal"] is False
 
     def test_unreadable_pair_falls_back(self):
         theme = bands.clean_theme({"bg": "#777777", "text": "#888888"})
@@ -224,6 +232,48 @@ class TestPublicPage:
         assert "calendar.ics?band=vorax" not in html
         # The next show is the band's own data and always shows.
         assert "Next show" in html
+
+    def test_no_site_nav(self, client, vorax):
+        html = client.get("/en/bands/vorax/").data.decode()
+        assert "<nav" not in html
+        assert 'href="/en/map/"' not in html
+        # The band zone keeps its own way back, and the footer stays.
+        assert "Back to calendar" in html
+        assert "<footer" in html
+
+    def test_other_public_pages_keep_the_nav(self, client):
+        assert "<nav" in client.get("/en/").data.decode()
+
+    def test_seasonal_off_by_default(self, client, vorax, member, login, monkeypatch):
+        monkeypatch.setattr(seasonal, "seasonal_theme", lambda: "christmas")
+        # Unclaimed, and claimed without opting in: plain either way.
+        assert "xmas-" not in client.get("/en/bands/vorax/").data.decode()
+        login(member)
+        client.post("/band/vorax/", data=_post_data())
+        html = client.get("/en/bands/vorax/").data.decode()
+        assert "theme-christmas" not in html
+        assert "xmas-" not in html
+
+    def test_seasonal_opt_in(self, client, vorax, member, login, monkeypatch):
+        monkeypatch.setattr(seasonal, "seasonal_theme", lambda: "christmas")
+        login(member)
+        client.post("/band/vorax/", data=_post_data(seasonal="y"))
+        assert bands.clean_theme(BandProfile.query.one().theme)["seasonal"] is True
+        assert 'checked class="w-4 h-4 accent-bleed" id="seasonal"' in (
+            client.get("/band/vorax/").data.decode()
+        )
+        html = client.get("/en/bands/vorax/").data.decode()
+        assert "theme-christmas" in html
+        assert 'class="xmas-snow"' in html
+        assert 'class="xmas-lights"' in html
+
+    def test_seasonal_opt_in_is_plain_out_of_season(
+        self, client, vorax, member, login, monkeypatch
+    ):
+        monkeypatch.setattr(seasonal, "seasonal_theme", lambda: None)
+        login(member)
+        client.post("/band/vorax/", data=_post_data(seasonal="y"))
+        assert "xmas-" not in client.get("/en/bands/vorax/").data.decode()
 
     # One account per test: the app fixture holds a single app context, so
     # current_user()'s cache on g would outlive a mid-test login switch.
@@ -377,3 +427,142 @@ class TestAdminMembers:
             data={"slug": "vorax", "email": "drummer@example.com"},
         )
         assert resp.status_code == 403
+
+
+def _png_bytes():
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (40, 40), "red").save(buf, "PNG")
+    return buf.getvalue()
+
+
+SEED_ENTRY = {
+    "slug": "vorax",
+    "source": "https://linktr.ee/vorax",
+    "avatar": "https://ugc.production.linktr.ee/abc_avatar.png",
+    "bio": "Noise from Zürich.",
+    "blocks": [
+        ["embed", "New single", "https://youtu.be/dQw4w9WgXcQ"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://vorax.bandcamp.com"],
+    ],
+}
+
+
+class TestSeed:
+    def test_seed_fills_bio_blocks_and_logo(self, app, vorax):
+        with unit_of_work():
+            ok, problems = bands.seed_profile(
+                vorax[0],
+                SEED_ENTRY,
+                app.config["UPLOAD_FOLDER"],
+                fetch_image=lambda url: _png_bytes(),
+            )
+        assert ok and problems == []
+        profile = BandProfile.query.one()
+        assert profile.bio == "Noise from Zürich."
+        assert profile.logo and profile.logo.endswith(".png")
+        assert [(b.kind, b.label) for b in profile.blocks] == [
+            ("embed", "New single"),
+            ("heading", "Listen"),
+            ("link", "Bandcamp"),
+        ]
+        assert bands.clean_theme(profile.theme) == bands.DEFAULT_THEME
+
+    def test_seed_never_overwrites_a_profile(self, app, vorax, member, login, client):
+        login(member)
+        client.post("/band/vorax/", data=_post_data())
+        ok, problems = bands.seed_profile(
+            vorax[0], SEED_ENTRY, app.config["UPLOAD_FOLDER"], lambda url: None
+        )
+        assert not ok and problems == ["already has a profile"]
+        assert BandProfile.query.one().bio.startswith("Noise from Zürich. https://")
+
+    def test_seed_refuses_a_bad_block(self, app, vorax):
+        entry = {**SEED_ENTRY, "blocks": [["link", "x", "javascript:alert(1)"]]}
+        ok, problems = bands.seed_profile(
+            vorax[0], entry, app.config["UPLOAD_FOLDER"], lambda url: None
+        )
+        assert not ok
+        assert "links must start with http:// or https://" in problems[0]
+        assert BandProfile.query.count() == 0
+
+    def test_seed_without_avatar_still_seeds(self, app, vorax):
+        with unit_of_work():
+            ok, problems = bands.seed_profile(
+                vorax[0], SEED_ENTRY, app.config["UPLOAD_FOLDER"], lambda url: None
+            )
+        assert ok and problems == ["avatar not loaded"]
+        assert BandProfile.query.one().logo is None
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://evil.example/avatar.png",
+            "http://ugc.production.linktr.ee/a.png",
+            "file:///etc/passwd",
+            None,
+        ],
+    )
+    def test_avatar_only_from_linktree_over_https(self, url):
+        assert bands._fetch_seed_image(url) is None
+
+    def test_seeded_page_keeps_pitching_until_a_member_exists(
+        self, app, client, vorax, make_user
+    ):
+        with unit_of_work():
+            bands.seed_profile(
+                vorax[0], SEED_ENTRY, app.config["UPLOAD_FOLDER"], lambda url: None
+            )
+        html = client.get("/en/bands/vorax/").data.decode()
+        assert "We put this page together from your public links." in html
+        assert "you can design this page yourself" not in html
+        user = make_user(email="drummer@example.com")
+        db.session.add(BandMember(act_id=vorax[0].id, submitter_id=user.id))
+        db.session.commit()
+        html = client.get("/en/bands/vorax/").data.decode()
+        assert "We put this page together" not in html
+        assert "Is this your band?" not in html
+
+    def test_cli(self, app, vorax, tmp_path, monkeypatch):
+        from diytracker.cli import bands_seed_command
+
+        monkeypatch.setattr(bands, "_fetch_seed_image", lambda url: _png_bytes())
+        path = tmp_path / "seed.json"
+        unknown = {**SEED_ENTRY, "slug": "nobody"}
+        path.write_text(json.dumps({"bands": [SEED_ENTRY, unknown]}))
+        runner = app.test_cli_runner()
+        out = runner.invoke(bands_seed_command, [str(path)]).output
+        assert "vorax: seeded" in out
+        assert "nobody: skipped, no band page" in out
+        assert ActionLog.query.filter_by(action="band.seed").count() == 1
+        # A second run leaves the page alone.
+        out = runner.invoke(bands_seed_command, [str(path)]).output
+        assert "vorax: skipped (already has a profile)" in out
+
+
+def test_band_linktrees_file_is_valid():
+    """The committed research file loads cleanly through the editor's own
+    block validation."""
+    from pathlib import Path
+
+    from werkzeug.datastructures import MultiDict
+
+    data = json.loads(
+        (Path(__file__).parent.parent / "data" / "band_linktrees.json").read_text()
+    )
+    slugs = [entry["slug"] for entry in data["bands"]]
+    assert len(slugs) == len(set(slugs))
+    for entry in data["bands"]:
+        form = MultiDict()
+        for kind, label, url in entry["blocks"]:
+            form.add("block_kind", kind)
+            form.add("block_label", label)
+            form.add("block_url", url)
+        blocks, problems = bands.parse_blocks(form)
+        assert problems == [], entry["slug"]
+        assert len(blocks) == len(entry["blocks"]), entry["slug"]
+        assert entry["avatar"].startswith("https://ugc.production.linktr.ee/")

@@ -22,6 +22,9 @@
 {% block header_hero %}
   {% include '_partials/band_zone.html' %}
 {% endblock %}
+{# The band's page is its own: no site nav, only the torn edge between the
+   two zones. The band zone carries its own "Back to calendar" link. #}
+{% block header_nav %}{% include '_partials/torn_edge.html' %}{% endblock %}
 
 {% block content %}
 <div class="container mx-auto px-4 py-6 max-w-2xl">
@@ -91,7 +94,10 @@
   </p>
   {% endif %}
 
-  {% if not zone.claimed %}
+  {% if zone.prefilled %}
+  <p class="text-xs text-smudge mt-10">{{ _('We put this page together from your public links. Is this your band? Write to us through the contact form on the About page and you can take it over and design it yourself.') }}
+    <a href="{{ url_for('public.about') }}" class="text-bleed underline">{{ _('About') }}</a></p>
+  {% elif not zone.claimed %}
   <p class="text-xs text-smudge mt-10">{{ _('Is this your band? Write to us through the contact form on the About page and you can design this page yourself.') }}
     <a href="{{ url_for('public.about') }}" class="text-bleed underline">{{ _('About') }}</a></p>
   {% endif %}

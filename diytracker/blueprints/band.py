@@ -60,6 +60,7 @@ def _form_theme(form):
         "texture": form.texture.data,
         "buttons": form.buttons.data,
         "align": form.align.data,
+        "seasonal": bool(form.seasonal.data),
     }
 
 

@@ -1,0 +1,190 @@
+{
+  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
+  "bands": [
+    {
+      "slug": "xoxo",
+      "source": "https://linktr.ee/xoxoviolence",
+      "avatar": "https://ugc.production.linktr.ee/f3dd6bf2-7f6b-4f3b-bf21-6f8e8277ac6c_Untitled-Artwork.jpeg",
+      "bio": "Violent riffs for militant queers!",
+      "blocks": [
+        ["embed", "World of Misery (out now)", "https://open.spotify.com/album/1hcPNn8NMn28nexuqH7JK1"],
+        ["heading", "Music", ""],
+        ["link", "Bandcamp", "https://xoxoviolence.bandcamp.com"],
+        ["link", "Spotify", "https://open.spotify.com/artist/1aIubMSIRI3qYQSSqyctVu"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/xoxo/1740358960"],
+        ["link", "YouTube Music", "https://music.youtube.com/channel/UCOxvGsTDEldYNfCClacIqEg"],
+        ["heading", "Socials", ""],
+        ["link", "Instagram", "https://www.instagram.com/xoxo.vlnce"],
+        ["link", "TikTok", "https://www.tiktok.com/@xoxoviolence"]
+      ]
+    },
+    {
+      "slug": "hoarah",
+      "source": "https://linktr.ee/hoarah",
+      "avatar": "https://ugc.production.linktr.ee/6a3ab6a9-2287-49ea-903f-68576fc34799_731FE8EE-70F4-490F-A74C-A4127952E2EB.jpeg",
+      "bio": "DIY Hardcore Band from West Switzerland",
+      "blocks": [
+        ["embed", "WSHC (video clip)", "https://youtu.be/r2oATioceJE"],
+        ["link", "Spotify", "https://open.spotify.com/artist/7d4giGjdtaZaNvZ4uaqJqQ"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/hoarah/1785106645"],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCzcX7ajOD7eRyFQ8erjG1RQ"],
+        ["link", "Instagram", "https://www.instagram.com/hoarah.hc"]
+      ]
+    },
+    {
+      "slug": "insanity61",
+      "source": "https://linktr.ee/insanity61",
+      "avatar": "https://ugc.production.linktr.ee/c9691c4b-310d-4d64-ac4a-4609e878a776_IMG-0672.jpeg",
+      "bio": "Swiss Metal | Hardcore Band",
+      "blocks": [
+        ["embed", "Videos", "https://www.youtube.com/watch?v=kWCbrU8LQl4"],
+        ["link", "Bandcamp", "https://insanity61.bandcamp.com"],
+        ["link", "Spotify", "https://open.spotify.com/artist/54WM1jCm6iTqHZu5ao8P7J"],
+        ["link", "YouTube playlist", "https://www.youtube.com/playlist?list=PLt0Uzk2s04OmSJWvW6XvDJy0j04DQkiji"],
+        ["link", "Instagram", "https://www.instagram.com/insanity.61/"],
+        ["link", "Facebook", "https://www.facebook.com/insanity61"],
+        ["link", "Website", "https://insanity61.com"],
+        ["link", "Wikipedia", "https://de.wikipedia.org/wiki/Insanity61"]
+      ]
+    },
+    {
+      "slug": "ivy",
+      "source": "https://linktr.ee/ivyhardcore",
+      "avatar": "https://ugc.production.linktr.ee/cc9006ed-02ca-4eee-a9b3-550511118551_Ivy-Promo-2026-04-11-32-Color.jpeg",
+      "bio": "West Switzerland Hardcore",
+      "blocks": [
+        ["embed", "«On My Soul» (out now)", "https://open.spotify.com/album/4G9omSL0uJPzlJP20afYMa"],
+        ["link", "«On My Soul» on tape", "https://inhumano.org/product/ivy-on-my-soul"],
+        ["link", "On My Soul (official video)", "https://www.youtube.com/watch?v=_ENwcEpx--8"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://ivyhardcore.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/4WjKP9oPF0CWnuxAcR16bL"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/ivy/1821942501"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://instagram.com/ivyhardcore"],
+        ["link", "YouTube", "https://youtube.com/@ivyhardcore"]
+      ]
+    },
+    {
+      "slug": "the-midlandfuckers",
+      "source": "https://linktr.ee/midlandfuckers",
+      "avatar": "https://ugc.production.linktr.ee/211310bb-061f-48be-a566-de136cee1a87_milfs013a-bw-sharp-50.jpeg",
+      "bio": "",
+      "blocks": [
+        ["link", "Spotify", "https://open.spotify.com/artist/7rN7Q8e22xvGGuFhA5lqI6"],
+        ["link", "The Midlandfuckers at DMB Records", "https://dmbrecords.ch/bands/the-midlandfckers/"],
+        ["link", "mx3.ch", "https://mx3.ch/midlandfuckers"],
+        ["link", "Upcoming shows", "https://www.bandsintown.com/a/15527481"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/the_midlandfuckers/"],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCrp_e-hdCuWoWPTxWQSzWjA"],
+        ["link", "Facebook", "https://www.facebook.com/midlandpunk"]
+      ]
+    },
+    {
+      "slug": "expellow",
+      "source": "https://linktr.ee/expellow",
+      "avatar": "https://ugc.production.linktr.ee/97c17c82-bfef-464e-9425-e98303fb857d_expellow-linktree-cover.jpeg",
+      "bio": "Swiss metalcore and hardcore - crushing stages since 2006 - Wacken Metal Battle Winner 2025",
+      "blocks": [
+        ["embed", "Embers (official video)", "https://www.youtube.com/watch?v=PrBBOS2zuLM"],
+        ["link", "Live at W:O:A 2026", "https://www.magentamusik.de/expellow-woa-2026-9208205928595568949"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://expellow.bandcamp.com"],
+        ["link", "Spotify", "https://open.spotify.com/artist/7n7ZqJDzdKrZul0UjAWUhC"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/expellow/1071068228"],
+        ["link", "YouTube", "https://youtube.com/@Expellow"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/expellow_official"],
+        ["link", "Facebook", "https://www.facebook.com/expellow"],
+        ["link", "TikTok", "https://www.tiktok.com/@expellow_official"],
+        ["divider", "", ""],
+        ["link", "Tour dates & tickets", "https://www.bandsintown.com/a/1550856"],
+        ["link", "Merch", "https://expellow.sumupstore.com/"],
+        ["link", "Website", "https://www.expellow.ch/"]
+      ]
+    },
+    {
+      "slug": "simontrytocry",
+      "source": "https://linktr.ee/simontrytocry",
+      "avatar": "https://ugc.production.linktr.ee/1c50cfce-cf5c-4087-92e9-0cd94e38686d_linktree-cropped-DAC4A21C-CAEE-44A6-AB71-EE9AFE3F6D35.jpeg",
+      "bio": "sad ballerina boi🦇",
+      "blocks": [
+        ["embed", "I Hope This (Doesn't) Hurt, Pt. 1", "https://open.spotify.com/album/5p39xZHwR71Gju8tAK8qGa"],
+        ["link", "LIVE: Simon Try To Cry + EiT @ Red Carpet Bandroom", "https://www.youtube.com/live/IhZgndSuCyY"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://simontrytocry.bandcamp.com/track/everyone-hates-me"],
+        ["link", "Apple Music", "https://music.apple.com/ch/album/i-hope-this-doesnt-hurt-pt-1-ep/6823662931"],
+        ["link", "Tidal", "https://tidal.com/album/570525877"],
+        ["link", "SoundCloud", "https://on.soundcloud.com/Z4Wjy9ffvcBhIFZKbH"],
+        ["link", "mx3.ch", "https://mx3.ch/simontrytocry"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/simontrytocry"],
+        ["link", "YouTube", "https://youtube.com/@simontrytocry"],
+        ["link", "TikTok", "https://www.tiktok.com/@simontrytocry"],
+        ["link", "Facebook", "https://www.facebook.com/share/14qF9tUqnu/"]
+      ]
+    },
+    {
+      "slug": "nofnog",
+      "source": "https://linktr.ee/nofnog",
+      "avatar": "https://ugc.production.linktr.ee/hZf2lgRRJCtO6IbCKotw_U3lufeBqL6UxzdW6",
+      "bio": "Punkrock from St.Gallen Switzerland. Having bad times since 2003 🔥",
+      "blocks": [
+        ["embed", "Insomnia (video)", "https://youtu.be/bSlRAvTKsKg"],
+        ["link", "Ungovernable (video)", "https://youtu.be/EqenzcGp3A4"],
+        ["link", "FaR Live Session", "https://youtu.be/_7OxL-J7doY"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://nofnog.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/6f19PLS5KzNKF5kYz2oBHn"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/nofnog/312961766"],
+        ["link", "YouTube", "https://www.youtube.com/nofnog_official"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://instagram.com/nofnog"],
+        ["link", "Facebook", "https://facebook.com/nofnog"],
+        ["divider", "", ""],
+        ["link", "Shows & tickets", "https://www.nofnog.ch/shows/"],
+        ["link", "Shop & support", "https://nofnog.ch/shop"],
+        ["link", "Website", "https://www.nofnog.ch"]
+      ]
+    },
+    {
+      "slug": "god-in-therapy",
+      "source": "https://linktr.ee/godintherapy",
+      "avatar": "https://ugc.production.linktr.ee/329423c0-bc56-4306-949a-6b8b2ce266ba_457273788-1919513875188067-2454638867001413593-n.jpeg",
+      "bio": "Alternative Rock from Aarau (CH)",
+      "blocks": [
+        ["embed", "Gay Panic (official music video)", "https://youtu.be/T_9lNC88x2c"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://godintherapy.bandcamp.com/music"],
+        ["link", "Spotify", "https://open.spotify.com/artist/0gyaWus9P9Gbd27SsvmCfF"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/god-in-therapy/1770485094"],
+        ["link", "YouTube Music", "https://music.youtube.com/channel/UCFX22Lgpa8G6d6Qhdzt13WA"],
+        ["link", "Deezer", "https://www.deezer.com/de/artist/283387691"],
+        ["link", "Tidal", "https://tidal.com/artist/50695403"],
+        ["link", "mx3.ch", "https://mx3.ch/godintherapy"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/godintherapy"],
+        ["link", "Facebook", "https://www.facebook.com/profile.php?id=61559437932680"],
+        ["divider", "", ""],
+        ["link", "Come see us live!", "https://www.godintherapy.ch/shows"],
+        ["link", "Merch", "https://www.godintherapy.ch/merch"],
+        ["link", "Get in touch", "https://www.godintherapy.ch/contact"]
+      ]
+    },
+    {
+      "slug": "path-of-wrath",
+      "source": "https://linktr.ee/pathofwrath",
+      "avatar": "https://ugc.production.linktr.ee/95460a78-f915-476b-a183-c51129047f01_IMG-1890.png",
+      "bio": "",
+      "blocks": [
+        ["embed", "Chain of Events (EP)", "https://open.spotify.com/album/1PrItFEbIYypLKn6HOGqc2"],
+        ["link", "Download our songs for free", "https://pathofwrath.bandcamp.com"],
+        ["link", "Merch store", "https://pathofwrath.bandcamp.com/merch"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/pathofwrathband/"],
+        ["link", "Facebook", "https://www.facebook.com/pathofwrathband"]
+      ]
+    }
+  ]
+}

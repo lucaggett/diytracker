@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:50+0100\n"
+"POT-Creation-Date: 2026-12-09 22:29+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -42,7 +42,7 @@ msgstr "Festival"
 msgid "Doors Open Time"
 msgstr "Heure d'ouverture des portes"
 
-#: diytracker/forms.py:96 diytracker/forms.py:499
+#: diytracker/forms.py:96 diytracker/forms.py:500
 #: templates/_partials/event_cards.html:80 templates/admin.html:88
 #: templates/calendar.html:137 templates/event_page.html:102
 #: templates/event_queue.html:171 templates/genre.html:17
@@ -82,7 +82,7 @@ msgstr "Annulé"
 msgid "Postponed"
 msgstr "Reporté"
 
-#: diytracker/forms.py:118 diytracker/forms.py:314 templates/label_page.html:15
+#: diytracker/forms.py:118 diytracker/forms.py:315 templates/label_page.html:15
 #: templates/promoter_dashboard.html:124
 msgid "Label"
 msgstr "Label"
@@ -95,41 +95,41 @@ msgstr "Prix du billet"
 msgid "Ticket Link"
 msgstr "Lien billetterie"
 
-#: diytracker/forms.py:132 diytracker/forms.py:325
+#: diytracker/forms.py:132 diytracker/forms.py:326
 #: templates/event_queue.html:187
 msgid "Venue Name"
 msgstr "Nom du lieu"
 
-#: diytracker/forms.py:133 diytracker/forms.py:326
+#: diytracker/forms.py:133 diytracker/forms.py:327
 msgid "Venue Address"
 msgstr "Adresse du lieu"
 
-#: diytracker/forms.py:134 diytracker/forms.py:327
+#: diytracker/forms.py:134 diytracker/forms.py:328
 #: templates/event_queue.html:192 templates/queue_approve_confirm.html:50
 #: templates/queue_approve_confirm.html:130 templates/queue_duplicates.html:64
 #: templates/queue_duplicates.html:105 templates/venues.html:39
 msgid "City"
 msgstr "Ville"
 
-#: diytracker/forms.py:135 diytracker/forms.py:328 templates/calendar.html:136
+#: diytracker/forms.py:135 diytracker/forms.py:329 templates/calendar.html:136
 #: templates/canton.html:14 templates/event_queue.html:200
 #: templates/queue_approve_confirm.html:65 templates/venues.html:40
 msgid "Canton"
 msgstr "Canton"
 
-#: diytracker/forms.py:136 diytracker/forms.py:329 templates/venues.html:41
+#: diytracker/forms.py:136 diytracker/forms.py:330 templates/venues.html:41
 msgid "ZIP Code"
 msgstr "Code postal"
 
-#: diytracker/forms.py:137 diytracker/forms.py:330
+#: diytracker/forms.py:137 diytracker/forms.py:331
 msgid "Coordinates"
 msgstr "Coordonnées"
 
-#: diytracker/forms.py:163 diytracker/forms.py:485
+#: diytracker/forms.py:163 diytracker/forms.py:486
 msgid "Email"
 msgstr "E-mail"
 
-#: diytracker/forms.py:164 diytracker/forms.py:318
+#: diytracker/forms.py:164 diytracker/forms.py:319
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -162,7 +162,7 @@ msgstr "À propos du groupe"
 msgid "Logo or band photo"
 msgstr "Logo ou photo du groupe"
 
-#: diytracker/forms.py:213 diytracker/forms.py:296
+#: diytracker/forms.py:213 diytracker/forms.py:297
 msgid "Remove the current logo"
 msgstr "Supprimer le logo actuel"
 
@@ -282,169 +282,173 @@ msgstr "Afficher le mur de flyers"
 msgid "Offer a calendar subscription"
 msgstr "Proposer un abonnement d'agenda"
 
-#: diytracker/forms.py:279
+#: diytracker/forms.py:272
+msgid "Join in the site's seasonal decorations"
+msgstr "Participer aux décorations saisonnières du site"
+
+#: diytracker/forms.py:280
 msgid "Label Name"
 msgstr "Nom du label"
 
-#: diytracker/forms.py:281 templates/event_page.html:142
+#: diytracker/forms.py:282 templates/event_page.html:142
 #: templates/event_queue.html:220
 msgid "Description"
 msgstr "Description"
 
-#: diytracker/forms.py:284
+#: diytracker/forms.py:285
 msgid "Website"
 msgstr "Site web"
 
-#: diytracker/forms.py:287
+#: diytracker/forms.py:288
 msgid "Social link"
 msgstr "Lien réseau social"
 
-#: diytracker/forms.py:290
+#: diytracker/forms.py:291
 msgid "Second social link"
 msgstr "Deuxième lien réseau social"
 
-#: diytracker/forms.py:293
+#: diytracker/forms.py:294
 msgid "Contact email"
 msgstr "E-mail de contact"
 
-#: diytracker/forms.py:295
+#: diytracker/forms.py:296
 msgid "Logo"
 msgstr "Logo"
 
-#: diytracker/forms.py:320
+#: diytracker/forms.py:321
 msgid "Confirm Password"
 msgstr "Confirmer le mot de passe"
 
-#: diytracker/forms.py:342
+#: diytracker/forms.py:343
 msgid "German"
 msgstr "Allemand"
 
-#: diytracker/forms.py:343
+#: diytracker/forms.py:344
 msgid "French"
 msgstr "Français"
 
-#: diytracker/forms.py:344
+#: diytracker/forms.py:345
 msgid "Italian"
 msgstr "Italien"
 
-#: diytracker/forms.py:345
+#: diytracker/forms.py:346
 msgid "English"
 msgstr "Anglais"
 
-#: diytracker/forms.py:386 templates/venue_accessibility.html:71
+#: diytracker/forms.py:387 templates/venue_accessibility.html:71
 msgid "Step-free entrance"
 msgstr "Entrée sans marches"
 
-#: diytracker/forms.py:389
+#: diytracker/forms.py:390
 msgid "Entrance notes"
 msgstr "Remarques sur l'entrée"
 
-#: diytracker/forms.py:392 templates/venue_accessibility.html:72
+#: diytracker/forms.py:393 templates/venue_accessibility.html:72
 msgid "Step-free throughout interior"
 msgstr "Intérieur entièrement accessible sans marches"
 
-#: diytracker/forms.py:395 templates/venue_accessibility.html:73
+#: diytracker/forms.py:396 templates/venue_accessibility.html:73
 msgid "Accessible toilet"
 msgstr "Toilettes accessibles"
 
-#: diytracker/forms.py:398
+#: diytracker/forms.py:399
 msgid "Toilet notes"
 msgstr "Remarques sur les toilettes"
 
-#: diytracker/forms.py:401 templates/venue_accessibility.html:76
+#: diytracker/forms.py:402 templates/venue_accessibility.html:76
 msgid "Dedicated wheelchair spaces"
 msgstr "Places réservées aux fauteuils roulants"
 
-#: diytracker/forms.py:404
+#: diytracker/forms.py:405
 msgid "Number of wheelchair spaces"
 msgstr "Nombre de places fauteuil roulant"
 
-#: diytracker/forms.py:407 templates/venue_accessibility.html:83
+#: diytracker/forms.py:408 templates/venue_accessibility.html:83
 msgid "Floor surface"
 msgstr "Type de sol"
 
-#: diytracker/forms.py:412 templates/venue_accessibility.html:93
+#: diytracker/forms.py:413 templates/venue_accessibility.html:93
 msgid "Strobe / flashing lights"
 msgstr "Stroboscopes / lumières clignotantes"
 
-#: diytracker/forms.py:415
+#: diytracker/forms.py:416
 msgid "Warning given before strobes"
 msgstr "Avertissement avant les stroboscopes"
 
-#: diytracker/forms.py:418 templates/venue_accessibility.html:95
+#: diytracker/forms.py:419 templates/venue_accessibility.html:95
 msgid "Smoke / haze machines"
 msgstr "Machines à fumée / brume"
 
-#: diytracker/forms.py:421 templates/venue_accessibility.html:96
+#: diytracker/forms.py:422 templates/venue_accessibility.html:96
 msgid "Typical sound level"
 msgstr "Niveau sonore habituel"
 
-#: diytracker/forms.py:424
+#: diytracker/forms.py:425
 msgid "Quiet / low-stimulation room available"
 msgstr "Salle calme / peu stimulante disponible"
 
-#: diytracker/forms.py:429
+#: diytracker/forms.py:430
 msgid "Free earplugs provided"
 msgstr "Bouchons d'oreilles gratuits disponibles"
 
-#: diytracker/forms.py:432
+#: diytracker/forms.py:433
 msgid "Sensory-friendly events / nights"
 msgstr "Événements / soirées à faible stimulation sensorielle"
 
-#: diytracker/forms.py:437
+#: diytracker/forms.py:438
 msgid "Hearing loop (induction loop)"
 msgstr "Boucle magnétique (boucle d'induction)"
 
-#: diytracker/forms.py:440
+#: diytracker/forms.py:441
 msgid "Sign language interpretation at events"
 msgstr "Interprétation en langue des signes lors des événements"
 
-#: diytracker/forms.py:447 templates/venue_accessibility.html:112
+#: diytracker/forms.py:448 templates/venue_accessibility.html:112
 msgid "Refrigerator for medication"
 msgstr "Réfrigérateur pour médicaments"
 
-#: diytracker/forms.py:450
+#: diytracker/forms.py:451
 msgid "First aid kit on site"
 msgstr "Trousse de premiers secours sur place"
 
-#: diytracker/forms.py:453
+#: diytracker/forms.py:454
 msgid "AED (defibrillator) on site"
 msgstr "DEA (défibrillateur) sur place"
 
-#: diytracker/forms.py:458 templates/venue_accessibility.html:125
+#: diytracker/forms.py:459 templates/venue_accessibility.html:125
 msgid "Accessible parking"
 msgstr "Parking accessible"
 
-#: diytracker/forms.py:461
+#: diytracker/forms.py:462
 msgid "Public transport access"
 msgstr "Accès aux transports en commun"
 
-#: diytracker/forms.py:464 templates/venue_accessibility.html:132
+#: diytracker/forms.py:465 templates/venue_accessibility.html:132
 msgid "Gender-neutral toilets"
 msgstr "Toilettes non genrées"
 
-#: diytracker/forms.py:467
+#: diytracker/forms.py:468
 msgid "Rest / seating areas inside"
 msgstr "Zones de repos / sièges à l'intérieur"
 
-#: diytracker/forms.py:470
+#: diytracker/forms.py:471
 msgid "Guide dogs & assistance animals welcome"
 msgstr "Chiens guides & animaux d'assistance bienvenus"
 
-#: diytracker/forms.py:475
+#: diytracker/forms.py:476
 msgid "Quiet / alternative entrance option"
 msgstr "Entrée calme / alternative disponible"
 
-#: diytracker/forms.py:478
+#: diytracker/forms.py:479
 msgid "Additional accessibility notes"
 msgstr "Informations d'accessibilité supplémentaires"
 
-#: diytracker/forms.py:483 templates/admin.html:120 templates/admin.html:149
+#: diytracker/forms.py:484 templates/admin.html:120 templates/admin.html:149
 #: templates/admin_bands.html:54 templates/venues.html:38
 msgid "Name"
 msgstr "Nom"
 
-#: diytracker/forms.py:488
+#: diytracker/forms.py:489
 msgid "Message"
 msgstr "Message"
 
@@ -718,7 +722,7 @@ msgstr "E-mail ou mot de passe invalide."
 msgid "This invite link is invalid or has expired."
 msgstr "Ce lien d'invitation est invalide ou a expiré."
 
-#: diytracker/blueprints/band.py:178
+#: diytracker/blueprints/band.py:179
 msgid "Saved. The band page is updated."
 msgstr "Enregistré. La page du groupe est à jour."
 
@@ -759,11 +763,11 @@ msgstr "Label mis à jour !"
 msgid "Label deleted."
 msgstr "Label supprimé."
 
-#: diytracker/blueprints/public.py:210
+#: diytracker/blueprints/public.py:211
 msgid "Liechtenstein"
 msgstr "Liechtenstein"
 
-#: diytracker/blueprints/public.py:250
+#: diytracker/blueprints/public.py:251
 msgid ""
 "Your message could not be sent — please write to us directly at "
 "info@diytracker.ch."
@@ -771,20 +775,20 @@ msgstr ""
 "Le message n'a pas pu être envoyé — écris-nous directement à "
 "info@diytracker.ch."
 
-#: diytracker/blueprints/public.py:260
+#: diytracker/blueprints/public.py:261
 msgid "Thanks! We will get back to you as soon as possible."
 msgstr "Merci ! Nous te répondrons dès que possible."
 
-#: diytracker/blueprints/public.py:290
+#: diytracker/blueprints/public.py:291
 msgid "Accessibility info saved — thank you!"
 msgstr "Informations d'accessibilité enregistrées — merci !"
 
-#: diytracker/blueprints/public.py:446
+#: diytracker/blueprints/public.py:447
 #, python-format
 msgid "DIY & punk concerts %(in_canton)s"
 msgstr "Concerts DIY & punk %(in_canton)s"
 
-#: diytracker/blueprints/public.py:450
+#: diytracker/blueprints/public.py:451
 #, python-format
 msgid ""
 "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — dates, "
@@ -793,7 +797,7 @@ msgstr ""
 "%(num)d concerts DIY, punk et underground à venir %(in_canton)s — dates, "
 "lieux, prix et infos accessibilité."
 
-#: diytracker/blueprints/public.py:457
+#: diytracker/blueprints/public.py:458
 #, python-format
 msgid ""
 "DIY, punk and underground venues %(in_canton)s — no shows announced right"
@@ -802,12 +806,12 @@ msgstr ""
 "Lieux DIY, punk et underground %(in_canton)s — aucun concert annoncé pour"
 " le moment ; les nouvelles dates sont ajoutées au fur et à mesure."
 
-#: diytracker/blueprints/public.py:512
+#: diytracker/blueprints/public.py:513
 #, python-format
 msgid "%(genre)s concerts in Switzerland"
 msgstr "Concerts %(genre)s en Suisse"
 
-#: diytracker/blueprints/public.py:515
+#: diytracker/blueprints/public.py:516
 #, python-format
 msgid ""
 "%(num)d upcoming %(genre)s shows in Switzerland — dates, venues, prices "
@@ -816,7 +820,7 @@ msgstr ""
 "%(num)d concerts %(genre)s à venir en Suisse — dates, lieux, prix et "
 "infos accessibilité."
 
-#: diytracker/blueprints/public.py:522
+#: diytracker/blueprints/public.py:523
 #, python-format
 msgid ""
 "%(genre)s venues in Switzerland — no shows announced right now; new dates"
@@ -825,12 +829,12 @@ msgstr ""
 "Lieux %(genre)s en Suisse — aucun concert annoncé pour le moment ; les "
 "nouvelles dates sont ajoutées au fur et à mesure."
 
-#: diytracker/blueprints/public.py:582
+#: diytracker/blueprints/public.py:583
 #, python-format
 msgid "%(band)s — concerts and dates"
 msgstr "%(band)s — concerts et dates"
 
-#: diytracker/blueprints/public.py:586
+#: diytracker/blueprints/public.py:587
 #, python-format
 msgid ""
 "Next show: %(date)s at %(venue)s, %(city)s. %(num)d shows listed — dates,"
@@ -839,12 +843,12 @@ msgstr ""
 "Prochain concert : %(date)s à %(venue)s, %(city)s. %(num)d concerts "
 "répertoriés — dates, lieux et billets."
 
-#: diytracker/blueprints/public.py:595
+#: diytracker/blueprints/public.py:596
 #, python-format
 msgid "%(num)d past shows by %(band)s — dates, venues and line-ups."
 msgstr "%(num)d concerts passés de %(band)s — dates, lieux et line-ups."
 
-#: diytracker/blueprints/public.py:649
+#: diytracker/blueprints/public.py:655
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -853,7 +857,7 @@ msgstr ""
 "Prochains concerts de %(label)s — dates, lieux, prix et infos "
 "d'accessibilité."
 
-#: diytracker/blueprints/public.py:756
+#: diytracker/blueprints/public.py:762
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerts DIY, punk et underground en Suisse."
 
@@ -946,11 +950,11 @@ msgstr "Tag '%(name)s' retiré de %(num)d événements et supprimé."
 msgid "Tag '%(name)s' removed."
 msgstr "Tag '%(name)s' supprimé."
 
-#: diytracker/services/bands.py:111
+#: diytracker/services/bands.py:115
 msgid "Colors must be written as #rrggbb."
 msgstr "Les couleurs doivent être écrites sous la forme #rrggbb."
 
-#: diytracker/services/bands.py:117
+#: diytracker/services/bands.py:121
 #, python-format
 msgid ""
 "The text color is too close to the background (contrast %(ratio)s:1, "
@@ -959,12 +963,12 @@ msgstr ""
 "La couleur du texte est trop proche du fond (contraste %(ratio)s:1, il "
 "faut au moins %(min)s:1)."
 
-#: diytracker/services/bands.py:290
+#: diytracker/services/bands.py:294
 #, python-format
 msgid "“%(label)s”: links must start with http:// or https://."
 msgstr "« %(label)s » : les liens doivent commencer par http:// ou https://."
 
-#: diytracker/services/bands.py:303
+#: diytracker/services/bands.py:307
 #, python-format
 msgid ""
 "Couldn't make a player from “%(url)s”. Paste a Bandcamp, Spotify, YouTube"
@@ -973,7 +977,7 @@ msgstr ""
 "Impossible de créer un lecteur à partir de « %(url)s ». Colle un lien ou "
 "un code d'intégration Bandcamp, Spotify, YouTube ou SoundCloud."
 
-#: diytracker/services/bands.py:312
+#: diytracker/services/bands.py:316
 #, python-format
 msgid "A page can hold at most %(num)d blocks."
 msgstr "Une page peut contenir au plus %(num)d blocs."
@@ -1054,8 +1058,9 @@ msgstr ""
 "Le lieu doit se trouver en Suisse ou au Liechtenstein. Indique son canton"
 " (par exemple ZH ou BE)."
 
-#: templates/_partials/header_nav.html:31 templates/about.html:3
-#: templates/band_edit.html:114 templates/band_page.html:96
+#: templates/_partials/header_nav.html:27 templates/about.html:3
+#: templates/band_edit.html:114 templates/band_page.html:99
+#: templates/band_page.html:102
 msgid "About"
 msgstr "À propos"
 
@@ -1219,7 +1224,7 @@ msgstr ""
 msgid "Save accessibility info"
 msgstr "Enregistrer les informations d'accessibilité"
 
-#: templates/_partials/header_nav.html:16 templates/admin.html:3
+#: templates/_partials/header_nav.html:12 templates/admin.html:3
 msgid "Admin"
 msgstr "Admin"
 
@@ -1440,7 +1445,7 @@ msgstr ""
 "une page publique, dès qu'ils ont un concert à venir ou deux concerts au "
 "total. Les groupes pas encore évalués sont listés en premier."
 
-#: templates/_partials/band_zone.html:34 templates/admin_bands.html:24
+#: templates/_partials/band_zone.html:35 templates/admin_bands.html:24
 msgid "Band"
 msgstr "Groupe"
 
@@ -1448,7 +1453,7 @@ msgstr "Groupe"
 msgid "Shows"
 msgstr "Concerts"
 
-#: templates/admin_bands.html:26 templates/band_page.html:73
+#: templates/admin_bands.html:26 templates/band_page.html:76
 msgid "Played at"
 msgstr "A joué à"
 
@@ -1497,7 +1502,7 @@ msgstr ""
 msgid "Same band as"
 msgstr "Même groupe que"
 
-#: templates/admin_bands.html:65 templates/band_edit.html:164
+#: templates/admin_bands.html:65 templates/band_edit.html:168
 #: templates/edit_page_text.html:27 templates/label_form.html:60
 msgid "Save"
 msgstr "Enregistrer"
@@ -1668,8 +1673,8 @@ msgstr ""
 msgid "Nothing in the archive yet."
 msgstr "Rien dans les archives pour l'instant."
 
-#: templates/_partials/band_zone.html:26 templates/_partials/hero.html:16
-#: templates/archive_index.html:35 templates/band_page.html:100
+#: templates/_partials/band_zone.html:27 templates/_partials/hero.html:16
+#: templates/archive_index.html:35 templates/band_page.html:106
 #: templates/canton.html:52 templates/errors/404.html:21
 #: templates/errors/_minimal.html:27 templates/event_page.html:150
 #: templates/genre.html:67 templates/help.html:23 templates/label_page.html:37
@@ -1889,15 +1894,23 @@ msgstr ""
 "Tes concerts, concerts passés et lieux sont toujours listés sous tes "
 "liens."
 
-#: templates/band_edit.html:165
+#: templates/band_edit.html:164
+msgid ""
+"Like the snow and fairy lights in December. Off by default, so your page "
+"keeps its own look."
+msgstr ""
+"Comme la neige et la guirlande lumineuse en décembre. Désactivé par "
+"défaut, pour que ta page garde son propre style."
+
+#: templates/band_edit.html:169
 msgid "Unsaved changes"
 msgstr "Modifications non enregistrées"
 
-#: templates/band_edit.html:170
+#: templates/band_edit.html:174
 msgid "Preview"
 msgstr "Aperçu"
 
-#: templates/band_edit.html:174
+#: templates/band_edit.html:178
 msgid ""
 "Below this: your shows, flyer wall and calendar feed, in the diytracker "
 "style."
@@ -1905,47 +1918,57 @@ msgstr ""
 "En dessous : tes concerts, le mur de flyers et l'agenda, dans le style "
 "diytracker."
 
-#: templates/_partials/band_zone.html:70 templates/band_edit.html:185
+#: templates/_partials/band_zone.html:71 templates/band_edit.html:189
 msgid "Play"
 msgstr "Écouter"
 
-#: templates/band_edit.html:187
+#: templates/band_edit.html:191
 msgid "You have unsaved changes."
 msgstr "Tu as des modifications non enregistrées."
 
-#: templates/band_page.html:29
+#: templates/band_page.html:32
 msgid "Upcoming shows"
 msgstr "Concerts à venir"
 
-#: templates/band_page.html:33
+#: templates/band_page.html:36
 msgid "No upcoming shows right now."
 msgstr "Aucun concert à venir pour le moment."
 
-#: templates/band_page.html:38
+#: templates/band_page.html:41
 #, python-format
 msgid "Follow %(band)s in your calendar"
 msgstr "Suivre %(band)s dans ton agenda"
 
-#: templates/band_page.html:43
+#: templates/band_page.html:46
 msgid "Flyer wall"
 msgstr "Mur de flyers"
 
-#: templates/band_page.html:50
+#: templates/band_page.html:53
 #, python-format
 msgid "Flyer: %(date)s at %(venue)s"
 msgstr "Flyer : %(date)s à %(venue)s"
 
-#: templates/band_page.html:59
+#: templates/band_page.html:62
 msgid "Past shows"
 msgstr "Concerts passés"
 
 #: templates/_partials/footer_public.html:23
-#: templates/_partials/nav_backstage.html:10 templates/band_page.html:86
+#: templates/_partials/nav_backstage.html:10 templates/band_page.html:89
 #: templates/event_queue.html:83 templates/page_texts.html:29
 msgid "Genres"
 msgstr "Genres"
 
-#: templates/band_page.html:95
+#: templates/band_page.html:98
+msgid ""
+"We put this page together from your public links. Is this your band? "
+"Write to us through the contact form on the About page and you can take "
+"it over and design it yourself."
+msgstr ""
+"Nous avons assemblé cette page à partir de vos liens publics. C'est ton "
+"groupe ? Écris-nous via le formulaire de contact de la page À propos et tu "
+"pourras la reprendre et la créer toi-même."
+
+#: templates/band_page.html:101
 msgid ""
 "Is this your band? Write to us through the contact form on the About page"
 " and you can design this page yourself."
@@ -2568,7 +2591,7 @@ msgstr "Créer"
 msgid "No upcoming shows yet — check back soon."
 msgstr "Pas encore de concerts à venir — reviens bientôt."
 
-#: templates/_partials/header_nav.html:29 templates/login.html:3
+#: templates/_partials/header_nav.html:25 templates/login.html:3
 msgid "Login"
 msgstr "Connexion"
 
@@ -2761,7 +2784,7 @@ msgstr ""
 msgid "Full guide"
 msgstr "Guide complet"
 
-#: templates/_partials/header_nav.html:19
+#: templates/_partials/header_nav.html:15
 #: templates/_partials/nav_backstage.html:11
 #: templates/promoter_dashboard.html:56
 msgid "Labels"
@@ -3357,20 +3380,20 @@ msgstr "Pas encore d'infos d'accessibilité pour ce lieu."
 msgid "Contact us if you have details."
 msgstr "Contacte-nous si tu as des infos."
 
-#: templates/_partials/band_zone.html:49
+#: templates/_partials/band_zone.html:50
 msgid "Next show"
 msgstr "Prochain concert"
 
-#: templates/_partials/band_zone.html:53
+#: templates/_partials/band_zone.html:54
 msgid "Tickets & info"
 msgstr "Billets & infos"
 
-#: templates/_partials/band_zone.html:73
+#: templates/_partials/band_zone.html:74
 #, python-format
 msgid "Loads the player from %(host)s."
 msgstr "Charge le lecteur depuis %(host)s."
 
-#: templates/_partials/band_zone.html:80
+#: templates/_partials/band_zone.html:81
 msgid "Edit this page"
 msgstr "Modifier cette page"
 
@@ -3563,22 +3586,22 @@ msgstr "Langue"
 msgid "Validation"
 msgstr "Validation"
 
-#: templates/_partials/header_nav.html:11
+#: templates/_partials/header_nav.html:7
 #: templates/_partials/nav_backstage.html:43
 #: templates/_partials/nav_backstage.html:63
 msgid "Calendar"
 msgstr "Calendrier"
 
-#: templates/_partials/header_nav.html:12
+#: templates/_partials/header_nav.html:8
 msgid "Map"
 msgstr "Carte"
 
-#: templates/_partials/header_nav.html:22
+#: templates/_partials/header_nav.html:18
 #: templates/_partials/nav_backstage.html:9
 msgid "Submit"
 msgstr "Soumettre"
 
-#: templates/_partials/header_nav.html:26
+#: templates/_partials/header_nav.html:22
 #: templates/_partials/nav_backstage.html:35
 msgid "Logout"
 msgstr "Déconnexion"

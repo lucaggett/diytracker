@@ -205,6 +205,58 @@ def acts_export_command(path):
     click.echo(f"Wrote {path}.")
 
 
+@click.group("bands")
+def bands_group():
+    """Band pages (/bands/<slug>/) and their profiles."""
+
+
+@bands_group.command("seed")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+def bands_seed_command(path):
+    """Pre-fill band pages from a JSON file of researched public links
+    (data/band_linktrees.json): bio, links and players, and the avatar as
+    logo. Bands that already have a profile are skipped, so it is safe to
+    run again. The pages keep inviting the band to take them over.
+    """
+    import json
+
+    from diytracker.services import bands
+    from diytracker.services.acts import band_pages
+    from diytracker.services.audit import record
+    from diytracker.services.cache import bust_cache
+    from diytracker.services.transaction import unit_of_work
+    from diytracker.services.uploads import UPLOAD_FOLDER
+
+    entries = json.loads(path.read_text(encoding="utf-8"))["bands"]
+    folder = current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
+    pages = band_pages()
+    created = 0
+    for entry in entries:
+        slug = entry["slug"]
+        act = bands.act_for(slug)
+        if act is None or slug not in pages:
+            click.echo(f"{slug}: skipped, no band page")
+            continue
+        with unit_of_work():
+            ok, problems = bands.seed_profile(act, entry, folder)
+            if ok:
+                record(
+                    "band.seed",
+                    "act",
+                    act.id,
+                    actor="cli",
+                    detail=f"slug={slug} source={entry.get('source', '')}"[:300],
+                )
+        if ok:
+            created += 1
+        note = "seeded" if ok else "skipped"
+        click.echo(
+            f"{slug}: {note}" + (f" ({'; '.join(problems)})" if problems else "")
+        )
+    bust_cache()
+    click.echo(f"Seeded {created} of {len(entries)} band pages.")
+
+
 def register_commands(app):
     for command in (
         scrape_command,
@@ -213,5 +265,6 @@ def register_commands(app):
         init_db_command,
         add_redirect_command,
         acts_group,
+        bands_group,
     ):
         app.cli.add_command(command)

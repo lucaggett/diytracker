@@ -269,6 +269,7 @@ class BandProfileForm(FlaskForm):
     )
     show_flyer_wall = BooleanField(_l("Show the flyer wall"))
     show_calendar_feed = BooleanField(_l("Offer a calendar subscription"))
+    seasonal = BooleanField(_l("Join in the site's seasonal decorations"))
 
 
 class DeleteScrapedEventForm(FlaskForm):

@@ -39,6 +39,9 @@ DEFAULT_THEME = {
     "texture": "grain",
     "buttons": "stamp",
     "align": "center",
+    # Opt-in: the site's seasonal decoration (services/seasonal.py) on the
+    # band's page. Off by default, since it would sit on the band's own look.
+    "seasonal": False,
 }
 
 _CHOICES = {
@@ -97,6 +100,7 @@ def clean_theme(raw):
     for key, allowed in _CHOICES.items():
         if raw.get(key) in allowed:
             theme[key] = raw[key]
+    theme["seasonal"] = raw.get("seasonal") is True
     if contrast(theme["bg"], theme["text"]) < MIN_CONTRAST:
         theme["bg"], theme["text"] = DEFAULT_THEME["bg"], DEFAULT_THEME["text"]
     return theme
@@ -429,10 +433,17 @@ def zone_context(name, place, profile, theme=None, blocks=None):
         theme = clean_theme(profile.theme if profile else None)
     if blocks is None:
         blocks = list(profile.blocks) if profile else []
+    # Claimed means a band member can edit the page. A profile an admin
+    # pre-filled (flask bands seed) still pitches the page to the band.
+    claimed = (
+        profile is not None
+        and BandMember.query.filter_by(act_id=profile.act_id).first() is not None
+    )
     return {
         "name": name,
         "place": place,
-        "claimed": profile is not None,
+        "claimed": claimed,
+        "prefilled": profile is not None and not claimed,
         "bio": profile.bio if profile else None,
         "logo": profile.logo if profile else None,
         "header_image": profile.header_image if profile else None,
@@ -440,3 +451,78 @@ def zone_context(name, place, profile, theme=None, blocks=None):
         "style": theme_style(theme),
         "blocks": [view for view in map(block_view, blocks) if view],
     }
+
+
+# --- Pre-filled pages -------------------------------------------------------
+
+# Avatars are fetched from Linktree's image host only, never a free URL.
+SEED_IMAGE_HOSTS = ("ugc.production.linktr.ee",)
+SEED_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+_IMAGE_EXT = ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png"), (b"GIF8", "gif"))
+
+
+def _fetch_seed_image(url):
+    """The bytes at *url* when it is an https image on an allowed host,
+    else None. Network errors are None too: a page without its avatar is
+    still worth seeding.
+    """
+    import urllib.request
+
+    parsed = urlparse(url or "")
+    if parsed.scheme != "https" or parsed.hostname not in SEED_IMAGE_HOSTS:
+        return None
+    # https on an allowlisted host only, checked just above.
+    request = urllib.request.Request(url, headers={"User-Agent": "diytracker"})  # noqa: S310 - scheme and host checked above
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310 - scheme and host checked above
+            data = response.read(SEED_IMAGE_MAX_BYTES + 1)
+    except OSError:
+        return None
+    return data if len(data) <= SEED_IMAGE_MAX_BYTES else None
+
+
+def seed_profile(act, entry, upload_folder, fetch_image=None):
+    """Stage a pre-filled profile for *act* from one data/band_linktrees.json
+    entry: bio, blocks and the avatar as logo. Returns (created, problems).
+    Never touches a band that already has a profile, and runs the blocks
+    through the editor's own validation; any bad block skips the band.
+    """
+    from io import BytesIO
+
+    from werkzeug.datastructures import FileStorage, MultiDict
+
+    from diytracker.services.uploads import save_flyer_file
+
+    if profile_for(act) is not None:
+        return False, ["already has a profile"]
+    form = MultiDict()
+    for kind, label, url in entry.get("blocks", []):
+        form.add("block_kind", kind)
+        form.add("block_label", label or "")
+        form.add("block_url", url or "")
+    blocks, problems = parse_blocks(form)
+    if problems:
+        # Lazy messages; the locale selector reads the request, and the CLI
+        # has none, so render them in English.
+        from flask_babel import force_locale
+
+        with force_locale("en"):
+            return False, [str(p) for p in problems]
+
+    logo = None
+    data = (fetch_image or _fetch_seed_image)(entry.get("avatar"))
+    if data:
+        ext = next((e for magic, e in _IMAGE_EXT if data.startswith(magic)), None)
+        if ext:
+            logo = save_flyer_file(
+                FileStorage(stream=BytesIO(data), filename=f"avatar.{ext}"),
+                upload_folder,
+            )
+    if entry.get("avatar") and logo is None:
+        problems.append("avatar not loaded")
+
+    profile = profile_for(act, create=True)
+    profile.bio = (entry.get("bio") or "").strip()[:1500] or None
+    profile.logo = logo
+    replace_blocks(profile, blocks)
+    return True, problems

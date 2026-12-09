@@ -23,6 +23,7 @@ from sqlalchemy.orm import joinedload
 from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
 from diytracker.models import Event, Label, Venue, VenueAccessibility, db, utcnow
 from diytracker.services import bands as band_service
+from diytracker.services import seasonal
 from diytracker.services.acts import act_links, band_pages, canonical_slug
 from diytracker.services.archive import (
     adjacent_months,
@@ -630,6 +631,11 @@ def band_page(act_slug):
         page_title=page_title,
         page_description=page_description,
         band_ld=band_json_ld(name, info["place"], canonical_url(), upcoming),
+        # Overrides the app-wide context processor: the site's seasonal
+        # decoration shows only on bands that opted in from the editor.
+        seasonal_theme=(
+            seasonal.seasonal_theme() if zone["theme"]["seasonal"] else None
+        ),
     )
 
 

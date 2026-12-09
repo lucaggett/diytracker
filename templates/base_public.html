@@ -53,7 +53,7 @@
       {% block header_hero %}{% include '_partials/header_banner.html' %}{% endblock %}
       {% if seasonal_theme == 'christmas' %}<div class="xmas-snow" aria-hidden="true"></div>{% endif %}
     </div>
-    {% include '_partials/header_nav.html' %}
+    {% block header_nav %}{% include '_partials/header_nav.html' %}{% endblock %}
   </header>
 
   {% with variant = 'public' %}{% include '_partials/flash.html' %}{% endwith %}

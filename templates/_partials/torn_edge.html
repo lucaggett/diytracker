@@ -1,0 +1,8 @@
+{# The torn edge under the dark header zone, ink-filled so it blends into
+   the banner or hero above. header_nav.html puts the public nav under it;
+   band pages use it alone (no nav). #}
+<svg class="w-full block" viewBox="0 0 100 10" preserveAspectRatio="none" style="height:10px" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,0 L100,0 L100,7 L96,5 L90,9 L82,6 L76,10 L68,6 L62,9 L54,5 L48,8 L40,3 L34,7 L26,4 L20,8 L14,5 L8,9 L4,6 L0,8 Z" fill="var(--ink)"/>
+</svg>
+{# Seasonal: a string of fairy lights hanging off the torn edge. #}
+{% if seasonal_theme == 'christmas' %}<div class="xmas-lights" aria-hidden="true"></div>{% endif %}
