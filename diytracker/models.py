@@ -421,6 +421,34 @@ class ParentGenre(db.Model):
         return f"<ParentGenre {self.id}: {self.name}>"
 
 
+class Act(db.Model):
+    """The stored origin of a band from the line-ups, keyed by its slug.
+
+    Acts themselves aren't rows: services/acts.py parses them out of
+    Event.acts at read time. A row records a decision about one: whether it
+    is local (Switzerland, Liechtenstein, border region) and so gets a
+    /bands/<slug>/ page, plus the display spelling. source says who decided:
+    "tag" (the line-up said "(CH)"), "research" (the imported list) or
+    "admin"; a weaker source never overwrites a stronger one.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(120), nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    origin = db.Column(
+        db.String(10), nullable=False, default="unknown"
+    )  # see acts.ORIGINS
+    place = db.Column(db.String(100), nullable=True)
+    source = db.Column(db.String(10), nullable=False)
+    evidence = db.Column(db.String(300), nullable=True)
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    __table_args__ = (db.Index("ux_act_slug", "slug", unique=True),)
+
+    def __repr__(self):
+        return f"<Act {self.slug}: {self.origin} ({self.source})>"
+
+
 class UrlRedirect(db.Model):
     """A venue or event page that no longer exists and the one that replaced
     it: a merged-away venue points at the venue it was merged into, a deleted

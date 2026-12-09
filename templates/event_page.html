@@ -58,7 +58,15 @@
       {% if event.is_festival %}{{ _('Festival') }}{% else %}{{ _('Event') }}{% endif %}
     </p>
     <h1 class="font-richEatin text-4xl mis-reg leading-none mb-2">{{ display_name }}</h1>
-    {% if event.name and event.acts %}
+    {# Local bands with a page link to it; the rest of the line-up stays text. #}
+    {% set has_band_links = act_links | selectattr(1) | list %}
+    {% if has_band_links %}
+    <p class="text-sm text-smudge">
+      {% for act_name, act_slug in act_links %}
+        {% if act_slug %}<a href="{{ url_for('public.band_page', act_slug=act_slug) }}" class="text-bleed underline">{{ act_name }}</a>{% else %}{{ act_name }}{% endif %}{% if not loop.last %} · {% endif %}
+      {% endfor %}
+    </p>
+    {% elif event.name and event.acts %}
     <p class="text-sm text-smudge">{{ event.acts }}</p>
     {% endif %}
   </header>

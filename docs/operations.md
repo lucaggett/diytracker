@@ -58,3 +58,18 @@ uv run flask --app diytracker.app:create_app add-redirect event OLD_ID NEW_ID
 
 Search Console's Pages report ("Not found (404)") lists the old URLs worth
 redirecting.
+
+## Band pages
+
+`/bands/<slug>/` pages exist only for local acts (Switzerland, Liechtenstein,
+border region) that have an upcoming show or two shows in all. Each band's
+origin is stored in the `act` table; `/admin/bands` lists the undecided ones
+first. After new shows come in:
+
+```
+uv run flask --app diytracker.app:create_app acts classify          # "(CH)"/"(DE)" tags
+uv run flask --app diytracker.app:create_app acts import data/act_origins.csv
+uv run flask --app diytracker.app:create_app acts export /tmp/acts.csv
+```
+
+An admin decision is never overwritten by an import or by `classify`.

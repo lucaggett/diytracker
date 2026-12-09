@@ -169,6 +169,22 @@ class DeleteEventForm(FlaskForm):
     replaced_by = IntegerField(validators=[Optional()])
 
 
+class ActOriginForm(FlaskForm):
+    # /admin/bands: one row's decision. The slug identifies the act; name is
+    # the display spelling.
+    slug = HiddenField(validators=[DataRequired()])
+    name = StringField(validators=[DataRequired(), Length(max=120)])
+    origin = SelectField(
+        choices=[
+            ("local", _l("Local")),
+            ("foreign", _l("Foreign")),
+            ("unknown", _l("Unknown")),
+            ("not_a_band", _l("Not a band")),
+        ]
+    )
+    place = StringField(validators=[Optional(), Length(max=100)])
+
+
 class DeleteScrapedEventForm(FlaskForm):
     pass
 

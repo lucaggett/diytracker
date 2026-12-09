@@ -1,5 +1,5 @@
 import calendar
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, time, timedelta
 
 from dateutil.relativedelta import relativedelta
@@ -22,6 +22,7 @@ from sqlalchemy.orm import joinedload
 
 from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
 from diytracker.models import Event, Label, Venue, VenueAccessibility, db, utcnow
+from diytracker.services.acts import act_links, band_pages
 from diytracker.services.archive import (
     adjacent_months,
     archive_directory,
@@ -52,6 +53,7 @@ from diytracker.services.search import (
     search_venues,
 )
 from diytracker.services.seo import (
+    band_json_ld,
     canonical_url,
     collection_json_ld,
     event_json_ld,
@@ -344,6 +346,7 @@ def event_page(event_id):
     return render_template(
         "event_page.html",
         event=event,
+        act_links=act_links(event),
         event_ld=event_json_ld(event),
         is_past=is_past,
         more_at_venue=more_at_venue,
@@ -536,6 +539,70 @@ def genre_page(genre_slug):
             canonical_url(),
             events,
         ),
+    )
+
+
+@localized_route("/bands/<act_slug>/")
+def band_page(act_slug):
+    # Local acts only (services/acts.py): a touring band from abroad, or one
+    # nobody has classified yet, has no page.
+    info = band_pages().get(act_slug)
+    if info is None:
+        abort(404)
+    events = (
+        Event.query.options(joinedload(Event.venue))
+        .filter(Event.id.in_(info["event_ids"]))
+        .order_by(Event.date.asc())
+        .all()
+    )
+    upcoming_ids = set(info["upcoming_ids"])
+    upcoming = [event for event in events if event.id in upcoming_ids]
+    past = [event for event in reversed(events) if event.id not in upcoming_ids]
+    venues = (
+        Venue.query.filter(Venue.id.in_(info["venue_ids"]))
+        .order_by(Venue.name.asc())
+        .all()
+    )
+    genre_counts = Counter(
+        name for event in [*upcoming, *past] for name in event.parent_genre_names
+    )
+    known_genres = known_genre_directory()
+    genres = [
+        (slugify(name), name)
+        for name, _count in genre_counts.most_common()
+        if slugify(name) in known_genres
+    ][:4]
+
+    name = info["name"]
+    page_title = _("%(band)s — concerts and dates", band=name)
+    if upcoming:
+        nxt = upcoming[0]
+        page_description = _(
+            "Next show: %(date)s at %(venue)s, %(city)s. %(num)d shows listed — "
+            "dates, venues and tickets.",
+            date=nxt.date.strftime("%d.%m.%Y"),
+            venue=nxt.venue.name,
+            city=nxt.venue.city,
+            num=len(info["event_ids"]),
+        )
+    else:
+        page_description = _(
+            "%(num)d past shows by %(band)s — dates, venues and line-ups.",
+            num=len(past),
+            band=name,
+        )
+    return render_template(
+        "band_page.html",
+        band=info,
+        name=name,
+        place=info["place"],
+        grouped_events=_group_events_by_date(upcoming),
+        past_events=past,
+        venues=venues,
+        genres=genres,
+        page_title=page_title,
+        page_description=page_description,
+        band_ld=band_json_ld(name, info["place"], canonical_url(), upcoming),
     )
 
 
@@ -771,6 +838,14 @@ def sitemap():
             "daily",
             label.updated_at.date().isoformat() if label.updated_at else None,
             label_slug=label.slug,
+        )
+
+    for slug, info in sorted(band_pages().items()):
+        pages += _sitemap_entries(
+            "public.band_page",
+            "weekly",
+            info["lastmod"].date().isoformat() if info.get("lastmod") else None,
+            act_slug=slug,
         )
 
     # Archive pages follow the same two-year sitemap horizon as past events

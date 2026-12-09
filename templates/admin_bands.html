@@ -1,0 +1,68 @@
+{% extends 'base_backstage.html' %}
+
+{% block title %}{{ _('Bands') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('BANDS') }}</h1>
+  <p class="text-sm text-smudge mt-2 max-w-prose">
+    {{ _('Only local bands (Switzerland, Liechtenstein, border region) get a public page, once they have an upcoming show or two shows in all. Bands nobody has decided on yet are listed first.') }}
+  </p>
+</header>
+
+<nav class="flex flex-wrap gap-3 text-xs uppercase tracking-widest mb-6">
+  <a href="{{ url_for('admin.bands') }}" class="{% if not wanted %}font-bold{% endif %} text-bleed hover:underline">{{ _('All') }} ({{ counts.values()|sum }})</a>
+  {% for value, label in [('unknown', _('Unknown')), ('local', _('Local')), ('foreign', _('Foreign')), ('not_a_band', _('Not a band'))] %}
+  <a href="{{ url_for('admin.bands', origin=value) }}" class="{% if wanted == value %}font-bold{% endif %} text-bleed hover:underline">{{ label }} ({{ counts.get(value, 0) }})</a>
+  {% endfor %}
+</nav>
+
+<div class="overflow-x-auto">
+<table class="w-full text-sm">
+  <thead>
+    <tr class="text-left text-xs uppercase tracking-widest text-smudge">
+      <th class="px-2 py-2">{{ _('Band') }}</th>
+      <th class="px-2 py-2">{{ _('Shows') }}</th>
+      <th class="px-2 py-2">{{ _('Played at') }}</th>
+      <th class="px-2 py-2">{{ _('Decision') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr class="border-t border-ink/30 align-top">
+      <td class="px-2 py-2">
+        {% if row.has_page %}
+        <a href="{{ url_for('public.band_page', act_slug=row.slug) }}" class="text-bleed underline font-semibold">{{ row.name }}</a>
+        {% else %}<span class="font-semibold">{{ row.name }}</span>{% endif %}
+        {% if row.tags %}<div class="text-xs text-smudge">{{ row.tags.keys()|join(' · ') }}</div>{% endif %}
+        {% if row.source %}<div class="text-xs text-smudge">{{ row.source }}</div>{% endif %}
+      </td>
+      <td class="px-2 py-2 whitespace-nowrap">
+        {{ row.event_ids|length }}{% if row.upcoming_ids %} <span class="text-smudge">({{ row.upcoming_ids|length }} {{ _('upcoming') }})</span>{% endif %}
+        <div class="text-xs"><a href="{{ url_for('public.event_page', event_id=row.event_ids[-1]) }}" class="text-bleed hover:underline">{{ _('latest show') }}</a></div>
+      </td>
+      <td class="px-2 py-2 text-xs text-smudge">
+        {% for venue_id in row.venue_ids|list|sort %}{{ venue_names.get(venue_id, '?') }}{% if not loop.last %} · {% endif %}{% endfor %}
+      </td>
+      <td class="px-2 py-2">
+        <form action="{{ url_for('admin.set_band_origin', origin=wanted) }}" method="POST" class="flex flex-wrap items-center gap-1">
+          {{ form.csrf_token }}
+          <input type="hidden" name="slug" value="{{ row.slug }}">
+          <input type="text" name="name" value="{{ row.name }}" maxlength="120" required
+                 class="w-36 border border-ink/40 bg-paper px-1 text-xs" aria-label="{{ _('Name') }}">
+          <select name="origin" class="border border-ink/40 bg-paper px-1 text-xs" aria-label="{{ _('Origin') }}">
+            {% for value, label in [('local', _('Local')), ('foreign', _('Foreign')), ('unknown', _('Unknown')), ('not_a_band', _('Not a band'))] %}
+            <option value="{{ value }}" {% if row.origin == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <input type="text" name="place" value="{{ row.place }}" maxlength="100" placeholder="{{ _('Place') }}"
+                 class="w-28 border border-ink/40 bg-paper px-1 text-xs" aria-label="{{ _('Place') }}">
+          <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Save') }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

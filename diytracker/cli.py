@@ -17,6 +17,8 @@ run can't overlap a scheduled one either. A failed run exits non-zero, which
 systemd records (`systemctl --failed`, `journalctl -u diytracker-job@scrape`).
 """
 
+from pathlib import Path
+
 import click
 from flask import current_app
 
@@ -107,6 +109,85 @@ def add_redirect_command(kind, old_id, new_id):
     click.echo(f"/{kind}s/{old_id}/ now redirects to /{kind}s/{new_id}/.")
 
 
+@click.group("acts")
+def acts_group():
+    """Band origins: which acts are local and get a /bands/ page."""
+
+
+@acts_group.command("classify")
+def acts_classify_command():
+    """Store origins the line-up tags decide ("(CH)", "(DE)") for acts that
+    have none yet. Never touches researched or admin decisions.
+    """
+    from diytracker.services.acts import classify_unrowed_from_tags
+    from diytracker.services.cache import bust_cache
+    from diytracker.services.transaction import unit_of_work
+
+    with unit_of_work():
+        counts = classify_unrowed_from_tags()
+    bust_cache()
+    click.echo(f"Classified from tags: {counts or 'nothing new'}.")
+
+
+@acts_group.command("import")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+def acts_import_command(path):
+    """Load researched origins from a CSV (slug,name,origin,place,evidence).
+    Admin decisions are kept; research and tag rows are overwritten.
+    """
+    import csv
+
+    from diytracker.services.acts import ORIGINS, set_origin
+    from diytracker.services.cache import bust_cache
+    from diytracker.services.transaction import unit_of_work
+
+    written = kept = 0
+    with path.open(newline="", encoding="utf-8") as f, unit_of_work():
+        for row in csv.DictReader(f):
+            if row["origin"] not in ORIGINS:
+                raise click.ClickException(
+                    f"{row['slug']}: unknown origin {row['origin']!r}"
+                )
+            if set_origin(
+                row["slug"],
+                row["origin"],
+                "research",
+                name=row["name"],
+                place=row.get("place", ""),
+                evidence=row.get("evidence", "")[:300],
+            ):
+                written += 1
+            else:
+                kept += 1
+    bust_cache()
+    click.echo(f"Imported {written} origins; kept {kept} admin decisions.")
+
+
+@acts_group.command("export")
+@click.argument("path", type=click.Path(dir_okay=False, path_type=Path))
+def acts_export_command(path):
+    """Write every stored origin to a CSV, for review or backup."""
+    import csv
+
+    from diytracker.models import Act
+
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["slug", "name", "origin", "place", "source", "evidence"])
+        for act in Act.query.order_by(Act.slug):
+            writer.writerow(
+                [
+                    act.slug,
+                    act.name,
+                    act.origin,
+                    act.place or "",
+                    act.source,
+                    act.evidence or "",
+                ]
+            )
+    click.echo(f"Wrote {path}.")
+
+
 def register_commands(app):
     for command in (
         scrape_command,
@@ -114,5 +195,6 @@ def register_commands(app):
         suspect_report_command,
         init_db_command,
         add_redirect_command,
+        acts_group,
     ):
         app.cli.add_command(command)

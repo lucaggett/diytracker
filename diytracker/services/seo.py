@@ -35,6 +35,7 @@ RESERVED_SLUGS = frozenset(
         "admin",
         "agb",
         "archive",
+        "bands",
         "api",
         "calendar.ics",
         "csp-report",
@@ -189,6 +190,50 @@ def parse_acts(raw):
     return list(seen.values())
 
 
+def _performer_ld(name):
+    """MusicGroup for one act; with a url when it has a band page."""
+    # Lazy: services.acts imports slugify from this module.
+    from diytracker.services.acts import band_pages, split_lineup
+
+    performer = {"@type": "MusicGroup", "name": name}
+    cleaned = split_lineup(name)
+    if cleaned:
+        slug = slugify(cleaned[0][0])
+        if slug in band_pages():
+            performer["url"] = canonical_url(url_for("public.band_page", act_slug=slug))
+    return performer
+
+
+def band_json_ld(name, place, url, events):
+    """MusicGroup JSON-LD for a band page: who, from where, and the upcoming
+    shows (each pointing at its own event page).
+    """
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "MusicGroup",
+        "name": name,
+        "url": url,
+    }
+    if place:
+        ld["foundingLocation"] = {"@type": "Place", "name": place}
+    if events:
+        ld["event"] = [
+            {
+                "@type": "MusicEvent",
+                "name": event.name or event.acts or name,
+                "startDate": event.date.isoformat(),
+                "url": canonical_url(url_for("public.event_page", event_id=event.id)),
+                "location": {
+                    "@type": "MusicVenue",
+                    "name": event.venue.name,
+                    "address": _postal_address(event.venue),
+                },
+            }
+            for event in events
+        ]
+    return ld
+
+
 def _flyer_url(flyer):
     """Absolute URL for a flyer path stored root-relative ('static/uploads/x')."""
     if not flyer:
@@ -263,7 +308,7 @@ def event_json_ld(event):
 
     performers = parse_acts(event.acts)
     if performers:
-        ld["performer"] = [{"@type": "MusicGroup", "name": name} for name in performers]
+        ld["performer"] = [_performer_ld(name) for name in performers]
 
     price = parse_price(event.ticket_price)
     ticket_is_safe = (event.ticket_link or "").startswith(("http://", "https://"))
