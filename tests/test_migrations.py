@@ -203,3 +203,23 @@ def test_url_redirects_seed_event_397(migration_app):
 def test_url_redirects_no_seed_in_new_database(migration_app):
     upgrade()
     assert _sql("SELECT COUNT(*) FROM url_redirect").scalar() == 0
+
+
+def _act_columns():
+    return {row[1] for row in _sql("PRAGMA table_info(act)")}
+
+
+def test_act_alias_of_added_after_0007(migration_app):
+    # The server ran 0007_acts before alias_of existed.
+    upgrade(revision="0007_acts")
+    assert "alias_of" not in _act_columns()
+    upgrade()
+    assert "alias_of" in _act_columns()
+
+
+def test_act_alias_of_kept_where_0007_already_added_it(migration_app):
+    # A database that ran the edited 0007_acts already has the column.
+    upgrade(revision="0007_acts")
+    _sql("ALTER TABLE act ADD COLUMN alias_of VARCHAR(120)")
+    upgrade()
+    assert "alias_of" in _act_columns()

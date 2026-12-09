@@ -12,6 +12,10 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Fixed: the Bands pages crashed on the server with "no such column: act.alias_of"** (migration `0008_act_alias_of`).
+  - The `alias_of` column was added by editing migration `0007_acts` after that migration had already run on the server. Alembic had recorded `0007_acts` as applied, so the next `flask db upgrade` did nothing, and every query on the `act` table asked for a column the table didn't have. `0007_acts` is back to the version the server ran, and the new migration `0008_act_alias_of` adds the column. A database that ran the edited `0007_acts` already has the column, and the migration leaves it alone there.
+  - **Server-side:** `deploy.sh` runs `flask db upgrade`, which applies `0008_act_alias_of`. If `flask acts import data/act_origins.csv` and `flask acts classify` failed after the last deploy (they hit the same missing column), run them again.
+
 - **Band pages for local acts: `/bands/<slug>/`** (migration `0007_acts`).
   - Bands are parsed out of the free-text line-ups by the new `services/acts.py`. The parser handles what the data really contains: country tags in brackets (kept as tags), "/ genre" and "@ venue" descriptions, `+ Guests`, `x` collaborations, "FRI:" headers, bullets, DJ and afterparty slots, and series names repeated as acts. Spelling variants share one page under the most common spelling.
   - Only local acts get a page: bands from Switzerland, Liechtenstein or the border region (Konstanz, Lörrach, Annemasse, Bregenz, Como…). They also need an upcoming show or two shows in all. Touring bands from further away are linked nowhere.

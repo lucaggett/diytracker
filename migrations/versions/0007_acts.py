@@ -29,7 +29,6 @@ def upgrade():
         sa.Column("place", sa.String(length=100), nullable=True),
         sa.Column("source", sa.String(length=10), nullable=False),
         sa.Column("evidence", sa.String(length=300), nullable=True),
-        sa.Column("alias_of", sa.String(length=120), nullable=True),
         sa.Column("updated_at", sa.DateTime(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_act")),
     )
