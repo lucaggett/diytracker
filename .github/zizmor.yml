@@ -1,0 +1,5 @@
+rules:
+  # Suggests the newer `$/...` syntax for local actions. `./...` is the
+  # long-documented form and what actionlint understands.
+  self-repository:
+    disable: true

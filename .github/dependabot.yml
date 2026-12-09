@@ -1,9 +1,15 @@
 version: 2
+
+# cooldown: don't propose a release until it has been out for a week.
+# Most compromised or broken releases are yanked within a week.
+
 updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       python-dependencies:
         patterns:
@@ -13,12 +19,25 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       npm-dependencies:
         patterns:
           - "*"
 
+  # Actions are pinned to commit SHAs with a "# vX.Y.Z" comment; dependabot
+  # updates both. "/" only covers .github/workflows, so the local composite
+  # action under .github/actions/ is listed too.
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"

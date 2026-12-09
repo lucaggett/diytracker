@@ -6,53 +6,85 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
+# Every job states the permissions it needs; nothing is granted by default.
+permissions: {}
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a PR makes the old run pointless, so cancel it. Runs on
+  # main are never cancelled: they may be part-way through a deploy (a
+  # database migration, a restart), and that must run to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
-    name: Test (pytest)
+    name: Test (pytest, Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # Let every version finish: "fails on 3.10 only" is the useful answer.
+      fail-fast: false
+      matrix:
+        # The oldest version pyproject.toml allows (requires-python) and the
+        # newest stable one. COVERAGE_PYTHON must be one of these.
+        python: ["3.10", "3.14"]
+    env:
+      # Coverage is reported from this leg only, so there is one comment, one
+      # badge and one set of numbers.
+      COVERAGE_PYTHON: "3.14"
+    permissions:
+      # Fork PRs get a read-only token regardless of what is asked for here;
+      # coverage-comment.yml posts their comment instead.
+      contents: write # push coverage data and the badge to the data branch
+      pull-requests: write # post or update the coverage comment on the PR
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: uv sync --locked
+      - uses: ./.github/actions/setup-python-env
+        with:
+          python-version: ${{ matrix.python }}
 
+      # Writes .coverage (relative paths, branch data: see [tool.coverage.run]
+      # in pyproject.toml), which the coverage action reads.
       - name: Run tests
-        run: uv run pytest --cov=diytracker --cov-report=xml --cov-report=term
+        run: uv run pytest --cov --cov-report=term
 
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+      # Self-hosted replacement for Codecov: no account, no token, no third
+      # party. Comments on PRs (with diff coverage) and, on main, stores the
+      # data and the README badge in the python-coverage-comment-action-data
+      # branch of this repository.
+      - name: Coverage comment
+        id: coverage_comment
+        if: matrix.python == env.COVERAGE_PYTHON
+        uses: py-cov-action/python-coverage-comment-action@281cb0dcb5b15d4773037d51873558fddc5a7df8 # v4.7
         with:
-          files: coverage.xml
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: false
+          GITHUB_TOKEN: ${{ github.token }}
+          MINIMUM_GREEN: 85
+          MINIMUM_ORANGE: 70
+
+      # Only written when the token could not post the comment itself (a fork
+      # PR); coverage-comment.yml picks it up from here.
+      - name: Store the PR comment for coverage-comment.yml
+        if: steps.coverage_comment.outputs.COMMENT_FILE_WRITTEN == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-coverage-comment-action
+          path: python-coverage-comment-action.txt
 
   lint:
     name: Lint (ruff check)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: uv sync --locked
+      - uses: ./.github/actions/setup-python-env
 
       # --output-format=github turns findings into inline PR annotations
       # instead of burying them in the job log.
@@ -70,6 +102,7 @@ jobs:
   format:
     name: Format (auto-commit on main)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Only pushes to main auto-format. PRs are gated by the lint job instead:
     # pushing to a contributor's branch needs write access we don't have on
     # forks, and the push would not re-trigger CI anyway.
@@ -79,20 +112,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-        with:
-          # default GITHUB_TOKEN, but explicit so the later push works
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # The only job that keeps the checkout's credentials: it pushes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: # zizmor: ignore[artipacked] it pushes; no artifacts are uploaded
           ref: ${{ github.ref_name }}
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-
-      - name: Install dependencies
-        run: uv sync --locked
+      - uses: ./.github/actions/setup-python-env
 
       - name: ruff format
         run: uv run ruff format .
@@ -101,7 +126,11 @@ jobs:
         # Note: this push does not re-trigger CI (pushes made with
         # GITHUB_TOKEN never do). That is acceptable only because the commit
         # it lands on already passed `test` and `lint` via `needs:` above,
-        # and `ruff format` changes layout, never behaviour.
+        # and `ruff format` changes layout, never behaviour. For the same
+        # reason the deploy job ships the commit that was tested, not this
+        # one: the formatting commit goes out with the next deploy.
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "Already formatted, nothing to commit."
@@ -111,22 +140,20 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "style: auto-format with ${RUFF_VERSION}"
-          git push origin HEAD:"${{ github.ref_name }}"
+          git push origin "HEAD:${BRANCH}"
 
   i18n:
     name: i18n (translation status)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: uv sync --locked
+      - uses: ./.github/actions/setup-python-env
 
       - name: Check translation status
         run: uv run python scripts/i18n_status.py
@@ -139,11 +166,16 @@ jobs:
   tailwind:
     name: Build (Tailwind CSS)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: npm
@@ -168,3 +200,68 @@ jobs:
             git diff --stat -- static/css/output.css
             exit 1
           fi
+
+  workflows:
+    name: Lint (GitHub Actions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+
+      # actionlint: workflow syntax, expressions, and shellcheck on run:
+      # blocks (shellcheck is preinstalled on ubuntu-latest).
+      - name: actionlint
+        run: uvx --from actionlint-py==1.7.12.25 actionlint -color
+
+      # zizmor: security problems -- template injection, excessive
+      # permissions, credential leaks, unpinned actions.
+      # The token enables its online audits (impostor commits, actions with
+      # known vulnerabilities); it only needs read access.
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uvx zizmor==1.33.1 --format=github .github/
+
+  deploy:
+    name: Deploy (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Off until the server side is set up (deploy/README.md, "Automatic
+    # deploy from CI"); then set the repository variable AUTO_DEPLOY=true.
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.AUTO_DEPLOY == 'true'
+    needs: [test, lint, i18n, tailwind]
+    environment:
+      name: production
+      url: https://diytracker.ch
+    # One deploy at a time, and a queued one is never cancelled half-way.
+    # Runs can still finish out of order; deploy.sh fast-forwards only, so an
+    # older commit arriving late is a no-op rather than a rollback.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions: {}
+    steps:
+      # The key is only accepted with a forced command on the server
+      # (deploy/ci_deploy.sh): all it can do is deploy a commit of main.
+      - name: Deploy the tested commit over SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST || 'diytrackeruser@diytracker.ch' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pinned host key: never trust-on-first-use from a CI runner.
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            "$DEPLOY_HOST" "$GITHUB_SHA"

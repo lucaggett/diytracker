@@ -1,0 +1,27 @@
+name: Set up Python environment
+description: >-
+  Install uv (with its download cache keyed on uv.lock) and sync the project's
+  locked dependencies. Run actions/checkout first: this action lives in the
+  repository, so it only exists once the checkout has happened.
+
+inputs:
+  python-version:
+    description: >-
+      Python version for uv to use (sets UV_PYTHON). Empty means uv picks one
+      that satisfies requires-python.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      with:
+        enable-cache: true
+        cache-dependency-glob: "uv.lock"
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install dependencies
+      shell: bash
+      run: uv sync --locked

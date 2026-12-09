@@ -65,12 +65,11 @@ Deploys need nothing extra: the next run of each job picks up the new code.
 ## Remote deploy (`deploy.sh`, `sudoers-diytracker`)
 
 `deploy/deploy.sh` runs the whole day-to-day procedure on the server:
-`git pull --ff-only`, `uv sync`, `flask db upgrade` (applies any new schema
+`git pull --ff-only`, `uv sync`, a database backup, `flask db upgrade` (applies any new schema
 migration; a no-op otherwise), `sudo systemctl restart diytracker`, then
 waits for the service to report active. A deploy that migrates changes the
-database before the restart, so take a backup first when the release notes
-say it migrates:
-`sqlite3 instance/events.db ".backup instance/events.db.bak-$(date +%F)"`. It needs passwordless sudo, which
+database before the restart, so it backs the database up first (see below).
+It needs passwordless sudo, which
 `sudoers-diytracker` grants for systemctl on the diytracker units only:
 restart, stop/start (for `scripts/recover_db.sh`) and starting a job by hand.
 `security_audit.sh` knows these rules and reports any other NOPASSWD rule.
@@ -95,6 +94,61 @@ scripts/deploy_remote.sh                          # production host
 
 `scripts/deploy_remote.sh` just ssh-es in and runs `deploy/deploy.sh`,
 streaming its output; a failed pull, sync, or restart exits non-zero.
+
+`deploy.sh` always backs up the database to `instance/backups/` before
+migrating (it keeps the newest 5), so a manual backup is no longer needed.
+Given a commit SHA (`deploy/deploy.sh <sha>`), it fast-forwards to exactly that
+commit of `main` rather than pulling whatever is newest.
+
+## Automatic deploy from CI (`ci_deploy.sh`)
+
+The `deploy` job in `.github/workflows/ci.yml` deploys every push to `main`
+once test, lint, i18n and tailwind are green. It deploys the commit that was
+tested: it sshes in and sends nothing but that commit's SHA. The `format` job's
+auto-commit is layout-only and goes out with the next deploy.
+
+The CI key is only accepted together with a forced command, `ci_deploy.sh`,
+which checks that it was given a 40-character SHA and runs
+`deploy.sh <sha>`. A leaked key can therefore only redeploy a commit that is
+already on `main`, and gets no shell or port forwarding.
+
+One-time setup:
+
+```bash
+# 1. On a dev machine: a dedicated key, used for nothing else.
+ssh-keygen -t ed25519 -N '' -C 'diytracker GitHub Actions deploy' -f ./diytracker-deploy
+
+# 2. On the server, as diytrackeruser: authorize it with the forced command,
+#    on one line.
+echo "command=\"$HOME/diytracker/deploy/ci_deploy.sh\",restrict $(cat diytracker-deploy.pub)" \
+    >> ~/.ssh/authorized_keys
+
+# 3. Check it from the dev machine: this must fail with
+#    "expected a 40-character commit SHA".
+ssh -i ./diytracker-deploy diytrackeruser@diytracker.ch ls
+
+# 4. The server's host key, for the runner to check against (no trust on first use):
+ssh-keyscan -t ed25519 diytracker.ch    # check its fingerprint against `ssh-keygen -lf` on the server
+```
+
+Then in the GitHub repository settings:
+
+- **Environments → New environment `production`.** Under "Deployment branches
+  and tags", allow only `main`. Required reviewers are optional; with them,
+  each deploy waits for a click.
+- **Environment secrets** (in `production`): `DEPLOY_SSH_KEY` = the contents of
+  `diytracker-deploy` (the private key), `DEPLOY_KNOWN_HOSTS` = the
+  `ssh-keyscan` output.
+- **Repository variable** `AUTO_DEPLOY` = `true`. The job is skipped while it
+  is unset, which is also the switch for turning automatic deploys off. If the
+  host changes, set `DEPLOY_HOST` (default `diytrackeruser@diytracker.ch`).
+
+Delete the local copy of the private key afterwards. To revoke it, remove
+its line from `~/.ssh/authorized_keys`.
+
+Migrations are deployed like everything else. If a release needs manual steps
+(like the "Server-side (required)" notes in `CHANGELOG.md`), set `AUTO_DEPLOY`
+to `false` before merging it, and deploy it by hand.
 
 ## Replacing the database file
 

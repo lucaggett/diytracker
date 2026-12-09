@@ -1,0 +1,41 @@
+name: Post coverage comment
+
+# Fork PRs run CI with a read-only token, so the test job can't post its
+# coverage comment; it uploads it as an artifact instead, and this workflow,
+# which runs in the context of the base repository, posts it.
+#
+# Safe despite workflow_run: nothing from the PR is checked out or executed.
+# The only thing taken from the PR's run is the comment text in the artifact.
+on: # zizmor: ignore[dangerous-triggers] see above
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+concurrency:
+  # github.ref is always the default branch on workflow_run; group by the PR
+  # branch so different PRs don't cancel each other.
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  comment:
+    name: Post coverage comment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+    permissions:
+      pull-requests: write # post the comment, and update it on later runs
+      actions: read # download the comment artifact from the CI run
+      contents: read
+    steps:
+      # DO NOT add actions/checkout here: this job has a write token, and the
+      # PR's code is untrusted.
+      - name: Post comment
+        uses: py-cov-action/python-coverage-comment-action@281cb0dcb5b15d4773037d51873558fddc5a7df8 # v4.7
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_PR_RUN_ID: ${{ github.event.workflow_run.id }}

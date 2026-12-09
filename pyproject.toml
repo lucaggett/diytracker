@@ -44,6 +44,11 @@ dev = [
 
 [tool.coverage.run]
 source = ["diytracker"]
+# Measure branches too, not just lines.
+branch = true
+# Required by the coverage-comment action in CI: paths in .coverage must be
+# relative to the repo root, not to the runner's checkout directory.
+relative_files = true
 
 [tool.ruff]
 target-version = "py310"

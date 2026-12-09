@@ -2,10 +2,11 @@
 # Deploy the current main branch on this server. Run as diytrackeruser
 # (needs the sudoers rule in deploy/sudoers-diytracker for the restart):
 #
-#   deploy/deploy.sh
+#   deploy/deploy.sh            # deploy the tip of origin/main
+#   deploy/deploy.sh <sha>      # deploy exactly this commit of main
 #
 # Or from a dev machine via scripts/deploy_remote.sh, which ssh-es in and
-# runs this. Exits non-zero if any step fails or the service doesn't come up.
+# runs this, or from CI via deploy/ci_deploy.sh, which passes the tested SHA. Exits non-zero if any step fails or the service doesn't come up.
 #
 # Everything runs inside main(), called on the last line: bash reads a script
 # as it executes, and the `git pull` below can rewrite this very file. With
@@ -25,8 +26,23 @@ main() {
         exit 1
     fi
 
-    echo "==> git pull"
-    git pull --ff-only
+    local target="${1:-}"
+    if [[ -n "$target" ]]; then
+        # CI deploys the commit it tested, not whatever main has become since.
+        # Fast-forward only: a commit older than HEAD (a late, out-of-order CI
+        # run) is "Already up to date" instead of a rollback, and a commit
+        # that isn't on main fails.
+        echo "==> git fetch + fast-forward to $target"
+        git fetch --quiet origin main
+        if ! git merge-base --is-ancestor "$target" origin/main; then
+            echo "$target is not a commit of origin/main; refusing to deploy it" >&2
+            exit 1
+        fi
+        git merge --ff-only "$target"
+    else
+        echo "==> git pull"
+        git pull --ff-only
+    fi
 
     echo "==> uv sync"
     uv sync
@@ -35,6 +51,25 @@ main() {
     # .po files every deploy, or the site falls back to English.
     echo "==> compiling translations (pybabel compile)"
     uv run pybabel compile -d translations -D messages
+
+    # Unattended deploys migrate with nobody there to take a backup first, so
+    # always take one. sqlite's .backup is safe while the app is running.
+    local db="$repo_root/instance/events.db"
+    if [[ -f "$db" ]]; then
+        if ! command -v sqlite3 >/dev/null; then
+            echo "sqlite3 not found; it is needed to back up the database before migrating" >&2
+            exit 1
+        fi
+        local backup_dir="$repo_root/instance/backups"
+        local backup
+        backup="$backup_dir/pre-deploy-$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD).db"
+        echo "==> backing up the database to ${backup#"$repo_root"/}"
+        mkdir -p "$backup_dir"
+        sqlite3 "$db" ".backup '$backup'"
+        # Keep the newest 5.
+        find "$backup_dir" -maxdepth 1 -name 'pre-deploy-*.db' -printf '%T@ %p\n' \
+            | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -f --
+    fi
 
     # Before the restart: the new code expects the new schema. An existing
     # database at the latest revision makes this a no-op.

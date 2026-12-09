@@ -1,12 +1,14 @@
 """Tests for the admin Traffic panel's human counting (services/human_traffic.py)."""
 
 import json
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from diytracker.services import analytics, human_traffic
+
+UTC = timezone.utc  # datetime.UTC is 3.11+; requires-python is >=3.10
 
 DAY = date(2026, 10, 15)
 SITE = "https://diytracker.ch/"
