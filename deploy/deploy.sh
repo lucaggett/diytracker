@@ -26,6 +26,14 @@ main() {
         exit 1
     fi
 
+    # Dev tools (pytest, ruff, ...) stay out of the production venv: a bare
+    # `uv run` syncs the default groups, dev included, on every call.
+    export UV_NO_DEV=1
+
+    # The code the current schema belongs to, for naming the backup below.
+    local deployed_sha
+    deployed_sha="$(git rev-parse --short HEAD)"
+
     local target="${1:-}"
     if [[ -n "$target" ]]; then
         # CI deploys the commit it tested, not whatever main has become since.
@@ -53,22 +61,32 @@ main() {
     uv run pybabel compile -d translations -D messages
 
     # Unattended deploys migrate with nobody there to take a backup first, so
-    # always take one. sqlite's .backup is safe while the app is running.
+    # take one whenever a migration is pending. Several migrations can't be
+    # downgraded ("restore the database backup"), and CI deploys every push
+    # to main, so backing up on every deploy and keeping 5 rotated the
+    # pre-migration copy away within hours. sqlite's .backup is safe while
+    # the app is running.
     local db="$repo_root/instance/events.db"
-    if [[ -f "$db" ]]; then
+    local current_rev=""
+    if ! current_rev="$(uv run flask --app diytracker.app:create_app db current 2>/dev/null)"; then
+        current_rev=""  # unknown: treat as pending and back up
+    fi
+    if [[ -f "$db" && "$current_rev" != *"(head)"* ]]; then
         if ! command -v sqlite3 >/dev/null; then
             echo "sqlite3 not found; it is needed to back up the database before migrating" >&2
             exit 1
         fi
         local backup_dir="$repo_root/instance/backups"
         local backup
-        backup="$backup_dir/pre-deploy-$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD).db"
+        backup="$backup_dir/pre-deploy-$(date +%Y%m%d-%H%M%S)-${deployed_sha}.db"
         echo "==> backing up the database to ${backup#"$repo_root"/}"
         mkdir -p "$backup_dir"
         sqlite3 "$db" ".backup '$backup'"
-        # Keep the newest 5.
+        # Keep the newest 20: only schema-changing deploys make one now.
         find "$backup_dir" -maxdepth 1 -name 'pre-deploy-*.db' -printf '%T@ %p\n' \
-            | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -f --
+            | sort -rn | tail -n +21 | cut -d' ' -f2- | xargs -r rm -f --
+    else
+        echo "==> no migration pending; skipping the database backup"
     fi
 
     # Before the restart: the new code expects the new schema. An existing

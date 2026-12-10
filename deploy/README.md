@@ -95,8 +95,9 @@ scripts/deploy_remote.sh                          # production host
 `scripts/deploy_remote.sh` just ssh-es in and runs `deploy/deploy.sh`,
 streaming its output; a failed pull, sync, or restart exits non-zero.
 
-`deploy.sh` always backs up the database to `instance/backups/` before
-migrating (it keeps the newest 5), so a manual backup is no longer needed.
+`deploy.sh` backs up the database to `instance/backups/` whenever a migration
+is pending (it keeps the newest 20, named after the commit the schema belonged
+to), so a manual backup is no longer needed.
 Given a commit SHA (`deploy/deploy.sh <sha>`), it fast-forwards to exactly that
 commit of `main` rather than pulling whatever is newest.
 
