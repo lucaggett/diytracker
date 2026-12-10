@@ -12,6 +12,23 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Fixes from the 2026-12-10 bug hunt** (migrations `0011_submitter_can_submit`, `0012_merge_aliases`).
+  - **Band-only accounts can no longer submit.** Until now every logged-in account could publish events, add genres and tags, use the flyer reader, and create a public band page by picking "New band · local". `submitter.can_submit` separates the two: every existing account keeps it, new accounts start without it, and admins and promoters always have it. Accounts without it get a 403 on `/submit`, `/genres`, `/tags` and the band and flyer APIs; their nav shows "My band" instead of "Submit", and setting a password sends them to their band.
+  - **A submitter's "New band · local" is only a proposal now.** It is stored with the new, weakest source `submitter` and gives no band page until an admin confirms it under the new "Needs review" filter on `/admin/bands`. Line-up tags like "(CH)" still count as before.
+  - **Scrapes no longer fail every run over one bad row.** Rows from venue listings aren't filtered by known URLs, so an invalid one came back every run, broke the unique constraint on `skipped_url`, and with no rollback failed the rest of the import and its final commit.
+  - **Image uploads are capped at 60M pixels before decoding.** A few-hundred-KB 13000×13000 PNG used to decode to ~0.7 GB (more in the flyer reader); parallel uploads could OOM the workers.
+  - **The flyer reader fits inside the worker timeout:** one 25 s attempt, and `gunicorn_conf.py` sets `timeout = 60` explicitly (was gunicorn's implicit 30 s, with 30 s × 2 attempts on the API).
+  - **A venue error on `/submit` keeps the form** instead of redirecting to an empty one, and the flyer reader now reads a new venue's postcode, whose absence was the usual cause.
+  - **Migrations are all-or-nothing on SQLite.** DDL used to commit statement by statement and the foreign-key check ran after the commit, so a failure left a half-migrated database behind the old code.
+  - **Merged genres and tags stay merged.** A merge now leaves an alias, so the next scrape or submission with the old spelling resolves to the target instead of re-creating it.
+  - **Descriptive words stay tags.** A genre name that matches no genre but does match a tag ("Spoken Word", "80s", the 0010 conversions) is filed as that tag on approval and submission.
+  - **ALL-CAPS line-ups keep their last word:** "LET IT BE" was the foreign band "LET IT".
+  - **`deploy.sh` backs up only when a migration is pending and keeps 20** (was every deploy, keeping 5, which CI's per-push deploys rotated away within hours), named after the commit the schema belonged to; `UV_NO_DEV=1` keeps the dev tools out of the production venv.
+  - **`recover_db.sh` pauses the job timers and stops running jobs** around the database swap.
+  - **CI's autofix job no longer keeps a write token on disk** while `npm ci`/`uv sync` run install scripts; the token is given to the push command alone.
+  - **eventbot forwarder:** `scripts/eventbot_forwarder.py` runs under the eventbot machine's system Python, and the 3.14 reformat had made it a syntax error there. Restored, and ruff now targets py39 for that file.
+  - **Server-side:** `deploy.sh` runs both migrations. Re-install `deploy/sudoers-diytracker` (new rules for the job timers). Copy the forwarder to the eventbot machine. The diytracker-admin tool must set `can_submit` on new accounts that should be able to submit.
+
 - **The Other/Concept genres are tags now** (migration `0010_concept_genres_to_tags`).
   - "Other/Concept" was a parent genre for things that describe an event rather than its music: Spoken Word, Exhibition, 80s, Horror, vinyl DJ and the like. That's what tags are for. All 16 genres under it become tags of the same name, along with four unlisted genres of the same kind (live music, Live music festival, Name your price, synth DJ afterparty). Every event that had one gets the matching tag, after any tags it already had. The genres are then removed from the events and the catalog, and the Other/Concept parent is deleted along with its old slugs.
   - On the production copy that is 20 genres becoming 20 tags on 47 events (58 links). Four past events had only these genres, so they are now listed without a genre but keep their tags.

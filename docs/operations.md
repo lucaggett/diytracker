@@ -30,6 +30,12 @@ means the admin tool's Users screen or its `user` subcommands. See that repo's
 README. Invite emails go out through this app's SMTP settings, read from the
 same `.env`.
 
+New accounts start with `submitter.can_submit` off: they can log in and edit
+any band page granted to them on `/admin/bands`, but can't submit events or
+add genres and tags. Set `can_submit` for real submitters (admins and
+promoters can always submit). Accounts that existed before migration
+`0011_submitter_can_submit` all have it on.
+
 ## One-off scripts
 
 Run from the repo root with `uv run python scripts/<name>.py`:
