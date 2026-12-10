@@ -30,7 +30,11 @@ from diytracker.services.acts import (
     known_band_names,
     match_lineup,
 )
-from diytracker.services.auth import admin_required, current_user, login_required
+from diytracker.services.auth import (
+    admin_required,
+    current_user,
+    submitter_required,
+)
 from diytracker.services.errors import AdminError
 from diytracker.services.events import (
     create_event,
@@ -406,7 +410,7 @@ def _render_submit(form, **context):
 
 
 @bp.route("/submit", methods=["GET", "POST"])
-@login_required
+@submitter_required
 def submit_event_link():
     form = EventForm()
     submitter = current_user()
@@ -441,14 +445,15 @@ def submit_event_link():
                 # only flushed, and the flyer has not been saved yet.
                 db.session.rollback()
                 return _render_submit(form, duplicates=duplicates)
-            # Before the event exists, as in the queue. A submitter's answer
-            # counts like a line-up tag: research and admin decisions win.
+            # Before the event exists, as in the queue. A non-admin's answer
+            # is only a proposal: it is the weakest source and gives no band
+            # page until an admin confirms it on /admin/bands.
             if form.acts.data:
                 apply_lineup_choices(
                     form.acts.data,
                     form.name.data,
                     choices_from_form(request.form),
-                    source="admin" if submitter.is_admin else "tag",
+                    source="admin" if submitter.is_admin else "submitter",
                 )
             if not created and form.venue_id.data in (None, "", "new"):
                 flash(_("Venue already exists. Using existing venue."))
@@ -470,7 +475,7 @@ def submit_event_link():
 
 
 @bp.route("/genres", methods=["GET", "POST"])
-@login_required
+@submitter_required
 def manage_genres():
     """The genre page: the parent genres with the catalog genres filed under
     each, then "Other" (genres without a parent). Any logged-in user can add
@@ -548,14 +553,14 @@ def manage_genres():
 
 
 @bp.route("/genres/submit")
-@login_required
+@submitter_required
 def genre_submissions():
     """Old 'suggest a genre' URL — genres are user-managed now."""
     return redirect(url_for("submissions.manage_genres"))
 
 
 @bp.route("/genres/<int:genre_id>/delete", methods=["POST"])
-@login_required
+@submitter_required
 def delete_genre(genre_id):
     submitter = current_user()
     genre = db.session.get(Genre, genre_id)
@@ -585,7 +590,7 @@ def _tags_url():
 
 
 @bp.route("/tags", methods=["POST"])
-@login_required
+@submitter_required
 def add_tag_route():
     try:
         with unit_of_work():
@@ -603,7 +608,7 @@ def add_tag_route():
 
 
 @bp.route("/tags/<int:tag_id>/delete", methods=["POST"])
-@login_required
+@submitter_required
 def delete_tag(tag_id):
     """Creators may delete their own tags while no event uses them; admins
     may delete any tag, which takes it off its events.

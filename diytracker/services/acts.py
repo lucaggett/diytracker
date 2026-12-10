@@ -24,7 +24,11 @@ from diytracker.services.seo import slugify
 from diytracker.utils import CANTONS, infer_canton_from_city
 
 ORIGINS = ("local", "foreign", "unknown", "not_a_band")
-SOURCES = ("tag", "research", "admin")
+# Weakest first. "submitter" is a logged-in non-admin's own pick on /submit
+# ("New band · local"): recorded, but no page until an admin confirms it,
+# because band pages are for reviewed local acts only.
+SOURCES = ("submitter", "tag", "research", "admin")
+UNREVIEWED_SOURCES = frozenset({"submitter"})
 _SOURCE_RANK = {source: rank for rank, source in enumerate(SOURCES)}
 
 # A page needs at least this much to say: one show coming up, or two in all.
@@ -491,7 +495,11 @@ def _directory():
         entry["origin"] = act.origin if act else "unknown"
         entry["place"] = (act.place or "") if act else ""
         entry["source"] = act.source if act else None
-        entry["has_page"] = entry["origin"] == "local" and meets_show_threshold(entry)
+        entry["has_page"] = (
+            entry["origin"] == "local"
+            and entry["source"] not in UNREVIEWED_SOURCES
+            and meets_show_threshold(entry)
+        )
 
     links = {
         slug: [(half, canonical[slugify(half)]) for half in pair]

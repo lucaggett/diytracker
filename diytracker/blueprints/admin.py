@@ -47,6 +47,7 @@ from diytracker.services import bands as band_service
 from diytracker.services import db_stats
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
+    UNREVIEWED_SOURCES,
     act_directory,
     meets_show_threshold,
     set_alias,
@@ -280,17 +281,29 @@ def delete_event(event_id):
 def bands():
     # Acts with enough shows for a page, undecided ones first: those are the
     # ones waiting on a human. ?origin= narrows to one origin.
+    # ?origin=review lists submitters' proposals awaiting an admin decision.
     wanted = request.args.get("origin") or None
-    rows = [
-        entry
-        for entry in act_directory().values()
-        if meets_show_threshold(entry) and (wanted is None or entry["origin"] == wanted)
-    ]
+
+    def needs_review(entry):
+        return entry["source"] in UNREVIEWED_SOURCES
+
+    def matches(entry):
+        if wanted == "review":
+            return needs_review(entry)
+        return wanted is None or entry["origin"] == wanted
+
+    eligible = [e for e in act_directory().values() if meets_show_threshold(e)]
+    rows = [entry for entry in eligible if matches(entry)]
     rank = {"unknown": 0, "local": 1, "foreign": 2, "not_a_band": 3}
-    rows.sort(key=lambda e: (rank[e["origin"]], -len(e["event_ids"]), e["slug"]))
-    counts = Counter(
-        e["origin"] for e in act_directory().values() if meets_show_threshold(e)
+    rows.sort(
+        key=lambda e: (
+            -1 if needs_review(e) else rank[e["origin"]],
+            -len(e["event_ids"]),
+            e["slug"],
+        )
     )
+    counts = Counter(e["origin"] for e in eligible)
+    counts["review"] = sum(1 for e in eligible if needs_review(e))
     venue_names = dict(db.session.query(Venue.id, Venue.name))
     return render_template(
         "admin_bands.html",

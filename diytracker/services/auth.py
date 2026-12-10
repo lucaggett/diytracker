@@ -1,4 +1,4 @@
-"""Session helpers: who is logged in, and the three access decorators."""
+"""Session helpers: who is logged in, and the access decorators."""
 
 import functools
 
@@ -79,3 +79,6 @@ login_required = _require(lambda user: True)  # noqa: ARG005 - predicate protoco
 admin_required = _require(lambda user: user.is_admin)
 # Admins pass too, so they can inspect any promoter flow.
 promoter_required = _require(lambda user: user.is_promoter or user.is_admin)
+# Publishing events and adding genres/tags. A band-only account (made just to
+# edit its band page) is logged in but fails this.
+submitter_required = _require(lambda user: user.may_submit)

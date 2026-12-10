@@ -15,8 +15,11 @@
       {% if _user and (_user.is_promoter or _user.is_admin) %}
         <a href="{{ url_for('promoter.dashboard') }}" class="hover:text-bleed underline-offset-4 hover:underline transition-colors duration-150">{{ _('Labels') }}</a>
       {% endif %}
-      {% if _user and not _user.is_admin %}
+      {% if _user and not _user.is_admin and _user.may_submit %}
         <a href="{{ url_for('submissions.submit_event_link') }}" class="hover:text-bleed underline-offset-4 hover:underline transition-colors duration-150">{{ _('Submit') }}</a>
+      {% endif %}
+      {% if _user and not _user.may_submit and _user.band_memberships %}
+        <a href="{{ url_for('band.dashboard') }}" class="hover:text-bleed underline-offset-4 hover:underline transition-colors duration-150">{{ _('My band') }}</a>
       {% endif %}
       <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

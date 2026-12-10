@@ -5,10 +5,11 @@
 {% set _is_admin = _user and _user.is_admin %}
 {% set _is_promoter = _user and (_user.is_promoter or _user.is_admin) %}
 {% set _active = nav_active if nav_active is defined else request.endpoint %}
-{% set shared_links = [
+{% set _may_submit = _user and _user.may_submit %}
+{% set shared_links = ([
     ('submissions.submit_event_link', _('Submit')),
     ('submissions.manage_genres', _('Genres')),
-  ] + ([('promoter.dashboard', _('Labels'))] if _is_promoter else [])
+  ] if _may_submit else []) + ([('promoter.dashboard', _('Labels'))] if _is_promoter else [])
     + ([('band.dashboard', _('My band'))] if _user and _user.band_memberships else [])
     + [('public.help_page', _('Help'))] %}
 {% set admin_links = [

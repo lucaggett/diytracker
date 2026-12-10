@@ -152,10 +152,13 @@ def make_user(app):
         password="password123",
         is_admin=False,
         is_promoter=False,
+        can_submit=True,
     ):
         user = Submitter(email=email)
         user.is_admin = is_admin
         user.is_promoter = is_promoter
+        # Most tests act as a submitter; band-only accounts opt out.
+        user.can_submit = can_submit
         if password:
             user.set_password(password)
         db.session.add(user)
@@ -237,8 +240,14 @@ def login(client):
     """Log a user in by setting the session cookie directly."""
 
     def _login(user):
+        from flask import g
+
         with client.session_transaction() as sess:
             sess["user_id"] = user.id
+        # The app fixture holds one app context open for the whole test, so
+        # flask.g (and current_user()'s cache on it) outlives each request:
+        # switching users mid-test would otherwise keep the previous one.
+        g.pop("_current_user", None)
         return user
 
     return _login
