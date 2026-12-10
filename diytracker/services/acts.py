@@ -151,12 +151,15 @@ def split_lineup(raw, event_name=None):
             if not name:
                 continue
             # A bare country code after the name: "Expellow CH",
-            # "Sharks In Your Mouth IT".
+            # "Sharks In Your Mouth IT". In an ALL-CAPS name (scraped line-ups
+            # often are) a code that is also an everyday word is just the
+            # last word: "LET IT BE", "JUST SAY NO", "ALL OF US".
             words = name.split()
             if (
                 len(words) > 1
                 and words[-1].upper() in _ALL_CODES
                 and words[-1].isupper()
+                and not (name.isupper() and words[-1] in _WORD_CODES)
             ):
                 tags.append(words[-1])
                 name = " ".join(words[:-1])
@@ -348,6 +351,12 @@ _FOREIGN_WORDS = frozenset(
 
 
 _ALL_CODES = _LOCAL_CODES | _FOREIGN_CODES | _AMBIGUOUS_CODES
+# Codes that are also ordinary words (EN/DE/FR/IT/ES), so a bare one ending
+# an ALL-CAPS name is more likely part of it than a country tag. Bracketed,
+# "(IT)" is still a tag.
+_WORD_CODES = frozenset(
+    {"AT", "BE", "ES", "IL", "IS", "IT", "NE", "NO", "SE", "SI", "SO", "US"}
+)
 
 
 def classify_from_tags(tags):

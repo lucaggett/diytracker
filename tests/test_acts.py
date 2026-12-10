@@ -72,6 +72,28 @@ class TestSplitLineup:
         lineup = dict(split_lineup("Hunted (CH) // Madball [US]\nExpellow CH"))
         assert lineup == {"Hunted": ["CH"], "Madball": ["US"], "Expellow": ["CH"]}
 
+    def test_all_caps_names_keep_a_last_word_that_is_a_code(self):
+        """Scraped line-ups are often ALL CAPS, and every last word that
+        happened to be a country code was cut off as a tag: "LET IT BE"
+        became the band "LET IT", marked foreign."""
+        lineup = dict(
+            split_lineup("JUST SAY NO, BEAT IT, LET IT BE, ALL OF US, VORAX (IT)")
+        )
+        assert lineup == {
+            "JUST SAY NO": [],
+            "BEAT IT": [],
+            "LET IT BE": [],
+            "ALL OF US": [],
+            "VORAX": ["IT"],
+        }
+
+    def test_all_caps_names_still_lose_a_plain_country_code(self):
+        assert dict(split_lineup("EXPELLOW CH, MADBALL USA, HUNTED DE")) == {
+            "EXPELLOW": ["CH"],
+            "MADBALL": ["USA"],
+            "HUNTED": ["DE"],
+        }
+
 
 class TestClassifyFromTags:
     @pytest.mark.parametrize(
