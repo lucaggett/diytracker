@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from diytracker.models import Venue, db
 from diytracker.services.acts import known_band_names
+from diytracker.services.uploads import open_image
 from diytracker.services.venue import resolve_existing_venue
 from diytracker.utils import infer_canton_from_city
 
@@ -117,7 +118,7 @@ def prepare_image(data):
     image. Large flyers are scaled down; a GIF is sent as its first frame.
     """
     try:
-        with Image.open(io.BytesIO(data)) as img:
+        with open_image(io.BytesIO(data)) as img:
             img.load()
             fmt = img.format
             if fmt in ("JPEG", "PNG") and max(img.size) <= _MAX_SIDE:

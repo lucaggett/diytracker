@@ -114,3 +114,55 @@ class TestRejectsUndecodableFiles:
         path = save_flyer_file(_filestorage(_png(), "ok.png"), str(tmp_path))
         assert path is not None
         assert (tmp_path / path.rsplit("/", 1)[-1]).exists()
+
+
+def _png_header(width, height):
+    """Just a PNG signature and IHDR declaring *width* x *height*: enough for
+    Image.open(), which reads only the header, without allocating a canvas."""
+    import struct
+    import zlib
+
+    def chunk(kind, data):
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data))
+        )
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(b"\x00"))
+        + chunk(b"IEND", b"")
+    )
+
+
+class TestDecompressionBomb:
+    """Pillow only errors above 2x MAX_IMAGE_PIXELS (~179M) and just warns
+    below it, so a 13000x13000 canvas (~169M pixels, a few hundred KB as a
+    single-colour PNG) used to be decoded in full: ~0.7 GB per upload."""
+
+    def test_oversized_canvas_refused_before_decoding(self):
+        import pytest
+
+        from diytracker.services.uploads import ImageTooLargeError, open_image
+
+        with pytest.raises(ImageTooLargeError):
+            open_image(io.BytesIO(_png_header(13000, 13000)))
+
+    def test_save_rejects_and_removes_oversized_upload(self, tmp_path, monkeypatch):
+        from diytracker.services import uploads
+
+        monkeypatch.setattr(uploads, "MAX_IMAGE_PIXELS", 99 * 99)
+        assert save_flyer_file(_filestorage(_png(), "flyer.png"), str(tmp_path)) is None
+        assert list(tmp_path.iterdir()) == []
+
+    def test_prepare_image_refuses_oversized_canvas(self):
+        import pytest
+
+        from diytracker.services.flyer_extract import prepare_image
+
+        with pytest.raises(ValueError, match="not a readable image"):
+            prepare_image(_png_header(13000, 13000))
