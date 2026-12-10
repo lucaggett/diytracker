@@ -22,7 +22,8 @@
 {% endblock %}
 
 {% block scripts %}
-{# A form sent back with an error keeps the genres picked. #}
+{# A form sent back with an error keeps the genres and the venue picked. #}
+{% set preselected_venue_id = form.venue_id.data if form.venue_id.data and form.venue_id.data not in ('None', 'new') else none %}
 {% set preselected_genres = form.genre.data or [] %}
 {% set preselected_tags = form.tags.data or [] %}
 {% include '_partials/event_form_scripts.html' %}

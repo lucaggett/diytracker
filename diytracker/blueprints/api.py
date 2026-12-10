@@ -4,7 +4,7 @@ import json
 from flask import Blueprint, current_app, jsonify, request
 
 from diytracker.models import Venue
-from diytracker.services.acts import lineup_preview
+from diytracker.services.acts import known_band_names, lineup_preview
 from diytracker.services.auth import login_required
 from diytracker.services.cache import cache
 from diytracker.services.genre_catalog import listed_genre_names
@@ -66,6 +66,15 @@ def lineup_match():
     raw = (request.args.get("acts") or "")[:2000]
     name = (request.args.get("name") or "")[:200] or None
     return jsonify({"acts": lineup_preview(raw, name)})
+
+
+@bp.route("/api/band_names")
+@login_required
+def band_names():
+    """The event form's acts autocomplete: every band name in the directory.
+    Logged in only, like lineup_match: it lists bands nobody has reviewed.
+    """
+    return jsonify({"bands": known_band_names()})
 
 
 @bp.route("/api/ingest", methods=["POST"])

@@ -582,6 +582,28 @@ class TestSubmitBands:
         resp = client.get("/api/lineup_match", query_string={"acts": "Vorax"})
         assert resp.status_code in (302, 401, 403)
 
+    def test_band_names_api_lists_the_directory(
+        self, client, make_user, login, make_event
+    ):
+        login(make_user())
+        make_event(acts="Vorax, The Goodbye Johnnys")
+        bust_cache()
+        resp = client.get("/api/band_names")
+        assert resp.get_json()["bands"] == ["The Goodbye Johnnys", "Vorax"]
+
+    def test_band_names_api_needs_a_login(self, client):
+        resp = client.get("/api/band_names")
+        assert resp.status_code in (302, 401, 403)
+
+    def test_event_forms_point_the_acts_picker_at_it(
+        self, client, admin, login, make_event
+    ):
+        login(admin)
+        ev = make_event()
+        for url in ("/submit", f"/admin/edit_event/{ev.id}"):
+            html = client.get(url).data.decode()
+            assert 'bandsUrl: "/api/band_names"' in html
+
     def test_admin_choice_is_an_admin_decision(self, client, admin, login, make_event):
         login(admin)
         make_event(acts="The Goodbye Johnnys")
