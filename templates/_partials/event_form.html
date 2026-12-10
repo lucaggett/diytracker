@@ -17,7 +17,19 @@
 <form method="POST" enctype="multipart/form-data" class="border-2 border-ink bg-paper p-6">
   {{ form.hidden_tag() }}
 
-  <h3 class="font-bold uppercase tracking-wider text-sm border-b border-ink pb-1 mb-4">{{ _('Event Details') }}</h3>
+  {# First, so a flyer picked on the submit page can fill in the fields
+     below (static/js/event_form.js, when flyer reading is configured). #}
+  <h3 class="font-bold uppercase tracking-wider text-sm border-b border-ink pb-1 mb-4">{{ _('Flyer') }}</h3>
+
+  {% call field(form.flyer, hint=(_('Optional. JPG or PNG formats only. Pick it first: the fields it shows are filled in for you to check.') if flyer_reader_url is defined and flyer_reader_url else _('Optional. JPG or PNG formats only.'))) %}
+    {% if event is defined and event.flyer %}
+      <p class="text-xs text-smudge mt-1">{{ _('Current:') }} {{ event.flyer }}</p>
+    {% endif %}
+    <p id="flyer-reader-status" class="text-xs font-mono mt-1" aria-live="polite" hidden></p>
+    <div id="flyer-preview" class="mt-2"></div>
+  {% endcall %}
+
+  <h3 class="font-bold uppercase tracking-wider text-sm border-b border-ink pb-1 mb-4 mt-6">{{ _('Event Details') }}</h3>
 
   {{ field(form.name, hint=_('Optional if Acts are provided.'), placeholder=_('Enter the event name')) }}
   {{ field(form.date, placeholder=_('Select the event date')) }}
@@ -94,15 +106,6 @@
 
   {{ field(form.venue_canton, id="venue_canton") }}
   {{ field(form.venue_coords, id="venue_coords", hint=_('Optional.'), placeholder=_('Enter coordinates')) }}
-
-  <h3 class="font-bold uppercase tracking-wider text-sm border-b border-ink pb-1 mb-4 mt-6">{{ _('Flyer') }}</h3>
-
-  {% call field(form.flyer, hint=_('Optional. JPG or PNG formats only.')) %}
-    {% if event is defined and event.flyer %}
-      <p class="text-xs text-smudge mt-1">{{ _('Current:') }} {{ event.flyer }}</p>
-    {% endif %}
-    <div id="flyer-preview" class="mt-2"></div>
-  {% endcall %}
 
   {% if duplicates %}
   {# Set by /submit when the calendar already has what looks like this show

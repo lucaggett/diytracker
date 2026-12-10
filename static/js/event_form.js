@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // textarea stays the field that posts (and works without JS); it is
     // hidden and rewritten one act per line whenever the picker changes,
     // and its input event keeps the band picker (band_picker.js) live.
+    let fillActs = () => false;
     const actsArea = document.getElementById('acts');
     if (actsArea) {
         // A line-up's acts: split at newlines and at commas outside brackets,
@@ -92,6 +93,14 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => startActs(data.bands || []))
             .catch(() => startActs([]));
 
+        // The flyer reader's line-up, when no act has been entered yet.
+        fillActs = acts => {
+            if (!actsPicker || actsPicker.getValue(true).length) return false;
+            actsPicker.setValue(splitActs(acts));
+            syncActs();
+            return actsPicker.containerOuter.element;
+        };
+
         // An act typed but not yet entered still counts when the form is sent.
         actsArea.form.addEventListener('submit', () => {
             if (actsPicker && actsPicker.addTyped()) syncActs();
@@ -99,17 +108,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Flatpickr for the date, end-date and doors-time fields
-    flatpickr('#date', {
+    const datePickers = {};
+    datePickers.date = flatpickr('#date', {
         altInput: true,
         altFormat: 'F j, Y',
         dateFormat: 'Y-m-d'
     });
-    flatpickr('#end_date', {
+    datePickers.end_date = flatpickr('#end_date', {
         altInput: true,
         altFormat: 'F j, Y',
         dateFormat: 'Y-m-d'
     });
-    flatpickr('#doors', {
+    datePickers.doors = flatpickr('#doors', {
         enableTime: true,
         noCalendar: true,
         dateFormat: 'H:i',
@@ -146,6 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             flyerPreview.innerHTML = '<p class="text-bleed text-xs font-mono">' + msg.uploadJpgPng + '</p>';
         }
+        if (file && cfg.flyerReader) readFlyer(file);
     });
 
     // Venue picker: Choices over the nameless <select>, searchable by name
@@ -201,4 +212,115 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(err => console.error('Error fetching venues:', err));
 
     venueSelect.addEventListener('change', () => applyVenue(venuePicker.getValue(true)));
+
+    // Flyer reader (submit page, when configured): POST the picked flyer to
+    // /api/extract_flyer and fill in the fields it shows. Only empty fields
+    // are filled, never anything already typed or picked, and each filled
+    // one is marked until it is edited. A failure leaves the form as it was.
+    const reader = cfg.flyerReader;
+    const readerStatus = document.getElementById('flyer-reader-status');
+    let readSeq = 0;
+
+    function say(text, isError) {
+        readerStatus.hidden = !text;
+        readerStatus.textContent = text || '';
+        readerStatus.classList.toggle('text-bleed', !!isError);
+        readerStatus.classList.toggle('text-bleed-offset', !isError);
+    }
+
+    function labelOf(id) {
+        return document.querySelector(`label[for="${id}"]`)?.textContent.trim().replace(/\s+/g, ' ') || id;
+    }
+
+    function mark(el) {
+        if (!el) return;
+        el.style.borderColor = 'var(--bleed-offset)';
+        el.title = reader.messages.checkThis;
+        const unmark = () => { el.style.borderColor = ''; el.title = ''; };
+        el.addEventListener('input', unmark, { once: true });
+        el.addEventListener('change', unmark, { once: true });
+    }
+
+    function fillText(id, value) {
+        const el = document.getElementById(id);
+        if (!el || !value || el.value.trim()) return null;
+        el.value = value;
+        mark(el);
+        return id;
+    }
+
+    function fillDate(id, value) {
+        const picker = datePickers[id];
+        const el = document.getElementById(id);
+        if (!picker || !value || el.value) return null;
+        picker.setDate(value, true);
+        if (!el.value) return null; // flatpickr didn't take it
+        mark(picker.altInput || el);
+        return id;
+    }
+
+    function fillVenue(fields) {
+        const current = venueIdInput.value;
+        if ((current && current !== 'new') || document.getElementById('venue_name').value.trim()) return [];
+        if (fields.venue_id && venues.some(v => String(v.id) === String(fields.venue_id))) {
+            venuePicker.setChoiceByValue(String(fields.venue_id));
+            applyVenue(String(fields.venue_id));
+            mark(venuePicker.containerOuter.element);
+            return ['venue-select'];
+        }
+        const v = fields.venue_new;
+        if (!v) return [];
+        return [
+            fillText('venue_name', v.name),
+            fillText('venue_city', v.city),
+            fillText('venue_address', v.address),
+            fillText('venue_canton', v.canton),
+        ].filter(Boolean);
+    }
+
+    function fill(fields) {
+        const filled = [
+            fillText('name', fields.name),
+            fillDate('date', fields.date),
+            fillDate('end_date', fields.end_date),
+            fillDate('doors', fields.doors),
+            fillText('ticket_price', fields.ticket_price),
+            fillText('ticket_link', fields.ticket_link),
+        ];
+        if (fields.acts) {
+            const el = fillActs(fields.acts);
+            if (el) { mark(el); filled.push('acts'); }
+        }
+        if (fields.end_date && filled.includes('end_date')) {
+            const festival = document.getElementById('is_festival');
+            if (fields.end_date !== fields.date && !festival.checked) {
+                festival.checked = true;
+                festival.dispatchEvent(new Event('change'));
+            }
+        }
+        return filled.concat(fillVenue(fields)).filter(Boolean);
+    }
+
+    function readFlyer(file) {
+        const seq = ++readSeq;
+        const form = flyerInput.form;
+        const body = new FormData();
+        body.append('flyer', file);
+        const csrf = form.querySelector('input[name="csrf_token"]');
+        if (csrf) body.append('csrf_token', csrf.value);
+        say(reader.messages.reading);
+        fetch(reader.url, { method: 'POST', body, headers: { Accept: 'application/json' } })
+            .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then(data => {
+                if (seq !== readSeq) return; // another flyer was picked since
+                const filled = fill(data.fields || {});
+                if (filled.length) {
+                    const names = filled.map(labelOf).join(', ');
+                    say(reader.messages.filled.replace('{fields}', names));
+                } else {
+                    say(Object.keys(data.fields || {}).length ? '' : reader.messages.nothing);
+                }
+            })
+            .catch(() => { if (seq === readSeq) say(reader.messages.failed, true); });
+    }
 });

@@ -51,4 +51,18 @@
   };
 </script>
 <script src="{{ static_url('js/band_picker.js') }}"></script>
+{% if flyer_reader_url %}
+<script nonce="{{ csp_nonce() }}">
+  window.EVENT_FORM_CONFIG.flyerReader = {
+    url: {{ flyer_reader_url | tojson }},
+    messages: {
+      reading: {{ _('Reading the flyer…') | tojson }},
+      filled: {{ _('Filled in from the flyer: %(fields)s. Please check them.', fields='{fields}') | tojson }},
+      nothing: {{ _('Nothing could be read off this flyer; please fill in the fields yourself.') | tojson }},
+      failed: {{ _('The flyer could not be read just now; please fill in the fields yourself.') | tojson }},
+      checkThis: {{ _('From the flyer: please check.') | tojson }}
+    }
+  };
+</script>
+{% endif %}
 {% endblock %}

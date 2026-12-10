@@ -7,6 +7,11 @@ from diytracker.models import Venue
 from diytracker.services.acts import known_band_names, lineup_preview
 from diytracker.services.auth import login_required
 from diytracker.services.cache import cache
+from diytracker.services.flyer_extract import (
+    extract_event_from_flyer,
+    extraction_enabled,
+    extraction_slot,
+)
 from diytracker.services.genre_catalog import listed_genre_names
 from diytracker.services.ingest import ingest_event
 from diytracker.services.limits import limiter
@@ -75,6 +80,33 @@ def band_names():
     Logged in only, like lineup_match: it lists bands nobody has reviewed.
     """
     return jsonify({"bands": known_band_names()})
+
+
+@bp.route("/api/extract_flyer", methods=["POST"])
+@login_required
+@limiter.limit("60 per hour")
+def extract_flyer():
+    """The submit page's flyer reader: the form values an uploaded flyer
+    shows (services/flyer_extract.py). Multipart, field 'flyer'. Nothing is
+    stored; the flyer is saved by the form's own submit as before.
+
+    200 with {"fields": {...}} (empty when nothing could be read),
+    400 no image or not an image, 404 feature off (no API key),
+    503 too many flyers being read at once.
+    """
+    if not extraction_enabled():
+        return jsonify({"error": "flyer reading is not configured"}), 404
+    upload = request.files.get("flyer")
+    if upload is None:
+        return jsonify({"error": "missing 'flyer' file"}), 400
+    with extraction_slot() as got_slot:
+        if not got_slot:
+            return jsonify({"error": "busy, try again"}), 503
+        try:
+            fields = extract_event_from_flyer(upload.read())
+        except ValueError:
+            return jsonify({"error": "not an image"}), 400
+    return jsonify({"fields": fields})
 
 
 @bp.route("/api/ingest", methods=["POST"])

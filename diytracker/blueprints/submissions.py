@@ -37,6 +37,7 @@ from diytracker.services.events import (
     event_data_from_form,
     resolve_venue_from_form,
 )
+from diytracker.services.flyer_extract import extraction_enabled
 from diytracker.services.genre_catalog import (
     TaxonomyError,
     add_genre,
@@ -392,6 +393,9 @@ def _render_submit(form, **context):
         "submit_event.html",
         form=form,
         known_bands=known_band_names(),
+        flyer_reader_url=(
+            url_for("api.extract_flyer") if extraction_enabled() else None
+        ),
         band_fields={
             key: value
             for key, value in request.form.items()

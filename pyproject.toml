@@ -20,6 +20,7 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "flask-limiter>=4.1.1",
     "flask-migrate>=4.1.0",
+    "anthropic>=2.19.0",
 ]
 
 [tool.uv]

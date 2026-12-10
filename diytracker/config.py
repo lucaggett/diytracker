@@ -74,6 +74,10 @@ class Config:
     # goes and how many days apart. 0 days = no report.
     SUSPECT_REPORT_TO = "info@diytracker.ch"
     SUSPECT_REPORT_INTERVAL_DAYS = 7
+    # services/flyer_extract.py: reads an uploaded flyer into the submit
+    # form. No key = the feature is off.
+    ANTHROPIC_API_KEY = ""
+    FLYER_MODEL = "claude-opus-5-5"
 
     @classmethod
     def from_env(cls):
@@ -99,6 +103,8 @@ class Config:
                 "SUSPECT_REPORT_INTERVAL_DAYS", cls.SUSPECT_REPORT_INTERVAL_DAYS
             )
         )
+        cfg.ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+        cfg.FLYER_MODEL = os.environ.get("FLYER_MODEL", cls.FLYER_MODEL)
         return cfg
 
 

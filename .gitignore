@@ -25,3 +25,4 @@ AGENTS.md
 # (deploy/deploy.sh) and by the test fixtures; locally with
 # `uv run pybabel compile -d translations -D messages`.
 translations/*/LC_MESSAGES/*.mo
+/diytracker-flyers/

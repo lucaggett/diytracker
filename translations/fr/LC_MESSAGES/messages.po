@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 10:16+0100\n"
+"POT-Creation-Date: 2026-12-10 11:03+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -28,7 +28,7 @@ msgstr "Nom de l'événement"
 msgid "Event Date"
 msgstr "Date de l'événement"
 
-#: diytracker/forms.py:90 templates/_partials/event_form.html:27
+#: diytracker/forms.py:90 templates/_partials/event_form.html:39
 #: templates/_partials/event_form_scripts.html:19
 msgid "End Date"
 msgstr "Date de fin"
@@ -61,7 +61,7 @@ msgstr "Tags"
 msgid "Acts"
 msgstr "Artistes"
 
-#: diytracker/forms.py:103 templates/_partials/event_form.html:98
+#: diytracker/forms.py:103 templates/_partials/event_form.html:22
 #: templates/event_queue.html:108 templates/queue_approve_confirm.html:42
 #: templates/queue_duplicates.html:56
 msgid "Flyer"
@@ -565,7 +565,7 @@ msgstr ""
 "Le lieu de cet événement n'existe plus. Sélectionne ou crée un lieu ci-"
 "dessous."
 
-#: diytracker/blueprints/admin.py:223 diytracker/blueprints/submissions.py:426
+#: diytracker/blueprints/admin.py:223 diytracker/blueprints/submissions.py:430
 msgid "Selected venue does not exist."
 msgstr "Le lieu sélectionné n'existe pas."
 
@@ -687,7 +687,7 @@ msgstr ""
 "Genre parent « %(name)s » supprimé ; %(count)d genres ne sont plus "
 "attribués."
 
-#: diytracker/blueprints/admin.py:898 diytracker/blueprints/submissions.py:502
+#: diytracker/blueprints/admin.py:898 diytracker/blueprints/submissions.py:506
 #, python-format
 msgid "'%(name)s' now files under %(parent)s."
 msgstr "« %(name)s » est maintenant classé sous %(parent)s."
@@ -875,91 +875,91 @@ msgstr ""
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerts DIY, punk et underground en Suisse."
 
-#: diytracker/blueprints/submissions.py:188
+#: diytracker/blueprints/submissions.py:189
 msgid "That venue no longer exists."
 msgstr "Ce lieu n'existe plus."
 
-#: diytracker/blueprints/submissions.py:190
+#: diytracker/blueprints/submissions.py:191
 msgid "Invalid event selection."
 msgstr "Sélection d'événement invalide."
 
-#: diytracker/blueprints/submissions.py:233
+#: diytracker/blueprints/submissions.py:234
 msgid "Event approved and added to calendar!"
 msgstr "Événement approuvé et ajouté au calendrier !"
 
-#: diytracker/blueprints/submissions.py:302
+#: diytracker/blueprints/submissions.py:303
 msgid "That queue entry has already been resolved."
 msgstr "Cette entrée de la file a déjà été traitée."
 
-#: diytracker/blueprints/submissions.py:304
+#: diytracker/blueprints/submissions.py:305
 msgid "Event removed from queue."
 msgstr "Événement retiré de la file."
 
-#: diytracker/blueprints/submissions.py:318
+#: diytracker/blueprints/submissions.py:319
 #, python-format
 msgid "%(num)d events removed from queue."
 msgstr "%(num)d événements retirés de la file."
 
-#: diytracker/blueprints/submissions.py:358
+#: diytracker/blueprints/submissions.py:359
 #, python-format
 msgid "%(num)d entries discarded."
 msgstr "%(num)d entrées écartées."
 
-#: diytracker/blueprints/submissions.py:360
+#: diytracker/blueprints/submissions.py:361
 #, python-format
 msgid "%(num)d entries unflagged — they are back in the queue."
 msgstr "%(num)d entrées désignalées — elles sont de retour dans la file."
 
-#: diytracker/blueprints/submissions.py:381
+#: diytracker/blueprints/submissions.py:382
 #, python-format
 msgid "Discarded “%(title)s”."
 msgstr "« %(title)s » écarté."
 
-#: diytracker/blueprints/submissions.py:383
+#: diytracker/blueprints/submissions.py:384
 #, python-format
 msgid "Unflagged “%(title)s” — it's back in the queue."
 msgstr "Signalement de « %(title)s » retiré — il est de retour dans la file."
 
-#: diytracker/blueprints/submissions.py:424
+#: diytracker/blueprints/submissions.py:428
 msgid "Please provide all required venue details for a new venue."
 msgstr "Merci de renseigner toutes les informations requises pour un nouveau lieu."
 
-#: diytracker/blueprints/submissions.py:450
+#: diytracker/blueprints/submissions.py:454
 msgid "Venue already exists. Using existing venue."
 msgstr "Le lieu existe déjà. Utilisation du lieu existant."
 
-#: diytracker/blueprints/submissions.py:462
+#: diytracker/blueprints/submissions.py:466
 msgid "Event submitted successfully!"
 msgstr "Événement soumis avec succès !"
 
-#: diytracker/blueprints/submissions.py:498
-#: diytracker/blueprints/submissions.py:522
+#: diytracker/blueprints/submissions.py:502
+#: diytracker/blueprints/submissions.py:526
 #, python-format
 msgid "Genre '%(name)s' added."
 msgstr "Genre '%(name)s' ajouté."
 
-#: diytracker/blueprints/submissions.py:512
-#: diytracker/blueprints/submissions.py:597
+#: diytracker/blueprints/submissions.py:516
+#: diytracker/blueprints/submissions.py:601
 #, python-format
 msgid "'%(name)s' is already in the list."
 msgstr "'%(name)s' est déjà dans la liste."
 
-#: diytracker/blueprints/submissions.py:569
+#: diytracker/blueprints/submissions.py:573
 #, python-format
 msgid "Genre '%(name)s' removed."
 msgstr "Genre '%(name)s' supprimé."
 
-#: diytracker/blueprints/submissions.py:595
+#: diytracker/blueprints/submissions.py:599
 #, python-format
 msgid "Tag '%(name)s' added."
 msgstr "Tag '%(name)s' ajouté."
 
-#: diytracker/blueprints/submissions.py:623
+#: diytracker/blueprints/submissions.py:627
 #, python-format
 msgid "Tag '%(name)s' removed from %(num)d events and deleted."
 msgstr "Tag '%(name)s' retiré de %(num)d événements et supprimé."
 
-#: diytracker/blueprints/submissions.py:629
+#: diytracker/blueprints/submissions.py:633
 #, python-format
 msgid "Tag '%(name)s' removed."
 msgstr "Tag '%(name)s' supprimé."
@@ -2650,7 +2650,7 @@ msgstr ""
 "Facultatif. Affiché publiquement comme adresse de contact pour les "
 "bookings."
 
-#: templates/_partials/event_form.html:100 templates/label_form.html:46
+#: templates/_partials/event_form.html:24 templates/label_form.html:46
 msgid "Optional. JPG or PNG formats only."
 msgstr "Optionnel. Formats JPG ou PNG uniquement."
 
@@ -2996,7 +2996,7 @@ msgstr ""
 msgid "None of these — create a new venue"
 msgstr "Aucun de ceux-ci — créer un nouveau lieu"
 
-#: templates/_partials/event_form.html:111
+#: templates/_partials/event_form.html:114
 #: templates/queue_approve_confirm.html:106
 msgid "This looks like a show that is already listed"
 msgstr "Ce concert semble déjà être annoncé"
@@ -3248,6 +3248,29 @@ msgstr "étranger"
 msgid "not a band"
 msgstr "pas un groupe"
 
+#: templates/submit_event.html:59
+msgid "Reading the flyer…"
+msgstr "Lecture du flyer…"
+
+#: templates/submit_event.html:60
+#, python-format
+msgid "Filled in from the flyer: %(fields)s. Please check them."
+msgstr "Repris du flyer : %(fields)s. Merci de vérifier."
+
+#: templates/submit_event.html:61
+msgid "Nothing could be read off this flyer; please fill in the fields yourself."
+msgstr "Rien n'a pu être lu sur ce flyer ; merci de remplir les champs toi-même."
+
+#: templates/submit_event.html:62
+msgid "The flyer could not be read just now; please fill in the fields yourself."
+msgstr ""
+"Le flyer n'a pas pu être lu pour le moment ; merci de remplir les champs "
+"toi-même."
+
+#: templates/submit_event.html:63
+msgid "From the flyer: please check."
+msgstr "Du flyer : à vérifier."
+
 #: templates/venue_accessibility.html:8
 msgid "Yes"
 msgstr "Oui"
@@ -3492,49 +3515,61 @@ msgstr "Lien copié !"
 msgid "Share"
 msgstr "Partager"
 
-#: templates/_partials/event_form.html:20
+#: templates/_partials/event_form.html:24
+msgid ""
+"Optional. JPG or PNG formats only. Pick it first: the fields it shows are"
+" filled in for you to check."
+msgstr ""
+"Facultatif. Formats JPG ou PNG uniquement. Choisis-le d'abord : les "
+"champs qu'il indique sont remplis, à vérifier."
+
+#: templates/_partials/event_form.html:26
+msgid "Current:"
+msgstr "Actuel :"
+
+#: templates/_partials/event_form.html:32
 msgid "Event Details"
 msgstr "Détails de l'événement"
 
-#: templates/_partials/event_form.html:22
+#: templates/_partials/event_form.html:34
 msgid "Optional if Acts are provided."
 msgstr "Optionnel si les artistes sont renseignés."
 
-#: templates/_partials/event_form.html:22
+#: templates/_partials/event_form.html:34
 msgid "Enter the event name"
 msgstr "Saisir le nom de l'événement"
 
-#: templates/_partials/event_form.html:23
+#: templates/_partials/event_form.html:35
 msgid "Select the event date"
 msgstr "Sélectionner la date de l'événement"
 
-#: templates/_partials/event_form.html:29
+#: templates/_partials/event_form.html:41
 #: templates/_partials/event_form_scripts.html:20
 msgid "(required for festivals)"
 msgstr "(obligatoire pour les festivals)"
 
-#: templates/_partials/event_form.html:31
+#: templates/_partials/event_form.html:43
 #: templates/_partials/event_form_scripts.html:21
 msgid "(optional)"
 msgstr "(optionnel)"
 
-#: templates/_partials/event_form.html:34
+#: templates/_partials/event_form.html:46
 msgid "Select the end date"
 msgstr "Sélectionner la date de fin"
 
-#: templates/_partials/event_form.html:40
+#: templates/_partials/event_form.html:52
 msgid "Festivals require an end date."
 msgstr "Les festivals nécessitent une date de fin."
 
-#: templates/_partials/event_form.html:43
+#: templates/_partials/event_form.html:55
 msgid "Select the doors open time"
 msgstr "Sélectionner l'heure d'ouverture"
 
-#: templates/_partials/event_form.html:49
+#: templates/_partials/event_form.html:61
 msgid "Type a genre and press Enter to add it."
 msgstr "Saisis un genre et presse Entrée pour l'ajouter."
 
-#: templates/_partials/event_form.html:50
+#: templates/_partials/event_form.html:62
 msgid ""
 "Optional. Pick a tag or type a new one and press Enter, e.g. \"all ages\""
 " or \"benefit\"."
@@ -3542,7 +3577,7 @@ msgstr ""
 "Facultatif. Choisis un tag ou saisis-en un nouveau et presse Entrée, p. "
 "ex. « tout âge » ou « soutien »."
 
-#: templates/_partials/event_form.html:51
+#: templates/_partials/event_form.html:63
 msgid ""
 "Optional if Event Name is provided. Pick a band or type a new one and "
 "press Enter, one act at a time."
@@ -3550,69 +3585,65 @@ msgstr ""
 "Optionnel si le nom de l'événement est renseigné. Choisissez un groupe ou"
 " saisissez-en un nouveau et appuyez sur Entrée, un artiste à la fois."
 
-#: templates/_partials/event_form.html:51
+#: templates/_partials/event_form.html:63
 msgid "List the acts performing"
 msgstr "Lister les artistes"
 
-#: templates/_partials/event_form.html:63
+#: templates/_partials/event_form.html:75
 msgid "Optional. The show will appear on the label's page."
 msgstr "Facultatif. Le concert apparaîtra sur la page du label."
 
-#: templates/_partials/event_form.html:66
+#: templates/_partials/event_form.html:78
 msgid "Ticket Details"
 msgstr "Informations billetterie"
 
-#: templates/_partials/event_form.html:68
+#: templates/_partials/event_form.html:80
 msgid "Enter the ticket price"
 msgstr "Saisir le prix du billet"
 
-#: templates/_partials/event_form.html:69
-#: templates/_partials/event_form.html:84
+#: templates/_partials/event_form.html:81
 #: templates/_partials/event_form.html:96
+#: templates/_partials/event_form.html:108
 msgid "Optional."
 msgstr "Optionnel."
 
-#: templates/_partials/event_form.html:69
+#: templates/_partials/event_form.html:81
 msgid "Enter the ticket purchase link"
 msgstr "Saisir le lien de billetterie"
 
-#: templates/_partials/event_form.html:71
+#: templates/_partials/event_form.html:83
 msgid "Venue Details"
 msgstr "Informations lieu"
 
-#: templates/_partials/event_form.html:74
+#: templates/_partials/event_form.html:86
 msgid "Select Venue"
 msgstr "Sélectionner un lieu"
 
-#: templates/_partials/event_form.html:79
+#: templates/_partials/event_form.html:91
 msgid "New Venue"
 msgstr "Nouveau lieu"
 
-#: templates/_partials/event_form.html:83
+#: templates/_partials/event_form.html:95
 msgid "Enter the venue name"
 msgstr "Saisir le nom du lieu"
 
-#: templates/_partials/event_form.html:84
+#: templates/_partials/event_form.html:96
 msgid "Enter the venue address"
 msgstr "Saisir l'adresse du lieu"
 
-#: templates/_partials/event_form.html:88
+#: templates/_partials/event_form.html:100
 msgid "Enter the city"
 msgstr "Saisir la ville"
 
-#: templates/_partials/event_form.html:91
+#: templates/_partials/event_form.html:103
 msgid "Enter ZIP code"
 msgstr "Saisir le code postal"
 
-#: templates/_partials/event_form.html:96
+#: templates/_partials/event_form.html:108
 msgid "Enter coordinates"
 msgstr "Saisir les coordonnées"
 
-#: templates/_partials/event_form.html:102
-msgid "Current:"
-msgstr "Actuel :"
-
-#: templates/_partials/event_form.html:113
+#: templates/_partials/event_form.html:116
 msgid ""
 "Submitting anyway lists it a second time. If you picked a flyer, select "
 "it again: browsers drop it when the page reloads."
@@ -3621,7 +3652,7 @@ msgstr ""
 "flyer, sélectionne-le à nouveau : les navigateurs l'oublient au "
 "rechargement de la page."
 
-#: templates/_partials/event_form.html:126
+#: templates/_partials/event_form.html:129
 msgid "I have checked — this is a different show. Submit it."
 msgstr "J'ai vérifié — c'est un autre concert. L'envoyer."
 
