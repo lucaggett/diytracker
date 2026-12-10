@@ -308,3 +308,29 @@ def test_concept_genres_become_tags(migration_app):
 def test_concept_genres_no_op_in_new_database(migration_app):
     upgrade()
     assert _sql("SELECT COUNT(*) FROM tag").scalar() == 0
+
+
+def test_failed_foreign_key_check_rolls_the_whole_upgrade_back(migration_app):
+    """The foreign key check ran after the migration had committed, and
+    SQLite DDL committed statement by statement anyway: a failure left the
+    schema migrated (or half migrated) while deploy.sh stopped before
+    restarting, so the old code served the new schema."""
+    upgrade(revision="0010_concept_genres_to_tags")
+    # A dangling reference the check will find once 0011 has run.
+    _sql("PRAGMA foreign_keys=OFF")
+    _sql(
+        "INSERT INTO band_member (act_id, submitter_id, created_at) "
+        "VALUES (999, 999, '2026-01-01 00:00:00')"
+    )
+
+    # flask_migrate logs the RuntimeError and exits 1 (what deploy.sh sees).
+    with pytest.raises(SystemExit):
+        upgrade()
+
+    with db.engine.connect() as conn:
+        version = conn.exec_driver_sql("SELECT version_num FROM alembic_version")
+        assert version.scalar() == "0010_concept_genres_to_tags"
+        columns = {r[1] for r in conn.exec_driver_sql("PRAGMA table_info(submitter)")}
+        tables = {r[0] for r in conn.exec_driver_sql("SELECT name FROM sqlite_master")}
+    assert "can_submit" not in columns
+    assert not any(t.startswith("_alembic_tmp") for t in tables)
