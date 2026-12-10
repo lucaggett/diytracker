@@ -117,8 +117,19 @@ class TestToFormFields:
             "name": "Neuer Keller",
             "city": "Bern",
             "address": "X 1",
+            "plz": None,
             "canton": "BE",
         }
+
+    def test_new_venue_postcode_is_kept_only_if_swiss(self, app):
+        def plz(value):
+            return to_form_fields(
+                _flyer(venue_name="Neuer Keller", venue_city="Bern", venue_plz=value)
+            )["venue_new"]["plz"]
+
+        assert plz("3011") == "3011"
+        assert plz(" 3011 ") == "3011"
+        assert plz("D-79539") is None
 
     def test_values_are_normalised_and_bad_ones_dropped(self, app):
         fields = to_form_fields(

@@ -423,17 +423,20 @@ def submit_event_link():
             )
             if error:
                 db.session.rollback()
+                # Re-rendered, not redirected: the submitter keeps what they
+                # typed (genres, tags, acts, band picks) and only has to fix
+                # the venue. A redirect threw the whole form away, which the
+                # flyer reader made common: it fills a new venue's name and
+                # city, and a missing postcode then cost everything.
                 if error == "outside_switzerland":
-                    # Re-rendered, not redirected: the submitter keeps what
-                    # they typed and only has to pick the canton.
                     flash(outside_switzerland_message())
-                    return _render_submit(form)
-                flash(
-                    _("Please provide all required venue details for a new venue.")
-                    if error == "missing_details"
-                    else _("Selected venue does not exist.")
-                )
-                return redirect(url_for("submissions.submit_event_link"))
+                else:
+                    flash(
+                        _("Please provide all required venue details for a new venue.")
+                        if error == "missing_details"
+                        else _("Selected venue does not exist.")
+                    )
+                return _render_submit(form)
             # The same show already on the calendar: a double submit, or a
             # band someone else (or the scraper) listed first under another
             # title. Say so and let the submitter confirm.

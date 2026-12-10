@@ -79,6 +79,36 @@ class TestSubmitEvent:
         assert b"required venue details" in resp.data
         assert Event.query.count() == 0
 
+    def test_missing_venue_details_keep_the_rest_of_the_form(
+        self, client, make_user, login
+    ):
+        """The error used to redirect to an empty form: everything typed
+        was lost. The flyer reader fills a new venue's name and city but
+        rarely a postcode, so this was the common path."""
+        login(make_user())
+        resp = client.post(
+            "/submit",
+            data={
+                "name": "Keep Me Show",
+                "date": _future(),
+                "doors": "20:00",
+                "ticket_price": "5",
+                "acts": "Vorax, Brandneu",
+                "band__brandneu": "new:foreign",
+                "venue_id": "new",
+                "venue_name": "Neuer Keller",
+                "venue_city": "Bern",  # no PLZ
+            },
+        )
+        html = resp.data.decode()
+        assert resp.status_code == 200
+        assert "required venue details" in html
+        assert 'value="Keep Me Show"' in html
+        assert "Vorax, Brandneu" in html
+        assert '"band__brandneu": "new:foreign"' in html
+        assert 'value="Neuer Keller"' in html
+        assert Event.query.count() == 0
+
     def test_nonexistent_selected_venue_rejected(self, client, make_user, login):
         login(make_user())
         resp = client.post(
@@ -1003,7 +1033,7 @@ class TestSubmitLeavesNoOrphanedFlyers:
         login(make_user())
         data = {**self._payload(999999), "flyer": _png_upload()}
         resp = client.post("/submit", data=data, content_type="multipart/form-data")
-        assert resp.status_code == 302
+        assert resp.status_code == 200  # form re-rendered with the error
         assert list(Path(app.config["UPLOAD_FOLDER"]).iterdir()) == []
 
     def test_duplicate_submit_saves_no_second_flyer(

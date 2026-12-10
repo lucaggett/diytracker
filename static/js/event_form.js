@@ -274,6 +274,7 @@ document.addEventListener('DOMContentLoaded', function () {
             fillText('venue_name', v.name),
             fillText('venue_city', v.city),
             fillText('venue_address', v.address),
+            fillText('venue_plz', v.plz),
             fillText('venue_canton', v.canton),
         ].filter(Boolean);
     }

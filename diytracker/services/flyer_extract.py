@@ -49,6 +49,7 @@ _TIMEOUT_S = 25
 # one holds a (sync) worker for several seconds while it waits for the API.
 _SLOTS = 2
 
+_PLZ_RE = re.compile(r"^\d{4}$")
 _TIME_RE = re.compile(r"^([01]?\d|2[0-3])[:.h]([0-5]\d)$")
 
 
@@ -70,6 +71,11 @@ class FlyerEvent(BaseModel):
     venue_name: str | None
     venue_city: str | None
     venue_address: str | None = Field(description="Street and number, if printed.")
+    # A new venue can't be saved without one (services/events.py), so a flyer
+    # that prints it saves the submitter a lookup.
+    venue_plz: str | None = Field(
+        default=None, description="The venue's 4-digit Swiss postcode, if printed."
+    )
     acts: list[str] = Field(
         description="Every act playing, in billing order, spelled as printed. "
         "Keep an origin tag printed with a name in brackets, e.g. 'Zodiak (ZH)'."
@@ -240,10 +246,12 @@ def to_form_fields(flyer):
             fields["venue_id"] = venue.id
         else:
             city = _clean(flyer.venue_city, 100)
+            plz = _clean(flyer.venue_plz, 10) or ""
             fields["venue_new"] = {
                 "name": venue_name,
                 "city": city,
                 "address": _clean(flyer.venue_address, 200),
+                "plz": plz if _PLZ_RE.match(plz) else None,
                 "canton": infer_canton_from_city(city or "") or None,
             }
     return {k: v for k, v in fields.items() if v}
