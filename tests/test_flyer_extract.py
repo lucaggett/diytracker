@@ -248,3 +248,15 @@ class TestSubmitPage:
         login(make_user())
         html = client.get("/submit").get_data(as_text=True)
         assert "flyerReader" not in html
+
+
+def test_api_timeout_fits_inside_the_gunicorn_worker_timeout():
+    """One SDK retry on a 30s timeout outlived gunicorn's (implicit) 30s
+    worker timeout: the worker was killed and the paid call wasted."""
+    import runpy
+
+    from diytracker.paths import ROOT
+    from diytracker.services import flyer_extract
+
+    worker_timeout = runpy.run_path(str(ROOT / "gunicorn_conf.py"))["timeout"]
+    assert worker_timeout > flyer_extract._TIMEOUT_S * 1.5

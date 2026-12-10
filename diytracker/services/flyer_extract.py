@@ -40,7 +40,11 @@ log = logging.getLogger(__name__)
 # Claude reads images up to about this size on the long side; larger ones are
 # scaled down by the API anyway, so sending them only costs upload time.
 _MAX_SIDE = 1568
-_TIMEOUT_S = 30
+# One attempt, no SDK retry: a retry doubled the worst case to 60s+, past
+# gunicorn's worker timeout (gunicorn_conf.py), which killed the worker
+# mid-request and wasted the paid call. Server-side fallback happens inside
+# the same request, so this bounds it too. Keep well under that timeout.
+_TIMEOUT_S = 25
 # At most this many extractions at once across all gunicorn workers: each
 # one holds a (sync) worker for several seconds while it waits for the API.
 _SLOTS = 2
@@ -142,7 +146,7 @@ def read_flyer(image, media_type, *, model, api_key, today=None, system=None):
     outside an app context (eval-flyers' worker threads).
     """
     today = today or date.today()
-    client = anthropic.Anthropic(api_key=api_key, timeout=_TIMEOUT_S, max_retries=1)
+    client = anthropic.Anthropic(api_key=api_key, timeout=_TIMEOUT_S, max_retries=0)
     kwargs = {}
     if model.startswith("claude-opus"):
         # A declined request is re-run on another model instead of failing.
