@@ -71,7 +71,9 @@ waits for the service to report active. A deploy that migrates changes the
 database before the restart, so it backs the database up first (see below).
 It needs passwordless sudo, which
 `sudoers-diytracker` grants for systemctl on the diytracker units only:
-restart, stop/start (for `scripts/recover_db.sh`) and starting a job by hand.
+restart, stop/start (for `scripts/recover_db.sh`, which also stops the jobs and
+pauses their timers while it swaps the database) and starting a job by hand.
+Re-install it on the server whenever it changes (below).
 `security_audit.sh` knows these rules and reports any other NOPASSWD rule.
 
 One-time setup on the server (after pulling these files):

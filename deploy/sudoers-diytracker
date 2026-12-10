@@ -14,3 +14,13 @@ diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker.service
 diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@scrape.service
 diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@stats.service
 diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@suspect-report.service
+# scripts/recover_db.sh: pause the scheduled jobs while the database is swapped.
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker-job@scrape.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker-job@stats.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker-job@suspect-report.service
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker-job@scrape.timer
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@scrape.timer
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker-job@stats.timer
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@stats.timer
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl stop diytracker-job@suspect-report.timer
+diytrackeruser ALL=(root) NOPASSWD: /usr/bin/systemctl start diytracker-job@suspect-report.timer

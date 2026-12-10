@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Rebuild a corrupted SQLite database in place via `sqlite3 .recover`.
 #
-# Runs on the production box (stops/starts diytracker.service around the
-# swap) or locally with --no-service. The original file plus its -wal/-shm
+# Runs on the production box (stops/starts diytracker.service and pauses the
+# diytracker-job@ timers around the swap) or locally with --no-service. The original file plus its -wal/-shm
 # siblings are kept next to it as *.corrupt.<timestamp>; the rebuilt file
 # only replaces the original after it passes PRAGMA integrity_check.
 #
@@ -46,8 +46,22 @@ if [[ "$check" == "ok" && "$force" -eq 0 ]]; then
 fi
 [[ "$check" == "ok" ]] || sed 's/^/    /' <<<"$check"
 
+# The scheduled jobs write to the database too: a scrape (up to 2 h) or stats
+# run that kept going across the swap below held the old file and WAL open,
+# and whatever it wrote afterwards was lost. Their timers are paused and any
+# running job stopped for the duration. One unit per systemctl call: sudoers
+# matches each command line literally (deploy/sudoers-diytracker).
+jobs=(scrape stats suspect-report)
 service_stopped=0
+timers_stopped=0
 restart_service() {
+    if [[ "$timers_stopped" -eq 1 ]]; then
+        for job in "${jobs[@]}"; do
+            echo "==> starting diytracker-job@${job}.timer"
+            sudo -n systemctl start "diytracker-job@${job}.timer" || true
+        done
+        timers_stopped=0
+    fi
     if [[ "$service_stopped" -eq 1 ]]; then
         echo "==> starting diytracker.service"
         sudo -n systemctl start diytracker.service
@@ -62,6 +76,12 @@ if [[ "$manage_service" -eq 1 ]]; then
     # on a password prompt (see deploy/sudoers-diytracker).
     sudo -n systemctl stop diytracker.service
     service_stopped=1
+    timers_stopped=1
+    for job in "${jobs[@]}"; do
+        echo "==> pausing diytracker-job@${job} (timer, and the job if running)"
+        sudo -n systemctl stop "diytracker-job@${job}.timer"
+        sudo -n systemctl stop "diytracker-job@${job}.service"
+    done
 fi
 
 stamp="$(date +%Y%m%d-%H%M%S)"
