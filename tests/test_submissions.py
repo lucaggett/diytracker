@@ -79,6 +79,30 @@ class TestSubmitEvent:
         assert b"required venue details" in resp.data
         assert Event.query.count() == 0
 
+    def test_genre_that_is_a_tag_is_filed_as_the_tag(
+        self, client, make_user, login, make_venue
+    ):
+        from diytracker.services.tags import resolve_tags
+
+        resolve_tags(["Spoken Word"])
+        db.session.commit()
+        login(make_user())
+        venue = make_venue()
+        client.post(
+            "/submit",
+            data={
+                "name": "Words Night",
+                "date": _future(),
+                "doors": "20:00",
+                "ticket_price": "5",
+                "genre": ["Punk", "spoken word"],
+                "venue_id": str(venue.id),
+            },
+        )
+        event = Event.query.filter_by(name="Words Night").one()
+        assert event.genre_names == "Punk"
+        assert [t.name for t in event.tags] == ["Spoken Word"]
+
     def test_missing_venue_details_keep_the_rest_of_the_form(
         self, client, make_user, login
     ):

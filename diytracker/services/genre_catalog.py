@@ -245,6 +245,33 @@ def _catalog_by_key():
     return catalog
 
 
+def split_off_tags(names):
+    """(genre names, tag names) for *names* (as resolve_genres takes them).
+
+    A name that matches no catalog genre (aliases included) but does match
+    an existing tag is a tag: 0010 moved descriptive words ("Spoken Word",
+    "Experimental", "80s") from the genres to the tags, and without this the
+    next scraped or submitted line with one of them re-created it as an
+    unlisted genre. Unknown names stay genres, as before.
+    """
+    from diytracker.services.tags import resolvable_tags
+
+    if isinstance(names, str):
+        names = [names]
+    catalog = _catalog_by_key()
+    tags = resolvable_tags()
+    genre_names, tag_names = [], []
+    for raw in names:
+        for token in split_genre_tokens(raw):
+            key, _name = _aliased(token)
+            tag = tags.get(token.casefold())
+            if key not in catalog and tag is not None:
+                tag_names.append(tag.name)
+            else:
+                genre_names.append(token)
+    return genre_names, tag_names
+
+
 def resolve_genres(names, actor=None):
     """Genre rows for *names* (a list of strings, or one comma-separated
     string), in order and without repeats. Each name is matched against the

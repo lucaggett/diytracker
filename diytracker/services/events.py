@@ -156,16 +156,17 @@ def event_data_from_form(form, actor, *, flyer=None, with_status=False):
     ignored and the event starts "scheduled".
     """
     # Lazy import: genre_catalog imports upcoming_filter from this module.
-    from diytracker.services.genre_catalog import resolve_genres
+    from diytracker.services.genre_catalog import resolve_genres, split_off_tags
 
+    genre_names, tag_names = split_off_tags(form.genre.data or [])
     return EventData(
         name=form.name.data,
         date=form.date.data,
         end_date=form.end_date.data,
         is_festival=form.is_festival.data,
         doors=form.doors.data,
-        genres=resolve_genres(form.genre.data or [], actor),
-        tags=resolve_tags(form.tags.data or [], actor),
+        genres=resolve_genres(genre_names, actor),
+        tags=resolve_tags([*(form.tags.data or []), *tag_names], actor),
         acts=form.acts.data,
         ticket_price=form.ticket_price.data,
         ticket_link=form.ticket_link.data,

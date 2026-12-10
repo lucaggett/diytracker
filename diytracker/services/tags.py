@@ -72,6 +72,13 @@ def _by_key(*, aliases=False):
     return tags
 
 
+def resolvable_tags():
+    """{casefolded name: Tag} as resolve_tags() matches names, merged-away
+    aliases included.
+    """
+    return _by_key(aliases=True)
+
+
 def find_tag(name):
     """Case-insensitive lookup; returns the Tag row or None."""
     return _by_key().get(clean_tag_name(name).casefold())
