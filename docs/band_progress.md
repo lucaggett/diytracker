@@ -3,23 +3,6 @@
 Working notes on classifying acts (local or not) and pre-filling band pages
 from their Linktrees. Last updated 2026-12-10.
 
-Data files:
-
-- `data/act_origins.csv`: researched origins, loaded with
-  `flask acts import data/act_origins.csv`. Admin decisions are never
-  overwritten.
-- `data/band_linktrees.json`: pre-filled pages, loaded with
-  `flask bands seed data/band_linktrees.json`. It skips bands that already
-  have a profile and never touches pages claimed by a band.
-
-**Not applied yet.** The rows and entries added on 2026-12-10 are in the files
-but have not been imported into any database. To apply them:
-
-```sh
-uv run flask --app diytracker.app:create_app acts import data/act_origins.csv
-uv run flask --app diytracker.app:create_app bands seed data/band_linktrees.json
-```
-
 ## Where things stand
 
 Counts are from the local DB before the import above.
