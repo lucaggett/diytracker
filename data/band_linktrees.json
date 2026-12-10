@@ -185,6 +185,174 @@
         ["link", "Instagram", "https://www.instagram.com/pathofwrathband/"],
         ["link", "Facebook", "https://www.facebook.com/pathofwrathband"]
       ]
+    },
+    {
+      "slug": "malewicz",
+      "source": "https://linktr.ee/malewiczpunk",
+      "avatar": "https://ugc.production.linktr.ee/I7BB0gYrQzWRBsfbVbFt_o8B6x0Y0UkmSJ5XO",
+      "bio": "",
+      "blocks": [
+        ["heading", "Music", ""],
+        ["link", "Bandcamp", "https://malewicz.bandcamp.com/releases"],
+        ["link", "Spotify", "https://open.spotify.com/artist/4IUvwl8gsshMIdMfOqoXQk"],
+        ["link", "Cassette Super Zero Punks 3", "https://malewicz.bandcamp.com/album/super-punk-zero-3"],
+        ["link", "Interview on Radio RaBe Deep Dive (Sept 2024)", "https://www.mixcloud.com/deepdive_rabe/deep-dive-rabe-19092024-malewicz_the-dillinger-escape-plan/"],
+        ["heading", "Follow", ""],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCh64KtQSjLVaKoZ50bcEJxg"],
+        ["link", "Instagram", "https://www.instagram.com/malewicz.punk/"],
+        ["link", "Facebook", "https://www.facebook.com/malewiczpunk"]
+      ]
+    },
+    {
+      "slug": "excelsis",
+      "source": "https://linktr.ee/excelsisfolkmetal",
+      "avatar": "https://ugc.production.linktr.ee/462a7417-18c0-4e05-9824-134c2ba4f146_IMG-6674.jpeg",
+      "bio": "Folkmetal since 1996. Founders of Swiss/Helvetic Folkmetal",
+      "blocks": [
+        ["heading", "Listen", ""],
+        ["link", "Apple Music", "https://music.apple.com/ch/album/bluetmond/1536510446"],
+        ["link", "YouTube Music", "https://music.youtube.com/channel/UCgtTeYWD2akbtZ8hfDBYc1w"],
+        ["link", "YouTube", "https://youtube.com/@excelsisfolkmetal"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/excelsis_official"],
+        ["link", "Facebook", "https://www.facebook.com/share/8XQ5F81rjARdTKwE/"],
+        ["link", "Telegram channel", "https://t.me/excelsisfolkmetal"],
+        ["divider", "", ""],
+        ["link", "Merch shop", "https://plotterkammer.saldia.shop/excelsis/"],
+        ["link", "'Tales of Excelsis' (book, German)", "https://www.orellfuessli.ch/shop/home/artikeldetails/A1030336470"],
+        ["link", "Website", "http://www.excelsis.ch"]
+      ]
+    },
+    {
+      "slug": "must-be-wrong",
+      "source": "https://linktr.ee/mustbewrong",
+      "avatar": "https://ugc.production.linktr.ee/5a7dd816-6b01-495d-bd53-3cc5ffc174ae_1000019788.jpeg",
+      "bio": "Melodic-/ Skatepunk from Switzerland!♥",
+      "blocks": [
+        ["embed", "Fool's Paradise (full album)", "https://youtu.be/f6FPTdBxehU"],
+        ["link", "Fool's Paradise at DMB Records", "https://dmbrecords.ch/releases/must-be-wrong-fools-paradise-2"],
+        ["link", "Fool's Paradise – ARTNOIR review", "https://artnoir.ch/must-be-wrong-fools-paradise"],
+        ["link", "\"Words Untold\" (music video)", "https://youtu.be/MjtX6_z_mqs"],
+        ["link", "\"Paralyzed\" (music video)", "https://youtu.be/skaiG_uBLSU"],
+        ["heading", "Listen", ""],
+        ["link", "Spotify", "https://open.spotify.com/artist/4mtGv11gxPe8Fwg7g5CbDn"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/must-be-wrong/1501951294"],
+        ["divider", "", ""],
+        ["link", "Upcoming shows", "https://www.bandsintown.com/a/15493877-must-be-wrong"],
+        ["link", "Merch, vinyl & CDs", "https://mustbewrong.bandcamp.com/merch"]
+      ]
+    },
+    {
+      "slug": "coldcell",
+      "source": "https://linktr.ee/coldcell",
+      "avatar": "https://ugc.production.linktr.ee/7ed9bafe-5eee-4aa9-994c-6eb95ca89368_Ddl-uy8HOkcn3w03BStYUmbWS5Qo6XDPXYCe1IeCOMiL0Vgic7oimPkMAE3HljL7VAcxCCM6JQ-s800-c-k-c0x00ffffff-no-r.jpeg",
+      "bio": "ColdCell, founded in 2012 in Basel.",
+      "blocks": [
+        ["embed", "Age of Unreason (full album)", "https://www.youtube.com/watch?v=CMFee3-H-DU"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "http://cold-cell.bandcamp.com/"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/coldcell/1221177658"],
+        ["link", "YouTube Music", "https://music.youtube.com/channel/UCMYaNOviAu6PjWi2Ung2bBg"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/coldcellofficial"],
+        ["link", "Facebook", "https://www.facebook.com/coldcellofficial"],
+        ["link", "YouTube", "https://www.youtube.com/@coldcellofficial2652/videos"],
+        ["divider", "", ""],
+        ["link", "AOP Records shop", "https://shop.aoprecords.de/gb/"]
+      ]
+    },
+    {
+      "slug": "anger-mgmt",
+      "source": "https://linktr.ee/angermgmt",
+      "avatar": "https://ugc.production.linktr.ee/00eb7863-d2c0-4b33-b7c8-a1fac5e091fe_Bandcamp.jpeg",
+      "bio": "ANGER MGMT. is a post-punk, grunge, rock band from Zürich Switzerland.",
+      "blocks": [
+        ["embed", "Under My Skin (official video)", "https://youtu.be/l5UGFcpOeIg"],
+        ["link", "Echoes (official video)", "https://www.youtube.com/watch?v=vzqUx_xO6HA"],
+        ["link", "Anger Is Energy (official video)", "https://www.youtube.com/watch?v=2yZsSbqJnUk"],
+        ["link", "Fake Manhood (official video)", "https://www.youtube.com/watch?v=tG6in2Y-WoU"],
+        ["heading", "Booking", ""],
+        ["link", "Booking CH & EU", "https://angermgmt.ch/contact"],
+        ["link", "Booking DE", "https://amadis.net/portfolio-item/anger-mgmt/"],
+        ["link", "Label: Noisolution", "https://www.noisolution.de/band/anger-mgmt"],
+        ["divider", "", ""],
+        ["link", "Merch & vinyl", "https://angermgmt.bandcamp.com/merch"],
+        ["link", "Website", "https://angermgmt.ch"]
+      ]
+    },
+    {
+      "slug": "excoriated",
+      "source": "https://linktr.ee/excoriated",
+      "avatar": "https://ugc.production.linktr.ee/7b39a320-9ff4-4e41-9a95-d36b0ad665c3_13-DSC01319.jpeg",
+      "bio": "",
+      "blocks": [
+        ["embed", "Live at Kofmehl, Solothurn (24.08.2024)", "https://www.youtube.com/watch?v=09LIzpvMcT0"],
+        ["link", "EP \"Tempting Agony\"", "https://distrokid.com/hyperfollow/excoriated1/tempting-agony"],
+        ["heading", "Music", ""],
+        ["link", "Spotify", "https://open.spotify.com/artist/6bw3W7CX1zAzXUmv0vfLaq"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/excoriated/1479839725"],
+        ["heading", "Social media", ""],
+        ["link", "Facebook", "https://www.facebook.com/excoriatedband/"],
+        ["link", "Instagram", "https://instagram.com/excoriatedband"]
+      ]
+    },
+    {
+      "slug": "ophelia-s-eye",
+      "source": "https://linktr.ee/opheliaseye",
+      "avatar": "https://ugc.production.linktr.ee/8e1bfc2d-c84e-47e2-804f-efe1815b8b07_Design-ohne-Titel--1-.png",
+      "bio": "Ophelia's Eye explores the darkest corners of the human psyche",
+      "blocks": [
+        ["link", "Merch", "https://opheliaseye.bandcamp.com/merch"],
+        ["link", "Support us", "https://www.paypal.com/paypalme/OpheliasEye"],
+        ["link", "Website", "https://www.opheliaseyeband.com/"]
+      ]
+    },
+    {
+      "slug": "comaniac",
+      "source": "https://linktr.ee/comaniac",
+      "avatar": "https://ugc.production.linktr.ee/73ad491c-9220-46bc-8172-0b8e18043032_JessicaChrist-COMANIAC-square1.jpeg",
+      "bio": "Technical Thrash Metal band from Switzerland, formed in 2012.",
+      "blocks": [
+        ["link", "New single \"I Am The Why\"", "https://music.imusician.pro/a/Fkf5sU0h"],
+        ["heading", "New album \"The Gradient\"", ""],
+        ["link", "Pre-order LP / CD", "https://comaniac.ch/store/"],
+        ["link", "Pre-save (Spotify / Deezer)", "https://music.imusician.pro/a/hwGgxp0y"],
+        ["link", "13.3.27 album release show, KiFF Aarau", "https://www.ticketcorner.ch/event/comaniac-kiff-kultur-in-der-futterfabrik-22411471"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://comaniac.bandcamp.com/"],
+        ["link", "Deezer", "https://deezer.page.link/wAGmS9VF9oN929QCA"],
+        ["divider", "", ""],
+        ["link", "Official shop", "https://comaniac.ch/store/"],
+        ["link", "Label shop: Metalworld", "https://metalworld.bigcartel.com/category/comaniac"],
+        ["link", "Contact & booking", "https://comaniac.ch/contact"]
+      ]
+    },
+    {
+      "slug": "glaascats",
+      "source": "https://linktr.ee/glaascats",
+      "avatar": "https://ugc.production.linktr.ee/ba7266ee-a21b-4bd4-9e3a-15c1065607f6_flower.jpeg",
+      "bio": "alternative and DIY music made by human with love",
+      "blocks": [
+        ["embed", "Foucoupe session, Monthey", "https://www.youtube.com/watch?v=lcbeITH1CUA"],
+        ["link", "Pond (video clip)", "https://www.youtube.com/watch?v=VaPZZs25kZU"],
+        ["heading", "More", ""],
+        ["link", "mx3.ch", "https://mx3.ch/glaascats"],
+        ["link", "Subvert", "https://www.subvert.fm/glaascats"],
+        ["link", "Booking: noisbooking (CH)", "https://noisbooking.ch/artist/glaascats"],
+        ["link", "Premier Jour (FR)", "https://www.premier-jour.com/nos-artistes/glaascats"]
+      ]
+    },
+    {
+      "slug": "the-attycs",
+      "source": "https://linktr.ee/theattycs",
+      "avatar": "https://ugc.production.linktr.ee/yfmI8n2WRCmfoQlDKTXs_c0ac11c8a65b8d9b5adfed21432da9b8",
+      "bio": "",
+      "blocks": [
+        ["link", "Bandcamp", "https://theattycs.bandcamp.com"],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCa1odWIo4T2t8GiFd_A6_iQ"],
+        ["link", "Instagram", "https://www.instagram.com/theattycs"],
+        ["link", "Facebook", "https://www.facebook.com/theattycs"]
+      ]
     }
   ]
 }
