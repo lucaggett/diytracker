@@ -20,8 +20,9 @@ import re
 
 from flask_babel import lazy_gettext as _
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
-from diytracker.models import Event, EventTag, Tag, db
+from diytracker.models import Event, EventTag, Tag, TagAlias, db
 from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache
 from diytracker.services.transaction import after_commit
@@ -60,8 +61,15 @@ def split_tag_names(names):
     return out
 
 
-def _by_key():
-    return {tag.name.casefold(): tag for tag in Tag.query.order_by(Tag.id)}
+def _by_key(*, aliases=False):
+    tags = {tag.name.casefold(): tag for tag in Tag.query.order_by(Tag.id)}
+    if aliases:
+        # Merged-away names resolve to their merge target; a real tag of the
+        # same name always wins. Only for resolving typed/scraped names:
+        # find_tag() (the admin forms) means the real tag.
+        for alias in TagAlias.query.options(joinedload(TagAlias.tag)):
+            tags.setdefault(alias.key, alias.tag)
+    return tags
 
 
 def find_tag(name):
@@ -88,7 +96,7 @@ def resolve_tags(names, actor=None):
     tag (case-insensitively) becomes a new tag, added and flushed (not
     committed) to the session.
     """
-    existing = _by_key()
+    existing = _by_key(aliases=True)
     out = []
     for name in split_tag_names(names):
         tag = existing.get(name.casefold())
@@ -221,6 +229,16 @@ def merge_tag(source, target, actor):
         actor,
         f"{source.name} -> {target.name} ({moved} events)",
     )
+    # As for genres: remember the old name so it isn't re-created, and carry
+    # earlier aliases of *source* over before the FK cascade drops them.
+    db.session.execute(
+        TagAlias.__table__.update()
+        .where(TagAlias.tag_id == source.id)
+        .values(tag_id=target.id)
+    )
+    key = source.name.casefold()
+    if key != target.name.casefold():
+        db.session.merge(TagAlias(key=key, tag_id=target.id))
     db.session.delete(source)
     _changed()
     # The link rows changed under the ORM (plain UPDATE/DELETE above); the

@@ -24,11 +24,13 @@ import re
 from flask import g
 from flask_babel import lazy_gettext as _
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
 from diytracker.models import (
     Event,
     EventGenre,
     Genre,
+    GenreAlias,
     GenreSlugRedirect,
     PageText,
     ParentGenre,
@@ -236,6 +238,10 @@ def _catalog_by_key():
     catalog = {}
     for genre in Genre.query.order_by(Genre.id):
         catalog.setdefault(loose_key(genre.name), genre)
+    # Names merged away on /genres resolve to where they were merged, but a
+    # catalog row of the same spelling always wins.
+    for alias in GenreAlias.query.options(joinedload(GenreAlias.genre)):
+        catalog.setdefault(alias.key, alias.genre)
     return catalog
 
 
@@ -681,6 +687,17 @@ def merge_genre(source, target, actor):
         actor,
         f"{source.name} -> {target.name} ({moved} events)",
     )
+    # Remember the merged-away spelling, or the next scrape or submission
+    # writing it re-creates the genre. Aliases of *source* from earlier merges
+    # move along (the FK cascade would otherwise drop them with it).
+    db.session.execute(
+        GenreAlias.__table__.update()
+        .where(GenreAlias.genre_id == source.id)
+        .values(genre_id=target.id)
+    )
+    key = loose_key(source.name)
+    if key and key != loose_key(target.name):
+        db.session.merge(GenreAlias(key=key, genre_id=target.id))
     db.session.delete(source)
     _changed()
     # The link rows changed under the ORM (plain UPDATE/DELETE above); the

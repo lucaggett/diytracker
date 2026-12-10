@@ -383,6 +383,31 @@ class TestGenrePage:
         assert [g.name for g in typo.genres] == ["Hardcore"]
         assert [g.name for g in both.genres] == ["Hardcore"]  # not twice
 
+    def test_merged_spelling_is_not_recreated(self, client, admin, login, make_event):
+        """The merge kept no record of the old spelling, so the next scrape
+        or submission writing it re-created the merged-away genre."""
+        login(admin)
+        make_event(name="A", genre="Harcore Punk")
+        client.post(
+            "/admin/genres/merge", data={"source": "Harcore Punk", "target": "Hardcore"}
+        )
+        assert [g.name for g in gc.resolve_genres("harcore-punk, Punk")] == [
+            "Hardcore",
+            "Punk",
+        ]
+        assert gc.canonical_genre_text("Harcore Punk") == "Hardcore"
+        assert Genre.query.filter_by(name="Harcore Punk").count() == 0
+
+    def test_catalog_row_beats_an_alias(self, client, admin, login, make_event):
+        login(admin)
+        make_event(name="A", genre="Harcore Punk")
+        client.post(
+            "/admin/genres/merge", data={"source": "Harcore Punk", "target": "Hardcore"}
+        )
+        gc.add_genre("Harcore Punk", None, admin)  # deliberately re-added
+        db.session.commit()
+        assert [g.name for g in gc.resolve_genres("Harcore Punk")] == ["Harcore Punk"]
+
     def test_merge_needs_two_known_genres(self, client, admin, login):
         login(admin)
         resp = client.post(

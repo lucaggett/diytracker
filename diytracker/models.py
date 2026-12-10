@@ -172,6 +172,21 @@ class Tag(db.Model):
         return f"<Tag {self.id}: {self.name}>"
 
 
+class TagAlias(db.Model):
+    """A tag name that was merged into another tag; see GenreAlias. key is
+    the old name casefolded, as tags are matched.
+    """
+
+    __tablename__ = "tag_alias"
+
+    key = db.Column(db.String(50), primary_key=True)
+    tag_id = db.Column(
+        db.Integer, db.ForeignKey("tag.id", ondelete="CASCADE"), nullable=False
+    )
+    tag = db.relationship("Tag")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
 class EventTag(db.Model):
     """One tag of one event. Deleting either side deletes the link."""
 
@@ -415,6 +430,23 @@ class Genre(db.Model):
 
     def __repr__(self):
         return f"<Genre {self.id}: {self.name}>"
+
+
+class GenreAlias(db.Model):
+    """A spelling that was merged into a genre on /genres. Without it the
+    next scrape or submission still spelling it the old way missed the
+    catalog and re-created the merged-away genre. key is loose_key() of the
+    old name; a catalog row with the same key always wins over an alias.
+    """
+
+    __tablename__ = "genre_alias"
+
+    key = db.Column(db.String(100), primary_key=True)
+    genre_id = db.Column(
+        db.Integer, db.ForeignKey("genre.id", ondelete="CASCADE"), nullable=False
+    )
+    genre = db.relationship("Genre")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
 
 class ParentGenre(db.Model):

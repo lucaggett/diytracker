@@ -275,6 +275,27 @@ class TestManagement:
         assert _names(only_source) == ["all ages"]
         assert _names(both) == ["all ages"]
 
+    def test_merged_name_resolves_to_the_target_afterwards(self, client, admin, login):
+        """A merge deleted the old tag and kept no record of it, so the next
+        submission typing it re-created it."""
+        login(admin)
+        tc.resolve_tags(["allages", "All Ages"])
+        db.session.commit()
+        client.post(
+            "/admin/tags/merge", data={"source": "allages", "target": "All Ages"}
+        )
+        [tag] = tc.resolve_tags(["AllAges"])
+        assert tag.name == "All Ages"
+        assert Tag.query.count() == 1
+
+    def test_chained_merges_keep_earlier_aliases(self, client, admin, login):
+        login(admin)
+        tc.resolve_tags(["a1", "a2", "a3"])
+        db.session.commit()
+        client.post("/admin/tags/merge", data={"source": "a1", "target": "a2"})
+        client.post("/admin/tags/merge", data={"source": "a2", "target": "a3"})
+        assert [t.name for t in tc.resolve_tags(["a1", "a2"])] == ["a3"]
+
     def test_merge_into_itself_is_refused(self, client, admin, login):
         login(admin)
         tc.resolve_tags(["a"])
