@@ -27,6 +27,31 @@ def validate_image_content(file_storage):
 
 _MAX_FLYER_SIDE = 800
 
+# Decoded size cap, checked from the header before any pixel is read. Pillow's
+# own guard only *errors* above 2x Image.MAX_IMAGE_PIXELS (~179M pixels) and
+# merely warns below that, so a single-colour 13000x13000 PNG of a few hundred
+# KB used to decode to ~0.7 GB, and RGB conversion doubled it: a handful of
+# parallel uploads could OOM the sync workers. 60M still admits a 48 MP phone
+# photo of a flyer.
+MAX_IMAGE_PIXELS = 60_000_000
+
+
+class ImageTooLargeError(ValueError):
+    """The image's declared canvas is over MAX_IMAGE_PIXELS."""
+
+
+def open_image(src):
+    """Image.open(*src*) that refuses an oversized canvas before decoding.
+
+    Use it as a context manager in place of Image.open; Image.open only reads
+    the header, so the check costs nothing.
+    """
+    img = Image.open(src)
+    if img.width * img.height > MAX_IMAGE_PIXELS:
+        img.close()
+        raise ImageTooLargeError(f"image is {img.width}x{img.height} pixels")
+    return img
+
 
 def _verify_and_resize_flyer(path):
     """Fully decode the file to prove it is an image, then downscale it.
@@ -37,9 +62,9 @@ def _verify_and_resize_flyer(path):
     GIF (which is never resized) was never decoded at all. Raises on anything
     undecodable; save_flyer_file turns that into a rejection.
     """
-    with Image.open(path) as img:
-        # Raises on truncated or corrupt data; Image.open() itself already
-        # raises DecompressionBombError on an implausibly large canvas.
+    with open_image(path) as img:
+        # Raises on truncated or corrupt data; open_image() has already
+        # refused an oversized canvas before anything was decoded.
         img.load()
         fmt = img.format
         # GIFs are stored as uploaded — thumbnail() would flatten an animation

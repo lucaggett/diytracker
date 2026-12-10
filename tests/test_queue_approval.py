@@ -99,6 +99,29 @@ class TestValues:
 
 
 class TestApprove:
+    def test_descriptive_words_become_tags_not_genres(self, staged, admin):
+        """0010 moved "Spoken Word", "80s" & co. from the genres to the tags,
+        but approval sent the scraped styles back through the genres, so
+        each one returned as a new unlisted, parentless genre."""
+        from diytracker.models import Genre
+        from diytracker.services.tags import resolve_tags
+
+        resolve_tags(["Spoken Word", "80s"])
+        db.session.commit()
+        _approve(staged(styles="Spoken Word, Punk, 80S"), admin)
+        event = Event.query.one()
+        assert event.genre_names == "Punk"
+        assert [link.tag.name for link in event.tag_links] == ["Spoken Word", "80s"]
+        assert Genre.query.filter(Genre.name.in_(["Spoken Word", "80s"])).count() == 0
+
+    def test_a_catalog_genre_beats_a_tag_of_the_same_name(self, staged, admin):
+        from diytracker.services.tags import resolve_tags
+
+        resolve_tags(["Metal"])
+        db.session.commit()
+        _approve(staged(styles="Metal"), admin)
+        assert Event.query.one().genre_names == "Metal"
+
     def test_publishes_and_audits(self, staged, admin):
         rec = staged(event_status="https://schema.org/EventCancelled")
         outcome = _approve(rec, admin)

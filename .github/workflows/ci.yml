@@ -118,12 +118,16 @@ jobs:
       # commit made here on top of it.
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      # The only job that keeps the checkout's credentials: it pushes.
       # Checks out the tested commit, not the branch tip: main may already
       # have moved on, and a commit made here must sit on what was tested.
+      # No stored credentials, although this job pushes: `npm ci` and
+      # `uv sync` below run third-party install scripts, and a token left in
+      # .git/config would let a compromised package push to main, which then
+      # deploys. The token is handed to the push step alone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: # zizmor: ignore[artipacked] it pushes; no artifacts are uploaded
+        with:
           ref: ${{ github.sha }}
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-python-env
 
@@ -147,6 +151,8 @@ jobs:
 
       - name: Commit and push generated files
         id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         # Note: this push does not re-trigger CI (pushes made with
         # GITHUB_TOKEN never do). That is acceptable only because the commit
         # it lands on already passed every check via `needs:` above, and it
@@ -170,8 +176,15 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: $changes"
-          git push origin HEAD:refs/heads/main
+          git commit --no-verify -am "chore: $changes"
+          # The token goes in for this one command only, the way checkout
+          # would set it, with hooks disabled so nothing planted under .git
+          # by an install script sees it.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c core.hooksPath=/dev/null \
+            -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push origin HEAD:refs/heads/main
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   i18n:

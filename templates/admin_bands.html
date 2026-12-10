@@ -15,6 +15,7 @@
   {% for value, label in [('unknown', _('Unknown')), ('local', _('Local')), ('foreign', _('Foreign')), ('not_a_band', _('Not a band'))] %}
   <a href="{{ url_for('admin.bands', origin=value) }}" class="{% if wanted == value %}font-bold{% endif %} text-bleed hover:underline">{{ label }} ({{ counts.get(value, 0) }})</a>
   {% endfor %}
+  <a href="{{ url_for('admin.bands', origin='review') }}" class="{% if wanted == 'review' %}font-bold{% endif %} text-bleed hover:underline">{{ _('Needs review') }} ({{ counts.get('review', 0) }})</a>
 </nav>
 
 <div class="overflow-x-auto">
@@ -37,7 +38,8 @@
         {% else %}<span class="font-semibold">{{ row.name }}</span>{% endif %}
         {% if row.tags %}<div class="text-xs text-smudge">{{ row.tags.keys()|join(' · ') }}</div>{% endif %}
         {% if row.spellings %}<div class="text-xs text-smudge">{{ _('also') }}: {{ row.spellings|join(' · ') }}</div>{% endif %}
-        {% if row.source %}<div class="text-xs text-smudge">{{ row.source }}</div>{% endif %}
+        {% if row.source == 'submitter' %}<div class="text-xs text-bleed">{{ _('Proposed by a submitter: no page until you confirm it') }}</div>
+        {% elif row.source %}<div class="text-xs text-smudge">{{ row.source }}</div>{% endif %}
       </td>
       <td class="px-2 py-2 whitespace-nowrap">
         {{ row.event_ids|length }}{% if row.upcoming_ids %} <span class="text-smudge">({{ row.upcoming_ids|length }} {{ _('upcoming') }})</span>{% endif %}

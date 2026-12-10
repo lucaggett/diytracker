@@ -61,7 +61,7 @@ extra_root=$(awk -F: '($3 == 0 && $1 != "root") {print $1}' /etc/passwd)
 # The repo's own rules (deploy/sudoers-diytracker) are expected: diytrackeruser
 # may run systemctl on the diytracker units and nothing else. Any other
 # NOPASSWD rule is still a finding.
-expected_nopasswd='^diytrackeruser ALL=\(root\) NOPASSWD: /usr/bin/systemctl (restart|stop|start) diytracker(-job@[a-z-]+)?\.service$'
+expected_nopasswd='^diytrackeruser ALL=\(root\) NOPASSWD: /usr/bin/systemctl (restart|stop|start) diytracker(-job@[a-z-]+)?\.(service|timer)$'
 nopasswd=$(grep -rh NOPASSWD /etc/sudoers /etc/sudoers.d/ 2>/dev/null | grep -v '^#' | grep -Ev "$expected_nopasswd" || true)
 [ -z "$nopasswd" ] && ok "No unexpected NOPASSWD sudo rules" || warn "Unexpected NOPASSWD sudo rules:"$'\n'"$nopasswd"
 shell_users=$(awk -F: '($7 ~ /(bash|zsh|sh)$/ && $3 >= 1000) {print $1}' /etc/passwd | xargs)

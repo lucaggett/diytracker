@@ -27,13 +27,14 @@ from diytracker.models import ScrapedEvent, Venue, db, utcnow
 from diytracker.services.acts import apply_lineup_choices
 from diytracker.services.audit import record
 from diytracker.services.events import EventData, create_event, normalise_event_status
-from diytracker.services.genre_catalog import resolve_genres
+from diytracker.services.genre_catalog import resolve_genres, split_off_tags
 from diytracker.services.ingest import parse_date, parse_time
 from diytracker.services.ingest_dedup import (
     find_duplicate_matches,
     find_same_date_events,
     is_strong_match,
 )
+from diytracker.services.tags import resolve_tags
 from diytracker.services.venue import (
     PLACEHOLDER_VENUE_NAME,
     VenueOutsideSwitzerlandError,
@@ -291,6 +292,7 @@ def approve(
     # Matched before the event exists: once it is flushed, a cold directory
     # would count this line-up's own names as known bands.
     bands = apply_lineup_choices(values.acts, values.name, band_choices or {})
+    genre_names, tag_names = split_off_tags(values.genre_text)
     event = create_event(
         EventData(
             name=values.name,
@@ -301,7 +303,9 @@ def approve(
             end_date=values.end_date,
             is_festival=values.end_date is not None,
             doors=values.doors,
-            genres=resolve_genres(values.genre_text, actor),
+            genres=resolve_genres(genre_names, actor),
+            # Descriptive words in the scraped styles are tags, not genres.
+            tags=resolve_tags(tag_names, actor) if tag_names else None,
             acts=values.acts,
             ticket_price=values.ticket_price,
             ticket_link=values.ticket_link,

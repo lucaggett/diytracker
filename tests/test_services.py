@@ -216,6 +216,94 @@ class TestScrapeImport:
         titles = sorted(r.title for r in ScrapedEvent.query.all())
         assert titles == ["Gig 0", "Gig 2"]
 
+    def _run_listing(self, app, monkeypatch, rows):
+        """One run with only a listing source that returns *rows*."""
+        from types import SimpleNamespace
+
+        from diytracker.services import scrape_events, scraper, venue_sources
+
+        source = SimpleNamespace(
+            key="testvenue",
+            is_listing=True,
+            fetcher=lambda: [dict(r) for r in rows],
+            venue=SimpleNamespace(as_fields=dict),
+        )
+        monkeypatch.setattr(venue_sources, "get_sources", lambda: (source,))
+        monkeypatch.setattr(
+            scrape_events, "get_sitemap_event_urls", lambda url, frag, **kw: []
+        )
+        monkeypatch.setattr(scrape_events, "get_petzi_event_urls", list)
+        monkeypatch.setattr(scraper, "set_last_scrape_time", lambda dt: None)
+        return scraper._scrape_and_import(app)
+
+    def test_recurring_invalid_listing_row_does_not_fail_later_runs(
+        self, app, monkeypatch
+    ):
+        """Listing rows are not filtered by known URLs, so an invalid one is
+        rejected again on every run. Re-adding its SkippedUrl broke the
+        unique constraint, and with no rollback every later row and the
+        final commit failed: the whole import was lost, run after run.
+        """
+        bad = {"source": "testvenue", "url": "https://venue.test/p", "title": "No date"}
+        good = {
+            "source": "testvenue",
+            "url": "https://venue.test/good",
+            "title": "Fine",
+            "city": "Basel",
+            "start_date": "2026-08-01",
+        }
+        # Also in-batch: the same bad URL twice in one run.
+        assert self._run_listing(app, monkeypatch, [bad, bad]) is not None
+        assert self._run_listing(app, monkeypatch, [bad, good]) is not None
+
+        assert SkippedUrl.query.count() == 1
+        assert ScrapedEvent.query.one().title == "Fine"
+
+    def test_failed_flush_rolls_back_and_later_rows_still_import(
+        self, app, monkeypatch
+    ):
+        """A row whose flush fails leaves the session inactive; without a
+        rollback every later row raised PendingRollbackError."""
+        from diytracker.models import db
+        from diytracker.services import ingest, scraper
+
+        db.session.add(SkippedUrl(url="https://venue.test/dupe"))
+        db.session.commit()
+        real_ingest = ingest.ingest_event
+
+        def clashing(row, **kw):
+            if row["title"] == "Clash":
+                db.session.add(SkippedUrl(url="https://venue.test/dupe"))
+                db.session.flush()
+            return real_ingest(row, **kw)
+
+        monkeypatch.setattr(scraper, "ingest_event", clashing)
+        rows = [
+            {
+                "source": "testvenue",
+                "url": "https://venue.test/c",
+                "title": "Clash",
+                "city": "Basel",
+                "start_date": "2026-08-01",
+            },
+            {
+                "source": "testvenue",
+                "url": "https://venue.test/after",
+                "title": "After",
+                "city": "Basel",
+                "start_date": "2026-08-02",
+            },
+        ]
+        assert self._run_listing(app, monkeypatch, rows) is not None
+        assert ScrapedEvent.query.one().title == "After"
+
+    def test_overlong_invalid_url_is_not_recorded(self, app, monkeypatch):
+        url = "https://venue.test/" + "x" * 400
+        row = {"source": "testvenue", "url": url, "title": "No date"}
+        assert self._run_listing(app, monkeypatch, [row]) is not None
+        assert self._run_listing(app, monkeypatch, [row]) is not None
+        assert SkippedUrl.query.count() == 0
+
     def test_imports_and_cleans_scraped_rows(self, app, monkeypatch):
         rows = [
             {

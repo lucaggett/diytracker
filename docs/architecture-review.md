@@ -12,6 +12,16 @@ Each item is independent. Fix it with a regression test, and keep
 `uv run pytest` and `uv run ruff check .` green.
 
 ## Data and schema
+- **Foreign keys to `submitter` have no `ondelete`** (`action_log.actor_id`,
+  `tag.added_by_id`, `genre.added_by_id`, `event.submitter_id`,
+  `label.promoter_id`): with `foreign_keys=ON`, deleting an account that ever
+  moderated or added something fails. Decide SET NULL per column.
+- **Tag names are unique only by exact case** (`ux_tag_name`); "All ages" and
+  "all ages" can both be stored by two concurrent requests. Add a unique index
+  on `lower(name)`.
+- **No retention** on `event_daily_views`, `action_log`, `skipped_url`.
+- **`0004_event_genres` has no `downgrade()`**: `flask db downgrade` past it
+  fails with an AttributeError instead of the "restore the backup" message.
 - **Scrape suspects are never pruned.** `scrape_suspect` was 45% of the
   database (43k rows, mostly two-request IPs over `FLAG_THRESHOLD`). Add a
   retention command on the job timer and a minimum request count before a row
@@ -64,6 +74,8 @@ Each item is independent. Fix it with a regression test, and keep
   `audit.py` docstring still mentions the old in-repo TUI.
 
 ## Scrapers
+- **Scraped styles are cut at 200 characters mid-word** (`ingest.py`); the
+  fragment becomes a junk unlisted genre on approval.
 - metalgigs and petzi are hard-coded in `services/scraper.py`, outside the
   `VENUE_SOURCES` registry. Generalize into one `Source` protocol.
 - Fetching and parsing are mixed, so tests monkeypatch the network. Have the
@@ -76,6 +88,21 @@ Each item is independent. Fix it with a regression test, and keep
   `scripts/`.
 
 ## Web, forms and templates
+- **Event name is labelled optional but required** (`event_form.html` vs
+  `forms.py` `DataRequired`); the flyer reader returns no name for band-only
+  flyers, so those submissions fail.
+- **Festival end dates aren't validated on the server** (`/submit`, admin
+  edit): `is_festival` with no or an earlier `end_date` is accepted.
+- **`add_genre` accepts separators and loose duplicates**: "Noise/Grind" can
+  never be picked (it splits), "Hip-Hop" next to "Hip Hop" stays at 0 events.
+- **JSON-LD performers** (`seo.py`) split inside brackets ("DE)") and use
+  `slugify` instead of `canonical_slug`, so aliases get no `url`.
+- **`calendar_view` sends `Cache-Control: public`** on nonce-bearing HTML.
+- **Queue approve can double-publish** on two concurrent POSTs (no row lock
+  around the status check).
+- **Bandcamp embed paths allow `..`** (`bands.py` `_BANDCAMP_PATH`).
+- **`/api/lineup_match`** (600/h, fuzzy match against the whole directory)
+  and `/api/band_names` (no limit) can be CPU-heavy for a logged-in user.
 - `DeleteEventForm`, `DeleteScrapedEventForm`, `DeleteLabelForm` and similar
   empty forms repeat what global `CSRFProtect` already does. Use
   `csrf_token()` in templates.
@@ -106,6 +133,19 @@ Each item is independent. Fix it with a regression test, and keep
   `api.py`.
 
 ## Ops
+- **No lock against concurrent deploys** (`deploy.sh` from CI and
+  `deploy_remote.sh` at once); add `flock`. A deploy also migrates while a
+  scrape may be running on the old code.
+- **Stats panels disagree on day boundaries** (`event_views.py`/`page_views.py`
+  local time, `human_traffic.py` Swiss time, `suspect_report.py` UTC).
+- **pytest ignores every `DeprecationWarning`**, so APIs going away in 3.15
+  won't show up in CI.
+- **`bands seed` follows redirects** when fetching avatars (`bands.py`
+  `_fetch_seed_image`); the host allowlist only covers the first URL. CLI
+  only.
+- **goaccess report served from the app origin, CSP-exempt**
+  (`admin.analytics_view`): a goaccess escaping bug would be stored XSS in an
+  admin session. Serve it sandboxed or from another origin.
 - Seven scripts add the repo to `sys.path` because `package = false`. Make
   the project a package, and turn `merge_duplicate_venues.py` and
   `import_eventbot.py` into `flask` commands with smoke tests.

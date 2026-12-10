@@ -117,8 +117,19 @@ class TestToFormFields:
             "name": "Neuer Keller",
             "city": "Bern",
             "address": "X 1",
+            "plz": None,
             "canton": "BE",
         }
+
+    def test_new_venue_postcode_is_kept_only_if_swiss(self, app):
+        def plz(value):
+            return to_form_fields(
+                _flyer(venue_name="Neuer Keller", venue_city="Bern", venue_plz=value)
+            )["venue_new"]["plz"]
+
+        assert plz("3011") == "3011"
+        assert plz(" 3011 ") == "3011"
+        assert plz("D-79539") is None
 
     def test_values_are_normalised_and_bad_ones_dropped(self, app):
         fields = to_form_fields(
@@ -248,3 +259,15 @@ class TestSubmitPage:
         login(make_user())
         html = client.get("/submit").get_data(as_text=True)
         assert "flyerReader" not in html
+
+
+def test_api_timeout_fits_inside_the_gunicorn_worker_timeout():
+    """One SDK retry on a 30s timeout outlived gunicorn's (implicit) 30s
+    worker timeout: the worker was killed and the paid call wasted."""
+    import runpy
+
+    from diytracker.paths import ROOT
+    from diytracker.services import flyer_extract
+
+    worker_timeout = runpy.run_path(str(ROOT / "gunicorn_conf.py"))["timeout"]
+    assert worker_timeout > flyer_extract._TIMEOUT_S * 1.5

@@ -602,3 +602,56 @@ def test_band_linktrees_file_is_valid():
         assert problems == [], entry["slug"]
         assert len(blocks) == len(entry["blocks"]), entry["slug"]
         assert entry["avatar"].startswith("https://ugc.production.linktr.ee/")
+
+
+class TestBandOnlyAccounts:
+    """Every logged-in account used to be a full submitter, so an account
+    made only so a band could edit its page could also publish events
+    straight to the calendar, add genres and tags, and spend flyer-reading
+    API calls. can_submit separates the two."""
+
+    @pytest.fixture
+    def band_only(self, make_user, vorax):
+        user = make_user(email="bassist@example.com", can_submit=False)
+        db.session.add(BandMember(act_id=vorax[0].id, submitter_id=user.id))
+        db.session.commit()
+        return user
+
+    @pytest.mark.parametrize(
+        ("method", "url"),
+        [
+            ("get", "/submit"),
+            ("post", "/submit"),
+            ("get", "/genres"),
+            ("post", "/tags"),
+            ("get", "/api/band_names"),
+            ("get", "/api/lineup_match"),
+            ("post", "/api/extract_flyer"),
+        ],
+    )
+    def test_cannot_submit_or_curate(self, client, login, band_only, method, url):
+        login(band_only)
+        assert getattr(client, method)(url).status_code == 403
+
+    def test_can_still_edit_its_band(self, client, login, band_only):
+        login(band_only)
+        assert client.get("/band/vorax/").status_code == 200
+
+    def test_nav_offers_the_band_not_submit(self, client, login, band_only):
+        login(band_only)
+        html = client.get("/band/vorax/").data.decode()
+        assert 'href="/submit"' not in html
+        assert 'href="/band/"' in html
+
+    def test_promoter_may_submit_without_the_flag(self, client, login, make_user):
+        login(make_user(is_promoter=True, can_submit=False))
+        assert client.get("/submit").status_code == 200
+
+    def test_new_account_defaults_to_no_submit(self, app):
+        from diytracker.models import Submitter
+
+        user = Submitter(email="fresh@example.com")
+        db.session.add(user)
+        db.session.commit()
+        assert user.can_submit is False
+        assert not user.may_submit

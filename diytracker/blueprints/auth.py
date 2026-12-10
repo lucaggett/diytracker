@@ -71,5 +71,10 @@ def set_password(token):
             session["lang"] = lang
         session["user_id"] = user.id
         session.permanent = True
+        # A band-only account can't use /submit: send it to its band page.
+        if not user.may_submit:
+            if user.band_memberships:
+                return redirect(url_for("band.dashboard"))
+            return redirect(url_for("public.calendar_view"))
         return redirect(url_for("submissions.submit_event_link"))
     return render_template("set_password.html", form=form)

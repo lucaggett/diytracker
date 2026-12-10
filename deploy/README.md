@@ -71,7 +71,9 @@ waits for the service to report active. A deploy that migrates changes the
 database before the restart, so it backs the database up first (see below).
 It needs passwordless sudo, which
 `sudoers-diytracker` grants for systemctl on the diytracker units only:
-restart, stop/start (for `scripts/recover_db.sh`) and starting a job by hand.
+restart, stop/start (for `scripts/recover_db.sh`, which also stops the jobs and
+pauses their timers while it swaps the database) and starting a job by hand.
+Re-install it on the server whenever it changes (below).
 `security_audit.sh` knows these rules and reports any other NOPASSWD rule.
 
 One-time setup on the server (after pulling these files):
@@ -95,8 +97,9 @@ scripts/deploy_remote.sh                          # production host
 `scripts/deploy_remote.sh` just ssh-es in and runs `deploy/deploy.sh`,
 streaming its output; a failed pull, sync, or restart exits non-zero.
 
-`deploy.sh` always backs up the database to `instance/backups/` before
-migrating (it keeps the newest 5), so a manual backup is no longer needed.
+`deploy.sh` backs up the database to `instance/backups/` whenever a migration
+is pending (it keeps the newest 20, named after the commit the schema belonged
+to), so a manual backup is no longer needed.
 Given a commit SHA (`deploy/deploy.sh <sha>`), it fast-forwards to exactly that
 commit of `main` rather than pulling whatever is newest.
 

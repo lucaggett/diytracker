@@ -176,12 +176,26 @@ def _get_known_urls():
     return scraped_urls | event_urls | skipped_urls
 
 
-def _record_skipped(url, source, reason):
-    """Remember a rejected URL so later runs don't re-fetch it."""
-    if not url:
+# SkippedUrl.url is a unique String(300).
+_SKIPPED_URL_MAX = 300
+
+
+def _record_skipped(url, source, reason, seen):
+    """Remember a rejected URL so later runs don't re-fetch it.
+
+    *seen* holds every URL already in skipped_url plus those added this run.
+    Listing sources are not filtered by known URLs (a venue may print one
+    programme URL for every row), so the same invalid row comes back on every
+    run; adding it a second time broke the unique constraint at the next
+    autoflush and failed the whole import, run after run. A URL too long for
+    the column is not recorded at all: stored truncated it would never match
+    again anyway.
+    """
+    if not url or url in seen or len(url) > _SKIPPED_URL_MAX:
         return
+    seen.add(url)
     db.session.add(
-        SkippedUrl(url=url[:300], source=source, reason=(reason or "")[:200] or None)
+        SkippedUrl(url=url, source=source, reason=(reason or "")[:200] or None)
     )
 
 
@@ -299,13 +313,18 @@ def _scrape_and_import(app):
         with app.app_context():
             counts = {"created": 0, "duplicate": 0, "invalid": 0, "skipped": 0}
             staged = 0
+            skipped_seen = {
+                r.url for r in SkippedUrl.query.with_entities(SkippedUrl.url).all()
+            }
             for row in events:
                 raw_styles = row.get("styles") or ""
                 # petzi sitemap mixes concerts with theatre/workshop/club-night
                 # rows; the raw 'concert' token is the only signal, so filter
                 # on it before ingest's genre cleanup strips the token.
                 if row.get("source") == "petzi" and "concert" not in raw_styles.lower():
-                    _record_skipped(row.get("url"), "petzi", "not a concert")
+                    _record_skipped(
+                        row.get("url"), "petzi", "not a concert", skipped_seen
+                    )
                     counts["skipped"] += 1
                     continue
                 # ingest_event only stages: this job is the entry point and
@@ -323,11 +342,29 @@ def _scrape_and_import(app):
                         f"{row.get('url') or row.get('title')!r}"
                     )
                     counts["invalid"] += 1
+                    # A failed flush leaves the session unusable: without a
+                    # rollback every later row raised PendingRollbackError
+                    # and the final commit failed the run. Rows staged since
+                    # the last chunk commit go with it; SQLite savepoints are
+                    # not reliable under pysqlite's default transaction mode.
+                    if not db.session.is_active:
+                        db.session.rollback()
+                        skipped_seen = {
+                            r.url
+                            for r in SkippedUrl.query.with_entities(SkippedUrl.url)
+                        }
+                        app.logger.warning(
+                            "Scrape: session rolled back after the failure "
+                            "above; rows staged since the last commit are lost"
+                        )
                     continue
                 counts[result.status] += 1
                 if result.status == "invalid":
                     _record_skipped(
-                        row.get("url"), row.get("source"), f"invalid: {result.reason}"
+                        row.get("url"),
+                        row.get("source"),
+                        f"invalid: {result.reason}",
+                        skipped_seen,
                     )
                     app.logger.warning(
                         f"Scrape: dropped invalid row {row.get('url')}: {result.reason}"

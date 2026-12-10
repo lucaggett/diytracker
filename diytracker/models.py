@@ -172,6 +172,21 @@ class Tag(db.Model):
         return f"<Tag {self.id}: {self.name}>"
 
 
+class TagAlias(db.Model):
+    """A tag name that was merged into another tag; see GenreAlias. key is
+    the old name casefolded, as tags are matched.
+    """
+
+    __tablename__ = "tag_alias"
+
+    key = db.Column(db.String(50), primary_key=True)
+    tag_id = db.Column(
+        db.Integer, db.ForeignKey("tag.id", ondelete="CASCADE"), nullable=False
+    )
+    tag = db.relationship("Tag")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
 class EventTag(db.Model):
     """One tag of one event. Deleting either side deletes the link."""
 
@@ -282,6 +297,14 @@ class Submitter(db.Model):
     password_hash = db.Column(db.String(256), nullable=True)
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
     is_promoter = db.Column(db.Boolean, nullable=False, default=False)
+    # May publish events (/submit) and add genres/tags. Off for new accounts:
+    # an account made only so a band can edit its page must not be able to
+    # put events on the live calendar. Admins and promoters pass regardless
+    # (see may_submit). Accounts are created in the diytracker-admin tool,
+    # which sets this for real submitters.
+    can_submit = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=db.text("0")
+    )
     invite_token = db.Column(db.String(64), nullable=True)
     invite_token_expiry = db.Column(db.DateTime, nullable=True)
     # Opt-out email when an admin edits an event carrying one of the user's
@@ -300,6 +323,10 @@ class Submitter(db.Model):
     def __init__(self, email, submission_code=None):
         self.email = email
         self.submission_code = submission_code or str(uuid.uuid4())
+
+    @property
+    def may_submit(self):
+        return self.can_submit or self.is_admin or self.is_promoter
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -403,6 +430,23 @@ class Genre(db.Model):
 
     def __repr__(self):
         return f"<Genre {self.id}: {self.name}>"
+
+
+class GenreAlias(db.Model):
+    """A spelling that was merged into a genre on /genres. Without it the
+    next scrape or submission still spelling it the old way missed the
+    catalog and re-created the merged-away genre. key is loose_key() of the
+    old name; a catalog row with the same key always wins over an alias.
+    """
+
+    __tablename__ = "genre_alias"
+
+    key = db.Column(db.String(100), primary_key=True)
+    genre_id = db.Column(
+        db.Integer, db.ForeignKey("genre.id", ondelete="CASCADE"), nullable=False
+    )
+    genre = db.relationship("Genre")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
 
 class ParentGenre(db.Model):

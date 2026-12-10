@@ -59,22 +59,35 @@ def run_migrations_online():
             connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
             connection.commit()
         try:
+            if sqlite:
+                # All-or-nothing on SQLite. Alembic treats SQLite DDL as
+                # non-transactional, and pysqlite only opens a transaction
+                # before DML, so CREATE/ALTER/DROP each committed on their
+                # own: a failing migration (or the foreign key check below,
+                # which used to run after the commit) left the database half
+                # migrated, and the old code still serving it 500'd. An
+                # explicit BEGIN puts the DDL in the transaction too, and
+                # SQLite does roll DDL back.
+                conf_args.setdefault("transactional_ddl", True)
             context.configure(
                 connection=connection,
                 target_metadata=target_db.metadata,
                 **conf_args,
             )
             with context.begin_transaction():
+                if sqlite:
+                    connection.exec_driver_sql("BEGIN")
                 context.run_migrations()
-            if sqlite:
-                broken = connection.exec_driver_sql(
-                    "PRAGMA foreign_key_check"
-                ).fetchall()
-                connection.commit()
-                if broken:
-                    raise RuntimeError(
-                        f"Foreign key check failed after migrating: {broken[:20]}"
-                    )
+                if sqlite:
+                    # Inside the transaction: raising here rolls back every
+                    # revision of this run, including alembic_version.
+                    broken = connection.exec_driver_sql(
+                        "PRAGMA foreign_key_check"
+                    ).fetchall()
+                    if broken:
+                        raise RuntimeError(
+                            f"Foreign key check failed after migrating: {broken[:20]}"
+                        )
         finally:
             if sqlite:
                 # The connection goes back to the pool; the app expects it on.

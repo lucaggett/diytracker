@@ -24,11 +24,13 @@ import re
 from flask import g
 from flask_babel import lazy_gettext as _
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
 from diytracker.models import (
     Event,
     EventGenre,
     Genre,
+    GenreAlias,
     GenreSlugRedirect,
     PageText,
     ParentGenre,
@@ -236,7 +238,38 @@ def _catalog_by_key():
     catalog = {}
     for genre in Genre.query.order_by(Genre.id):
         catalog.setdefault(loose_key(genre.name), genre)
+    # Names merged away on /genres resolve to where they were merged, but a
+    # catalog row of the same spelling always wins.
+    for alias in GenreAlias.query.options(joinedload(GenreAlias.genre)):
+        catalog.setdefault(alias.key, alias.genre)
     return catalog
+
+
+def split_off_tags(names):
+    """(genre names, tag names) for *names* (as resolve_genres takes them).
+
+    A name that matches no catalog genre (aliases included) but does match
+    an existing tag is a tag: 0010 moved descriptive words ("Spoken Word",
+    "Experimental", "80s") from the genres to the tags, and without this the
+    next scraped or submitted line with one of them re-created it as an
+    unlisted genre. Unknown names stay genres, as before.
+    """
+    from diytracker.services.tags import resolvable_tags
+
+    if isinstance(names, str):
+        names = [names]
+    catalog = _catalog_by_key()
+    tags = resolvable_tags()
+    genre_names, tag_names = [], []
+    for raw in names:
+        for token in split_genre_tokens(raw):
+            key, _name = _aliased(token)
+            tag = tags.get(token.casefold())
+            if key not in catalog and tag is not None:
+                tag_names.append(tag.name)
+            else:
+                genre_names.append(token)
+    return genre_names, tag_names
 
 
 def resolve_genres(names, actor=None):
@@ -681,6 +714,17 @@ def merge_genre(source, target, actor):
         actor,
         f"{source.name} -> {target.name} ({moved} events)",
     )
+    # Remember the merged-away spelling, or the next scrape or submission
+    # writing it re-creates the genre. Aliases of *source* from earlier merges
+    # move along (the FK cascade would otherwise drop them with it).
+    db.session.execute(
+        GenreAlias.__table__.update()
+        .where(GenreAlias.genre_id == source.id)
+        .values(genre_id=target.id)
+    )
+    key = loose_key(source.name)
+    if key and key != loose_key(target.name):
+        db.session.merge(GenreAlias(key=key, genre_id=target.id))
     db.session.delete(source)
     _changed()
     # The link rows changed under the ORM (plain UPDATE/DELETE above); the

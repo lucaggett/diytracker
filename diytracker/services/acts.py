@@ -24,7 +24,11 @@ from diytracker.services.seo import slugify
 from diytracker.utils import CANTONS, infer_canton_from_city
 
 ORIGINS = ("local", "foreign", "unknown", "not_a_band")
-SOURCES = ("tag", "research", "admin")
+# Weakest first. "submitter" is a logged-in non-admin's own pick on /submit
+# ("New band · local"): recorded, but no page until an admin confirms it,
+# because band pages are for reviewed local acts only.
+SOURCES = ("submitter", "tag", "research", "admin")
+UNREVIEWED_SOURCES = frozenset({"submitter"})
 _SOURCE_RANK = {source: rank for rank, source in enumerate(SOURCES)}
 
 # A page needs at least this much to say: one show coming up, or two in all.
@@ -147,12 +151,15 @@ def split_lineup(raw, event_name=None):
             if not name:
                 continue
             # A bare country code after the name: "Expellow CH",
-            # "Sharks In Your Mouth IT".
+            # "Sharks In Your Mouth IT". In an ALL-CAPS name (scraped line-ups
+            # often are) a code that is also an everyday word is just the
+            # last word: "LET IT BE", "JUST SAY NO", "ALL OF US".
             words = name.split()
             if (
                 len(words) > 1
                 and words[-1].upper() in _ALL_CODES
                 and words[-1].isupper()
+                and not (name.isupper() and words[-1] in _WORD_CODES)
             ):
                 tags.append(words[-1])
                 name = " ".join(words[:-1])
@@ -344,6 +351,12 @@ _FOREIGN_WORDS = frozenset(
 
 
 _ALL_CODES = _LOCAL_CODES | _FOREIGN_CODES | _AMBIGUOUS_CODES
+# Codes that are also ordinary words (EN/DE/FR/IT/ES), so a bare one ending
+# an ALL-CAPS name is more likely part of it than a country tag. Bracketed,
+# "(IT)" is still a tag.
+_WORD_CODES = frozenset(
+    {"AT", "BE", "ES", "IL", "IS", "IT", "NE", "NO", "SE", "SI", "SO", "US"}
+)
 
 
 def classify_from_tags(tags):
@@ -491,7 +504,11 @@ def _directory():
         entry["origin"] = act.origin if act else "unknown"
         entry["place"] = (act.place or "") if act else ""
         entry["source"] = act.source if act else None
-        entry["has_page"] = entry["origin"] == "local" and meets_show_threshold(entry)
+        entry["has_page"] = (
+            entry["origin"] == "local"
+            and entry["source"] not in UNREVIEWED_SOURCES
+            and meets_show_threshold(entry)
+        )
 
     links = {
         slug: [(half, canonical[slugify(half)]) for half in pair]

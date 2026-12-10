@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from diytracker.models import Venue, db
 from diytracker.services.acts import known_band_names
+from diytracker.services.uploads import open_image
 from diytracker.services.venue import resolve_existing_venue
 from diytracker.utils import infer_canton_from_city
 
@@ -39,11 +40,16 @@ log = logging.getLogger(__name__)
 # Claude reads images up to about this size on the long side; larger ones are
 # scaled down by the API anyway, so sending them only costs upload time.
 _MAX_SIDE = 1568
-_TIMEOUT_S = 30
+# One attempt, no SDK retry: a retry doubled the worst case to 60s+, past
+# gunicorn's worker timeout (gunicorn_conf.py), which killed the worker
+# mid-request and wasted the paid call. Server-side fallback happens inside
+# the same request, so this bounds it too. Keep well under that timeout.
+_TIMEOUT_S = 25
 # At most this many extractions at once across all gunicorn workers: each
 # one holds a (sync) worker for several seconds while it waits for the API.
 _SLOTS = 2
 
+_PLZ_RE = re.compile(r"^\d{4}$")
 _TIME_RE = re.compile(r"^([01]?\d|2[0-3])[:.h]([0-5]\d)$")
 
 
@@ -65,6 +71,11 @@ class FlyerEvent(BaseModel):
     venue_name: str | None
     venue_city: str | None
     venue_address: str | None = Field(description="Street and number, if printed.")
+    # A new venue can't be saved without one (services/events.py), so a flyer
+    # that prints it saves the submitter a lookup.
+    venue_plz: str | None = Field(
+        default=None, description="The venue's 4-digit Swiss postcode, if printed."
+    )
     acts: list[str] = Field(
         description="Every act playing, in billing order, spelled as printed. "
         "Keep an origin tag printed with a name in brackets, e.g. 'Zodiak (ZH)'."
@@ -117,7 +128,7 @@ def prepare_image(data):
     image. Large flyers are scaled down; a GIF is sent as its first frame.
     """
     try:
-        with Image.open(io.BytesIO(data)) as img:
+        with open_image(io.BytesIO(data)) as img:
             img.load()
             fmt = img.format
             if fmt in ("JPEG", "PNG") and max(img.size) <= _MAX_SIDE:
@@ -141,7 +152,7 @@ def read_flyer(image, media_type, *, model, api_key, today=None, system=None):
     outside an app context (eval-flyers' worker threads).
     """
     today = today or date.today()
-    client = anthropic.Anthropic(api_key=api_key, timeout=_TIMEOUT_S, max_retries=1)
+    client = anthropic.Anthropic(api_key=api_key, timeout=_TIMEOUT_S, max_retries=0)
     kwargs = {}
     if model.startswith("claude-opus"):
         # A declined request is re-run on another model instead of failing.
@@ -235,10 +246,12 @@ def to_form_fields(flyer):
             fields["venue_id"] = venue.id
         else:
             city = _clean(flyer.venue_city, 100)
+            plz = _clean(flyer.venue_plz, 10) or ""
             fields["venue_new"] = {
                 "name": venue_name,
                 "city": city,
                 "address": _clean(flyer.venue_address, 200),
+                "plz": plz if _PLZ_RE.match(plz) else None,
                 "canton": infer_canton_from_city(city or "") or None,
             }
     return {k: v for k, v in fields.items() if v}

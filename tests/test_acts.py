@@ -72,6 +72,28 @@ class TestSplitLineup:
         lineup = dict(split_lineup("Hunted (CH) // Madball [US]\nExpellow CH"))
         assert lineup == {"Hunted": ["CH"], "Madball": ["US"], "Expellow": ["CH"]}
 
+    def test_all_caps_names_keep_a_last_word_that_is_a_code(self):
+        """Scraped line-ups are often ALL CAPS, and every last word that
+        happened to be a country code was cut off as a tag: "LET IT BE"
+        became the band "LET IT", marked foreign."""
+        lineup = dict(
+            split_lineup("JUST SAY NO, BEAT IT, LET IT BE, ALL OF US, VORAX (IT)")
+        )
+        assert lineup == {
+            "JUST SAY NO": [],
+            "BEAT IT": [],
+            "LET IT BE": [],
+            "ALL OF US": [],
+            "VORAX": ["IT"],
+        }
+
+    def test_all_caps_names_still_lose_a_plain_country_code(self):
+        assert dict(split_lineup("EXPELLOW CH, MADBALL USA, HUNTED DE")) == {
+            "EXPELLOW": ["CH"],
+            "MADBALL": ["USA"],
+            "HUNTED": ["DE"],
+        }
+
 
 class TestClassifyFromTags:
     @pytest.mark.parametrize(
@@ -625,7 +647,7 @@ class TestSubmitBands:
             "brandneu": ("local", None, "admin"),
         }
 
-    def test_submitter_choice_counts_like_a_tag(
+    def test_submitter_choice_is_only_a_proposal(
         self, client, make_user, login, local_band
     ):
         login(make_user())
@@ -635,8 +657,41 @@ class TestSubmitBands:
             data=self._data("Brandneu", band__brandneu="new:local"),
         )
         rows = {a.slug: (a.origin, a.source) for a in Act.query}
-        assert rows["brandneu"] == ("local", "tag")
+        assert rows["brandneu"] == ("local", "submitter")
         assert rows["vorax"] == ("foreign", "research")
+
+    def test_submitter_local_choice_gives_no_page_until_an_admin_confirms(
+        self, client, make_user, admin, login
+    ):
+        """Any logged-in submitter could publish /bands/<slug>/ for a made-up
+        act by picking "New band · local": the submitted (upcoming) event was
+        the show that met the page threshold. Band pages are for reviewed
+        local acts only."""
+        login(make_user())
+        client.post("/submit", data=self._data("Brandneu", band__brandneu="new:local"))
+        bust_cache()
+        assert client.get("/bands/brandneu/").status_code == 404
+        assert "brandneu" not in client.get("/bands/").data.decode()
+
+        login(admin)
+        html = client.get("/admin/bands?origin=review").data.decode()
+        assert "Brandneu" in html
+        client.post(
+            "/admin/bands",
+            data={"slug": "brandneu", "name": "Brandneu", "origin": "local"},
+        )
+        bust_cache()
+        assert client.get("/bands/brandneu/").status_code == 200
+
+    def test_submitter_choice_never_overrides_a_tag(self, client, make_user, login):
+        from diytracker.services.acts import set_origin
+
+        set_origin("brandneu", "foreign", "tag", name="Brandneu")
+        db.session.commit()
+        login(make_user())
+        client.post("/submit", data=self._data("Brandneu", band__brandneu="new:local"))
+        act = Act.query.filter_by(slug="brandneu").one()
+        assert (act.origin, act.source) == ("foreign", "tag")
 
     def test_choices_survive_the_duplicate_question(self, client, make_user, login):
         login(make_user())
