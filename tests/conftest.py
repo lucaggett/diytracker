@@ -8,19 +8,29 @@ Schema is rebuilt per-test (drop_all/create_all) so tests are isolated.
 """
 
 import contextlib
+import functools
 import os
 import sys
 import tempfile
 from typing import ClassVar
 
 import pytest
+import werkzeug.security
 
 # Make sure the project root is importable regardless of pytest's rootdir.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from diytracker import models as _models
 from diytracker.app import create_app
 from diytracker.config import TestConfig
 from diytracker.models import Event, Submitter, Venue, db
+
+# Production hashes with scrypt (~55 ms a call), and hundreds of tests create
+# users. Tests check that hashing round-trips, not its cost, so hash cheaply;
+# check_password_hash reads the method from the stored hash and needs no patch.
+_models.generate_password_hash = functools.partial(
+    werkzeug.security.generate_password_hash, method="pbkdf2:sha256:1"
+)
 
 # A shared temp-file DB (rather than sqlite:///:memory:) so every connection
 # from the pool sees the same database.
@@ -55,6 +65,15 @@ def _compile_catalogs():
 
 
 _I18N_DIR = _compile_catalogs()
+
+# Production caches in files under CACHE_DIR so gunicorn workers share it.
+# Tests must not: they would write to (and clear) the checkout's real cache,
+# and parallel test processes would clear each other's entries mid-test.
+# The constructor config wins over app.config, so override it here.
+from diytracker.services.cache import cache as _cache
+
+_cache.config = {**_cache.config, "CACHE_TYPE": "SimpleCache"}
+
 _app = create_app(TestConfig(f"sqlite:///{_DB_PATH}", translation_dir=_I18N_DIR))
 
 # Tests hammer /login far past the brute-force limit. Disabled via the live

@@ -50,7 +50,7 @@ jobs:
       # Writes .coverage (relative paths, branch data: see [tool.coverage.run]
       # in pyproject.toml), which the coverage action reads.
       - name: Run tests
-        run: uv run pytest --cov --cov-report=term
+        run: uv run pytest -n auto --cov --cov-report=term
 
       # Self-hosted replacement for Codecov: no account, no token, no third
       # party. Comments on PRs (with diff coverage) and, on main, stores the
