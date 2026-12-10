@@ -55,6 +55,12 @@ relative_files = true
 [tool.ruff]
 target-version = "py314"
 
+# The eventbot forwarder runs on another machine under its system python3
+# (cron), not this project's 3.14 venv: formatting it for 3.14 syntax (e.g.
+# unparenthesised `except A, B:`) breaks it there with a SyntaxError.
+[tool.ruff.per-file-target-version]
+"scripts/eventbot_forwarder.py" = "py39"
+
 # Ruff's *implicit* default rule set changed under us in 0.16 (dependabot
 # bumped 0.15.22 -> 0.16.4 in #20): it dropped E402/E711 and switched on ~370
 # extra rules, so a config we never touched went from 0 findings to 303
