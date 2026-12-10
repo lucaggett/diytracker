@@ -1,0 +1,91 @@
+{% extends 'base_public.html' %}
+
+{# /bands/: every local band with a page (services/bands.band_directory()).
+   The canton and genre filters are plain links, so the page works without
+   JS; the canonical drops the query, so filtered views point at /bands/.
+   Genre names are proper nouns and not wrapped in _(); canton names are. #}
+{% block title %}{{ page_title }} · diytracker.ch{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+
+{% block json_ld %}
+  <script type="application/ld+json" nonce="{{ csp_nonce() }}">{{ bands_ld | tojson }}</script>
+{% endblock %}
+
+{% block banner_preload %}{% endblock %}
+{% block header_hero %}
+  {% set hero_eyebrow = _('Bands') %}
+  {% set hero_title = page_title %}
+  {% set hero_description = _('Bands from Switzerland and the border region that play the shows on this calendar. Each one has its own page with its dates, venues and links.') %}
+  {% include '_partials/hero.html' %}
+{% endblock %}
+
+{% macro chip(label, href, active) -%}
+  <a href="{{ href }}"
+     class="inline-block border-2 border-ink px-2 py-0.5 {{ 'bg-ink text-paper' if active else 'hover:bg-ink hover:text-paper' }}"
+     {% if active %}aria-current="true"{% endif %}>{{ label }}</a>
+{%- endmacro %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+
+  {% if cantons %}
+  <h2 class="text-xs uppercase tracking-widest font-bold mb-2">{{ _('Plays in') }}</h2>
+  <p class="flex flex-wrap gap-2 text-xs uppercase tracking-wider mb-5">
+    {{ chip(_('All'), url_for('public.bands_index', genre=genre_slug), not canton_slug) }}
+    {% for slug, name in cantons %}
+    {{ chip(_(name), url_for('public.bands_index', canton=slug, genre=genre_slug), slug == canton_slug) }}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  {% if genres %}
+  <h2 class="text-xs uppercase tracking-widest font-bold mb-2">{{ _('Genre') }}</h2>
+  <p class="flex flex-wrap gap-2 text-xs uppercase tracking-wider mb-8">
+    {{ chip(_('All'), url_for('public.bands_index', canton=canton_slug), not genre_slug) }}
+    {% for slug, name in genres %}
+    {{ chip(name, url_for('public.bands_index', canton=canton_slug, genre=slug), slug == genre_slug) }}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3">
+    {% if canton_slug or genre_slug %}{{ _('%(num)d of %(total)d bands', num=bands|length, total=total) }}{% else %}{{ _('%(num)d bands', num=total) }}{% endif %}
+  </h2>
+  {% if bands %}
+  <ul class="divide-y-2 divide-ink/10">
+    {% for band in bands %}
+    <li class="flex items-center gap-3 py-3">
+      {% if band.logo %}
+      <img src="/{{ band.logo.lstrip('/') }}" alt="" loading="lazy" class="w-12 h-12 object-cover border-2 border-ink shrink-0">
+      {% else %}
+      <span class="w-12 h-12 border-2 border-ink shrink-0 flex items-center justify-center font-bold text-lg" aria-hidden="true">{{ band.name[:1] | upper }}</span>
+      {% endif %}
+      <div class="min-w-0 text-sm">
+        <a href="{{ url_for('public.band_page', act_slug=band.slug) }}" class="font-bold text-bleed underline">{{ band.name }}</a>
+        {% if band.place %}<span class="text-smudge">· {{ band.place }}</span>{% endif %}
+        <div class="text-xs text-smudge">
+          {% if band.next_date %}
+            {{ _('Next show %(date)s', date=format_date(band.next_date)) }} · {{ _('upcoming: %(num)d', num=band.upcoming) }}
+          {% else %}
+            {{ _('past shows: %(num)d', num=band.shows) }}
+          {% endif %}
+          {% if band.genres %}· {% for slug, name in band.genres %}{{ name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-sm text-smudge">{{ _('No bands match these filters.') }}
+    <a href="{{ url_for('public.bands_index') }}" class="text-bleed underline">{{ _('Show all bands') }}</a>.
+  </p>
+  {% endif %}
+
+  <p class="text-xs text-smudge mt-10">{{ _('Is your band missing, or is this your band? Write to us through the contact form on the About page.') }}
+    <a href="{{ url_for('public.about') }}" class="text-bleed underline">{{ _('About') }}</a></p>
+
+  {% set back_url = url_for('public.calendar_view') %}
+  {% set back_label = _('Back to calendar') %}
+  {% include '_partials/back_link.html' %}
+</div>
+{% endblock %}

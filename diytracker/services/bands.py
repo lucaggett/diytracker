@@ -10,11 +10,22 @@ inline style and nothing free-form may reach CSS.
 
 import json
 import re
+from collections import Counter
 from urllib.parse import parse_qs, quote, urlparse
 
 from flask_babel import lazy_gettext as _l
+from sqlalchemy.orm import joinedload, selectinload
 
-from diytracker.models import Act, BandBlock, BandMember, BandProfile, Event, db
+from diytracker.models import (
+    Act,
+    BandBlock,
+    BandMember,
+    BandProfile,
+    Event,
+    EventGenre,
+    db,
+)
+from diytracker.services.cache import cache
 from diytracker.utils import is_safe_link
 
 # --- Theme ------------------------------------------------------------------
@@ -419,6 +430,87 @@ def flyer_wall(event_ids):
         if len(wall) >= FLYER_WALL_LIMIT:
             break
     return wall
+
+
+# --- The /bands/ directory --------------------------------------------------
+
+DIRECTORY_GENRES = 3
+
+
+@cache.memoize()
+def band_directory():
+    """One entry per band page, for /bands/, in display order: bands with
+    shows coming up first (soonest first), then the rest by shows listed.
+
+    Keys: slug, name, place, upcoming, shows, next_date, cantons (slugs of
+    the cantons the band has played or will play in), genres ([(slug, name)],
+    its most frequent parent genres with a page), logo. Cached; bust_cache()
+    on any event, venue or band-profile write invalidates it.
+    """
+    # Lazy imports: acts and genres pull in the event services.
+    from diytracker.services.acts import band_pages
+    from diytracker.services.genres import known_genre_directory
+    from diytracker.services.seo import slugify
+    from diytracker.utils import CANTONS, resolve_canton
+
+    pages = band_pages()
+    event_ids = {eid for info in pages.values() for eid in info["event_ids"]}
+    events = {
+        event.id: event
+        for event in Event.query.options(
+            joinedload(Event.venue),
+            selectinload(Event.genre_links).joinedload(EventGenre.genre),
+        ).filter(Event.id.in_(event_ids))
+    }
+    known_genres = known_genre_directory()
+    logos = {
+        act.slug: profile.logo
+        for profile, act in db.session.query(BandProfile, Act)
+        .join(Act, BandProfile.act_id == Act.id)
+        .filter(BandProfile.logo.isnot(None))
+    }
+
+    def canton_of(venue):
+        name = CANTONS.get(resolve_canton(venue.canton, venue.city))
+        return slugify(name) if name else None
+
+    entries = []
+    for slug, info in pages.items():
+        shows = [events[eid] for eid in info["event_ids"] if eid in events]
+        upcoming = sorted(
+            (events[eid] for eid in info["upcoming_ids"] if eid in events),
+            key=lambda event: event.date,
+        )
+        genre_counts = Counter(
+            name for event in shows for name in event.parent_genre_names
+        )
+        genres = [
+            (slugify(name), name)
+            for name, _count in genre_counts.most_common()
+            if slugify(name) in known_genres
+        ][:DIRECTORY_GENRES]
+        entries.append(
+            {
+                "slug": slug,
+                "name": info["name"],
+                "place": info["place"],
+                "upcoming": len(upcoming),
+                "shows": len(shows),
+                "next_date": upcoming[0].date if upcoming else None,
+                "cantons": sorted(
+                    {c for event in shows if (c := canton_of(event.venue))}
+                ),
+                "genres": genres,
+                "logo": logos.get(slug),
+            }
+        )
+
+    def order(entry):
+        if entry["next_date"]:
+            return (0, entry["next_date"].timestamp(), entry["name"].casefold())
+        return (1, -entry["shows"], entry["name"].casefold())
+
+    return sorted(entries, key=order)
 
 
 # --- The band's zone of the page --------------------------------------------

@@ -22,11 +22,6 @@
   <img class="band-header-image" data-band-header
        alt="" {% if zone.header_image %}src="/{{ zone.header_image.lstrip('/') }}"{% else %}hidden{% endif %}>
   <div class="band-stack max-w-md mx-auto px-5 pt-6 pb-12">
-    {% if not preview %}
-    <a href="{{ url_for('public.calendar_view') }}"
-       class="band-muted inline-block font-mono text-xs uppercase tracking-widest hover:underline underline-offset-4 mb-6">&larr; {{ _('Back to calendar') }}</a>
-    {% endif %}
-
     <img class="band-logo w-28 h-28 object-cover mb-4 border-2" data-band-logo
          style="border-color: var(--band-text)"
          alt="{{ zone.name }}" {% if zone.logo %}src="/{{ zone.logo.lstrip('/') }}"{% else %}hidden{% endif %}>

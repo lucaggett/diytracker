@@ -394,6 +394,20 @@ def genre_slugs():
     return taxonomy()["slugs"]
 
 
+# Landing-page slugs of parent genres that no longer exist, current and
+# pre-rename. Their pages 301 to the calendar. Other/Concept's genres became
+# tags (migration 0010_concept_genres_to_tags).
+RETIRED_SLUGS = frozenset(
+    {
+        "other-concept",
+        "other-descriptive",
+        "other-descriptive-tags",
+        "other-descriptive-prefixes",
+        "other-stylized",
+    }
+)
+
+
 def genre_slug_redirect(slug):
     """The current slug for a pre-rename slug, or None."""
     return taxonomy()["redirects"].get(slug)

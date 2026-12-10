@@ -254,7 +254,10 @@ class TestBandPage:
         assert "/bands/madball/" not in data
 
     def test_bands_is_reserved(self, client):
-        assert client.get("/bands/").status_code == 404
+        # "bands" never resolves as a canton slug: /bands/ is the directory.
+        resp = client.get("/en/bands/")
+        assert resp.status_code == 200
+        assert "Local DIY &amp; punk bands from Switzerland" in resp.data.decode()
 
 
 class TestAdminBands:

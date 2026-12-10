@@ -12,6 +12,17 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **The Other/Concept genres are tags now** (migration `0010_concept_genres_to_tags`).
+  - "Other/Concept" was a parent genre for things that describe an event rather than its music: Spoken Word, Exhibition, 80s, Horror, vinyl DJ and the like. That's what tags are for. All 16 genres under it become tags of the same name, along with four unlisted genres of the same kind (live music, Live music festival, Name your price, synth DJ afterparty). Every event that had one gets the matching tag, after any tags it already had. The genres are then removed from the events and the catalog, and the Other/Concept parent is deleted along with its old slugs.
+  - On the production copy that is 20 genres becoming 20 tags on 47 events (58 links). Four past events had only these genres, so they are now listed without a genre but keep their tags.
+  - The calendar loses the Other/Concept genre filter; the same events are under the filter's "Tags" category. `/genre/other-concept/` and its four pre-rename slugs (`RETIRED_SLUGS` in `services/genre_catalog.py`) 301 to the calendar.
+  - **Server-side:** `deploy.sh` runs the migration. It can't be undone with `flask db downgrade`; take the usual backup first.
+
+- **A directory of local bands: `/bands/`.**
+  - Every band with a page now shows up in one list, with bands that have shows coming up first (soonest first), then the rest by number of shows. Before this, a band page could only be reached from a line-up or the sitemap, so the pre-filled Linktree pages had no way in at all. Each row shows the band's name, place, next show or past show count, its top genres, and its logo if the band has a profile.
+  - Two filters, by canton (where the band plays) and by genre, are plain links, so they work without JS and can be shared (`/bands/?canton=bern&genre=punk`). An unknown canton or genre is a 404, as on the `.ics` feed. Filtered views have `/bands/` as their canonical URL.
+  - The site nav has a new "Bands" link after Calendar. Every band page has an "All bands" link under "Back to calendar". `/bands/` is in the sitemap and `llms.txt`. The list is built from the band pages that already exist and is cached; event, venue and band-profile writes clear it as before. Catalogs updated (de/fr/it). No migration.
+
 - **CI builds the CSS itself; forgetting the local Tailwind rebuild no longer fails the pipeline.**
   - `static/css/output.css` is committed and served as-is, and the `tailwind` job failed whenever the committed file differed from a fresh build. That happened all the time: on every template change pushed without a rebuild, and also after a rebuild, because a local `node_modules` older than `package-lock.json` (4.3.3 locally against 4.3.5 in the lock) produces slightly different CSS from what CI's `npm ci` installs.
   - The auto-format job on `main` is now an `autofix` job that also rebuilds the CSS with the locked Tailwind. When either step changes something, it makes one `chore:` commit on top of the tested commit, and the deploy job ships that commit, so rebuilt CSS goes live with the change that needed it, not with the next deploy. It checks out the tested commit, not the branch tip, so nothing untested can slip in; if `main` moved on in the meantime, the push is rejected and the newer run deploys instead. On pull requests a stale `output.css` is now a warning; a CSS build that fails outright still fails the job.
@@ -25,7 +36,7 @@ in git history (`git log -p -- CHANGELOG.md`).
   - **Server-side:** after deploying, run `flask --app diytracker.app:create_app bands seed data/band_linktrees.json` once. `deploy.sh` does not run it. Catalogs updated (de/fr/it).
 
 - **Band pages lose the site nav and stay out of the seasonal theme unless the band opts in.**
-  - A band page is the band's own link-in-bio page, but it still carried diytracker's header nav (Calendar, Map, Login, About) between the band's zone and the show listings. The nav is gone there. The torn edge still divides the two zones, the band zone keeps its "Back to calendar" link, and the footer is unchanged. Every other public page keeps the nav.
+  - A band page is the band's own link-in-bio page, but it still carried diytracker's header nav (Calendar, Map, Login, About) between the band's zone and the show listings. The nav is gone there. The torn edge still divides the two zones and the footer is unchanged. The "Back to calendar" link that sat at the top of the band zone is gone too; the page's only way back is the "Back to calendar" link at the bottom, as on every other public page. Every other public page keeps the nav.
   - The seasonal decoration (the green misprint, snow and fairy lights from 1 December to 6 January) used to land on band pages too, on top of the colors the band picked. Band pages are now plain by default. The editor's "From diytracker" box has a new checkbox, "Join in the site's seasonal decorations", for bands that want it. The choice is stored with the band's theme, so no migration is needed.
 
 - **Bands can design their own page: `/bands/<slug>/` becomes a link-in-bio page** (migration `0009_band_profiles`).

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:29+0100\n"
+"POT-Creation-Date: 2026-12-10 09:08+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -44,8 +44,9 @@ msgstr "Einlasszeit"
 
 #: diytracker/forms.py:96 diytracker/forms.py:500
 #: templates/_partials/event_cards.html:80 templates/admin.html:88
-#: templates/calendar.html:137 templates/event_page.html:102
-#: templates/event_queue.html:171 templates/genre.html:17
+#: templates/bands.html:42 templates/calendar.html:137
+#: templates/event_page.html:102 templates/event_queue.html:171
+#: templates/genre.html:17
 msgid "Genre"
 msgstr "Genre"
 
@@ -827,12 +828,26 @@ msgstr ""
 "%(genre)s-Venues in der Schweiz — zurzeit keine Shows angekündigt; neue "
 "Daten kommen laufend dazu."
 
-#: diytracker/blueprints/public.py:583
+#: diytracker/blueprints/public.py:586
+msgid "Local DIY & punk bands from Switzerland"
+msgstr "Lokale DIY- & Punk-Bands aus der Schweiz"
+
+#: diytracker/blueprints/public.py:588
+#, python-format
+msgid ""
+"%(num)d local bands from the DIY, punk and underground scene, "
+"%(upcoming)d of them with shows coming up — dates, venues and links."
+msgstr ""
+"%(num)d lokale Bands aus der DIY-, Punk- und Underground-Szene, "
+"%(upcoming)d davon mit anstehenden Konzerten — Daten, Locations und "
+"Links."
+
+#: diytracker/blueprints/public.py:663
 #, python-format
 msgid "%(band)s — concerts and dates"
 msgstr "%(band)s — Konzerte und Daten"
 
-#: diytracker/blueprints/public.py:587
+#: diytracker/blueprints/public.py:667
 #, python-format
 msgid ""
 "Next show: %(date)s at %(venue)s, %(city)s. %(num)d shows listed — dates,"
@@ -841,12 +856,12 @@ msgstr ""
 "Nächste Show: %(date)s im %(venue)s, %(city)s. %(num)d Shows gelistet — "
 "Daten, Venues und Tickets."
 
-#: diytracker/blueprints/public.py:596
+#: diytracker/blueprints/public.py:676
 #, python-format
 msgid "%(num)d past shows by %(band)s — dates, venues and line-ups."
 msgstr "%(num)d vergangene Shows von %(band)s — Daten, Venues und Line-ups."
 
-#: diytracker/blueprints/public.py:655
+#: diytracker/blueprints/public.py:735
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -855,7 +870,7 @@ msgstr ""
 "Kommende Shows von %(label)s — Daten, Venues, Preise und Infos zur "
 "Barrierefreiheit."
 
-#: diytracker/blueprints/public.py:762
+#: diytracker/blueprints/public.py:842
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "DIY-, Punk- und Underground-Konzerte in der Schweiz."
 
@@ -950,11 +965,11 @@ msgstr "Tag '%(name)s' von %(num)d Events entfernt und gelöscht."
 msgid "Tag '%(name)s' removed."
 msgstr "Tag '%(name)s' entfernt."
 
-#: diytracker/services/bands.py:115
+#: diytracker/services/bands.py:126
 msgid "Colors must be written as #rrggbb."
 msgstr "Farben müssen als #rrggbb angegeben werden."
 
-#: diytracker/services/bands.py:121
+#: diytracker/services/bands.py:132
 #, python-format
 msgid ""
 "The text color is too close to the background (contrast %(ratio)s:1, "
@@ -963,12 +978,12 @@ msgstr ""
 "Die Textfarbe ist zu nah am Hintergrund (Kontrast %(ratio)s:1, nötig sind"
 " mindestens %(min)s:1)."
 
-#: diytracker/services/bands.py:294
+#: diytracker/services/bands.py:305
 #, python-format
 msgid "“%(label)s”: links must start with http:// or https://."
 msgstr "«%(label)s»: Links müssen mit http:// oder https:// beginnen."
 
-#: diytracker/services/bands.py:307
+#: diytracker/services/bands.py:318
 #, python-format
 msgid ""
 "Couldn't make a player from “%(url)s”. Paste a Bandcamp, Spotify, YouTube"
@@ -977,7 +992,7 @@ msgstr ""
 "Aus «%(url)s» lässt sich kein Player machen. Füg einen Link oder "
 "Einbettungscode von Bandcamp, Spotify, YouTube oder SoundCloud ein."
 
-#: diytracker/services/bands.py:316
+#: diytracker/services/bands.py:327
 #, python-format
 msgid "A page can hold at most %(num)d blocks."
 msgstr "Eine Seite kann höchstens %(num)d Blöcke enthalten."
@@ -1058,9 +1073,9 @@ msgstr ""
 "Das Venue muss in der Schweiz oder in Liechtenstein liegen. Gib seinen "
 "Kanton an (zum Beispiel ZH oder BE)."
 
-#: templates/_partials/header_nav.html:27 templates/about.html:3
+#: templates/_partials/header_nav.html:28 templates/about.html:3
 #: templates/band_edit.html:114 templates/band_page.html:99
-#: templates/band_page.html:102
+#: templates/band_page.html:102 templates/bands.html:85
 msgid "About"
 msgstr "About"
 
@@ -1218,7 +1233,7 @@ msgstr "Alles Weitere, das Besuchende mit Behinderungen wissen sollten"
 msgid "Save accessibility info"
 msgstr "Informationen zur Barrierefreiheit speichern"
 
-#: templates/_partials/header_nav.html:12 templates/admin.html:3
+#: templates/_partials/header_nav.html:13 templates/admin.html:3
 msgid "Admin"
 msgstr "Admin"
 
@@ -1287,9 +1302,11 @@ msgstr "Sammle Statistiken…"
 msgid "Venues"
 msgstr "Venues"
 
+#: templates/_partials/header_nav.html:8
 #: templates/_partials/nav_backstage.html:18
 #: templates/_partials/queue_macros.html:35 templates/admin.html:73
-#: templates/admin_bands.html:3 templates/submit_event.html:34
+#: templates/admin_bands.html:3 templates/bands.html:16
+#: templates/submit_event.html:34
 msgid "Bands"
 msgstr "Bands"
 
@@ -1302,6 +1319,7 @@ msgid "Week of"
 msgstr "Woche vom"
 
 #: templates/admin.html:91 templates/admin_bands.html:14
+#: templates/bands.html:34 templates/bands.html:44
 #: templates/event_queue.html:30
 msgid "All"
 msgstr "Alle"
@@ -1440,7 +1458,7 @@ msgstr ""
 "Shows haben. Bands, über die noch niemand entschieden hat, stehen "
 "zuoberst."
 
-#: templates/_partials/band_zone.html:35 templates/admin_bands.html:24
+#: templates/_partials/band_zone.html:30 templates/admin_bands.html:24
 msgid "Band"
 msgstr "Band"
 
@@ -1668,8 +1686,8 @@ msgstr ""
 msgid "Nothing in the archive yet."
 msgstr "Noch nichts im Archiv."
 
-#: templates/_partials/band_zone.html:27 templates/_partials/hero.html:16
-#: templates/archive_index.html:35 templates/band_page.html:106
+#: templates/_partials/hero.html:16 templates/archive_index.html:35
+#: templates/band_page.html:106 templates/bands.html:88
 #: templates/canton.html:52 templates/errors/404.html:21
 #: templates/errors/_minimal.html:27 templates/event_page.html:150
 #: templates/genre.html:67 templates/help.html:23 templates/label_page.html:37
@@ -1908,7 +1926,7 @@ msgid ""
 "style."
 msgstr "Darunter: deine Shows, Flyerwand und Kalender-Feed, im diytracker-Stil."
 
-#: templates/_partials/band_zone.html:71 templates/band_edit.html:189
+#: templates/_partials/band_zone.html:66 templates/band_edit.html:189
 msgid "Play"
 msgstr "Abspielen"
 
@@ -1965,6 +1983,64 @@ msgid ""
 msgstr ""
 "Ist das deine Band? Schreib uns über das Kontaktformular auf der Über-"
 "uns-Seite, dann kannst du diese Seite selbst gestalten."
+
+#: templates/band_page.html:109
+msgid "All bands"
+msgstr "Alle Bands"
+
+#: templates/bands.html:18
+msgid ""
+"Bands from Switzerland and the border region that play the shows on this "
+"calendar. Each one has its own page with its dates, venues and links."
+msgstr ""
+"Bands aus der Schweiz und der Grenzregion, die an den Konzerten in diesem"
+" Kalender spielen. Jede hat ihre eigene Seite mit Daten, Locations und "
+"Links."
+
+#: templates/bands.html:32
+msgid "Plays in"
+msgstr "Spielt in"
+
+#: templates/bands.html:52
+#, python-format
+msgid "%(num)d of %(total)d bands"
+msgstr "%(num)d von %(total)d Bands"
+
+#: templates/bands.html:52
+#, python-format
+msgid "%(num)d bands"
+msgstr "%(num)d Bands"
+
+#: templates/bands.html:68
+#, python-format
+msgid "Next show %(date)s"
+msgstr "Nächstes Konzert %(date)s"
+
+#: templates/bands.html:68
+#, python-format
+msgid "upcoming: %(num)d"
+msgstr "anstehend: %(num)d"
+
+#: templates/bands.html:70
+#, python-format
+msgid "past shows: %(num)d"
+msgstr "vergangene Konzerte: %(num)d"
+
+#: templates/bands.html:79
+msgid "No bands match these filters."
+msgstr "Keine Band passt zu diesen Filtern."
+
+#: templates/bands.html:80
+msgid "Show all bands"
+msgstr "Alle Bands anzeigen"
+
+#: templates/bands.html:84
+msgid ""
+"Is your band missing, or is this your band? Write to us through the "
+"contact form on the About page."
+msgstr ""
+"Fehlt deine Band, oder ist das deine Band? Schreib uns über das "
+"Kontaktformular auf der Über-uns-Seite."
 
 #: templates/base_public.html:7
 msgid ""
@@ -2578,7 +2654,7 @@ msgstr "Erstellen"
 msgid "No upcoming shows yet — check back soon."
 msgstr "Noch keine kommenden Shows — schau bald wieder vorbei."
 
-#: templates/_partials/header_nav.html:25 templates/login.html:3
+#: templates/_partials/header_nav.html:26 templates/login.html:3
 msgid "Login"
 msgstr "Login"
 
@@ -2771,7 +2847,7 @@ msgstr ""
 msgid "Full guide"
 msgstr "Ganze Anleitung"
 
-#: templates/_partials/header_nav.html:15
+#: templates/_partials/header_nav.html:16
 #: templates/_partials/nav_backstage.html:11
 #: templates/promoter_dashboard.html:56
 msgid "Labels"
@@ -3371,20 +3447,20 @@ msgstr "Noch keine Barrierefreiheitsinfos für dieses Venue."
 msgid "Contact us if you have details."
 msgstr "Melde dich, wenn du Infos hast."
 
-#: templates/_partials/band_zone.html:50
+#: templates/_partials/band_zone.html:45
 msgid "Next show"
 msgstr "Nächste Show"
 
-#: templates/_partials/band_zone.html:54
+#: templates/_partials/band_zone.html:49
 msgid "Tickets & info"
 msgstr "Tickets & Infos"
 
-#: templates/_partials/band_zone.html:74
+#: templates/_partials/band_zone.html:69
 #, python-format
 msgid "Loads the player from %(host)s."
 msgstr "Lädt den Player von %(host)s."
 
-#: templates/_partials/band_zone.html:81
+#: templates/_partials/band_zone.html:76
 msgid "Edit this page"
 msgstr "Diese Seite bearbeiten"
 
@@ -3583,16 +3659,16 @@ msgstr "Validierung"
 msgid "Calendar"
 msgstr "Kalender"
 
-#: templates/_partials/header_nav.html:8
+#: templates/_partials/header_nav.html:9
 msgid "Map"
 msgstr "Karte"
 
-#: templates/_partials/header_nav.html:18
+#: templates/_partials/header_nav.html:19
 #: templates/_partials/nav_backstage.html:9
 msgid "Submit"
 msgstr "Einreichen"
 
-#: templates/_partials/header_nav.html:22
+#: templates/_partials/header_nav.html:23
 #: templates/_partials/nav_backstage.html:35
 msgid "Logout"
 msgstr "Logout"
@@ -4007,4 +4083,3 @@ msgstr "Sicherung raus, Kabel kaputt, irgendwas zwischen Bühne und Mischpult."
 
 #~ msgid "Same as %(name)s (%(num)d shows)"
 #~ msgstr ""
-

@@ -35,7 +35,11 @@ from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory, known_canton_directory
 from diytracker.services.contact import build_contact_logger, send_contact_email
 from diytracker.services.events import upcoming_filter
-from diytracker.services.genre_catalog import genre_slug_redirect, parent_filter
+from diytracker.services.genre_catalog import (
+    RETIRED_SLUGS,
+    genre_slug_redirect,
+    parent_filter,
+)
 from diytracker.services.genres import genre_directory, known_genre_directory
 from diytracker.services.i18n import (
     DEFAULT_LOCALE,
@@ -489,6 +493,8 @@ def genre_page(genre_slug):
         new_slug = genre_slug_redirect(genre_slug)
         if new_slug:
             return redirect(url_for("public.genre_page", genre_slug=new_slug), code=301)
+        if genre_slug in RETIRED_SLUGS:
+            return redirect(url_for("public.calendar_view"), code=301)
         abort(404)
     events = (
         Event.query.options(joinedload(Event.venue))
@@ -541,6 +547,86 @@ def genre_page(genre_slug):
             canonical_url(),
             events,
         ),
+    )
+
+
+@localized_route("/bands/")
+def bands_index():
+    """Every local band with a page, filterable by canton (where it plays)
+    and parent genre. Filters are plain query links so the page works
+    without JS; canonical_url() drops the query, so filtered views point
+    their canonical at /bands/.
+    """
+    bands = band_service.band_directory()
+    known_cantons = known_canton_directory()
+    known_genres = known_genre_directory()
+    canton_slug = request.args.get("canton") or None
+    genre_slug = request.args.get("genre") or None
+    # An unknown filter is a 404, like the .ics feed: a shared link that
+    # silently showed every band would look like a broken filter.
+    if canton_slug and canton_slug not in known_cantons:
+        abort(404)
+    if genre_slug and genre_slug not in known_genres:
+        abort(404)
+
+    # Choices: only cantons and genres at least one band has.
+    canton_counts = Counter(c for band in bands for c in band["cantons"])
+    genre_counts = Counter(g_slug for band in bands for g_slug, _n in band["genres"])
+    cantons = sorted(
+        (slug, known_cantons[slug]["name"])
+        for slug in canton_counts
+        if slug in known_cantons
+    )
+    genres = sorted(
+        ((slug, known_genres[slug]["name"]) for slug in genre_counts),
+        key=lambda pair: (-genre_counts[pair[0]], pair[1]),
+    )
+
+    shown = [
+        band
+        for band in bands
+        if (not canton_slug or canton_slug in band["cantons"])
+        and (not genre_slug or genre_slug in dict(band["genres"]))
+    ]
+    with_shows = sum(1 for band in bands if band["upcoming"])
+    page_title = _("Local DIY & punk bands from Switzerland")
+    page_description = _(
+        "%(num)d local bands from the DIY, punk and underground scene, "
+        "%(upcoming)d of them with shows coming up — dates, venues and links.",
+        num=len(bands),
+        upcoming=with_shows,
+    )
+    return render_template(
+        "bands.html",
+        bands=shown,
+        total=len(bands),
+        cantons=cantons,
+        genres=genres,
+        canton_slug=canton_slug,
+        genre_slug=genre_slug,
+        page_title=page_title,
+        page_description=page_description,
+        bands_ld={
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": page_title,
+            "description": page_description,
+            "url": canonical_url(),
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i,
+                        "url": canonical_url(
+                            url_for("public.band_page", act_slug=band["slug"])
+                        ),
+                        "name": band["name"],
+                    }
+                    for i, band in enumerate(bands, start=1)
+                ],
+            },
+        },
     )
 
 
@@ -881,6 +967,7 @@ def sitemap():
             label_slug=label.slug,
         )
 
+    pages += _sitemap_entries("public.bands_index", "daily")
     for slug, info in sorted(band_pages().items()):
         pages += _sitemap_entries(
             "public.band_page",

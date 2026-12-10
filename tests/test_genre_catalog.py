@@ -146,6 +146,13 @@ class TestEdits:
         assert resp.headers["Location"].endswith("/genre/rap-hip-hop/")
         assert client.get("/genre/rap-hip-hop/").status_code == 200
 
+    @pytest.mark.parametrize("slug", ["other-concept", "other-stylized"])
+    def test_retired_slugs_redirect_to_calendar(self, client, slug):
+        # Other/Concept's genres became tags (0010_concept_genres_to_tags).
+        resp = client.get(f"/en/genre/{slug}/")
+        assert resp.status_code == 301
+        assert resp.headers["Location"].endswith("/en/")
+
     def test_rename_back_drops_looping_redirect(self, app, admin):
         parent = _parent("Pop")
         gc.rename_parent(parent, "Popular", admin)

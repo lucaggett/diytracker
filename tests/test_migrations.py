@@ -223,3 +223,88 @@ def test_act_alias_of_kept_where_0007_already_added_it(migration_app):
     _sql("ALTER TABLE act ADD COLUMN alias_of VARCHAR(120)")
     upgrade()
     assert "alias_of" in _act_columns()
+
+
+def test_concept_genres_become_tags(migration_app):
+    upgrade(revision="0009_band_profiles")
+    now = "2026-01-01 00:00:00"
+    _sql(
+        "INSERT INTO venue (id, name, city, canton, plz, updated_at) "
+        "VALUES (1, 'Kiff', 'Aarau', 'AG', '5000', ?)",
+        a=now,
+    )
+    for pid, name, slug in [
+        (1, "Punk", "punk"),
+        (12, "Other/Concept", "other-concept"),
+    ]:
+        _sql(
+            "INSERT INTO parent_genre (id, name, slug, position, created_at) "
+            "VALUES (?, ?, ?, 0, ?)",
+            a=pid,
+            b=name,
+            c=slug,
+            d=now,
+        )
+    _sql(
+        "INSERT INTO genre_slug_redirect (slug, parent_id) VALUES ('other-stylized', 12)"
+    )
+    for gid, name, parent, listed in [
+        (1, "Punk", 1, 1),
+        (2, "Spoken Word", 12, 1),
+        (3, "Experimental", 12, 1),
+        (4, "live music", None, 0),
+        (5, "rawpunk", None, 0),  # unlisted, but music: stays a genre
+    ]:
+        _sql(
+            "INSERT INTO genre (id, name, parent_id, listed, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            a=gid,
+            b=name,
+            c=parent,
+            d=listed,
+            e=now,
+        )
+    # A tag that already exists, in another case, is reused.
+    _sql("INSERT INTO tag (id, name, created_at) VALUES (1, 'experimental', ?)", a=now)
+    for eid in (10, 11, 12):
+        _sql(
+            "INSERT INTO event (id, name, date, venue_id, ticket_price, doors, "
+            "updated_at, created_at) VALUES (?, 'Show', ?, 1, '20', '20:00:00', ?, ?)",
+            a=eid,
+            b=now,
+            c=now,
+            d=now,
+        )
+    links = {10: [3, 1, 2], 11: [4], 12: [5, 1]}
+    for eid, gids in links.items():
+        for position, gid in enumerate(gids):
+            _sql(
+                "INSERT INTO event_genre (event_id, genre_id, position) VALUES (?, ?, ?)",
+                a=eid,
+                b=gid,
+                c=position,
+            )
+    _sql(
+        "INSERT INTO event_tag (event_id, tag_id, position) VALUES (10, 1, 0)"
+    )  # already tagged: not doubled
+
+    upgrade()
+
+    genres = _sql(
+        "SELECT eg.event_id, g.name, eg.position FROM event_genre eg "
+        "JOIN genre g ON g.id = eg.genre_id ORDER BY eg.event_id, eg.position"
+    ).fetchall()
+    assert genres == [(10, "Punk", 0), (12, "rawpunk", 0), (12, "Punk", 1)]
+    tags = _sql(
+        "SELECT et.event_id, t.name FROM event_tag et JOIN tag t ON t.id = et.tag_id "
+        "ORDER BY et.event_id, et.position"
+    ).fetchall()
+    assert tags == [(10, "experimental"), (10, "Spoken Word"), (11, "live music")]
+    assert [r[0] for r in _sql("SELECT name FROM parent_genre")] == ["Punk"]
+    assert _sql("SELECT COUNT(*) FROM genre_slug_redirect").scalar() == 0
+    assert sorted(r[0] for r in _sql("SELECT name FROM genre")) == ["Punk", "rawpunk"]
+
+
+def test_concept_genres_no_op_in_new_database(migration_app):
+    upgrade()
+    assert _sql("SELECT COUNT(*) FROM tag").scalar() == 0

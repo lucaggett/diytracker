@@ -237,7 +237,7 @@ class TestPublicPage:
         html = client.get("/en/bands/vorax/").data.decode()
         assert "<nav" not in html
         assert 'href="/en/map/"' not in html
-        # The band zone keeps its own way back, and the footer stays.
+        # The page keeps a way back (at the bottom), and the footer stays.
         assert "Back to calendar" in html
         assert "<footer" in html
 
