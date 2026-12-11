@@ -150,17 +150,19 @@ def split_lineup(raw, event_name=None, keep=()):
                 continue
             tags = [tags_by_index[int(i)] for i in _PLACEHOLDER.findall(piece)]
             pieces += [(part, tags) for part in _COLLAB.split(head)]
-        for piece, piece_tags in pieces:
+        for piece, raw_tags in pieces:
             name = _clean_name(_PLACEHOLDER.sub(" ", piece))
             if not name:
                 continue
+            piece_tags = raw_tags
             if named and slugify(f"{named[-1][0]} {name}") in keep:
                 prev, prev_tags = named.pop()
                 name, piece_tags = f"{prev}, {name}", prev_tags + piece_tags
             named.append((name, list(piece_tags)))
     seen = set()
     out = []
-    for name, tags in named:
+    for raw_name, tags in named:
+        name = raw_name
         # A bare country code after the name: "Expellow CH",
         # "Sharks In Your Mouth IT". In an ALL-CAPS name (scraped line-ups
         # often are) a code that is also an everyday word is just the
