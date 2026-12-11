@@ -1,5 +1,5 @@
 {
-  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
+  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09 and 2026-12-11: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
   "bands": [
     {
       "slug": "xoxo",
@@ -352,6 +352,174 @@
         ["link", "YouTube", "https://www.youtube.com/channel/UCa1odWIo4T2t8GiFd_A6_iQ"],
         ["link", "Instagram", "https://www.instagram.com/theattycs"],
         ["link", "Facebook", "https://www.facebook.com/theattycs"]
+      ]
+    },
+    {
+      "slug": "decay-remains",
+      "source": "https://linktr.ee/decay_remains",
+      "avatar": "https://ugc.production.linktr.ee/e24a9ef9-f579-4f40-9ded-d50fc78ecb70_2026-07-31-22-04-37-DSCF8147.jpeg",
+      "bio": "",
+      "blocks": [
+        ["embed", "Listen", "https://open.spotify.com/artist/6oXeupqIc8meYXLaHp55EU"],
+        ["heading", "Music", ""],
+        ["link", "Bandcamp", "https://decayremains.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/6oXeupqIc8meYXLaHp55EU"],
+        ["link", "Tidal", "https://tidal.com/artist/decay-remains/46129406"]
+      ]
+    },
+    {
+      "slug": "old-kids-noise",
+      "source": "https://linktr.ee/oldkidsnoise",
+      "avatar": "https://ugc.production.linktr.ee/ffdb154a-e000-4c2a-97c6-d4809c60d454_OKN-Logo-Old-W.png",
+      "bio": "Punkrock",
+      "blocks": [
+        ["heading", "Music", ""],
+        ["link", "Bandcamp", "https://oldkidsnoise.bandcamp.com"],
+        ["link", "Tidal", "https://tidal.com/browse/artist/43091534"],
+        ["link", "Free download & bio (mx3)", "https://mx3.ch/oldkidsnoise"],
+        ["link", "YouTube", "https://www.youtube.com/@oldkidsnoise"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/oldkidsnoise_official"]
+      ]
+    },
+    {
+      "slug": "total-annihilation",
+      "source": "https://linktr.ee/total_annihilation",
+      "avatar": "https://ugc.production.linktr.ee/3e241b69-c0b1-4674-afa3-32f8a7385eb1_2.Total-Annihilation---Logo-2026-quadrat.png",
+      "bio": "Swiss Thrash/Death Metal since 2006",
+      "blocks": [
+        ["embed", "Beneath the Cross (video, 2026)", "https://www.youtube.com/watch?v=ETGhMZRG21o"],
+        ["link", "Reborn in Flesh (video, 2020)", "https://www.youtube.com/watch?v=vGwR4obPnso"],
+        ["heading", "Listen", ""],
+        ["link", "Spotify", "https://open.spotify.com/artist/6mL2ISm9bZhSmQvrLqbiAX"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/total-annihilation/433746720"],
+        ["link", "Bandcamp", "https://total-annihilation.bandcamp.com/"],
+        ["link", "Tidal", "https://tidal.com/browse/artist/4520163"],
+        ["link", "Deezer", "https://www.deezer.com/de/artist/1223750"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/total_annihilation_official"],
+        ["link", "Facebook", "https://www.facebook.com/Total.Annihilation.thrash/"],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCrB8rLn6zP9HRNKZbCZWdQQ"],
+        ["divider", "", ""],
+        ["link", "Upcoming shows", "https://www.bandsintown.com/a/2292107"],
+        ["link", "Merch", "https://total-annihilation.bandcamp.com/merch"]
+      ]
+    },
+    {
+      "slug": "cancel",
+      "source": "https://linktr.ee/cancelband",
+      "avatar": "https://ugc.production.linktr.ee/14fec531-1e62-4931-9c5e-a37caa43452f_1000035533.jpeg",
+      "bio": "CANCEL - Raw and heavy Hardcore from Switzerland since 2011!",
+      "blocks": [
+        ["link", "EP \"Vol. 1: HELL\" (2026)", "https://distrokid.com/hyperfollow/cancel4/vol-1-hell/"],
+        ["heading", "Music", ""],
+        ["link", "Bandcamp", "https://cancel.bandcamp.com/"],
+        ["link", "YouTube", "https://www.youtube.com/@cancelband"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/cancel_theband"],
+        ["link", "Facebook", "https://www.facebook.com/CancelBandOfficial"],
+        ["divider", "", ""],
+        ["link", "Tour dates", "https://www.songkick.com/artists/9944574-cancel"]
+      ]
+    },
+    {
+      "slug": "ain-t-ur-enn",
+      "source": "https://linktr.ee/ainturenn",
+      "avatar": "https://ugc.production.linktr.ee/c1f79755-4953-4925-95fc-5d880c253feb_447728351-971126568129408-8271072725655420095-n.jpeg",
+      "bio": "\"UPPER DOWNER STATIC DYNAMIC\" DEBUT ALBUM OUT NOW",
+      "blocks": [
+        ["embed", "Latest release", "https://open.spotify.com/album/6YrymUYEbKzbAEOKJTACRI"],
+        ["link", "Winter Story of a So-Called Genius (live @ Dynamo Zürich, 23/09/24)", "https://youtu.be/5tHbxFTkzVU"],
+        ["link", "Live, December 28, 2024", "https://www.youtube.com/watch?v=vJ7opjURdm8"],
+        ["link", "Unreleased songs 'n' bonus tracks (SoundCloud)", "https://soundcloud.com/ainturenn"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/ainturenn"],
+        ["link", "TikTok", "https://www.tiktok.com/@ainturenn"],
+        ["link", "YouTube", "https://www.youtube.com/@ainturenn"]
+      ]
+    },
+    {
+      "slug": "tyrmfar",
+      "source": "https://linktr.ee/tyrmfar",
+      "avatar": "https://ugc.production.linktr.ee/0PaYjolmT3SduHk9V5N5_xX1MS52yH0OoUfRM",
+      "bio": "Blackened Death Metal from Switzerland",
+      "blocks": [
+        ["embed", "Listen", "https://open.spotify.com/artist/0ryVTlbTmxCCAsgJAEyOkp"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/tyrmfar"],
+        ["link", "Facebook", "https://www.facebook.com/Tyrmfar"],
+        ["link", "TikTok", "https://www.tiktok.com/@tyrmfarofficial"],
+        ["link", "YouTube", "https://www.youtube.com/tyrmfar"],
+        ["divider", "", ""],
+        ["link", "Tour dates", "https://www.bandsintown.com/a/9083731"],
+        ["link", "Official merch", "https://tyrmfar.bandcamp.com/merch"]
+      ]
+    },
+    {
+      "slug": "hunted-like-thieves",
+      "source": "https://linktr.ee/huntedlikethieves",
+      "avatar": "https://ugc.production.linktr.ee/bfd19c10-cbac-4970-80c1-70df7283348e_HLT-2025.jpeg",
+      "bio": "Melodic Hardcore from Zürich, Switzerland",
+      "blocks": [
+        ["embed", "Soilseeker (video)", "https://www.youtube.com/watch?v=H3MMF_mgKnE"],
+        ["link", "Dem Zwecke gedient (video)", "https://www.youtube.com/watch?v=aLLFX4zJLCM"],
+        ["link", "Chalkstone Haven (video)", "https://www.youtube.com/watch?v=9VD9gzttIaw"],
+        ["link", "Impermanence (video)", "https://www.youtube.com/watch?v=a7M1A3qtM8w"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp (music + merch)", "https://huntedlikethieves.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/5p0GOlwGH8RVXcRtKSsJY3"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/hunted-like-thieves/1045064850"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/huntedlikethieves"],
+        ["link", "Facebook", "https://www.facebook.com/huntedlikethieves"]
+      ]
+    },
+    {
+      "slug": "raw-reflections",
+      "source": "https://linktr.ee/rawreflections",
+      "avatar": "https://ugc.production.linktr.ee/548e0a21-0ce2-4ea6-b223-0268306749cb_RR-White.png",
+      "bio": "🇨🇭 Metal",
+      "blocks": [
+        ["embed", "Listen", "https://open.spotify.com/artist/2WDPIxrSnSOtKmbftRULHN"],
+        ["heading", "Music", ""],
+        ["link", "No God Can Help Us (Bandcamp)", "https://rawreflections.bandcamp.com/album/no-god-can-help-us"],
+        ["link", "Spotify", "https://open.spotify.com/artist/2WDPIxrSnSOtKmbftRULHN"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/raw-reflections/1793226875"],
+        ["link", "Amazon Music", "https://music.amazon.com/artists/B0DVBMK93T/raw-reflections"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/rawreflecitonsband"],
+        ["link", "YouTube", "https://www.youtube.com/@RawReflectionsBand"]
+      ]
+    },
+    {
+      "slug": "sin-imperio",
+      "source": "https://linktr.ee/sinimperio",
+      "avatar": "https://ugc.production.linktr.ee/8162a2b9-3555-4751-9e52-c73bced0b247_Imperio--DominikZietlow-3000px-7804.jpeg",
+      "bio": "",
+      "blocks": [
+        ["embed", "Daño y Refugio", "https://open.spotify.com/album/6kpkJ9jzfZaJ7OfmJTqjGh"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://sinimperio.bandcamp.com"],
+        ["link", "Spotify", "https://open.spotify.com/artist/0B0XVr5wfyYdGvLWu1W8eL"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/sin-imperio/1713493444"],
+        ["link", "YouTube", "https://www.youtube.com/@sinimperio"]
+      ]
+    },
+    {
+      "slug": "primate-anthem",
+      "source": "https://linktr.ee/primateanthem",
+      "avatar": "https://ugc.production.linktr.ee/tQAybwdRsiqmOhMHzmJU_0cx3nnNere3RNczw",
+      "bio": "",
+      "blocks": [
+        ["embed", "Captain Bergamote (music video)", "https://youtu.be/6QdfdALvDI8"],
+        ["link", "Crab Sandwiches (single)", "https://open.spotify.com/album/5YkytfTuM2QFVRZgL5x8FY"],
+        ["link", "Barnacles (music video)", "https://www.youtube.com/watch?v=qnmtVUq0fCo"],
+        ["heading", "Listen", ""],
+        ["link", "Spotify", "https://open.spotify.com/artist/2ddl6VFwZBQUN37TKohyLd"],
+        ["link", "Bandcamp", "https://primateanthem.bandcamp.com"],
+        ["link", "YouTube", "https://www.youtube.com/@primateanthem8227"],
+        ["divider", "", ""],
+        ["link", "Sunday Fog Records", "https://sundayfog.ch/"]
       ]
     }
   ]

@@ -12,6 +12,8 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Ten more band pages pre-filled from Linktree**, this time bands without a website of their own: Decay Remains, Old Kids Noise, Total Annihilation, Cancel, Ain't ur Enn, Tyrmfar, Hunted like thieves, Raw Reflections, Sin Imperio and Primate Anthem. They were picked from the most-listed local bands without a page, and each was checked to be the Swiss band in the same way as the first batch. **Server-side:** after deploying, run `flask --app diytracker.app:create_app bands seed data/band_linktrees.json` once. Pages that already have a profile are skipped.
+
 - **The acts field is plain text again.** The one-item-per-act picker on the submit and edit forms is gone: line-ups can be pasted, copied to and from the title, and tweaked like any text. Write them however you like; the server reads newlines, commas, " + ", "|", "//" and ";". The picker also caused broken line-ups: it kept "Decay Remains + I" as one act and saved the comma in "I, Delusionist" as a line break.
 - **The submit page's band picker is collapsed** into one line ("Bands: 2 new · check (optional)"). Sorting new names is optional and can be left to admins on `/admin/bands`; it opens by itself only when the page comes back with picks.
 - **Stored bands stay whole in line-ups** even when a separator runs through the name: "I, Delusionist" is no longer "I" and "Delusionist", and "OG LU" keeps its "LU" instead of losing it as a canton code.
