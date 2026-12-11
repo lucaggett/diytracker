@@ -2,8 +2,8 @@
 
 record() only adds the row to the session — the caller's commit is the
 transaction boundary, so the log entry and the change it describes land
-(or roll back) together. No Flask request context is required, which lets
-diytracker/admin/ use it from the TUI with actor="tui".
+(or roll back) together. No Flask request context is required, so CLI
+commands and jobs can use it with a plain-string actor such as "cli".
 """
 
 from diytracker.models import ActionLog, db
@@ -11,7 +11,7 @@ from diytracker.models import ActionLog, db
 
 def record(action, target_type, target_id, actor, detail=None):
     """Stage an audit row. *actor* is either a Submitter instance (web) or
-    a plain string like "tui"/"cli".
+    a plain string like "cli".
     """
     actor_id = None
     actor_name = actor

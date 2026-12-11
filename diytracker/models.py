@@ -300,8 +300,8 @@ class Submitter(db.Model):
     # May publish events (/submit) and add genres/tags. Off for new accounts:
     # an account made only so a band can edit its page must not be able to
     # put events on the live calendar. Admins and promoters pass regardless
-    # (see may_submit). Accounts are created in the diytracker-admin tool,
-    # which sets this for real submitters.
+    # (see may_submit). Admins create accounts on /admin/accounts
+    # (services/accounts.py), which sets this from the account type.
     can_submit = db.Column(
         db.Boolean, nullable=False, default=False, server_default=db.text("0")
     )

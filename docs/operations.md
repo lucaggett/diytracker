@@ -8,8 +8,8 @@ and install steps. Use `systemctl {status,restart} diytracker` there.
 
 The admin tool lives in its own repo,
 [diytracker-admin](https://github.com/lucaggett/diytracker-admin): a terminal
-UI for users and invites, labels, venue/event/genre dedup, traffic analysis,
-the audit log, database maintenance and log tailing. It reads this app's
+UI for what should need SSH (admin rights, passwords, deleting accounts,
+database maintenance) plus traffic analysis, the audit log and log tailing. It reads this app's
 database and logs directly and does not import `diytracker`, so it is cloned
 next to this checkout rather than installed into it:
 
@@ -19,22 +19,29 @@ next to this checkout rather than installed into it:
   diytracker-admin/    the admin tool (DIYTRACKER_ROOT defaults to ../diytracker)
 ```
 
-Everything the web admin can already do — editing events and venues, the
-flagged-duplicate queue — stays here, at `/admin`, `/edit_event/<id>`,
-`/edit_venue/<id>` and `/queue/duplicates`.
+Everything the web admin can do stays here: editing events and venues
+(`/admin`, `/edit_event/<id>`, `/edit_venue/<id>`), the flagged-duplicate
+queue (`/queue/duplicates`), labels (`/admin/labels`), merging duplicate
+venues and events (`/admin/dedup/venues`, `/admin/dedup/events`) and
+non-admin accounts (`/admin/accounts`).
 
 ## Managing users
 
-There is no signup, and no user management in the web UI: creating an account
-means the admin tool's Users screen or its `user` subcommands. See that repo's
-README. Invite emails go out through this app's SMTP settings, read from the
-same `.env`.
+There is no signup. Admins create accounts on `/admin/accounts`, which emails
+the invite link (Schwiizerdütsch, English or French) through this app's SMTP
+settings. An account has one of three types:
 
-New accounts start with `submitter.can_submit` off: they can log in and edit
-any band page granted to them on `/admin/bands`, but can't submit events or
-add genres and tags. Set `can_submit` for real submitters (admins and
-promoters can always submit). Accounts that existed before migration
-`0011_submitter_can_submit` all have it on.
+- **band only**: can log in and edit the band pages granted to it on
+  `/admin/bands`, but can't submit events or add genres and tags
+  (`can_submit` off);
+- **regular**: can also submit events (`can_submit` on);
+- **promoter**: can submit and own labels (`is_promoter` on).
+
+The page can switch an account between these types and resend an invite
+until it has been accepted. It never shows an invite link, can't make anyone
+an admin and refuses to touch admin accounts. Granting or revoking admin,
+setting a password and deleting an account are done with the admin tool, over
+SSH: its Users screen or `user admin` / `user passwd` / `user delete`.
 
 ## One-off scripts
 
@@ -50,11 +57,12 @@ Run from the repo root with `uv run python scripts/<name>.py`:
 A venue merged into another, or an event deleted as a duplicate, keeps its
 URL: the `url_redirect` table maps the old ID to the one that replaced it, and
 `/venues/<id>/` / `/events/<id>/` answer 301. The app writes these rows itself
-in `merge_group` (so `scripts/merge_duplicate_venues.py`) and when an event is
-deleted from `/admin` with "dup of #" filled in.
+in `merge_group` (so `scripts/merge_duplicate_venues.py` and
+`/admin/dedup/venues`), when events are merged on `/admin/dedup/events`, and
+when an event is deleted from `/admin` with "dup of #" filled in.
 
-Anything that deletes venues or events straight in the database, including
-the admin tool's dedup screens, writes no row, and those URLs 404. Add one by
+Anything that deletes venues or events straight in the database writes no
+row, and those URLs 404. Add one by
 hand:
 
 ```

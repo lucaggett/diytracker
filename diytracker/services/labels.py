@@ -1,15 +1,28 @@
-"""Label helpers: slug generation, form choices and the promoter dashboard
-stats query.
+"""Label helpers: slug generation, form choices, the admin's label
+management (/admin/labels) and the promoter dashboard stats query.
 """
 
 from datetime import date, timedelta
 
+from flask_babel import lazy_gettext as _
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
-from diytracker.models import Event, EventDailyViews, Label, ScrapedEvent, db
+from diytracker.models import (
+    Event,
+    EventDailyViews,
+    Label,
+    ScrapedEvent,
+    Submitter,
+    db,
+    utcnow,
+)
+from diytracker.services.audit import record
+from diytracker.services.cache import bust_cache
 from diytracker.services.ingest_dedup import name_similarity
+from diytracker.services.search import like_patterns, normalise_query
 from diytracker.services.seo import parse_acts, slugify
+from diytracker.services.transaction import after_commit
 
 
 def unique_slug(name, exclude_id=None):
@@ -27,6 +40,136 @@ def unique_slug(name, exclude_id=None):
             return slug
         slug = f"{base}-{counter}"
         counter += 1
+
+
+# --- Admin label management ----------------------------------------------
+# Moved here from the diytracker-admin TUI so admins without server access
+# can manage labels. Functions stage changes; the route commits.
+
+LABEL_NAME_MAX = 100
+
+
+class LabelError(ValueError):
+    """A rejected label edit; the message is shown to the admin."""
+
+
+def list_labels(search=None):
+    """[(label, n_events)] by name; *search* ANDs its terms across the
+    label name, its slug and the owner's email.
+    """
+    counts = dict(
+        db.session.query(Event.label_id, func.count(Event.id))
+        .filter(Event.label_id.isnot(None))
+        .group_by(Event.label_id)
+    )
+    query = Label.query.join(Submitter, Label.promoter_id == Submitter.id).options(
+        joinedload(Label.promoter)
+    )
+    for pattern in like_patterns(normalise_query(search)):
+        query = query.filter(
+            Label.name.ilike(pattern, escape="\\")
+            | Label.slug.ilike(pattern, escape="\\")
+            | Submitter.email.ilike(pattern, escape="\\")
+        )
+    return [
+        (label, counts.get(label.id, 0)) for label in query.order_by(Label.name).all()
+    ]
+
+
+def _promoter(email):
+    email = (email or "").strip()
+    user = Submitter.query.filter(func.lower(Submitter.email) == email.lower()).first()
+    if user is None:
+        raise LabelError(_("There is no account for %(email)s.", email=email))
+    if not user.is_promoter:
+        raise LabelError(
+            _(
+                "%(email)s is not a promoter. Change the account type on the "
+                "Accounts page first.",
+                email=user.email,
+            )
+        )
+    return user
+
+
+def _check_name(name, exclude_id=None):
+    name = (name or "").strip()
+    if not name:
+        raise LabelError(_("The label name must not be empty."))
+    if len(name) > LABEL_NAME_MAX:
+        raise LabelError(_("The label name is too long (100 characters at most)."))
+    query = Label.query.filter(func.lower(Label.name) == name.lower())
+    if exclude_id is not None:
+        query = query.filter(Label.id != exclude_id)
+    if query.first():
+        raise LabelError(_("A label named %(name)s already exists.", name=name))
+    return name
+
+
+def create_label(name, promoter_email, actor):
+    name = _check_name(name)
+    user = _promoter(promoter_email)
+    label = Label(name=name, slug=unique_slug(name), promoter_id=user.id)
+    db.session.add(label)
+    db.session.flush()
+    record(
+        "label.create",
+        "label",
+        label.id,
+        actor=actor,
+        detail=f"name={name!r} promoter={user.email}",
+    )
+    after_commit(bust_cache)
+    return label
+
+
+def edit_label(label, name, description, promoter_email, actor):
+    """Apply whatever changed among name, description and owner. Renaming
+    regenerates the slug, so the old /label/<slug>/ URL stops working.
+    Returns the list of changes (empty when nothing changed).
+    """
+    changes = []
+    name = _check_name(name, exclude_id=label.id)
+    if name != label.name:
+        changes.append(f"renamed {label.name!r} to {name!r}")
+        label.name = name
+        label.slug = unique_slug(name, exclude_id=label.id)
+    description = (description or "").strip() or None
+    if description != label.description:
+        changes.append("description changed")
+        label.description = description
+    owner = _promoter(promoter_email)
+    if owner.id != label.promoter_id:
+        changes.append(f"reassigned from {label.promoter.email} to {owner.email}")
+        label.promoter_id = owner.id
+    if changes:
+        record("label.edit", "label", label.id, actor=actor, detail="; ".join(changes))
+        after_commit(bust_cache)
+    return changes
+
+
+def delete_label(label, actor):
+    """Delete the label, detaching its events (they stay on the calendar).
+    Returns the number of events detached.
+
+    Events are detached first because FK enforcement would otherwise reject
+    the delete. The bulk UPDATE bypasses the ORM onupdate, so updated_at is
+    bumped by hand: the label vanishes from these event pages, and the
+    sitemap <lastmod> has to say so.
+    """
+    n_events = Event.query.filter_by(label_id=label.id).update(
+        {"label_id": None, "updated_at": utcnow()}, synchronize_session=False
+    )
+    record(
+        "label.delete",
+        "label",
+        label.id,
+        actor=actor,
+        detail=f"name={label.name!r} detached_events={n_events}",
+    )
+    db.session.delete(label)
+    after_commit(bust_cache)
+    return n_events
 
 
 def all_label_choices():

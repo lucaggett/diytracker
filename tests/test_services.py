@@ -477,6 +477,12 @@ class TestFindDedupCandidates:
         assert auto == []
         assert [(p[0], p[1]) for p in pairs] == [(a, b)]
 
+    def test_placeholder_venues_are_never_candidates(self):
+        a = _venue(1, "Unknown venue", "")
+        b = _venue(2, "Unknown venue", "Bad Ragaz")
+        c = _venue(3, "Unknown venue", "Bern")
+        assert find_dedup_candidates([a, b, c]) == ([], [])
+
     def test_containment_different_city_ignored(self):
         a = _venue(1, "Gaswerk", "Winterthur")
         b = _venue(2, "Gaswerk Eventbar", "Seewen")

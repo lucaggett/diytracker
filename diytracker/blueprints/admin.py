@@ -20,11 +20,18 @@ from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from diytracker.forms import (
+    AccountCreateForm,
+    AccountInviteForm,
+    AccountTypeForm,
     ActOriginForm,
     BandMemberForm,
     DeleteEventForm,
     DeleteVenueForm,
     EventEditForm,
+    LabelCreateForm,
+    LabelDeleteForm,
+    LabelEditForm,
+    MergeForm,
     PageTextForm,
     RemoveBandMemberForm,
     VenueForm,
@@ -35,6 +42,7 @@ from diytracker.models import (
     BandMember,
     Event,
     Genre,
+    Label,
     PageText,
     ParentGenre,
     ScrapeSuspect,
@@ -42,9 +50,12 @@ from diytracker.models import (
     Tag,
     Venue,
     db,
+    utcnow,
 )
+from diytracker.services import accounts as account_service
 from diytracker.services import bands as band_service
-from diytracker.services import db_stats
+from diytracker.services import db_stats, event_dedup
+from diytracker.services import labels as label_service
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
     UNREVIEWED_SOURCES,
@@ -92,6 +103,7 @@ from diytracker.services.genre_catalog import set_genre_parent as assign_genre_p
 from diytracker.services.i18n import SUPPORTED_LOCALES
 from diytracker.services.ingest_dedup import find_calendar_duplicates
 from diytracker.services.labels import all_label_choices
+from diytracker.services.limits import limiter
 from diytracker.services.notifications import notify_label_event_edited
 from diytracker.services.page_texts import valid_page_text_keys
 from diytracker.services.page_views import read_page_views
@@ -108,10 +120,14 @@ from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
 from diytracker.services.venue import (
     VenueInUseError,
     outside_switzerland_message,
+    planned_backfills,
     rotate_accessibility_link,
     update_venue,
+    venue_event_counts,
 )
 from diytracker.services.venue import delete_venue as delete_venue_service
+from diytracker.services.venue import merge_venues as merge_venues_service
+from diytracker.services.venue import scan_duplicates as venue_dedup_scan
 from diytracker.utils import CANTONS
 
 bp = Blueprint("admin", __name__)
@@ -361,8 +377,8 @@ def _back_to_bands():
 @bp.route("/admin/bands/members", methods=["POST"])
 @admin_required
 def add_band_member():
-    """Let an existing account edit one band's page. Accounts are created in
-    the diytracker-admin tool; this only grants the band.
+    """Let an existing account edit one band's page. Accounts are created on
+    /admin/accounts; this only grants the band.
     """
     form = BandMemberForm()
     if not form.validate_on_submit():
@@ -376,8 +392,8 @@ def add_band_member():
     if user is None:
         flash(
             _(
-                "There is no account for %(email)s. Create it in diytracker-admin "
-                "first, then grant the band.",
+                "There is no account for %(email)s. Create it on the Accounts "
+                "page first, then grant the band.",
                 email=email,
             ),
             "error",
@@ -1017,3 +1033,365 @@ def merge_tags():
         )
     )
     return redirect(_tags_url())
+
+
+# --- Labels (/admin/labels) --------------------------------------------------
+# Moved from the diytracker-admin TUI. Promoters manage their own labels on
+# /promoter/; this is where an admin creates one for a promoter, fixes a
+# name, hands a label to another promoter or deletes it.
+
+
+@bp.route("/admin/labels", methods=["GET"])
+@admin_required
+def labels():
+    query = request.args.get("q", "")
+    return render_template(
+        "admin_labels.html",
+        rows=label_service.list_labels(query),
+        query=query,
+        form=LabelCreateForm(),
+    )
+
+
+@bp.route("/admin/labels", methods=["POST"])
+@admin_required
+def create_label():
+    form = LabelCreateForm()
+    if not form.validate_on_submit():
+        flash(_("Enter a label name and the promoter's email."), "error")
+        return redirect(url_for("admin.labels"))
+    try:
+        with unit_of_work():
+            label = label_service.create_label(
+                form.name.data, form.promoter_email.data, current_user()
+            )
+    except label_service.LabelError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("admin.labels"))
+    flash(_("Label %(name)s created.", name=label.name))
+    return redirect(url_for("admin.labels"))
+
+
+@bp.route("/admin/labels/<int:label_id>", methods=["GET", "POST"])
+@admin_required
+def edit_label(label_id):
+    label = db.get_or_404(Label, label_id)
+    form = LabelEditForm(
+        data=None
+        if request.method == "POST"
+        else {
+            "name": label.name,
+            "description": label.description,
+            "promoter_email": label.promoter.email,
+        }
+    )
+    if form.validate_on_submit():
+        try:
+            with unit_of_work():
+                changes = label_service.edit_label(
+                    label,
+                    form.name.data,
+                    form.description.data,
+                    form.promoter_email.data,
+                    current_user(),
+                )
+        except label_service.LabelError as exc:
+            flash(str(exc), "error")
+        else:
+            flash(_("Saved.") if changes else _("Nothing changed."))
+            return redirect(url_for("admin.edit_label", label_id=label.id))
+    return render_template(
+        "admin_label_edit.html",
+        label=label,
+        form=form,
+        delete_form=LabelDeleteForm(),
+        n_events=Event.query.filter_by(label_id=label.id).count(),
+    )
+
+
+@bp.route("/admin/labels/<int:label_id>/delete", methods=["POST"])
+@admin_required
+def delete_label(label_id):
+    if not LabelDeleteForm().validate_on_submit():
+        abort(400)
+    label = db.get_or_404(Label, label_id)
+    name = label.name
+    with unit_of_work():
+        detached = label_service.delete_label(label, current_user())
+    flash(
+        _(
+            "Label %(name)s deleted; %(num)d events no longer carry it.",
+            name=name,
+            num=detached,
+        )
+    )
+    return redirect(url_for("admin.labels"))
+
+
+# --- Duplicate venues and events (/admin/dedup/...) -------------------------
+# Moved from the diytracker-admin TUI. Merges can't be undone, so every merge
+# goes through a confirm page that shows what will happen, re-reads the rows
+# by id on submit, and leaves the losers' data in the audit log.
+
+MAX_MERGE_LOSERS = 20
+
+
+def _merge_ids(survivor_raw, losers_raw):
+    """(survivor_id, [loser_ids]) from request values, or None if malformed."""
+    try:
+        survivor_id = int(survivor_raw)
+        loser_ids = [int(part) for part in str(losers_raw or "").split(",") if part]
+    except TypeError, ValueError:
+        return None
+    loser_ids = list(dict.fromkeys(loser_ids))
+    if not loser_ids or survivor_id in loser_ids or len(loser_ids) > MAX_MERGE_LOSERS:
+        return None
+    return survivor_id, loser_ids
+
+
+def _load_merge(model, survivor_raw, losers_raw):
+    """(survivor, losers) re-read from the database, or None when the ids are
+    malformed or any row is gone (merged away since the page was loaded).
+    """
+    ids = _merge_ids(survivor_raw, losers_raw)
+    if ids is None:
+        return None
+    survivor = db.session.get(model, ids[0])
+    losers = [db.session.get(model, loser_id) for loser_id in ids[1]]
+    if survivor is None or any(loser is None for loser in losers):
+        return None
+    return survivor, losers
+
+
+def _stale_merge(endpoint):
+    flash(
+        _("One of these was already merged or deleted. Here is a fresh scan."),
+        "error",
+    )
+    return redirect(url_for(endpoint))
+
+
+@bp.route("/admin/dedup/venues")
+@admin_required
+def dedup_venues():
+    counts, groups, pairs = venue_dedup_scan()
+    return render_template(
+        "admin_dedup_venues.html", counts=counts, groups=groups, pairs=pairs
+    )
+
+
+@bp.route("/admin/dedup/venues/confirm")
+@admin_required
+def confirm_venue_merge():
+    loaded = _load_merge(
+        Venue, request.args.get("survivor"), request.args.get("losers")
+    )
+    if loaded is None:
+        return _stale_merge("admin.dedup_venues")
+    survivor, losers = loaded
+    counts = venue_event_counts()
+    return render_template(
+        "admin_merge_confirm.html",
+        kind="venue",
+        survivor=survivor,
+        losers=losers,
+        counts=counts,
+        backfills=planned_backfills(survivor, losers),
+        events_moving=sum(counts.get(loser.id, 0) for loser in losers),
+        form=MergeForm(
+            survivor=survivor.id, losers=",".join(str(v.id) for v in losers)
+        ),
+        action=url_for("admin.merge_venues"),
+        back=url_for("admin.dedup_venues"),
+    )
+
+
+@bp.route("/admin/dedup/venues/merge", methods=["POST"])
+@admin_required
+def merge_venues():
+    form = MergeForm()
+    if not form.validate_on_submit():
+        abort(400)
+    loaded = _load_merge(Venue, form.survivor.data, form.losers.data)
+    if loaded is None:
+        return _stale_merge("admin.dedup_venues")
+    survivor, losers = loaded
+    with unit_of_work():
+        stats = merge_venues_service(survivor, losers, current_user())
+    flash(
+        _(
+            "Merged into %(name)s: %(num)d events moved, %(venues)d venues deleted.",
+            name=survivor.name,
+            num=stats["events_repointed"],
+            venues=stats["venues_deleted"],
+        )
+    )
+    for warning in stats["warnings"]:
+        flash(warning, "error")
+    return redirect(url_for("admin.dedup_venues"))
+
+
+@bp.route("/admin/dedup/events")
+@admin_required
+def dedup_events():
+    include_past = request.args.get("past") == "1"
+    n_scanned, pairs = event_dedup.scan(include_past=include_past)
+    rows = []
+    for event_a, event_b, shared in pairs:
+        survivor, losers = event_dedup.select_survivor([event_a, event_b])
+        rows.append((event_a, event_b, shared, survivor, losers))
+    return render_template(
+        "admin_dedup_events.html",
+        rows=rows,
+        n_scanned=n_scanned,
+        include_past=include_past,
+    )
+
+
+@bp.route("/admin/dedup/events/confirm")
+@admin_required
+def confirm_event_merge():
+    loaded = _load_merge(
+        Event, request.args.get("survivor"), request.args.get("losers")
+    )
+    if loaded is None:
+        return _stale_merge("admin.dedup_events")
+    survivor, losers = loaded
+    return render_template(
+        "admin_merge_confirm.html",
+        kind="event",
+        survivor=survivor,
+        losers=losers,
+        preview=event_dedup.merge_preview(losers),
+        form=MergeForm(
+            survivor=survivor.id, losers=",".join(str(e.id) for e in losers)
+        ),
+        action=url_for("admin.merge_events"),
+        back=url_for("admin.dedup_events"),
+    )
+
+
+@bp.route("/admin/dedup/events/merge", methods=["POST"])
+@admin_required
+def merge_events():
+    form = MergeForm()
+    if not form.validate_on_submit():
+        abort(400)
+    loaded = _load_merge(Event, form.survivor.data, form.losers.data)
+    if loaded is None:
+        return _stale_merge("admin.dedup_events")
+    survivor, losers = loaded
+    with unit_of_work():
+        stats = event_dedup.merge_events(survivor, losers, current_user())
+    flash(
+        _(
+            "Merged into %(name)s: %(num)d events deleted.",
+            name=survivor.name,
+            num=stats["events_deleted"],
+        )
+    )
+    return redirect(url_for("admin.dedup_events"))
+
+
+# --- Accounts (/admin/accounts) ---------------------------------------------
+# Band-only, regular and promoter accounts. Admin rights, passwords and
+# deleting accounts stay in diytracker-admin (SSH). Invite links are only
+# ever emailed to the account's own address, never shown here.
+
+
+def _per_admin():
+    user = current_user()
+    return f"admin:{user.id}" if user else request.remote_addr
+
+
+@bp.route("/admin/accounts", methods=["GET"])
+@admin_required
+def accounts():
+    query = request.args.get("q", "")
+    return render_template(
+        "admin_accounts.html",
+        rows=account_service.list_accounts(query),
+        query=query,
+        account_type=account_service.account_type,
+        now=utcnow(),
+        form=AccountCreateForm(),
+        type_form=AccountTypeForm(),
+        invite_form=AccountInviteForm(),
+    )
+
+
+def _send_invite_or_warn(user, lang):
+    try:
+        account_service.send_invite(user, lang)
+    except Exception:
+        current_app.logger.exception("invite email to %s failed", user.email)
+        flash(
+            _(
+                "The invite email to %(email)s could not be sent. Try "
+                "resending it later.",
+                email=user.email,
+            ),
+            "error",
+        )
+        return False
+    return True
+
+
+@bp.route("/admin/accounts", methods=["POST"])
+@admin_required
+@limiter.limit("20 per hour", key_func=_per_admin, methods=["POST"])
+def create_account():
+    form = AccountCreateForm()
+    if not form.validate_on_submit():
+        flash(_("Enter a valid email address."), "error")
+        return redirect(url_for("admin.accounts"))
+    try:
+        with unit_of_work():
+            user = account_service.create_account(
+                form.email.data, form.kind.data, form.lang.data, current_user()
+            )
+    except account_service.AccountError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("admin.accounts"))
+    if _send_invite_or_warn(user, form.lang.data):
+        flash(_("Account created; the invite went to %(email)s.", email=user.email))
+    return redirect(url_for("admin.accounts"))
+
+
+@bp.route("/admin/accounts/<int:user_id>/type", methods=["POST"])
+@admin_required
+def set_account_type(user_id):
+    form = AccountTypeForm()
+    if not form.validate_on_submit():
+        abort(400)
+    user = db.get_or_404(Submitter, user_id)
+    try:
+        with unit_of_work():
+            changed = account_service.set_account_type(
+                user, form.kind.data, current_user()
+            )
+    except account_service.AccountError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("admin.accounts"))
+    if changed:
+        flash(_("%(email)s's account type changed.", email=user.email))
+    return redirect(url_for("admin.accounts"))
+
+
+@bp.route("/admin/accounts/<int:user_id>/invite", methods=["POST"])
+@admin_required
+@limiter.limit("20 per hour", key_func=_per_admin, methods=["POST"])
+def resend_invite(user_id):
+    form = AccountInviteForm()
+    if not form.validate_on_submit():
+        abort(400)
+    user = db.get_or_404(Submitter, user_id)
+    try:
+        with unit_of_work():
+            account_service.reissue_invite(user, form.lang.data, current_user())
+    except account_service.AccountError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("admin.accounts"))
+    if _send_invite_or_warn(user, form.lang.data):
+        flash(_("A new invite went to %(email)s.", email=user.email))
+    return redirect(url_for("admin.accounts"))

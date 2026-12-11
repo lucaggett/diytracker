@@ -70,8 +70,6 @@ Each item is independent. Fix it with a regression test, and keep
   its own bot filter (`event_views`, `human_traffic`, `scrape_detection`, and
   the 270-line awk in `deploy/traffic_audit.sh`). Write one `logparse` module
   with a single `is_bot()`.
-- `queue_review.discard`/`unflag` still default to `actor="tui"`, and the
-  `audit.py` docstring still mentions the old in-repo TUI.
 
 ## Scrapers
 - **Scraped styles are cut at 200 characters mid-word** (`ingest.py`); the

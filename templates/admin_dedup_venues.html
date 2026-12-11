@@ -1,0 +1,47 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'admin.venues' %}
+
+{% block title %}{{ _('Duplicate venues') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('DUPLICATE VENUES') }}</h1>
+  <p class="text-sm text-smudge mt-2 max-w-prose">
+    {{ _('Merging moves all events to the venue you keep and deletes the others; their pages redirect to it. It cannot be undone, so every merge is shown to you before it happens.') }}
+  </p>
+</header>
+
+<section class="mb-8">
+  <h2 class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('Same name') }} ({{ groups|length }})</h2>
+  {% for survivor, losers in groups %}
+  <div class="border-t border-ink/30 py-2 text-sm flex flex-wrap items-start justify-between gap-2">
+    <div>
+      <div>{{ _('Keep') }}: {% with venue = survivor %}{% include '_partials/venue_line.html' %}{% endwith %}</div>
+      {% for venue in losers %}<div class="pl-4">{{ _('Merge') }}: {% include '_partials/venue_line.html' %}</div>{% endfor %}
+    </div>
+    <a href="{{ url_for('admin.confirm_venue_merge', survivor=survivor.id, losers=losers|map(attribute='id')|join(',')) }}" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Review merge') }}</a>
+  </div>
+  {% else %}
+  <p class="text-sm text-smudge">{{ _('None found.') }}</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h2 class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('Possible duplicates') }} ({{ pairs|length }})</h2>
+  {% for venue_a, venue_b, reason, survivor, losers in pairs %}
+  <div class="border-t border-ink/30 py-2 text-sm flex flex-wrap items-start justify-between gap-2">
+    <div>
+      <div class="text-xs text-bleed">{{ reason }}</div>
+      <div>{% with venue = venue_a %}{% include '_partials/venue_line.html' %}{% endwith %}</div>
+      <div>{% with venue = venue_b %}{% include '_partials/venue_line.html' %}{% endwith %}</div>
+    </div>
+    <div class="flex flex-col gap-1 text-xs uppercase tracking-widest">
+      <a href="{{ url_for('admin.confirm_venue_merge', survivor=venue_a.id, losers=venue_b.id) }}" class="text-bleed hover:underline">{{ _('Keep #%(id)d', id=venue_a.id) }}</a>
+      <a href="{{ url_for('admin.confirm_venue_merge', survivor=venue_b.id, losers=venue_a.id) }}" class="text-bleed hover:underline">{{ _('Keep #%(id)d', id=venue_b.id) }}</a>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-sm text-smudge">{{ _('None found.') }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

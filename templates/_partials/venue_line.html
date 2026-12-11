@@ -1,0 +1,3 @@
+{# One venue on the dedup pages: id, name, place, events. Expects `venue`, `counts`. #}
+<span class="font-semibold">#{{ venue.id }} {{ venue.name }}</span>
+<span class="text-smudge">· {{ venue.city or _('(no city)') }}{% if venue.plz %} {{ venue.plz }}{% endif %}{% if venue.address %} · {{ venue.address }}{% endif %} · {{ _('%(num)d events', num=counts.get(venue.id, 0)) }}</span>

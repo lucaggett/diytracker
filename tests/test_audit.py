@@ -57,18 +57,18 @@ class TestQueueAudit:
 
     def test_queue_review_discard_and_unflag_log(self, app):
         # queue_review backs /queue/duplicates; its rows are attributed to the
-        # caller that ran it, which for these direct calls is "tui".
+        # actor the caller passes, here a plain string as a CLI would.
         rec = _make_scraped(needs_review=True, review_reason="same-day collision")
-        queue_review.unflag(rec.id)
+        queue_review.unflag(rec.id, actor="cli")
         rec2 = _make_scraped(
             url="https://metalgigs.ch/konzerte/audit-2",
             needs_review=True,
             review_reason="same-day collision",
         )
-        queue_review.discard(rec2.id)
+        queue_review.discard(rec2.id, actor="cli")
         unflag_row = ActionLog.query.filter_by(action="queue.unflag").one()
         reject_row = ActionLog.query.filter_by(action="queue.reject").one()
-        assert unflag_row.actor == "tui"
+        assert unflag_row.actor == "cli"
         assert unflag_row.actor_id is None
         assert reject_row.target_id == rec2.id
 

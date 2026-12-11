@@ -2,8 +2,10 @@ import unicodedata
 from difflib import SequenceMatcher
 
 from flask_babel import gettext
+from sqlalchemy import func
 
 from diytracker.models import Event, Venue, VenueAccessibility, db, utcnow
+from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache
 from diytracker.services.redirects import record_redirect
 from diytracker.services.transaction import after_commit
@@ -329,9 +331,15 @@ def find_dedup_candidates(venues):
       * interactive_pairs: (venue_a, venue_b, reason) tuples for same-name
         venues in different cities (typo or genuinely distinct?) and same-city
         venues with similar names or the same street address.
+
+    The ``PLACEHOLDER_VENUE_NAME`` rows are left out: there is one per city
+    on purpose, standing for "no venue known", so they are never duplicates
+    of each other (or of a real venue whose name contains "venue").
     """
     auto_groups = []
     pairs = []
+    placeholder = normalize_name(PLACEHOLDER_VENUE_NAME)
+    venues = [venue for venue in venues if normalize_name(venue.name) != placeholder]
 
     by_name = {}
     for venue in venues:
@@ -488,4 +496,53 @@ def merge_group(survivor, losers):
         record_redirect("venue", loser.id, survivor.id)
         db.session.delete(loser)
     db.session.flush()
+    return stats
+
+
+# --- Admin dedup page (/admin/dedup/venues) ---------------------------------
+
+
+def venue_event_counts():
+    """{venue_id: number of events}."""
+    return dict(
+        db.session.query(Event.venue_id, func.count(Event.id)).group_by(Event.venue_id)
+    )
+
+
+def scan_duplicates():
+    """One pass over all venues for the admin dedup page.
+
+    Returns (counts, groups, pairs): *groups* are exact-name groups as
+    (survivor, losers), *pairs* are candidates needing a human look as
+    (venue_a, venue_b, reason, survivor, losers). The survivor is only a
+    suggestion; the admin can pick the other side on the confirm page.
+    """
+    counts = venue_event_counts()
+    auto_groups, pairs = find_dedup_candidates(Venue.query.all())
+    groups = [select_survivor(group, counts) for group in auto_groups]
+    pair_rows = [
+        (a, b, reason, *select_survivor([a, b], counts)) for a, b, reason in pairs
+    ]
+    return counts, groups, pair_rows
+
+
+def merge_venues(survivor, losers, actor):
+    """merge_group plus the audit entry and the cache bust. The audit detail
+    keeps each loser's fields, so a wrong merge can be rebuilt by hand.
+    Stages; the caller commits.
+    """
+    record(
+        "venue.merge",
+        "venue",
+        survivor.id,
+        actor=actor,
+        detail="; ".join(
+            f"#{loser.id} name={loser.name!r} address={loser.address!r} "
+            f"city={loser.city!r} plz={loser.plz!r} canton={loser.canton!r} "
+            f"coords={loser.coords!r}"
+            for loser in losers
+        ),
+    )
+    stats = merge_group(survivor, losers)
+    after_commit(bust_cache)
     return stats
