@@ -1,0 +1,61 @@
+{% extends 'base_backstage.html' %}
+
+{% block title %}{{ _('Labels') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('LABELS') }}</h1>
+  <p class="text-sm text-smudge mt-2 max-w-prose">
+    {{ _('Promoters manage their own labels. Here you can create a label for a promoter, rename it, hand it to another promoter or delete it.') }}
+  </p>
+</header>
+
+<section class="border-2 border-ink bg-paper p-4 mb-6">
+  <h2 class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('New label') }}</h2>
+  <form action="{{ url_for('admin.create_label') }}" method="POST" class="flex flex-wrap items-end gap-2">
+    {{ form.csrf_token }}
+    <label class="text-xs">{{ _('Name') }}
+      <input type="text" name="name" required maxlength="100" class="block border border-ink/40 bg-paper px-2 py-1 text-sm">
+    </label>
+    <label class="text-xs">{{ _('Promoter email') }}
+      <input type="email" name="promoter_email" required maxlength="100" class="block border border-ink/40 bg-paper px-2 py-1 text-sm">
+    </label>
+    <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Create') }}</button>
+  </form>
+  <p class="text-xs text-smudge mt-2">
+    {{ _('The owner must be a promoter account.') }}
+    <a href="{{ url_for('admin.accounts') }}" class="text-bleed hover:underline">{{ _('Accounts') }}</a>
+  </p>
+</section>
+
+<form method="GET" class="mb-4 flex gap-2">
+  <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Search name or owner') }}"
+         class="border border-ink/40 bg-paper px-2 py-1 text-sm" aria-label="{{ _('Search') }}">
+  <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Search') }}</button>
+</form>
+
+<div class="overflow-x-auto border-2 border-ink">
+  <table class="min-w-full text-sm">
+    <thead class="bg-ink text-paper uppercase tracking-widest text-xs">
+      <tr>
+        <th class="px-3 py-2 text-left">{{ _('Label') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('Owner') }}</th>
+        <th class="px-3 py-2 text-right">{{ _('Events') }}</th>
+        <th class="px-3 py-2 text-right">{{ _('Actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for label, n_events in rows %}
+      <tr class="border-t border-ink/30">
+        <td class="px-3 py-2"><a href="{{ url_for('public.label_page', label_slug=label.slug) }}" class="text-bleed underline">{{ label.name }}</a></td>
+        <td class="px-3 py-2">{{ label.promoter.email }}</td>
+        <td class="px-3 py-2 text-right">{{ n_events }}</td>
+        <td class="px-3 py-2 text-right"><a href="{{ url_for('admin.edit_label', label_id=label.id) }}" class="text-bleed hover:underline">✎ {{ _('Edit') }}</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-3 py-4 text-smudge">{{ _('No labels.') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'admin.venues' if kind == 'venue' else 'admin.admin' %}
+
+{% block title %}{{ _('Confirm merge') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<p class="mb-4 text-xs uppercase tracking-widest"><a href="{{ back }}" class="text-bleed hover:underline">← {{ _('Back to the list') }}</a></p>
+<h1 class="font-richEatin text-4xl mis-reg leading-none mb-6">{{ _('CONFIRM MERGE') }}</h1>
+
+<section class="border-2 border-ink bg-paper p-4 mb-4 text-sm">
+  <h2 class="text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Keep') }}</h2>
+  {% if kind == 'venue' %}{% with venue = survivor %}{% include '_partials/venue_line.html' %}{% endwith %}
+  {% else %}{% with event = survivor %}{% include '_partials/event_line.html' %}{% endwith %}{% endif %}
+
+  <h2 class="text-xs uppercase tracking-widest text-bleed mt-4 mb-1">{{ _('Delete') }}</h2>
+  {% for item in losers %}
+  <div>{% if kind == 'venue' %}{% with venue = item %}{% include '_partials/venue_line.html' %}{% endwith %}
+  {% else %}{% with event = item %}{% include '_partials/event_line.html' %}{% endwith %}{% endif %}</div>
+  {% endfor %}
+</section>
+
+<section class="border-2 border-ink bg-paper p-4 mb-6 text-sm">
+  <h2 class="text-xs uppercase tracking-widest text-smudge mb-1">{{ _('What happens') }}</h2>
+  <ul class="list-disc pl-5">
+    {% if kind == 'venue' %}
+    <li>{{ _('%(num)d events move to the venue you keep.', num=events_moving) }}</li>
+    {% for field, value, source_id in backfills %}
+    <li>{{ _('Empty field %(field)s is filled with "%(value)s" from #%(id)d.', field=field, value=value, id=source_id) }}</li>
+    {% endfor %}
+    <li>{{ _('Accessibility data the kept venue lacks is taken over; the rest is dropped.') }}</li>
+    {% else %}
+    <li>{{ _('%(num)d queue entries that pointed at the deleted event point at the kept one.', num=preview.scraped_events_repointed) }}</li>
+    <li>{{ _('%(num)d days of page-view counts of the deleted event are dropped.', num=preview.view_rows_dropped) }}</li>
+    <li>{{ _('Nothing is copied over: fill in what the kept event lacks yourself first.') }}</li>
+    {% endif %}
+    <li>{{ _('The deleted pages redirect to the kept one. The audit log keeps their details.') }}</li>
+  </ul>
+</section>
+
+<form action="{{ action }}" method="POST" data-confirm="{{ _('Merge now? This cannot be undone.')|forceescape }}">
+  {{ form.csrf_token }}
+  {{ form.survivor(type="hidden") }}
+  {{ form.losers(type="hidden") }}
+  <button type="submit" class="bg-bleed text-paper text-xs uppercase tracking-widest px-4 py-2">{{ _('Merge') }}</button>
+</form>
+{% endblock %}

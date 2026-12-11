@@ -1,0 +1,95 @@
+{% extends 'base_backstage.html' %}
+
+{% block title %}{{ _('Accounts') }} · diytracker.ch{% endblock %}
+
+{% set type_labels = {'admin': _('Admin'), 'promoter': _('Promoter'), 'regular': _('Regular'), 'band': _('Band only')} %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('ACCOUNTS') }}</h1>
+  <p class="text-sm text-smudge mt-2 max-w-prose">
+    {{ _('Band-only accounts can edit the band pages granted to them on Bands. Regular accounts can also submit events. Promoters can submit and own labels. Admin rights, passwords and deleting accounts are handled in diytracker-admin.') }}
+  </p>
+</header>
+
+<section class="border-2 border-ink bg-paper p-4 mb-6">
+  <h2 class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('New account') }}</h2>
+  <form action="{{ url_for('admin.create_account') }}" method="POST" class="flex flex-wrap items-end gap-2">
+    {{ form.csrf_token }}
+    <label class="text-xs">{{ _('Email') }}
+      <input type="email" name="email" required maxlength="100" class="block border border-ink/40 bg-paper px-2 py-1 text-sm">
+    </label>
+    <label class="text-xs">{{ _('Type') }}
+      {{ form.kind(class="block border border-ink/40 bg-paper px-2 py-1 text-sm") }}
+    </label>
+    <label class="text-xs">{{ _('Invite language') }}
+      {{ form.lang(class="block border border-ink/40 bg-paper px-2 py-1 text-sm") }}
+    </label>
+    <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Create and invite') }}</button>
+  </form>
+  <p class="text-xs text-smudge mt-2">{{ _('The invite link is emailed to the new address and is valid for 7 days.') }}</p>
+</section>
+
+<form method="GET" class="mb-4 flex gap-2">
+  <input type="search" name="q" value="{{ query }}" placeholder="{{ _('Search email') }}"
+         class="border border-ink/40 bg-paper px-2 py-1 text-sm" aria-label="{{ _('Search') }}">
+  <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Search') }}</button>
+</form>
+
+<div class="overflow-x-auto border-2 border-ink">
+  <table class="min-w-full text-sm">
+    <thead class="bg-ink text-paper uppercase tracking-widest text-xs">
+      <tr>
+        <th class="px-3 py-2 text-left">{{ _('Email') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('Type') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('Invite') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in rows %}
+      {% set kind = account_type(user) %}
+      <tr class="border-t border-ink/30 align-top">
+        <td class="px-3 py-2">{{ user.email }}</td>
+        <td class="px-3 py-2">
+          {% if kind == 'admin' %}
+          <span class="font-semibold">{{ type_labels.admin }}</span>
+          {% else %}
+          <form action="{{ url_for('admin.set_account_type', user_id=user.id) }}" method="POST" class="flex items-center gap-1">
+            {{ type_form.csrf_token }}
+            <select name="kind" class="border border-ink/40 bg-paper px-1 text-xs" aria-label="{{ _('Type of %(email)s', email=user.email) }}">
+              {% for value, label in type_form.kind.choices %}
+              <option value="{{ value }}" {% if value == kind %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Save') }}</button>
+          </form>
+          {% endif %}
+        </td>
+        <td class="px-3 py-2 text-xs">
+          {% if user.password_hash %}
+          <span class="text-smudge">{{ _('accepted') }}</span>
+          {% else %}
+          {% if user.invite_token_expiry and user.invite_token_expiry > now %}
+          <span>{{ _('pending until %(date)s', date=user.invite_token_expiry.strftime('%Y-%m-%d')) }}</span>
+          {% else %}
+          <span class="text-bleed">{{ _('expired') }}</span>
+          {% endif %}
+          {% if kind != 'admin' %}
+          <form action="{{ url_for('admin.resend_invite', user_id=user.id) }}" method="POST" class="flex items-center gap-1 mt-1">
+            {{ invite_form.csrf_token }}
+            <select name="lang" class="border border-ink/40 bg-paper px-1 text-xs" aria-label="{{ _('Invite language') }}">
+              {% for value, label in invite_form.lang.choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="text-bleed hover:underline uppercase tracking-widest">{{ _('Resend invite') }}</button>
+          </form>
+          {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="px-3 py-4 text-smudge">{{ _('No accounts.') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

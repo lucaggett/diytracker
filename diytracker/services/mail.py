@@ -8,10 +8,10 @@ and those stay with their callers — the German/Schwiizerdütsch texts belong
 next to the logic that decides when to send them, not here.
 
 Mail is deliberately *not* localized through flask-babel: these are sent, not
-rendered in a request, so there is no locale to bind (see admin/invites.py).
+rendered in a request, so there is no locale to bind (see services/accounts.py).
 
 Credentials come from the environment rather than ``Config`` because mail is
-also sent from the admin CLI, which builds its own app; ``send_mail`` raises
+also sent outside a request (CLI jobs, after-commit hooks); ``send_mail`` raises
 ``MailNotConfiguredError`` when they are missing so a caller can tell "not set up"
 apart from "the server rejected it".
 """

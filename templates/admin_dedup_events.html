@@ -1,0 +1,39 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'admin.admin' %}
+
+{% block title %}{{ _('Duplicate events') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('DUPLICATE EVENTS') }}</h1>
+  <p class="text-sm text-smudge mt-2 max-w-prose">
+    {{ _('Events on the same day whose names share at least three words. Merging deletes the other event; its page redirects to the one you keep. It cannot be undone.') }}
+  </p>
+  <p class="text-xs mt-2">
+    {{ _('%(num)d events scanned.', num=n_scanned) }}
+    {% if include_past %}
+    <a href="{{ url_for('admin.dedup_events') }}" class="text-bleed hover:underline">{{ _('Upcoming only') }}</a>
+    {% else %}
+    <a href="{{ url_for('admin.dedup_events', past=1) }}" class="text-bleed hover:underline">{{ _('Include past events') }}</a>
+    {% endif %}
+  </p>
+</header>
+
+{% for event_a, event_b, shared, survivor, losers in rows %}
+<div class="border-t border-ink/30 py-2 text-sm flex flex-wrap items-start justify-between gap-2">
+  <div>
+    <div class="text-xs text-smudge">{{ _('shared words') }}: {{ shared|join(', ') }}</div>
+    <div>{% with event = event_a %}{% include '_partials/event_line.html' %}{% endwith %}</div>
+    <div>{% with event = event_b %}{% include '_partials/event_line.html' %}{% endwith %}</div>
+  </div>
+  <div class="flex flex-col gap-1 text-xs uppercase tracking-widest">
+    <a href="{{ url_for('admin.confirm_event_merge', survivor=survivor.id, losers=losers|map(attribute='id')|join(',')) }}" class="text-bleed hover:underline font-bold">{{ _('Keep #%(id)d (suggested)', id=survivor.id) }}</a>
+    {% for other in losers %}
+    <a href="{{ url_for('admin.confirm_event_merge', survivor=other.id, losers=survivor.id) }}" class="text-bleed hover:underline">{{ _('Keep #%(id)d', id=other.id) }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="text-sm text-smudge">{{ _('None found.') }}</p>
+{% endfor %}
+{% endblock %}

@@ -21,6 +21,10 @@
   ] if _is_admin else [] %}
 {# Used less often: collapsed behind "More" so the bar stays one short row. #}
 {% set more_links = [
+    ('admin.accounts', _('Accounts')),
+    ('admin.labels', _('Labels')),
+    ('admin.dedup_venues', _('Duplicate venues')),
+    ('admin.dedup_events', _('Duplicate events')),
     ('admin.page_texts', _('Page Texts')),
     ('admin.analytics', _('Analytics')),
     ('admin.statistics', _('Statistics')),

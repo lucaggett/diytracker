@@ -1,0 +1,31 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'admin.labels' %}
+
+{% block title %}{{ label.name }} · {{ _('Labels') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<p class="mb-4 text-xs uppercase tracking-widest"><a href="{{ url_for('admin.labels') }}" class="text-bleed hover:underline">← {{ _('Labels') }}</a></p>
+<h1 class="font-richEatin text-4xl mis-reg leading-none mb-6">{{ label.name }}</h1>
+
+<form action="{{ url_for('admin.edit_label', label_id=label.id) }}" method="POST" class="border-2 border-ink bg-paper p-4 mb-6 flex flex-col gap-3 max-w-xl">
+  {{ form.csrf_token }}
+  <label class="text-xs uppercase tracking-widest">{{ _('Name') }}
+    {{ form.name(class="block w-full border border-ink/40 bg-paper px-2 py-1 text-sm normal-case tracking-normal", maxlength=100) }}
+    <span class="block text-smudge normal-case tracking-normal">{{ _('Renaming changes the label page address; the old address stops working.') }}</span>
+  </label>
+  <label class="text-xs uppercase tracking-widest">{{ _('Description') }}
+    {{ form.description(class="block w-full border border-ink/40 bg-paper px-2 py-1 text-sm normal-case tracking-normal", rows=4, maxlength=1000) }}
+  </label>
+  <label class="text-xs uppercase tracking-widest">{{ _('Owner (promoter email)') }}
+    {{ form.promoter_email(class="block w-full border border-ink/40 bg-paper px-2 py-1 text-sm normal-case tracking-normal", type="email", maxlength=100) }}
+  </label>
+  <div><button type="submit" class="bg-ink text-paper text-xs uppercase tracking-widest px-4 py-2">{{ _('Save') }}</button></div>
+</form>
+
+<form action="{{ url_for('admin.delete_label', label_id=label.id) }}" method="POST" class="border-2 border-bleed p-4 max-w-xl"
+      data-confirm="{{ _('Delete this label? This cannot be undone.')|forceescape }}">
+  {{ delete_form.csrf_token }}
+  <p class="text-sm mb-2">{{ _('Deleting the label keeps its %(num)d events on the calendar, without the label.', num=n_events) }}</p>
+  <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Delete label') }}</button>
+</form>
+{% endblock %}

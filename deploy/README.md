@@ -35,8 +35,9 @@ journalctl -u diytracker -e          # gunicorn stdout/stderr; app logs stay in 
 Background jobs don't run in the web service at all; see "Background
 jobs" below.
 
-Server lifecycle is systemctl's job. Database and user administration live
-in the separate `diytracker-admin` checkout alongside this one.
+Server lifecycle is systemctl's job. Admin rights, passwords, deleting
+accounts and database maintenance live in the separate `diytracker-admin`
+checkout alongside this one; everything else is on the web admin.
 
 ## Background jobs (`diytracker-job@.service` + timers)
 

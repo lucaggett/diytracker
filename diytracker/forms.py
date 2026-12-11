@@ -198,6 +198,58 @@ class RemoveBandMemberForm(FlaskForm):
     pass
 
 
+# /admin/accounts. The type choices are the three non-admin types on
+# purpose: there is no way to post "admin" (services/accounts.py refuses
+# admin accounts as well).
+_ACCOUNT_TYPE_CHOICES = [
+    ("band", _l("Band only")),
+    ("regular", _l("Regular")),
+    ("promoter", _l("Promoter")),
+]
+_INVITE_LANG_CHOICES = [
+    ("gsw", "Schwiizerdütsch"),
+    ("en", "English"),
+    ("fr", "Français"),
+]
+
+
+class AccountCreateForm(FlaskForm):
+    email = StringField(validators=[DataRequired(), Email(), Length(max=100)])
+    kind = SelectField(choices=_ACCOUNT_TYPE_CHOICES, default="regular")
+    lang = SelectField(choices=_INVITE_LANG_CHOICES, default="gsw")
+
+
+class AccountTypeForm(FlaskForm):
+    kind = SelectField(choices=_ACCOUNT_TYPE_CHOICES)
+
+
+class AccountInviteForm(FlaskForm):
+    lang = SelectField(choices=_INVITE_LANG_CHOICES, default="gsw")
+
+
+# /admin/labels. Length and uniqueness are checked in services/labels.py.
+class LabelCreateForm(FlaskForm):
+    name = StringField(validators=[DataRequired(), Length(max=100)])
+    promoter_email = StringField(validators=[DataRequired(), Length(max=100)])
+
+
+class LabelEditForm(FlaskForm):
+    name = StringField(validators=[DataRequired(), Length(max=100)])
+    description = TextAreaField(validators=[Optional(), Length(max=2000)])
+    promoter_email = StringField(validators=[DataRequired(), Length(max=100)])
+
+
+class LabelDeleteForm(FlaskForm):
+    pass
+
+
+class MergeForm(FlaskForm):
+    # /admin/dedup/*: the ids are re-read from the database on submit, so a
+    # stale page can't merge rows that are already gone.
+    survivor = IntegerField(validators=[DataRequired()])
+    losers = StringField(validators=[DataRequired(), Length(max=200)])
+
+
 def _theme_choices(values, labels):
     return [(value, labels[value]) for value in values]
 

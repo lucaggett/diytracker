@@ -199,7 +199,7 @@ def _unflag(rec, actor):
     )
 
 
-def discard(scraped_id, actor="tui"):
+def discard(scraped_id, actor):
     """Confirmed duplicate: drop it from the queue without publishing."""
     rec = _get_flagged(scraped_id)
     row = _row(rec)
@@ -207,7 +207,7 @@ def discard(scraped_id, actor="tui"):
     return row
 
 
-def unflag(scraped_id, actor="tui"):
+def unflag(scraped_id, actor):
     """False positive: clear the flag so it returns to the web queue."""
     rec = _get_flagged(scraped_id)
     _unflag(rec, actor)
@@ -232,11 +232,11 @@ def _resolve_many(scraped_ids, actor, apply):
     return len(rows)
 
 
-def discard_many(scraped_ids, actor="tui"):
+def discard_many(scraped_ids, actor):
     """Discard every flagged row in ``scraped_ids``. Returns the count."""
     return _resolve_many(scraped_ids, actor, _discard)
 
 
-def unflag_many(scraped_ids, actor="tui"):
+def unflag_many(scraped_ids, actor):
     """Unflag every flagged row in ``scraped_ids``. Returns the count."""
     return _resolve_many(scraped_ids, actor, _unflag)
