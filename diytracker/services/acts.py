@@ -118,16 +118,21 @@ _MAX_CHARS = 60
 _MAX_WORDS = 6
 
 
-def split_lineup(raw, event_name=None):
+def split_lineup(raw, event_name=None, keep=()):
     """[(name, [tags])] from a free-text line-up, deduplicated by slug.
 
     Tags are the bracketed bits next to a name, uppercased: "(DE)" → "DE",
     "[Grind - St Gallen]" → "GRIND - ST GALLEN". The event's own name is
     dropped when it turns up in the line-up (series like "Metal Monday").
+
+    *keep* is the slugs of names known to be whole (stored acts). Two
+    neighbouring pieces that join into one are one act, whatever split them
+    ("I, Delusionist", or "I⏎Delusionist" from the submit form), and a known
+    name keeps a last word that looks like a code ("OG LU").
     """
     event_key = slugify(event_name) if event_name else None
-    seen = set()
-    out = []
+    keep = frozenset(keep)
+    named = []
     for line in (raw or "").split("\n"):
         # Brackets become placeholders first, so "[SYNTH PUNK, DE]" isn't
         # split at its comma and each name keeps the tags written next to it.
@@ -146,28 +151,35 @@ def split_lineup(raw, event_name=None):
             tags = [tags_by_index[int(i)] for i in _PLACEHOLDER.findall(piece)]
             pieces += [(part, tags) for part in _COLLAB.split(head)]
         for piece, piece_tags in pieces:
-            tags = list(piece_tags)
             name = _clean_name(_PLACEHOLDER.sub(" ", piece))
             if not name:
                 continue
-            # A bare country code after the name: "Expellow CH",
-            # "Sharks In Your Mouth IT". In an ALL-CAPS name (scraped line-ups
-            # often are) a code that is also an everyday word is just the
-            # last word: "LET IT BE", "JUST SAY NO", "ALL OF US".
-            words = name.split()
-            if (
-                len(words) > 1
-                and words[-1].upper() in _ALL_CODES
-                and words[-1].isupper()
-                and not (name.isupper() and words[-1] in _WORD_CODES)
-            ):
-                tags.append(words[-1])
-                name = " ".join(words[:-1])
-            slug = slugify(name)
-            if not slug or slug in seen or slug == event_key:
-                continue
-            seen.add(slug)
-            out.append((name, tags))
+            if named and slugify(f"{named[-1][0]} {name}") in keep:
+                prev, prev_tags = named.pop()
+                name, piece_tags = f"{prev}, {name}", prev_tags + piece_tags
+            named.append((name, list(piece_tags)))
+    seen = set()
+    out = []
+    for name, tags in named:
+        # A bare country code after the name: "Expellow CH",
+        # "Sharks In Your Mouth IT". In an ALL-CAPS name (scraped line-ups
+        # often are) a code that is also an everyday word is just the
+        # last word: "LET IT BE", "JUST SAY NO", "ALL OF US".
+        words = name.split()
+        if (
+            len(words) > 1
+            and words[-1].upper() in _ALL_CODES
+            and words[-1].isupper()
+            and not (name.isupper() and words[-1] in _WORD_CODES)
+            and slugify(name) not in keep
+        ):
+            tags.append(words[-1])
+            name = " ".join(words[:-1])
+        slug = slugify(name)
+        if not slug or slug in seen or slug == event_key:
+            continue
+        seen.add(slug)
+        out.append((name, tags))
     return out
 
 
@@ -441,7 +453,7 @@ def _directory():
         Event.id, Event.name, Event.acts, Event.venue_id, Event.updated_at
     ).filter(Event.acts.isnot(None))
     lineups = [
-        (event_id, venue_id, updated_at, split_lineup(raw, event_name))
+        (event_id, venue_id, updated_at, split_lineup(raw, event_name, keep=stored))
         for event_id, event_name, raw, venue_id, updated_at in rows
     ]
 
@@ -521,6 +533,12 @@ def _directory():
         if slug not in links
     )
     return acts, links
+
+
+@cache.memoize()
+def _kept_slugs():
+    """Slugs of every stored act: names split_lineup keeps whole."""
+    return frozenset(slug for (slug,) in db.session.query(Act.slug))
 
 
 def _split_pair(name, slug, solo, stored):
@@ -618,7 +636,7 @@ def act_links(event):
     """
     directory, resolved = _directory()
     links = []
-    for name, _tags in split_lineup(event.acts, event.name):
+    for name, _tags in split_lineup(event.acts, event.name, keep=_kept_slugs()):
         slug = slugify(name)
         for display, target in resolved.get(slug, [(name, slug)]):
             entry = directory.get(target)
@@ -749,7 +767,7 @@ def match_lineup(raw, event_name=None):
     for slug, entry in directory.items():
         by_compact.setdefault(_compact(slug), entry["slug"])
     out = []
-    for name, tags in split_lineup(raw, event_name):
+    for name, tags in split_lineup(raw, event_name, keep=_kept_slugs()):
         own = slugify(name)
         # A spelling no line-up has used yet still folds by its hyphens.
         default = [(name, by_compact.get(_compact(own), own))]

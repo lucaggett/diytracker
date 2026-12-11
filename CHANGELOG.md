@@ -12,6 +12,10 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **The acts field is plain text again.** The one-item-per-act picker on the submit and edit forms is gone: line-ups can be pasted, copied to and from the title, and tweaked like any text. Write them however you like; the server reads newlines, commas, " + ", "|", "//" and ";". The picker also caused broken line-ups: it kept "Decay Remains + I" as one act and saved the comma in "I, Delusionist" as a line break.
+- **The submit page's band picker is collapsed** into one line ("Bands: 2 new · check (optional)"). Sorting new names is optional and can be left to admins on `/admin/bands`; it opens by itself only when the page comes back with picks.
+- **Stored bands stay whole in line-ups** even when a separator runs through the name: "I, Delusionist" is no longer "I" and "Delusionist", and "OG LU" keeps its "LU" instead of losing it as a canton code.
+
 - **Fixes from the 2026-12-10 bug hunt** (migrations `0011_submitter_can_submit`, `0012_merge_aliases`).
   - **Band-only accounts can no longer submit.** Until now every logged-in account could publish events, add genres and tags, use the flyer reader, and create a public band page by picking "New band · local". `submitter.can_submit` separates the two: every existing account keeps it, new accounts start without it, and admins and promoters always have it. Accounts without it get a 403 on `/submit`, `/genres`, `/tags` and the band and flyer APIs; their nav shows "My band" instead of "Submit", and setting a password sends them to their band.
   - **A submitter's "New band · local" is only a proposal now.** It is stored with the new, weakest source `submitter` and gives no band page until an admin confirms it under the new "Needs review" filter on `/admin/bands`. Line-up tags like "(CH)" still count as before.

@@ -23,6 +23,10 @@ def _names(raw, event_name=None):
     return [name for name, _tags in split_lineup(raw, event_name)]
 
 
+def _keep_names(raw, keep):
+    return [name for name, _tags in split_lineup(raw, keep=keep)]
+
+
 class TestSplitLineup:
     @pytest.mark.parametrize(
         ("raw", "expected"),
@@ -86,6 +90,34 @@ class TestSplitLineup:
             "ALL OF US": [],
             "VORAX": ["IT"],
         }
+
+    def test_a_stored_name_with_a_comma_stays_whole(self):
+        """"I, Delusionist" came out as the bands "I" and "Delusionist",
+        from a scraped comma list and from the submit form, which saved the
+        comma as a line break."""
+        keep = {"i-delusionist"}
+        assert _keep_names("Days Of Ruin, I, Delusionist", keep) == [
+            "Days Of Ruin",
+            "I, Delusionist",
+        ]
+        assert _keep_names("Decay Remains + I\nDelusionist + Drill", keep) == [
+            "Decay Remains",
+            "I, Delusionist",
+            "Drill",
+        ]
+        assert _names("Days Of Ruin, I, Delusionist") == [
+            "Days Of Ruin",
+            "I",
+            "Delusionist",
+        ]
+
+    def test_a_stored_name_keeps_a_last_word_that_is_a_code(self):
+        assert _keep_names("JUGO ÜRDENS, OG LU, TIAVO", {"og-lu"}) == [
+            "JUGO ÜRDENS",
+            "OG LU",
+            "TIAVO",
+        ]
+        assert _names("OG LU") == ["OG"]
 
     def test_all_caps_names_still_lose_a_plain_country_code(self):
         assert dict(split_lineup("EXPELLOW CH, MADBALL USA, HUNTED DE")) == {
@@ -617,14 +649,17 @@ class TestSubmitBands:
         resp = client.get("/api/band_names")
         assert resp.status_code in (302, 401, 403)
 
-    def test_event_forms_point_the_acts_picker_at_it(
+    def test_event_forms_keep_acts_as_plain_text(
         self, client, admin, login, make_event
     ):
+        """Contributors copy line-ups between the title and the acts field
+        and tweak them: the one-item-per-act picker got in the way."""
         login(admin)
         ev = make_event()
         for url in ("/submit", f"/admin/edit_event/{ev.id}"):
             html = client.get(url).data.decode()
-            assert 'bandsUrl: "/api/band_names"' in html
+            assert 'id="acts"' in html
+            assert "bandsUrl" not in html
 
     def test_admin_choice_is_an_admin_decision(self, client, admin, login, make_event):
         login(admin)

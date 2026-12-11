@@ -8,12 +8,10 @@
     preselectedVenueId: {{ (preselected_venue_id if preselected_venue_id else none) | tojson }},
     preselectedGenres: {{ (preselected_genres or []) | tojson }},
     preselectedTags: {{ (preselected_tags or []) | tojson }},
-    bandsUrl: {{ url_for('api.band_names') | tojson }},
     messages: {
       pressEnterToAdd: {{ _('Press Enter to add') | tojson }},
       genrePlaceholder: {{ _('Search or type to add genres') | tojson }},
       tagPlaceholder: {{ _('Search or type to add tags') | tojson }},
-      actPlaceholder: {{ _('Search or type to add acts') | tojson }},
       venuePlaceholder: {{ _('Search venues by name or city') | tojson }},
       venueNoResults: {{ _('No venue found: pick "New Venue" and fill in the fields below.') | tojson }},
       endDate: {{ _('End Date') | tojson }},

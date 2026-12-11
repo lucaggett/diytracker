@@ -5,7 +5,6 @@
 //   preselectedGenres:  genre tokens already on the event (edit page)
 //   preselectedTags:    tag names already on the event (edit page)
 //   messages:           translated strings (see the partial)
-//   bandsUrl:           the acts picker's band names (/api/band_names)
 // Field ids are the WTForms defaults from EventForm (id == field name).
 document.addEventListener('DOMContentLoaded', function () {
     const cfg = window.EVENT_FORM_CONFIG || {};
@@ -38,74 +37,6 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(r => r.json())
         .then(data => window.makeFreePicker(tagSelect, data.tags, tagOpts))
         .catch(() => window.makeFreePicker(tagSelect, [], tagOpts));
-
-    // Acts picker: one item per act, suggesting the known bands. The acts
-    // textarea stays the field that posts (and works without JS); it is
-    // hidden and rewritten one act per line whenever the picker changes,
-    // and its input event keeps the band picker (band_picker.js) live.
-    let fillActs = () => false;
-    const actsArea = document.getElementById('acts');
-    if (actsArea) {
-        // A line-up's acts: split at newlines and at commas outside brackets,
-        // as services/acts.split_lineup does ("Foo (Grind, DE), Bar").
-        const splitActs = text => {
-            const out = [];
-            text.split('\n').forEach(line => {
-                let depth = 0;
-                let piece = '';
-                for (const ch of line) {
-                    if ('([{'.includes(ch)) depth++;
-                    if (')]}'.includes(ch)) depth = Math.max(0, depth - 1);
-                    if (ch === ',' && depth === 0) { out.push(piece); piece = ''; } else piece += ch;
-                }
-                out.push(piece);
-            });
-            return out.map(a => a.trim()).filter(Boolean);
-        };
-
-        const actsSelect = document.createElement('select');
-        actsSelect.multiple = true;
-        actsSelect.setAttribute('aria-label', document.querySelector('label[for="acts"]')?.textContent.trim() || 'Acts');
-        splitActs(actsArea.value).forEach(a => actsSelect.add(new Option(a, a, true, true)));
-        actsArea.after(actsSelect);
-        actsArea.hidden = true;
-
-        const actOpts = {
-            placeholder: msg.actPlaceholder,
-            noResultsText: msg.pressEnterToAdd,
-            strictEnter: true,
-            split: splitActs,
-            tightSearch: true,
-        };
-        let actsPicker = null;
-        const syncActs = () => {
-            // Untouched, the stored line-up is posted exactly as it was.
-            actsArea.value = actsPicker.getValue(true).join('\n');
-            actsArea.dispatchEvent(new Event('input', { bubbles: true }));
-        };
-        const startActs = catalog => {
-            actsPicker = window.makeFreePicker(actsSelect, catalog, actOpts);
-            actsSelect.addEventListener('addItem', syncActs);
-            actsSelect.addEventListener('removeItem', syncActs);
-        };
-        fetch(cfg.bandsUrl, { headers: { Accept: 'application/json' } })
-            .then(r => (r.ok ? r.json() : { bands: [] }))
-            .then(data => startActs(data.bands || []))
-            .catch(() => startActs([]));
-
-        // The flyer reader's line-up, when no act has been entered yet.
-        fillActs = acts => {
-            if (!actsPicker || actsPicker.getValue(true).length) return false;
-            actsPicker.setValue(splitActs(acts));
-            syncActs();
-            return actsPicker.containerOuter.element;
-        };
-
-        // An act typed but not yet entered still counts when the form is sent.
-        actsArea.form.addEventListener('submit', () => {
-            if (actsPicker && actsPicker.addTyped()) syncActs();
-        });
-    }
 
     // Flatpickr for the date, end-date and doors-time fields
     const datePickers = {};
@@ -288,9 +219,10 @@ document.addEventListener('DOMContentLoaded', function () {
             fillText('ticket_price', fields.ticket_price),
             fillText('ticket_link', fields.ticket_link),
         ];
-        if (fields.acts) {
-            const el = fillActs(fields.acts);
-            if (el) { mark(el); filled.push('acts'); }
+        if (fillText('acts', fields.acts)) {
+            filled.push('acts');
+            // The band picker (band_picker.js) follows the acts field.
+            document.getElementById('acts').dispatchEvent(new Event('input', { bubbles: true }));
         }
         if (fields.end_date && filled.includes('end_date')) {
             const festival = document.getElementById('is_festival');

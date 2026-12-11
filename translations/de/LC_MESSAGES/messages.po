@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 12:08+0100\n"
+"POT-Creation-Date: 2026-12-11 09:29+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -29,7 +29,7 @@ msgid "Event Date"
 msgstr "Eventdatum"
 
 #: diytracker/forms.py:90 templates/_partials/event_form.html:39
-#: templates/_partials/event_form_scripts.html:19
+#: templates/_partials/event_form_scripts.html:17
 msgid "End Date"
 msgstr "Enddatum"
 
@@ -565,7 +565,7 @@ msgstr ""
 "Das Venue dieses Events existiert nicht mehr. Bitte unten ein Venue "
 "auswählen oder neu anlegen."
 
-#: diytracker/blueprints/admin.py:224 diytracker/blueprints/submissions.py:434
+#: diytracker/blueprints/admin.py:224 diytracker/blueprints/submissions.py:437
 msgid "Selected venue does not exist."
 msgstr "Ausgewähltes Venue existiert nicht."
 
@@ -685,7 +685,7 @@ msgstr ""
 "Obergenre «%(name)s» gelöscht; %(count)d Genres sind jetzt nicht "
 "zugeordnet."
 
-#: diytracker/blueprints/admin.py:911 diytracker/blueprints/submissions.py:511
+#: diytracker/blueprints/admin.py:911 diytracker/blueprints/submissions.py:514
 #, python-format
 msgid "'%(name)s' now files under %(parent)s."
 msgstr "«%(name)s» ist jetzt unter %(parent)s eingeordnet."
@@ -921,46 +921,46 @@ msgstr ""
 "Markierung von „%(title)s“ aufgehoben — es ist zurück in der "
 "Warteschlange."
 
-#: diytracker/blueprints/submissions.py:432
+#: diytracker/blueprints/submissions.py:435
 msgid "Please provide all required venue details for a new venue."
 msgstr "Bitte alle erforderlichen Angaben zum neuen Venue ausfüllen."
 
-#: diytracker/blueprints/submissions.py:459
+#: diytracker/blueprints/submissions.py:462
 msgid "Venue already exists. Using existing venue."
 msgstr "Venue existiert bereits. Bestehender Eintrag wird verwendet."
 
-#: diytracker/blueprints/submissions.py:471
+#: diytracker/blueprints/submissions.py:474
 msgid "Event submitted successfully!"
 msgstr "Event erfolgreich eingereicht!"
 
-#: diytracker/blueprints/submissions.py:507
-#: diytracker/blueprints/submissions.py:531
+#: diytracker/blueprints/submissions.py:510
+#: diytracker/blueprints/submissions.py:534
 #, python-format
 msgid "Genre '%(name)s' added."
 msgstr "Genre '%(name)s' hinzugefügt."
 
-#: diytracker/blueprints/submissions.py:521
-#: diytracker/blueprints/submissions.py:606
+#: diytracker/blueprints/submissions.py:524
+#: diytracker/blueprints/submissions.py:609
 #, python-format
 msgid "'%(name)s' is already in the list."
 msgstr "'%(name)s' ist bereits in der Liste."
 
-#: diytracker/blueprints/submissions.py:578
+#: diytracker/blueprints/submissions.py:581
 #, python-format
 msgid "Genre '%(name)s' removed."
 msgstr "Genre '%(name)s' entfernt."
 
-#: diytracker/blueprints/submissions.py:604
+#: diytracker/blueprints/submissions.py:607
 #, python-format
 msgid "Tag '%(name)s' added."
 msgstr "Tag '%(name)s' hinzugefügt."
 
-#: diytracker/blueprints/submissions.py:632
+#: diytracker/blueprints/submissions.py:635
 #, python-format
 msgid "Tag '%(name)s' removed from %(num)d events and deleted."
 msgstr "Tag '%(name)s' von %(num)d Events entfernt und gelöscht."
 
-#: diytracker/blueprints/submissions.py:638
+#: diytracker/blueprints/submissions.py:641
 #, python-format
 msgid "Tag '%(name)s' removed."
 msgstr "Tag '%(name)s' entfernt."
@@ -997,46 +997,46 @@ msgstr ""
 msgid "A page can hold at most %(num)d blocks."
 msgstr "Eine Seite kann höchstens %(num)d Blöcke enthalten."
 
-#: diytracker/services/genre_catalog.py:505
-#: diytracker/services/genre_catalog.py:634 diytracker/services/tags.py:158
+#: diytracker/services/genre_catalog.py:538
+#: diytracker/services/genre_catalog.py:667 diytracker/services/tags.py:173
 msgid "The name cannot be empty."
 msgstr "Der Name darf nicht leer sein."
 
-#: diytracker/services/genre_catalog.py:507
+#: diytracker/services/genre_catalog.py:540
 msgid "The name is too long (50 characters at most)."
 msgstr "Der Name ist zu lang (höchstens 50 Zeichen)."
 
-#: diytracker/services/genre_catalog.py:510
+#: diytracker/services/genre_catalog.py:543
 msgid "The name needs at least one letter or digit."
 msgstr "Der Name braucht mindestens einen Buchstaben oder eine Ziffer."
 
-#: diytracker/services/genre_catalog.py:512
+#: diytracker/services/genre_catalog.py:545
 msgid "\"Other\" is reserved for unassigned genres."
 msgstr "«Other» ist für nicht zugeordnete Genres reserviert."
 
-#: diytracker/services/genre_catalog.py:514
+#: diytracker/services/genre_catalog.py:547
 msgid "That name is reserved, please pick another."
 msgstr "Dieser Name ist reserviert, bitte wähle einen anderen."
 
-#: diytracker/services/genre_catalog.py:520
+#: diytracker/services/genre_catalog.py:553
 #, python-format
 msgid "A parent genre \"%(name)s\" already exists."
 msgstr "Ein Obergenre «%(name)s» existiert bereits."
 
-#: diytracker/services/genre_catalog.py:526
+#: diytracker/services/genre_catalog.py:559
 #, python-format
 msgid "The address /genre/%(slug)s/ still redirects to \"%(name)s\"."
 msgstr "Die Adresse /genre/%(slug)s/ leitet noch auf «%(name)s» weiter."
 
-#: diytracker/services/genre_catalog.py:636
+#: diytracker/services/genre_catalog.py:669
 msgid "The name is too long (100 characters at most)."
 msgstr "Der Name ist zu lang (höchstens 100 Zeichen)."
 
-#: diytracker/services/genre_catalog.py:661
+#: diytracker/services/genre_catalog.py:694
 msgid "A genre can't be merged into itself."
 msgstr "Ein Genre kann nicht mit sich selbst zusammengeführt werden."
 
-#: diytracker/services/genre_catalog.py:700
+#: diytracker/services/genre_catalog.py:744
 #, python-format
 msgid ""
 "\"%(name)s\" is used by %(num)d events. Merge it into another genre "
@@ -1045,20 +1045,20 @@ msgstr ""
 "«%(name)s» wird von %(num)d Events verwendet. Führe es stattdessen mit "
 "einem anderen Genre zusammen."
 
-#: diytracker/services/tags.py:160
+#: diytracker/services/tags.py:175
 msgid "A tag name cannot contain a comma or a semicolon."
 msgstr "Ein Tag darf kein Komma und keinen Strichpunkt enthalten."
 
-#: diytracker/services/tags.py:184
+#: diytracker/services/tags.py:199
 #, python-format
 msgid "A tag \"%(name)s\" already exists. Merge the two instead."
 msgstr "Es gibt bereits ein Tag «%(name)s». Führe die beiden stattdessen zusammen."
 
-#: diytracker/services/tags.py:201
+#: diytracker/services/tags.py:216
 msgid "A tag can't be merged into itself."
 msgstr "Ein Tag kann nicht mit sich selbst zusammengeführt werden."
 
-#: diytracker/services/tags.py:241
+#: diytracker/services/tags.py:266
 #, python-format
 msgid "\"%(name)s\" is used by %(num)d events. Only an admin can delete it."
 msgstr ""
@@ -1488,7 +1488,9 @@ msgstr "auch"
 
 #: templates/admin_bands.html:41
 msgid "Proposed by a submitter: no page until you confirm it"
-msgstr "Von einer einreichenden Person vorgeschlagen: keine Seite, bis du bestätigst"
+msgstr ""
+"Von einer einreichenden Person vorgeschlagen: keine Seite, bis du "
+"bestätigst"
 
 #: templates/admin_bands.html:45
 msgid "upcoming"
@@ -1519,7 +1521,7 @@ msgstr ""
 "dann dort."
 
 #: templates/_partials/queue_macros.html:64 templates/admin_bands.html:66
-#: templates/submit_event.html:45
+#: templates/submit_event.html:47
 msgid "Same band as"
 msgstr "Gleiche Band wie"
 
@@ -2339,12 +2341,12 @@ msgstr "Weiter"
 msgid "No events awaiting approval."
 msgstr "Keine Events zur Freigabe."
 
-#: templates/_partials/event_form_scripts.html:13
+#: templates/_partials/event_form_scripts.html:12
 #: templates/event_queue.html:272
 msgid "Press Enter to add"
 msgstr "Enter drücken, um hinzuzufügen"
 
-#: templates/_partials/event_form_scripts.html:14
+#: templates/_partials/event_form_scripts.html:13
 #: templates/event_queue.html:273
 msgid "Search or type to add genres"
 msgstr "Suchen oder Genre tippen"
@@ -3194,83 +3196,92 @@ msgstr "Manuelle Einreichung"
 msgid "SUBMIT EVENT"
 msgstr "EVENT EINREICHEN"
 
-#: templates/_partials/queue_macros.html:40 templates/submit_event.html:36
+#: templates/submit_event.html:36
+#, python-format
+msgid "%(num)s new · check (optional)"
+msgstr "%(num)s neu · prüfen (optional)"
+
+#: templates/submit_event.html:37
+msgid "all known"
+msgstr "alle bekannt"
+
+#: templates/_partials/queue_macros.html:40 templates/submit_event.html:38
 msgid "Known band: this show joins it."
 msgstr "Bekannte Band: diese Show wird ihr zugeordnet."
 
-#: templates/_partials/queue_macros.html:48 templates/submit_event.html:37
+#: templates/_partials/queue_macros.html:48 templates/submit_event.html:39
 msgid "Not a known band yet."
 msgstr "Noch keine bekannte Band."
 
-#: templates/_partials/queue_macros.html:43 templates/submit_event.html:38
+#: templates/_partials/queue_macros.html:43 templates/submit_event.html:40
 #, python-format
 msgid "shows: %(num)s"
 msgstr "Shows: %(num)s"
 
-#: templates/_partials/queue_macros.html:53 templates/submit_event.html:39
+#: templates/_partials/queue_macros.html:53 templates/submit_event.html:41
 msgid "New band"
 msgstr "Neue Band"
 
-#: templates/_partials/queue_macros.html:55 templates/submit_event.html:40
+#: templates/_partials/queue_macros.html:55 templates/submit_event.html:42
 msgid "New band · local"
 msgstr "Neue Band · lokal"
 
-#: templates/_partials/queue_macros.html:56 templates/submit_event.html:41
+#: templates/_partials/queue_macros.html:56 templates/submit_event.html:43
 msgid "New band · foreign"
 msgstr "Neue Band · ausländisch"
 
-#: templates/_partials/queue_macros.html:53 templates/submit_event.html:42
+#: templates/_partials/queue_macros.html:53 templates/submit_event.html:44
 msgid "from tag"
 msgstr "laut Tag"
 
-#: templates/_partials/queue_macros.html:58 templates/submit_event.html:43
+#: templates/_partials/queue_macros.html:58 templates/submit_event.html:45
 #, python-format
 msgid "Same as %(name)s (shows: %(num)s)"
 msgstr "Gleich wie %(name)s (Shows: %(num)s)"
 
-#: templates/_partials/queue_macros.html:63 templates/submit_event.html:44
+#: templates/_partials/queue_macros.html:63 templates/submit_event.html:46
 msgid "or same as…"
 msgstr "oder gleich wie…"
 
-#: templates/_partials/queue_macros.html:50 templates/submit_event.html:46
+#: templates/_partials/queue_macros.html:50 templates/submit_event.html:48
 #, python-format
 msgid "What is %(name)s?"
 msgstr "Was ist %(name)s?"
 
-#: templates/_partials/queue_macros.html:32 templates/submit_event.html:47
+#: templates/_partials/queue_macros.html:32 templates/submit_event.html:49
 msgid "local"
 msgstr "lokal"
 
-#: templates/_partials/queue_macros.html:32 templates/submit_event.html:48
+#: templates/_partials/queue_macros.html:32 templates/submit_event.html:50
 msgid "foreign"
 msgstr "ausländisch"
 
-#: templates/_partials/queue_macros.html:32 templates/submit_event.html:49
+#: templates/_partials/queue_macros.html:32 templates/submit_event.html:51
 msgid "not a band"
 msgstr "keine Band"
 
-#: templates/submit_event.html:59
+#: templates/submit_event.html:61
 msgid "Reading the flyer…"
 msgstr "Flyer wird gelesen…"
 
-#: templates/submit_event.html:60
+#: templates/submit_event.html:62
 #, python-format
 msgid "Filled in from the flyer: %(fields)s. Please check them."
 msgstr "Vom Flyer übernommen: %(fields)s. Bitte prüfen."
 
-#: templates/submit_event.html:61
+#: templates/submit_event.html:63
 msgid "Nothing could be read off this flyer; please fill in the fields yourself."
 msgstr ""
 "Auf diesem Flyer konnte nichts gelesen werden; bitte die Felder selbst "
 "ausfüllen."
 
-#: templates/submit_event.html:62
+#: templates/submit_event.html:64
 msgid "The flyer could not be read just now; please fill in the fields yourself."
 msgstr ""
 "Der Flyer konnte gerade nicht gelesen werden; bitte die Felder selbst "
 "ausfüllen."
 
-#: templates/submit_event.html:63
+#: templates/submit_event.html:65
 msgid "From the flyer: please check."
 msgstr "Vom Flyer: bitte prüfen."
 
@@ -3547,12 +3558,12 @@ msgid "Select the event date"
 msgstr "Eventdatum wählen"
 
 #: templates/_partials/event_form.html:41
-#: templates/_partials/event_form_scripts.html:20
+#: templates/_partials/event_form_scripts.html:18
 msgid "(required for festivals)"
 msgstr "(für Festivals erforderlich)"
 
 #: templates/_partials/event_form.html:43
-#: templates/_partials/event_form_scripts.html:21
+#: templates/_partials/event_form_scripts.html:19
 msgid "(optional)"
 msgstr "(optional)"
 
@@ -3582,11 +3593,11 @@ msgstr ""
 
 #: templates/_partials/event_form.html:63
 msgid ""
-"Optional if Event Name is provided. Pick a band or type a new one and "
-"press Enter, one act at a time."
+"Optional if Event Name is provided. Write the acts however you like: one "
+"per line, or separated by commas or +."
 msgstr ""
-"Optional, wenn der Eventname angegeben ist. Band auswählen oder neue "
-"eintippen und Enter drücken, ein Act nach dem anderen."
+"Optional, wenn der Eventname angegeben ist. Schreib die Acts, wie du "
+"willst: einer pro Zeile oder getrennt mit Kommas oder +."
 
 #: templates/_partials/event_form.html:63
 msgid "List the acts performing"
@@ -3659,29 +3670,25 @@ msgstr ""
 msgid "I have checked — this is a different show. Submit it."
 msgstr "Ich habe es geprüft — das ist ein anderes Konzert. Einreichen."
 
-#: templates/_partials/event_form_scripts.html:15
+#: templates/_partials/event_form_scripts.html:14
 msgid "Search or type to add tags"
 msgstr "Suchen oder Tag tippen"
 
-#: templates/_partials/event_form_scripts.html:16
-msgid "Search or type to add acts"
-msgstr "Suchen oder Act tippen"
-
-#: templates/_partials/event_form_scripts.html:17
+#: templates/_partials/event_form_scripts.html:15
 msgid "Search venues by name or city"
 msgstr "Venues nach Name oder Ort suchen"
 
-#: templates/_partials/event_form_scripts.html:18
+#: templates/_partials/event_form_scripts.html:16
 msgid "No venue found: pick \"New Venue\" and fill in the fields below."
 msgstr ""
 "Kein Venue gefunden: \"Neues Venue\" wählen und die Felder unten "
 "ausfüllen."
 
-#: templates/_partials/event_form_scripts.html:22
+#: templates/_partials/event_form_scripts.html:20
 msgid "Flyer Preview"
 msgstr "Flyer-Vorschau"
 
-#: templates/_partials/event_form_scripts.html:23
+#: templates/_partials/event_form_scripts.html:21
 msgid "Please upload a JPG or PNG image."
 msgstr "Bitte ein JPG- oder PNG-Bild hochladen."
 
@@ -4146,4 +4153,18 @@ msgstr "Sicherung raus, Kabel kaputt, irgendwas zwischen Bühne und Mischpult."
 
 #~ msgid "Optional if Event Name is provided."
 #~ msgstr "Optional, wenn der Eventname angegeben ist."
+
+#~ msgid ""
+#~ "Optional if Event Name is provided. "
+#~ "Pick a band or type a new "
+#~ "one and press Enter, one act at"
+#~ " a time."
+#~ msgstr ""
+#~ "Optional, wenn der Eventname angegeben "
+#~ "ist. Band auswählen oder neue eintippen"
+#~ " und Enter drücken, ein Act nach "
+#~ "dem anderen."
+
+#~ msgid "Search or type to add acts"
+#~ msgstr "Suchen oder Act tippen"
 

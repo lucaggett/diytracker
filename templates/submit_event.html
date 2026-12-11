@@ -33,6 +33,8 @@
     fields: {{ band_fields | tojson }},
     messages: {
       bands: {{ _('Bands') | tojson }},
+      newCount: {{ _('%(num)s new · check (optional)', num='{num}') | tojson }},
+      allKnown: {{ _('all known') | tojson }},
       known: {{ _('Known band: this show joins it.') | tojson }},
       unknown: {{ _('Not a known band yet.') | tojson }},
       shows: {{ _('shows: %(num)s', num='{num}') | tojson }},

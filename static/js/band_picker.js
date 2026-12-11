@@ -76,20 +76,32 @@ document.addEventListener('DOMContentLoaded', function () {
         li.append(other);
     }
 
+    // Collapsed by default: one summary line ("Bands: 2 new · check"),
+    // opened only by whoever wants to sort the names. Nothing in it is
+    // required, and an admin can do it later on /admin/bands. It stays open
+    // once opened, and starts open when the page comes back with picks.
+    let open = Object.values(kept).some(v => v && v !== 'new');
+
     function render(items) {
         box.replaceChildren();
         box.hidden = items.length === 0;
         if (!items.length) return;
-        box.append(el('div', {
-            class: 'uppercase tracking-widest text-smudge font-semibold mb-1',
-        }, msg.bands));
-        const list = el('ul', { class: 'space-y-1' });
+        const fresh = items.filter(item => item.kind !== 'known').length;
+        const details = el('details');
+        details.open = open;
+        details.addEventListener('toggle', () => { open = details.open; });
+        const summary = el('summary', {
+            class: 'cursor-pointer uppercase tracking-widest text-smudge font-semibold',
+        }, msg.bands + ': ' + (fresh ? fill(msg.newCount, { num: fresh }) : msg.allKnown));
+        details.append(summary);
+        const list = el('ul', { class: 'space-y-1 mt-1' });
         items.forEach(item => {
             const li = el('li', { class: 'flex flex-wrap items-center gap-2' });
             (item.kind === 'known' ? knownRow : newRow)(li, item);
             list.append(li);
         });
-        box.append(list);
+        details.append(list);
+        box.append(details);
     }
 
     box.addEventListener('change', e => { if (e.target.name) kept[e.target.name] = e.target.value; });

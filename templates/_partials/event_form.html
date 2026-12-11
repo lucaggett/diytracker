@@ -60,7 +60,7 @@
 
   {{ field(form.genre, hint=_('Type a genre and press Enter to add it.')) }}
   {{ field(form.tags, hint=_('Optional. Pick a tag or type a new one and press Enter, e.g. "all ages" or "benefit".')) }}
-  {{ field(form.acts, hint=_('Optional if Event Name is provided. Pick a band or type a new one and press Enter, one act at a time.'), placeholder=_('List the acts performing')) }}
+  {{ field(form.acts, hint=_('Optional if Event Name is provided. Write the acts however you like: one per line, or separated by commas or +.'), placeholder=_('List the acts performing')) }}
   {# Submit page only: static/js/band_picker.js fills this in as the acts
      are typed. Without JS, known names still join their bands. #}
   {% if known_bands is defined %}
