@@ -92,7 +92,7 @@ class TestSplitLineup:
         }
 
     def test_a_stored_name_with_a_comma_stays_whole(self):
-        """"I, Delusionist" came out as the bands "I" and "Delusionist",
+        """ "I, Delusionist" came out as the bands "I" and "Delusionist",
         from a scraped comma list and from the submit form, which saved the
         comma as a line break."""
         keep = {"i-delusionist"}
