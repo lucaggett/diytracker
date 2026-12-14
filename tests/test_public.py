@@ -598,3 +598,20 @@ class TestLabelPage:
 
         assert "label" in RESERVED_SLUGS
         assert "promoter" in RESERVED_SLUGS
+
+
+class TestNavigation:
+    def test_header_has_language_switcher_not_login_or_about(self, client):
+        html = client.get("/").data.decode()
+        header = html[html.index("<nav") : html.index("</nav>")]
+        assert 'hreflang="fr"' in header
+        assert "/login" not in header
+        assert "/about" not in header
+
+    def test_footer_has_login_and_about(self, client):
+        html = client.get("/").data.decode()
+        footer = html[html.index("<footer") :]
+        assert "/login" in footer
+        assert "/about" in footer
+        # The footer keeps its own language switcher too.
+        assert 'hreflang="fr"' in footer
