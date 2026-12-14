@@ -362,8 +362,10 @@ _CITY_TO_CANTON = {
     "meyrin": "GE",
     "monthey": "VS",
     "morges": "VD",
+    "morat": "FR",
     "münchenbuchsee": "BE",
     "münsingen": "BE",
+    "murten": "FR",
     "naters": "VS",
     "neftenbach": "ZH",
     "neuchâtel": "NE",
@@ -473,7 +475,14 @@ def infer_canton_from_city(city: str) -> str:
     if not city:
         return ""
     _plz, city_clean = split_leading_plz(city)
-    return _CITY_TO_CANTON.get(city_clean.lower(), "")
+    key = city_clean.lower()
+    if key in _CITY_TO_CANTON:
+        return _CITY_TO_CANTON[key]
+    # Official bilingual names ("Biel/Bienne"): either half will do.
+    for part in key.split("/"):
+        if part.strip() in _CITY_TO_CANTON:
+            return _CITY_TO_CANTON[part.strip()]
+    return ""
 
 
 def resolve_canton(region: str, city: str) -> str:
@@ -564,3 +573,151 @@ def clean_ticket_url(url, source):
     if normalised in generics:
         return None
     return trimmed
+
+
+# --- Ticket price display ---------------------------------------------------
+
+# Placeholder prices that mean "nobody knows": shown as nothing at all.
+_UNKNOWN_PRICES = frozenset(
+    {
+        "",
+        "-",
+        "unknown",
+        "unkown",
+        "unbekannt",
+        "tba",
+        "t.b.a.",
+        "tbd",
+        "no info",
+        "no data",
+        "not found",
+    }
+)
+# A bare amount, optionally with "CHF", a leading "~" and a Swiss ".-"/".–"/
+# ".--" tail, followed by an optional free-text note: "20", "20.00",
+# "46,60.-", "CHF 25", "~ 15.- CA$H ONLY", "20.- (CA$H)".
+_PLAIN_PRICE = re.compile(
+    r"^(?P<approx>~\s*)?(?:CHF\s*)?"
+    r"(?P<int>\d{1,4})(?:[.,](?P<dec>\d{1,2}))?"
+    r"(?:\s*\.?[-–—]{1,2})?(?:\s*CHF)?"
+    r"(?P<note>\s+\S.*)?$",
+    re.IGNORECASE,
+)
+
+
+def format_price(raw):
+    """Display form of the free-text ticket_price column, or None to show
+    nothing.
+
+    Only plain amounts are rewritten, in the Swiss style: "20.-"/"20.00" →
+    "CHF 20.–", "46,60.-" → "CHF 46.60", keeping a trailing note
+    ("CHF 20.– (CA$H)"). Placeholders ("?", "unknown", "tba", …) and
+    sub-franc amounts (broken scrapes like "0.35") give None. Everything else
+    ("Kollekte <3", "Prix libre (8)", "VVK 15.- AK 20.-") is the organiser's
+    own wording and passes through unchanged.
+    """
+    text = " ".join((raw or "").split())
+    if not text:
+        return None
+    folded = text.casefold()
+    if folded in _UNKNOWN_PRICES or set(text) <= set("?？ "):
+        return None
+    match = _PLAIN_PRICE.match(text)
+    if not match or text == "0":
+        return text  # a bare "0" stays as written: free or unknown, who knows
+    whole = int(match["int"])
+    cents = int((match["dec"] or "0").ljust(2, "0"))
+    if whole == 0:
+        return None
+    amount = f"{whole}.{cents:02d}" if cents else f"{whole}.–"
+    approx = "~ " if match["approx"] else ""
+    note = match["note"] or ""
+    return f"{approx}CHF {amount}{note}"
+
+
+# --- Save-time text clean-up ------------------------------------------------
+
+
+def squash_ws(value):
+    """*value* trimmed, with every whitespace run collapsed to one space
+    ("Alte Post " → "Alte Post", "Quai du Bas 30,  Bienne" → "Quai du Bas
+    30, Bienne"). None stays None.
+    """
+    if value is None:
+        return None
+    return " ".join(str(value).split())
+
+
+# Click-tracking parameters that ride along on copied links. Dropped on save;
+# everything else in the query string is kept in its order.
+_TRACKING_PARAMS = frozenset(
+    {
+        "fbclid",
+        "gclid",
+        "dclid",
+        "gbraid",
+        "wbraid",
+        "msclkid",
+        "mc_cid",
+        "mc_eid",
+        "igshid",
+        "_ga",
+        "_gl",
+        "ref_src",
+    }
+)
+
+
+def strip_tracking_params(url):
+    """*url* without utm_* and click-id parameters (fbclid, gclid, mc_eid, …).
+    The parameters that stay are kept byte for byte, in order (no
+    re-encoding). Anything that isn't an http(s) URL comes back unchanged.
+    """
+    from urllib.parse import urlsplit, urlunsplit
+
+    if not url or "?" not in url:
+        return url
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https"):
+        return url
+    pairs = parts.query.split("&")
+    kept = []
+    for pair in pairs:
+        key = pair.split("=", 1)[0].lower()
+        if not pair or key in _TRACKING_PARAMS or key.startswith("utm_"):
+            continue
+        kept.append(pair)
+    if len(kept) == len(pairs):
+        return url
+    return urlunsplit(parts._replace(query="&".join(kept)))
+
+
+# Bilingual towns: whatever language a source used, the venue is stored under
+# the official bilingual name so the German, French and Italian pages agree.
+_BILINGUAL_TOWNS = (
+    # (official name, every spelling seen for it)
+    ("Biel/Bienne", ("biel", "bienne")),
+    ("Fribourg/Freiburg", ("fribourg", "freiburg", "freiburg im üechtland")),
+    ("Murten/Morat", ("murten", "morat")),
+    ("Sierre/Siders", ("sierre", "siders")),
+)
+_OFFICIAL_CITY_NAMES = {}
+for _official, _names in _BILINGUAL_TOWNS:
+    for _a in _names:
+        _OFFICIAL_CITY_NAMES[_a] = _official
+        for _b in _names:
+            if _a != _b:
+                # Both orders: "Biel/Bienne" and "Bienne-Biel" are seen.
+                _OFFICIAL_CITY_NAMES[f"{_a}/{_b}"] = _official
+_CITY_SEPARATOR = re.compile(r"\s*[/-]\s*")
+
+
+def official_city_name(city):
+    """The official name for a bilingual town ("Bienne", "Biel / Bienne",
+    "Bienne-Biel" → "Biel/Bienne"), else *city* with its whitespace squashed.
+    """
+    city = squash_ws(city)
+    if not city:
+        return city
+    key = _CITY_SEPARATOR.sub("/", city.casefold())
+    return _OFFICIAL_CITY_NAMES.get(key, city)

@@ -52,6 +52,22 @@ Run from the repo root with `uv run python scripts/<name>.py`:
 - `generate_goaccess_report.py [--timeframe 7d]`: builds a GoAccess HTML
   report from the nginx access logs into `instance/nginx_report.html`.
 
+## Data clean-up
+
+New writes are normalised on save: venue whitespace, bilingual city names
+("Bienne" → "Biel/Bienne"), titles that repeat the venue and date, and
+tracking parameters (`fbclid`, `utm_*`, …) on ticket and source links. To
+apply the same rules to rows saved before that, back up the database, then:
+
+```sh
+uv run flask --app diytracker.app:create_app cleanup data --dry-run   # review
+uv run flask --app diytracker.app:create_app cleanup data
+```
+
+Venues that would end up identical to another one are skipped and listed:
+merge them in `/admin/dedup/venues`. Venues without a postcode are listed
+for fixing by hand.
+
 ## Redirects for removed pages
 
 A venue merged into another, or an event deleted as a duplicate, keeps its

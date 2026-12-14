@@ -17,6 +17,8 @@ import re
 from collections import Counter
 from difflib import SequenceMatcher
 
+from flask import has_app_context
+
 from diytracker.models import Act, Event, db
 from diytracker.services.cache import cache
 from diytracker.services.events import upcoming_filter
@@ -541,6 +543,16 @@ def _directory():
 def _kept_slugs():
     """Slugs of every stored act: names split_lineup keeps whole."""
     return frozenset(slug for (slug,) in db.session.query(Act.slug))
+
+
+def known_act_slugs():
+    """Public face of _kept_slugs() (memoized in the shared cache). Empty
+    outside an app context, so pure-text callers still split, just without
+    the known-name joins ("I, Delusionist").
+    """
+    if not has_app_context():
+        return frozenset()
+    return _kept_slugs()
 
 
 def _split_pair(name, slug, solo, stored):

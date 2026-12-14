@@ -116,10 +116,11 @@
       {{ event.tags|map(attribute='name')|join(', ') }}
     </p>
     {% endif %}
-    {% if event.ticket_price %}
+    {% set price = event.ticket_price | format_price %}
+    {% if price %}
     <p>
       <span class="text-smudge uppercase tracking-wider text-xs">{{ _('Price') }}</span>
-      {{ event.ticket_price }}
+      {{ price }}
     </p>
     {% endif %}
     {% if ticket_is_safe %}

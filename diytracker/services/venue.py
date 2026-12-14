@@ -11,8 +11,10 @@ from diytracker.services.redirects import record_redirect
 from diytracker.services.transaction import after_commit
 from diytracker.utils import (
     ALLOWED_VENUE_CANTONS,
+    official_city_name,
     resolve_canton,
     split_leading_plz,
+    squash_ws,
 )
 
 # What the queue falls back to when a scraped row names no venue. It is a
@@ -57,7 +59,14 @@ def get_or_create_venue(name, address, city, canton, plz, coords=""):
     otherwise, before anything is written. The nameless-row placeholder is
     the one exception; it stands for "no venue", not for a place.
     """
+    raw_city = city
+    name, address, plz = squash_ws(name), squash_ws(address), squash_ws(plz)
+    city = official_city_name(city)
     venue = Venue.query.filter_by(name=name, city=city, plz=plz).first()
+    if venue is None and raw_city != city:
+        # A row not yet rewritten by `flask cleanup data` still holds the
+        # spelling the source used ("Bienne"): reuse it rather than fork it.
+        venue = Venue.query.filter_by(name=name, city=raw_city, plz=plz).first()
     if venue:
         return venue, False
     if name == PLACEHOLDER_VENUE_NAME:
@@ -92,11 +101,11 @@ def update_venue(venue, *, name, address, city, canton, plz, coords):
     """Stage an admin edit of *venue*'s details. Blank optional fields are
     stored as NULL.
     """
-    venue.name = name.strip()
-    venue.address = (address or "").strip() or None
-    venue.city = city.strip()
+    venue.name = squash_ws(name)
+    venue.address = squash_ws(address) or None
+    venue.city = official_city_name(city)
     venue.canton = canton or None
-    venue.plz = plz.strip()
+    venue.plz = squash_ws(plz)
     venue.coords = (coords or "").strip() or None
     # Name, city and canton show on public pages and decide the canton
     # bucket, so the edit invalidates cached data like any event write.

@@ -66,9 +66,29 @@ class TestParsePrice:
 
 class TestParseActs:
     def test_newline_separated(self):
-        assert parse_acts("KANONENFIEBER\nAUGN (DE)") == [
-            "KANONENFIEBER",
-            "AUGN (DE)",
+        # Origin tags are not part of the name (split_lineup strips them).
+        assert parse_acts("KANONENFIEBER\nAUGN (DE)") == ["KANONENFIEBER", "AUGN"]
+
+    def test_plus_separated(self):
+        assert parse_acts("Decay Remains + Drill + Flare") == [
+            "Decay Remains",
+            "Drill",
+            "Flare",
+        ]
+
+    def test_known_act_with_comma_stays_whole(self, app):
+        # Live-site bug: JSON-LD listed "I" and "Delusionist" as two bands.
+        from diytracker.models import Act, db
+
+        db.session.add(
+            Act(slug=slugify("I, Delusionist"), name="I, Delusionist", source="admin")
+        )
+        db.session.commit()
+        assert parse_acts("Decay Remains + I, Delusionist + Drill + Flare") == [
+            "Decay Remains",
+            "I, Delusionist",
+            "Drill",
+            "Flare",
         ]
 
     def test_pipe_and_comma_with_duplicates(self):
