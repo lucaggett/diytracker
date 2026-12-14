@@ -20,6 +20,34 @@ class TestCalendar:
         assert "data-tags=" in html
         assert 'class="event-item' in html
 
+    def test_event_card_is_keyboard_and_screen_reader_usable(self, client, make_event):
+        # Title is a heading linking to the event page; the expand control is
+        # a real button wired to the details region it opens.
+        ev = make_event(name="A11y Gig", days_from_now=5)
+        html = client.get("/").data.decode()
+        assert f'<a href="/events/{ev.id}/"' in html
+        assert "<h3 " in html and "A11y Gig</a></h3>" in html
+        assert 'class="event-toggle' in html
+        assert f'aria-expanded="false" aria-controls="details-{ev.id}"' in html
+        assert f'class="event-details-wrap" id="details-{ev.id}"' in html
+
+    def test_event_card_headings_nest_under_existing_h2(self, client, make_event):
+        # Search already has an h2 ("N events found"), so the cards' date
+        # headers drop to h3 and event titles to h4.
+        make_event(name="Searchable Gig", days_from_now=5)
+        html = client.get("/search?q=Searchable").data.decode()
+        assert "Searchable Gig</a></h4>" in html
+
+    def test_filter_modal_is_an_accessible_dialog(self, client, make_event):
+        make_event(days_from_now=5)
+        html = client.get("/").data.decode()
+        assert (
+            'id="filter-modal" role="dialog" aria-modal="true" '
+            'aria-labelledby="filter-title"'
+        ) in html
+        assert 'id="filter-title"' in html
+        assert 'aria-controls="filter-modal" aria-expanded="false"' in html
+
     def test_calendar_renders_one_date_card_per_populated_date(
         self, client, make_event
     ):

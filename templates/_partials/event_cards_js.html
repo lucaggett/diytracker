@@ -3,12 +3,24 @@
    appears on the same pages. Include once in the page's scripts block. #}
 <script nonce="{{ csp_nonce() }}">
     document.addEventListener("DOMContentLoaded", function () {
-        // Clicking a card expands or collapses it. Links inside it (tickets,
-        // share, venue) do their own thing and leave the card as it is.
+        // The chevron is the real control (a <button>, so Tab + Enter/Space
+        // work). Clicking empty card space toggles too, as a mouse shortcut.
+        // Links inside the card (title, tickets, share) navigate as usual.
+        function setOpen(card, open) {
+            card.classList.toggle('is-open', open);
+            const btn = card.querySelector('.event-toggle');
+            if (!btn) return;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.setAttribute('aria-label', open ? btn.dataset.labelClose : btn.dataset.labelOpen);
+        }
         document.querySelectorAll('.event-item').forEach(function (card) {
             card.addEventListener('click', function (e) {
+                if (e.target.closest('.event-toggle')) {
+                    setOpen(card, !card.classList.contains('is-open'));
+                    return;
+                }
                 if (e.target.closest('a, button')) return;
-                card.classList.toggle('is-open');
+                setOpen(card, !card.classList.contains('is-open'));
             });
         });
 

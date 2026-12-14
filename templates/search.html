@@ -78,7 +78,8 @@
       </ul>
       {% endfor %}
     {% else %}
-      {% include '_partials/event_cards.html' %}
+      {% set card_heading_level = 3 %}
+    {% include '_partials/event_cards.html' %}
     {% endif %}
 
   {% endif %}
