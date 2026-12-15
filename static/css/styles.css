@@ -119,6 +119,17 @@
     font-display: swap;
   }
 
+  /* MISPROJECT draws "&" as a tiny glyph ("Desert Collider & Midnight
+     Deadbeats" read as "Desert Collider ⅰ …"). Declared after the main face,
+     so for U+0026 alone the browser takes this one, a bold mono "&" that we
+     already ship. */
+  @font-face {
+    font-family: 'RichEatinAllCaps';
+    src: url('../fonts/JetBrainsMono-Bold.woff2') format('woff2');
+    unicode-range: U+0026;
+    font-display: swap;
+  }
+
   @font-face {
     font-family: 'JetBrains Mono';
     src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
