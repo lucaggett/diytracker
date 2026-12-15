@@ -1,4 +1,9 @@
 {% extends 'base_public.html' %}
+{% from '_partials/flyer_img.html' import flyer_img with context %}
+
+{% block display_font_preload %}
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/MISPROJECT.woff2') }}" crossorigin>
+{% endblock %}
 
 {% set display_name = event.name or event.acts or _('Event') %}
 {% set ticket_is_safe = is_safe_link(event.ticket_link) %}
@@ -71,10 +76,9 @@
     {% endif %}
   </header>
 
-  {% if flyer_src %}
-  <img src="{{ flyer_src }}" alt="{{ display_name }}"
-       class="w-full max-w-md mb-8 border-2 border-ink" loading="lazy">
-  {% endif %}
+  {# max-w-md = 448px. #}
+  {{ flyer_img(event.flyer, display_name, 'w-full h-auto max-w-md mb-8 border-2 border-ink',
+               '(min-width: 480px) 448px, calc(100vw - 2rem)') }}
 
   <div class="space-y-2 text-sm">
     <p>

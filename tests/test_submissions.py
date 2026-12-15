@@ -1070,7 +1070,12 @@ class TestSubmitLeavesNoOrphanedFlyers:
         for _ in range(2):
             data = {**self._payload(venue.id), "flyer": _png_upload()}
             client.post("/submit", data=data, content_type="multipart/form-data")
-        files = list(Path(app.config["UPLOAD_FOLDER"]).iterdir())
+        # Originals only: each upload also gets WebP copies beside it.
+        files = [
+            p
+            for p in Path(app.config["UPLOAD_FOLDER"]).iterdir()
+            if p.suffix != ".webp"
+        ]
         event = Event.query.filter_by(name="Flyer Show").one()
         assert len(files) == 1
         assert event.flyer.endswith(files[0].name)

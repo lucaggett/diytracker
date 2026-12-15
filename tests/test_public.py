@@ -598,3 +598,17 @@ class TestLabelPage:
 
         assert "label" in RESERVED_SLUGS
         assert "promoter" in RESERVED_SLUGS
+
+
+class TestDisplayFontPreload:
+    PRELOAD = 'as="font" type="font/woff2" href="/static/fonts/MISPROJECT.woff2'
+
+    def test_calendar_and_event_page_preload_display_font(self, client, make_event):
+        ev = make_event()
+        assert self.PRELOAD in client.get("/").data.decode()
+        assert self.PRELOAD in client.get(f"/events/{ev.id}/").data.decode()
+
+    def test_other_pages_do_not(self, client):
+        resp = client.get("/about")
+        assert resp.status_code == 200
+        assert self.PRELOAD not in resp.data.decode()

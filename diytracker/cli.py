@@ -524,6 +524,40 @@ def eval_flyers_command(flyers_dir, limit, models, seed, workers):
     click.echo(f"\nMismatches: {mismatch_path}\nAnswers:    {raw_path}")
 
 
+@click.group("flyers")
+def flyers_group():
+    """Flyer image upkeep."""
+
+
+@flyers_group.command("backfill")
+def flyers_backfill_command():
+    """Write the WebP copies (400/800 px) for uploads that predate them.
+    Safe to rerun: existing copies are kept.
+    """
+    from diytracker.paths import ROOT
+    from diytracker.services.cache import bust_cache
+    from diytracker.services.uploads import (
+        ALLOWED_EXTENSIONS,
+        UPLOAD_FOLDER,
+        write_flyer_variants,
+    )
+
+    folder = Path(current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER))
+    if not folder.is_absolute():
+        folder = ROOT / folder
+    written = failed = 0
+    for path in sorted(folder.iterdir()):
+        if path.suffix.lstrip(".").lower() not in ALLOWED_EXTENSIONS:
+            continue  # the copies themselves are .webp
+        try:
+            written += write_flyer_variants(path)
+        except Exception as exc:  # noqa: BLE001 - report and go on
+            failed += 1
+            click.echo(f"FAILED {path.name}: {exc}")
+    bust_cache()
+    click.echo(f"{written} WebP cop(ies) written, {failed} file(s) failed.")
+
+
 def register_commands(app):
     for command in (
         scrape_command,
@@ -534,5 +568,6 @@ def register_commands(app):
         acts_group,
         bands_group,
         eval_flyers_command,
+        flyers_group,
     ):
         app.cli.add_command(command)

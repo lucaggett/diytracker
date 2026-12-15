@@ -29,7 +29,8 @@ class TestSaveFlyer:
         path = save_flyer_file(fs, str(tmp_path))
         assert path is not None
         # Filenames are randomised server-side; only the extension survives.
-        saved = list(tmp_path.iterdir())
+        # (Not counting the WebP copies written next to it.)
+        saved = [p for p in tmp_path.iterdir() if p.suffix != ".webp"]
         assert len(saved) == 1
         assert saved[0].suffix == ".png"
 
@@ -39,7 +40,7 @@ class TestSaveFlyer:
             _filestorage(_png(color=(0, 255, 0)), "flyer.png"), str(tmp_path)
         )
         assert path_a != path_b
-        assert len(list(tmp_path.iterdir())) == 2
+        assert len([p for p in tmp_path.iterdir() if p.suffix != ".webp"]) == 2
 
     def test_rejects_disallowed_extension(self, tmp_path):
         fs = _filestorage(_png(), "flyer.txt")
@@ -166,3 +167,80 @@ class TestDecompressionBomb:
 
         with pytest.raises(ValueError, match="not a readable image"):
             prepare_image(_png_header(13000, 13000))
+
+
+class TestFlyerVariants:
+    def _jpeg(self, size):
+        buf = io.BytesIO()
+        Image.new("RGB", size, (10, 200, 30)).save(buf, format="JPEG")
+        buf.seek(0)
+        return buf
+
+    def test_upload_writes_webp_copies(self, tmp_path):
+        from diytracker.services.uploads import variant_path
+
+        path = save_flyer_file(
+            _filestorage(self._jpeg((725, 800)), "f.jpg"), str(tmp_path)
+        )
+        small, large = variant_path(path, 400), variant_path(path, 800)
+        with Image.open(small) as img:
+            assert img.format == "WEBP"
+            assert img.width == 400
+        with Image.open(large) as img:
+            assert img.width == 725  # never upscaled
+
+    def test_small_flyer_gets_one_copy(self, tmp_path):
+        from diytracker.services.uploads import variant_path
+
+        path = save_flyer_file(
+            _filestorage(self._jpeg((300, 400)), "f.jpg"), str(tmp_path)
+        )
+        assert variant_path(path, 400).exists()
+        assert not variant_path(path, 800).exists()
+
+    def test_gif_gets_no_copies(self, tmp_path):
+        from diytracker.services.uploads import variant_path
+
+        buf = io.BytesIO()
+        Image.new("P", (500, 500)).save(buf, format="GIF")
+        buf.seek(0)
+        path = save_flyer_file(_filestorage(buf, "f.gif"), str(tmp_path))
+        assert path
+        assert not variant_path(path, 400).exists()
+
+    def test_flyer_image_lists_size_and_srcset(self, app, tmp_path):
+        from diytracker.services.uploads import flyer_image
+
+        path = save_flyer_file(
+            _filestorage(self._jpeg((725, 800)), "f.jpg"), str(tmp_path)
+        )
+        info = flyer_image(path)
+        assert (info["width"], info["height"]) == (725, 800)
+        stem = "/" + path.lstrip("/").rsplit(".", 1)[0]
+        assert info["srcset"] == f"{stem}-400.webp 400w, {stem}-800.webp 725w"
+
+    def test_remote_flyer_passes_through(self, app):
+        from diytracker.services.uploads import flyer_image
+
+        info = flyer_image("https://example.org/f.jpg")
+        assert info == {
+            "src": "https://example.org/f.jpg",
+            "width": None,
+            "height": None,
+            "srcset": "",
+        }
+        assert flyer_image(None) is None
+
+    def test_backfill_command(self, app, tmp_path):
+        from diytracker.services.uploads import variant_path
+
+        app.config["UPLOAD_FOLDER"] = str(tmp_path)
+        (tmp_path / "old.jpg").write_bytes(self._jpeg((725, 800)).getvalue())
+        runner = app.test_cli_runner()
+        result = runner.invoke(args=["flyers", "backfill"])
+        assert result.exit_code == 0, result.output
+        assert "2 WebP cop(ies) written" in result.output
+        assert variant_path(tmp_path / "old.jpg", 400).exists()
+        # Rerunning writes nothing new.
+        result = runner.invoke(args=["flyers", "backfill"])
+        assert "0 WebP cop(ies) written" in result.output
