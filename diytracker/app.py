@@ -46,8 +46,8 @@ from diytracker.services.seo import (
     localized_paths,
     website_json_ld,
 )
-from diytracker.utils import format_price, is_safe_link, linkify, normalise_canton
 from diytracker.services.uploads import flyer_image
+from diytracker.utils import format_price, is_safe_link, linkify, normalise_canton
 
 
 def _warn_about_stale_catalogs(app):
