@@ -89,7 +89,10 @@ class TestEventJsonLd:
         assert ld["location"]["address"]["addressCountry"] == "CH"
         # Europe/Zurich offset, never a naive timestamp.
         assert re.search(r"\+0[12]:00$", ld["startDate"])
+        # Only doors are stored: doorTime says so, startDate keeps it.
+        assert ld["doorTime"] == ld["startDate"]
         assert ld["eventStatus"] == "https://schema.org/EventScheduled"
+        # No band page, no "url" key (rather than an empty one).
         assert ld["performer"] == [
             {"@type": "MusicGroup", "name": "Band A"},
             {"@type": "MusicGroup", "name": "Band B"},

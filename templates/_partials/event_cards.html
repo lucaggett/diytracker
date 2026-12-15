@@ -9,6 +9,7 @@
    and filter JS key on — include _partials/event_cards_js.html in the page's
    scripts block. The data-* attributes feed the calendar's filter modal; on
    pages without it they are inert. #}
+{% from '_partials/flyer_img.html' import flyer_img with context %}
 {% set today = today_local %}
 {# Date headers are h<card_heading_level> (default 2), event titles one level
    below. Pages that already have an h2 above the list set it to 3. #}
@@ -66,14 +67,9 @@
 
                   <div class="event-details-wrap" id="details-{{ event.id }}">
                     <div class="event-details pt-3 border-t border-ink/30 text-sm font-mono text-ink space-y-1.5">
-                      {# Flyer paths are stored root-relative without a leading
-                         slash; resolved as-is they would break under subpaths
-                         like /label/<slug>/ or /genre/<slug>/. #}
-                      {% if event.flyer %}
-                        <img src="{{ '/' ~ event.flyer.lstrip('/') if '://' not in event.flyer else event.flyer }}" loading="lazy"
-                             alt="{{ event.name }}"
-                             class="w-full h-auto border border-ink mb-3">
-                      {% endif %}
+                      {# Card body is at most ~576px wide (max-w-2xl minus padding). #}
+                      {{ flyer_img(event.flyer, event.name, 'w-full h-auto border border-ink mb-3',
+                                   '(min-width: 672px) 576px, calc(100vw - 4.5rem)') }}
                       {# Compact icon rows: the collapsed header already shows
                          name + venue/city/canton, so only what's new appears here. #}
                       <p class="flex items-start gap-2">

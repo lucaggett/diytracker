@@ -1,0 +1,15 @@
+{# A stored flyer as <picture>: WebP copies via srcset when they exist (see
+   services/uploads.write_flyer_variants), the original as the fallback, and
+   width/height so the page doesn't jump while it loads. Import with context:
+     {% from '_partials/flyer_img.html' import flyer_img with context %}
+   *sizes* is how wide the image is shown, for the browser's pick. #}
+{% macro flyer_img(flyer, alt, class, sizes) -%}
+{%- set f = flyer_image(flyer) -%}
+{%- if f -%}
+<picture class="block">
+  {%- if f.srcset %}<source type="image/webp" srcset="{{ f.srcset }}" sizes="{{ sizes }}">{% endif -%}
+  <img src="{{ f.src }}"{% if f.width %} width="{{ f.width }}" height="{{ f.height }}"{% endif %} loading="lazy" decoding="async"
+       alt="{{ alt }}" class="{{ class }}">
+</picture>
+{%- endif -%}
+{%- endmacro %}

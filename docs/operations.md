@@ -52,6 +52,16 @@ Run from the repo root with `uv run python scripts/<name>.py`:
 - `generate_goaccess_report.py [--timeframe 7d]`: builds a GoAccess HTML
   report from the nginx access logs into `instance/nginx_report.html`.
 
+## Flyer copies
+
+Every upload gets 400 px and 800 px WebP copies next to it (served via
+`srcset`, with the original as the fallback). For uploads from before that,
+run once after deploying (safe to rerun):
+
+```sh
+uv run flask --app diytracker.app:create_app flyers backfill
+```
+
 ## Redirects for removed pages
 
 A venue merged into another, or an event deleted as a duplicate, keeps its
