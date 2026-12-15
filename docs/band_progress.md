@@ -78,6 +78,14 @@ Places to check, where Bandcamp disagrees with our CSV (CSV left unchanged):
 whoresnation: `whoresnation.bandcamp.com` says Besançon, France. Check whether
 it should count as local.
 
+## Pictures from mx3 and Bandcamp (2026-12-15)
+
+77 of the bands then still without a picture are in `band_pictures.json`:
+66 from mx3.ch, 11 from Bandcamp. Left out because the page found is, or may
+be, another band: d-or (mx3 has a Geneva prog band), painkiller (mx3 has an
+Obwalden rock band). mx3's robots.txt asks for 2 seconds between requests, and
+Bandcamp answers with errors when asked faster than about every 3 seconds.
+
 ## Linktrees that need a human
 
 - **tyrmfar** (linktr.ee/tyrmfar): "Blackened Death Metal from Switzerland".

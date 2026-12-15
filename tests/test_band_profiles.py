@@ -536,11 +536,14 @@ class TestSeed:
         [
             "https://evil.example/avatar.png",
             "http://ugc.production.linktr.ee/a.png",
+            "http://f4.bcbits.com/img/1_10.jpg",
+            "https://mx3.ch.evil.example/rails/a.jpg",
+            "https://f4.bcbits.com.evil.example/img/1_10.jpg",
             "file:///etc/passwd",
             None,
         ],
     )
-    def test_avatar_only_from_linktree_over_https(self, url):
+    def test_avatar_only_from_allowed_hosts_over_https(self, url):
         assert bands._fetch_seed_image(url) is None
 
     def test_seeded_page_keeps_pitching_until_a_member_exists(
@@ -559,6 +562,54 @@ class TestSeed:
         html = client.get("/en/bands/vorax/").data.decode()
         assert "We put this page together" not in html
         assert "Is this your band?" not in html
+
+    def test_fill_logo_changes_only_a_missing_logo(self, app, vorax):
+        folder = app.config["UPLOAD_FOLDER"]
+        act = vorax[0]
+        assert bands.fill_logo(act, SEED_ENTRY, folder) == (False, ["no profile"])
+        with unit_of_work():
+            bands.seed_profile(act, SEED_ENTRY, folder, lambda url: None)
+        BandProfile.query.one().bio = "Edited by an admin."
+        db.session.commit()
+        failed = bands.fill_logo(act, SEED_ENTRY, folder, lambda url: None)
+        assert failed == (False, ["avatar not loaded"])
+        with unit_of_work():
+            ok, problems = bands.fill_logo(
+                act, SEED_ENTRY, folder, lambda url: _png_bytes()
+            )
+        assert ok and problems == []
+        profile = BandProfile.query.one()
+        assert profile.logo
+        assert profile.bio == "Edited by an admin."
+        assert len(profile.blocks) == len(SEED_ENTRY["blocks"])
+        again = bands.fill_logo(act, SEED_ENTRY, folder, lambda url: _png_bytes())
+        assert again == (False, ["already has a logo"])
+
+    def test_fill_logo_never_touches_a_claimed_page(
+        self, app, vorax, member, login, client
+    ):
+        login(member)
+        client.post("/band/vorax/", data=_post_data())
+        ok, problems = bands.fill_logo(
+            vorax[0], SEED_ENTRY, app.config["UPLOAD_FOLDER"], lambda u: _png_bytes()
+        )
+        assert not ok and problems == ["claimed by the band, never overwritten"]
+
+    def test_cli_fill_logos(self, app, vorax, tmp_path, monkeypatch):
+        from diytracker.cli import bands_seed_command
+
+        path = tmp_path / "seed.json"
+        path.write_text(json.dumps({"bands": [SEED_ENTRY]}))
+        runner = app.test_cli_runner()
+        monkeypatch.setattr(bands, "_fetch_seed_image", lambda url: None)
+        runner.invoke(bands_seed_command, [str(path)])
+        monkeypatch.setattr(bands, "_fetch_seed_image", lambda url: _png_bytes())
+        out = runner.invoke(bands_seed_command, [str(path), "--fill-logos"]).output
+        assert "vorax: logo added" in out
+        assert "Added 1 logos." in out
+        assert BandProfile.query.one().logo
+        both = [str(path), "--fill-logos", "--overwrite"]
+        assert runner.invoke(bands_seed_command, both).exit_code != 0
 
     def test_cli(self, app, vorax, tmp_path, monkeypatch):
         from diytracker.cli import bands_seed_command
@@ -580,7 +631,14 @@ class TestSeed:
         assert ActionLog.query.filter_by(action="band.seed").count() == 2
 
 
-@pytest.mark.parametrize("filename", ["band_linktrees.json", "band_bandcamps.json"])
+RESEARCH_AVATARS = {
+    "band_linktrees.json": ("https://ugc.production.linktr.ee/",),
+    "band_bandcamps.json": ("https://f4.bcbits.com/img/",),
+    "band_pictures.json": ("https://f4.bcbits.com/img/", "https://mx3.ch/rails/"),
+}
+
+
+@pytest.mark.parametrize("filename", RESEARCH_AVATARS)
 def test_band_research_file_is_valid(filename):
     """The committed research files load cleanly through the editor's own
     block validation."""
@@ -602,27 +660,21 @@ def test_band_research_file_is_valid(filename):
         blocks, problems = bands.parse_blocks(form)
         assert problems == [], entry["slug"]
         assert len(blocks) == len(entry["blocks"]), entry["slug"]
-        if filename == "band_linktrees.json":
-            assert entry["avatar"].startswith("https://ugc.production.linktr.ee/")
-        else:
-            # Avatars are only fetched from Linktree's image host.
-            assert "avatar" not in entry
+        assert entry["avatar"].startswith(RESEARCH_AVATARS[filename])
 
 
 def test_band_research_files_do_not_overlap():
-    """A band in both files would be skipped on the second load, or
+    """A band in two files would be skipped on the second load, or
     overwritten with --overwrite."""
     from pathlib import Path
 
     data = Path(__file__).parent.parent / "data"
-    linktrees, bandcamps = (
-        {
-            entry["slug"]
-            for entry in json.loads((data / name).read_text(encoding="utf-8"))["bands"]
-        }
-        for name in ("band_linktrees.json", "band_bandcamps.json")
-    )
-    assert not linktrees & bandcamps
+    slugs = [
+        entry["slug"]
+        for name in RESEARCH_AVATARS
+        for entry in json.loads((data / name).read_text(encoding="utf-8"))["bands"]
+    ]
+    assert len(slugs) == len(set(slugs))
 
 
 class TestBandOnlyAccounts:

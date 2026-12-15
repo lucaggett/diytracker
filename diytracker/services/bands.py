@@ -10,6 +10,7 @@ inline style and nothing free-form may reach CSS.
 
 import json
 import re
+import time
 from collections import Counter
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -547,8 +548,9 @@ def zone_context(name, place, profile, theme=None, blocks=None):
 
 # --- Pre-filled pages -------------------------------------------------------
 
-# Avatars are fetched from Linktree's image host only, never a free URL.
-SEED_IMAGE_HOSTS = ("ugc.production.linktr.ee",)
+# Avatars are fetched from Linktree, Bandcamp and mx3 only, never a free URL.
+# mx3.ch redirects to its storage host.
+SEED_IMAGE_HOSTS = ("ugc.production.linktr.ee", "f4.bcbits.com", "mx3.ch")
 SEED_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 _IMAGE_EXT = ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png"), (b"GIF8", "gif"))
 
@@ -563,6 +565,8 @@ def _fetch_seed_image(url):
     parsed = urlparse(url or "")
     if parsed.scheme != "https" or parsed.hostname not in SEED_IMAGE_HOSTS:
         return None
+    if parsed.hostname == "mx3.ch":
+        time.sleep(2)  # its robots.txt asks for this Crawl-delay
     # https on an allowlisted host only, checked just above.
     request = urllib.request.Request(url, headers={"User-Agent": "diytracker"})  # noqa: S310 - scheme and host checked above
     try:
@@ -573,22 +577,60 @@ def _fetch_seed_image(url):
     return data if len(data) <= SEED_IMAGE_MAX_BYTES else None
 
 
+def _save_avatar(entry, upload_folder, fetch_image=None):
+    """Download the entry's avatar into *upload_folder*. Returns its path, or
+    None when there is none or it couldn't be loaded.
+    """
+    from io import BytesIO
+
+    from werkzeug.datastructures import FileStorage
+
+    from diytracker.services.uploads import save_flyer_file
+
+    data = (fetch_image or _fetch_seed_image)(entry.get("avatar"))
+    if not data:
+        return None
+    ext = next((e for magic, e in _IMAGE_EXT if data.startswith(magic)), None)
+    if ext is None:
+        return None
+    return save_flyer_file(
+        FileStorage(stream=BytesIO(data), filename=f"avatar.{ext}"), upload_folder
+    )
+
+
+def fill_logo(act, entry, upload_folder, fetch_image=None):
+    """Stage the entry's avatar as logo on a pre-filled page that has none,
+    and change nothing else on it. Returns (written, problems). A page a band
+    member can edit is left alone.
+    """
+    profile = profile_for(act)
+    if profile is None:
+        return False, ["no profile"]
+    if profile.logo:
+        return False, ["already has a logo"]
+    if BandMember.query.filter_by(act_id=act.id).first() is not None:
+        return False, ["claimed by the band, never overwritten"]
+    if not entry.get("avatar"):
+        return False, ["no avatar in the file"]
+    logo = _save_avatar(entry, upload_folder, fetch_image)
+    if logo is None:
+        return False, ["avatar not loaded"]
+    profile.logo = logo
+    return True, []
+
+
 def seed_profile(act, entry, upload_folder, fetch_image=None, overwrite=False):
-    """Stage a pre-filled profile for *act* from one data/band_linktrees.json
-    entry: bio, blocks and the avatar as logo. Returns (written, problems).
-    Runs the blocks through the editor's own validation; any bad block skips
-    the band.
+    """Stage a pre-filled profile for *act* from one entry of a research file
+    (data/band_linktrees.json and the like): bio, blocks and the avatar as
+    logo. Returns (written, problems). Runs the blocks through the editor's
+    own validation; any bad block skips the band.
 
     A band that already has a profile is left alone, unless *overwrite*: then
     a pre-filled profile gets the entry's bio, blocks and logo (theme, header
     image and the show_* switches stay as they are). A page a band member can
     edit is never overwritten: that is the band's own work, with no history.
     """
-    from io import BytesIO
-
-    from werkzeug.datastructures import FileStorage, MultiDict
-
-    from diytracker.services.uploads import save_flyer_file
+    from werkzeug.datastructures import MultiDict
 
     existing = profile_for(act)
     if existing is not None:
@@ -610,15 +652,7 @@ def seed_profile(act, entry, upload_folder, fetch_image=None, overwrite=False):
         with force_locale("en"):
             return False, [str(p) for p in problems]
 
-    logo = None
-    data = (fetch_image or _fetch_seed_image)(entry.get("avatar"))
-    if data:
-        ext = next((e for magic, e in _IMAGE_EXT if data.startswith(magic)), None)
-        if ext:
-            logo = save_flyer_file(
-                FileStorage(stream=BytesIO(data), filename=f"avatar.{ext}"),
-                upload_folder,
-            )
+    logo = _save_avatar(entry, upload_folder, fetch_image)
     if entry.get("avatar") and logo is None:
         problems.append("avatar not loaded")
         if existing is not None and existing.logo:

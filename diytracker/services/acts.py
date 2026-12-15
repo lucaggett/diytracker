@@ -43,7 +43,29 @@ MIN_SHOWS_PAST_ONLY = 2
 _BRACKETED = re.compile(r"[(\[]\s*([^)\]]{1,60}?)\s*[)\]](?!\w)")
 # "&" separates acts only right after a tag, "Ektomorf (HUN) & Fear Lab (CH)";
 # elsewhere it is as often part of the name ("betty & the surf-maniacs").
-_SPLIT = re.compile(r"\n|,|\||//| \+ |;|(?<=\x01)\s+&\s+")
+# It also does next to a name from WHOLE_NAMES.
+_SPLIT = re.compile(r"\n|,|\||//| \+ |;|(?<=[\x01\x02])\s+&\s+|\s+&\s+(?=\x02)")
+# Bands whose name contains a separator. They are read as one act everywhere
+# (submit page, queue, event pages), whether or not they are stored yet. Add
+# a band here when its name comes out in pieces.
+WHOLE_NAMES = (
+    "I, Delusionist",
+    "Different, Separate Band",
+)
+_WHOLE = re.compile(r"\x02(\d+)\x02")
+
+
+def _whole_name_pattern(name):
+    """Matches *name* in any case, with its punctuation typed, left out or
+    turned into a line break ("I⏎Delusionist").
+    """
+    words = [re.escape(word) for word in re.findall(r"\w+", name)]
+    return re.compile(
+        r"(?<!\w)" + r"[^\w()\[\]]{1,4}".join(words) + r"(?!\w)", re.IGNORECASE
+    )
+
+
+_WHOLE_PATTERNS = tuple(_whole_name_pattern(name) for name in WHOLE_NAMES)
 # Collaborations ("Blaufinger x Plutopower2000", "VIRAL PAIN X FRANST", "The
 # Monsters vs. The Attycs"), split only after the descriptor is cut, so
 # "PISSE - LE REZ-USINE x BONGO JOE" stays one act.
@@ -130,12 +152,16 @@ def split_lineup(raw, event_name=None, keep=()):
     *keep* is the slugs of names known to be whole (stored acts). Two
     neighbouring pieces that join into one are one act, whatever split them
     ("I, Delusionist", or "I⏎Delusionist" from the submit form), and a known
-    name keeps a last word that looks like a code ("OG LU").
+    name keeps a last word that looks like a code ("OG LU"). WHOLE_NAMES
+    are kept whole without being in *keep*.
     """
     event_key = slugify(event_name) if event_name else None
     keep = frozenset(keep)
+    raw = raw or ""
+    for i, pattern in enumerate(_WHOLE_PATTERNS):
+        raw = pattern.sub(f"\x02{i}\x02", raw)
     named = []
-    for line in (raw or "").split("\n"):
+    for line in raw.split("\n"):
         # Brackets become placeholders first, so "[SYNTH PUNK, DE]" isn't
         # split at its comma and each name keeps the tags written next to it.
         tags_by_index = []
@@ -156,6 +182,7 @@ def split_lineup(raw, event_name=None, keep=()):
             name = _clean_name(_PLACEHOLDER.sub(" ", piece))
             if not name:
                 continue
+            name = _WHOLE.sub(lambda m: WHOLE_NAMES[int(m.group(1))], name)
             piece_tags = raw_tags
             if named and slugify(f"{named[-1][0]} {name}") in keep:
                 prev, prev_tags = named.pop()

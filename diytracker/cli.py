@@ -218,10 +218,16 @@ def bands_group():
     help="Replace the bio, links and logo of pages seeded before. Pages a "
     "band member can edit are still never touched.",
 )
-def bands_seed_command(path, overwrite):
+@click.option(
+    "--fill-logos",
+    is_flag=True,
+    help="Also give pages seeded before the file's avatar as logo if they "
+    "have no logo yet. Nothing else on them changes.",
+)
+def bands_seed_command(path, overwrite, fill_logos):
     """Pre-fill band pages from a JSON file of researched public links
-    (data/band_linktrees.json): bio, links and players, and the avatar as
-    logo. Bands that already have a profile are skipped, so it is safe to
+    (data/band_linktrees.json, band_bandcamps.json, band_pictures.json): bio,
+    links and players, and the avatar as logo. Bands that already have a profile are skipped, so it is safe to
     run again; --overwrite re-applies the file to pre-filled pages. The pages
     keep inviting the band to take them over.
     """
@@ -234,10 +240,12 @@ def bands_seed_command(path, overwrite):
     from diytracker.services.transaction import unit_of_work
     from diytracker.services.uploads import UPLOAD_FOLDER
 
+    if overwrite and fill_logos:
+        raise click.UsageError("--overwrite already replaces logos; pick one.")
     entries = json.loads(path.read_text(encoding="utf-8"))["bands"]
     folder = current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
     pages = band_pages()
-    created = 0
+    created = filled = 0
     for entry in entries:
         slug = entry["slug"]
         act = bands.act_for(slug)
@@ -245,6 +253,24 @@ def bands_seed_command(path, overwrite):
             click.echo(f"{slug}: skipped, no band page")
             continue
         existed = bands.profile_for(act) is not None
+        if existed and fill_logos:
+            with unit_of_work():
+                ok, problems = bands.fill_logo(act, entry, folder)
+                if ok:
+                    record(
+                        "band.seed",
+                        "act",
+                        act.id,
+                        actor="cli",
+                        detail=f"slug={slug} logo={entry['avatar']}"[:300],
+                    )
+            filled += ok
+            click.echo(
+                f"{slug}: logo added"
+                if ok
+                else f"{slug}: skipped ({'; '.join(problems)})"
+            )
+            continue
         with unit_of_work():
             ok, problems = bands.seed_profile(act, entry, folder, overwrite=overwrite)
             if ok:
@@ -266,6 +292,8 @@ def bands_seed_command(path, overwrite):
         )
     bust_cache()
     click.echo(f"Seeded {created} of {len(entries)} band pages.")
+    if fill_logos:
+        click.echo(f"Added {filled} logos.")
 
 
 # Approximate USD per million tokens (input, output) for the cost line of

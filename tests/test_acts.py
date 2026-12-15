@@ -7,6 +7,7 @@ import pytest
 
 from diytracker.models import Act, ActionLog, db
 from diytracker.services.acts import (
+    WHOLE_NAMES,
     act_directory,
     classify_from_tags,
     classify_unrowed_from_tags,
@@ -92,24 +93,42 @@ class TestSplitLineup:
         }
 
     def test_a_stored_name_with_a_comma_stays_whole(self):
-        """ "I, Delusionist" came out as the bands "I" and "Delusionist",
-        from a scraped comma list and from the submit form, which saved the
-        comma as a line break."""
-        keep = {"i-delusionist"}
-        assert _keep_names("Days Of Ruin, I, Delusionist", keep) == [
+        """A name with a comma came out as two bands, from a scraped comma
+        list and from the submit form, which saved the comma as a line
+        break."""
+        keep = {"now-vorax"}
+        assert _keep_names("Days Of Ruin, Now, Vorax", keep) == [
             "Days Of Ruin",
-            "I, Delusionist",
+            "Now, Vorax",
         ]
-        assert _keep_names("Decay Remains + I\nDelusionist + Drill", keep) == [
+        assert _keep_names("Decay Remains + Now\nVorax + Drill", keep) == [
             "Decay Remains",
-            "I, Delusionist",
+            "Now, Vorax",
             "Drill",
         ]
-        assert _names("Days Of Ruin, I, Delusionist") == [
-            "Days Of Ruin",
-            "I",
-            "Delusionist",
+        assert _names("Days Of Ruin, Now, Vorax") == ["Days Of Ruin", "Now", "Vorax"]
+
+    @pytest.mark.parametrize("name", WHOLE_NAMES)
+    def test_a_hardcoded_name_is_whole_without_being_stored(self, name):
+        assert _names(name) == [name]
+        assert _names(f"Vorax, {name.upper()}, Drill") == ["Vorax", name, "Drill"]
+        assert _names(f"Vorax + {name.replace(', ', chr(10))} + Drill") == [
+            "Vorax",
+            name,
+            "Drill",
         ]
+        assert split_lineup(f"{name} (CH) & Vorax (DE)") == [
+            (name, ["CH"]),
+            ("Vorax", ["DE"]),
+        ]
+
+    def test_an_ampersand_next_to_a_hardcoded_name_separates(self):
+        assert _names("ERICA DAWN LYLE & DIFFERENT, SEPARATE BAND & DANI MURIEL") == [
+            "ERICA DAWN LYLE",
+            "Different, Separate Band",
+            "DANI MURIEL",
+        ]
+        assert _names("betty & the surf-maniacs") == ["betty & the surf-maniacs"]
 
     def test_a_stored_name_keeps_a_last_word_that_is_a_code(self):
         assert _keep_names("JUGO ÜRDENS, OG LU, TIAVO", {"og-lu"}) == [

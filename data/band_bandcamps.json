@@ -1,9 +1,10 @@
 {
-  "_about": "Band pages pre-filled from each band's public Bandcamp page, for bands without a usable Linktree, loaded with `flask bands seed data/band_bandcamps.json`. Researched 2026-12-15. Each band's Bandcamp states a Swiss location (KLAW's says Binzen, next to Lörrach, and calls the band Swiss). bio is the band's own text, cut where it turns to line-ups, show dates or old news, or empty where it has none. Same format as band_linktrees.json, but without avatars: those are only fetched from Linktree.",
+  "_about": "Band pages pre-filled from each band's public Bandcamp page, for bands without a usable Linktree, loaded with `flask bands seed data/band_bandcamps.json`. Researched 2026-12-15. Each band's Bandcamp states a Swiss location (KLAW's says Binzen, next to Lörrach, and calls the band Swiss). bio is the band's own text, cut where it turns to line-ups, show dates or old news, or empty where it has none. avatar is the band's own picture on that page, or its release cover for the four bands without one. Same format as band_linktrees.json.",
   "bands": [
     {
       "slug": "drill",
       "source": "https://drillhc.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041179878_10.jpg",
       "bio": "Five-piece Filthy Metalcore outfit from Switzerland since 2018",
       "blocks": [
         ["embed", "Catharsis", "https://bandcamp.com/EmbeddedPlayer/album=2034219753/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -16,6 +17,7 @@
     {
       "slug": "sxokondo",
       "source": "https://sxokondo.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0029677123_10.jpg",
       "bio": "SXOKONDO is a hardcore band based in La Chaux-de-Fonds.",
       "blocks": [
         ["embed", "Faded Brides", "https://bandcamp.com/EmbeddedPlayer/track=2231135968/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -27,6 +29,7 @@
     {
       "slug": "mnemocide",
       "source": "https://mnemocide.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0020066538_10.jpg",
       "bio": "Mnemocide was established in 2017 in Basel, Switzerland. The band shapes its own vision of pounding, groovy Death Metal.",
       "blocks": [
         ["embed", "FEEDING THE VULTURES", "https://bandcamp.com/EmbeddedPlayer/album=21399832/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -42,6 +45,7 @@
     {
       "slug": "back-east",
       "source": "https://backeastpunkrock.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0032704195_10.jpg",
       "bio": "Back East came on the scene in 2021 with their first EP Until it ends. Afterwards the trio from Bern played numerous shows at home and abroad with bands like Irish Handcuffs, Überyou and many more.",
       "blocks": [
         ["embed", "When Plans Go Quiet", "https://bandcamp.com/EmbeddedPlayer/album=1164336524/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -53,6 +57,7 @@
     {
       "slug": "syvaeaen",
       "source": "https://syvaan.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0035309591_10.jpg",
       "bio": "SYVÄÄN is an instrumental doom/drone/surf/space/ambient band with a jazz and rock’n’roll approach.",
       "blocks": [
         ["embed", "Future Delayed", "https://bandcamp.com/EmbeddedPlayer/track=3849574843/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -68,6 +73,7 @@
     {
       "slug": "aloha-jones",
       "source": "https://alohajones.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038090619_10.jpg",
       "bio": "Aloha Jones ist die neue Band alter Hasen der Zürcher HC/Punk Szene. Früher bei Catchpole, Motorizer, Mona Lisa Overdrive und den Benzo Boys, sind sie nun als Trio unterwegs und haben am Schminktisch der harten Rockmusik ihre schmierigen Bärte zu neuem Glanz poliert.",
       "blocks": [
         ["embed", "Basement Stories Volume 2", "https://bandcamp.com/EmbeddedPlayer/album=2492222398/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -79,6 +85,7 @@
     {
       "slug": "egopusher",
       "source": "https://egopusher.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0027340400_10.jpg",
       "bio": "Egopusher are drummer/producer Alessandro Giannelli and violinist Tobias Preisig. Their music is a visually loaded amalgam (think synaesthesia) of classic and advanced electronica and contemporary-neo-classical. It’s the type of music that begs for wide-screen movies to be shot to.",
       "blocks": [
         ["embed", "Verve (single)", "https://bandcamp.com/EmbeddedPlayer/track=1087040542/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -94,6 +101,7 @@
     {
       "slug": "heathen-heretic",
       "source": "https://heathenheretic.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0048785674_10.jpg",
       "bio": "In their lyrics, the band deals with dark myths as well as legends and allows the listeners to take a glance into the deepest abysses of the human soul. Their style varies between fast Death Metal, Black Metal influences and melancholic clean parts. With their unique style, Heathen Heretic manages to stand out distinctly from many other bands in the genre.",
       "blocks": [
         ["embed", "Swallowed by the Night", "https://bandcamp.com/EmbeddedPlayer/album=120222242/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -104,6 +112,7 @@
     {
       "slug": "boltbreak",
       "source": "https://boltbreak.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0046852900_10.jpg",
       "bio": "HARDCORE PUNK...OUGH...!!! soletta/basel/zürich",
       "blocks": [
         ["embed", "INTRO/PLASTIC", "https://bandcamp.com/EmbeddedPlayer/track=3182110841/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -114,6 +123,7 @@
     {
       "slug": "chokedamp",
       "source": "https://chokedamp.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040739666_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Oblation", "https://bandcamp.com/EmbeddedPlayer/track=772370520/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -126,6 +136,7 @@
     {
       "slug": "coilguns",
       "source": "https://coilguns.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0036942304_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Everything We Love, We Destroy", "https://bandcamp.com/EmbeddedPlayer/album=1849042055/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -142,6 +153,7 @@
     {
       "slug": "irony-of-fate",
       "source": "https://ironyoffate.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0046146974_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Equinox", "https://bandcamp.com/EmbeddedPlayer/album=1379281135/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -159,6 +171,7 @@
     {
       "slug": "sin-logica",
       "source": "https://sinlogica.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0008321182_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Fuel of Death", "https://bandcamp.com/EmbeddedPlayer/album=2860187069/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -174,6 +187,7 @@
     {
       "slug": "terrain-vague",
       "source": "https://vagueterrain.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041572000_10.jpg",
       "bio": "Terrain Vague is a Power Violence, Fastcore band from Vevey Switzerland. Formed in 2016, Terrain Vague displays sounds from the Swiss alternative scene and are performing anywhere from squats to concert halls.",
       "blocks": [
         ["embed", "Terrain Vague / Gstürm 7'' Split", "https://bandcamp.com/EmbeddedPlayer/album=2491696629/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -185,6 +199,7 @@
     {
       "slug": "calarook",
       "source": "https://calarook.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0031233513_10.jpg",
       "bio": "When the five pirates of Calarook enter the stage, no barrel of rum remains full. With violin, guitar, bass, drums and growling they create a Pirate Metal that inspires to party, moshing and headbanging. Mixed with Folk Metal parts, Death Metal rolls and sometimes a pinch of bullshit, a sound is created that makes nobody stand still and stay sober.",
       "blocks": [
         ["embed", "Cruel and Cold", "https://bandcamp.com/EmbeddedPlayer/album=3474083657/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -196,6 +211,7 @@
     {
       "slug": "hood-brawl",
       "source": "https://hoodbrawl.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0032721221_10.jpg",
       "bio": "Hood Brawl is a swiss Metal band that mixes different genres such as Death Metal, Heavy Hardcore and other influences. If it sounds like a felony, Hood Brawl probably wrote it.",
       "blocks": [
         ["embed", "Straight outta hood", "https://bandcamp.com/EmbeddedPlayer/track=2901699153/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -206,6 +222,7 @@
     {
       "slug": "lotrify",
       "source": "https://lotrify.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0014269444_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Left Behind", "https://bandcamp.com/EmbeddedPlayer/track=1584363488/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -218,6 +235,7 @@
     {
       "slug": "revanche",
       "source": "https://revanche-revanche.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0024546974_10.jpg",
       "bio": "Hard hitting Oi! with french lyrics Since January 2020",
       "blocks": [
         ["embed", "Unis", "https://bandcamp.com/EmbeddedPlayer/track=4183137925/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -230,6 +248,7 @@
     {
       "slug": "days-of-ruin",
       "source": "https://daysofruin.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0046047185_10.jpg",
       "bio": "“Days of Ruin” take up the cause of delivering hardcore with melodic elements and easy to understand yet profoundly moving messages. Our music is best enjoyed live. See you in the pit!",
       "blocks": [
         ["embed", "Age of Ignorance", "https://bandcamp.com/EmbeddedPlayer/album=2357330349/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -241,6 +260,7 @@
     {
       "slug": "fluffy-machine",
       "source": "https://fluffymachine.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042463610_10.jpg",
       "bio": "surfpunkindierock from switzerland",
       "blocks": [
         ["embed", "BEACH//WAVE", "https://bandcamp.com/EmbeddedPlayer/album=9982318/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -252,6 +272,7 @@
     {
       "slug": "fear-lab",
       "source": "https://fearlab.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040346688_10.jpg",
       "bio": "Nu Metalcore from Switzerland since 2015",
       "blocks": [
         ["embed", "Killed By Agonies", "https://bandcamp.com/EmbeddedPlayer/track=4148058285/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -262,6 +283,7 @@
     {
       "slug": "distant-past",
       "source": "https://distantpast.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0043920544_10.jpg",
       "bio": "Distant Past now forges ahead with renewed purpose, determined to inspire and ignite a passion for genuine heavy metal. Fuelled by a deep-rooted love for the genre, they are eager to unite fans with their powerful sound and unwavering commitment. They keep the flame of classic metal burning bright, inviting both old and new metalheads to celebrate the enduring spirit of heavy metal.",
       "blocks": [
         ["embed", "Kill the Dragon (2026 Version)", "https://bandcamp.com/EmbeddedPlayer/track=573784944/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -273,6 +295,7 @@
     {
       "slug": "battle-tales",
       "source": "https://battletales.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0016695533_10.jpg",
       "bio": "Battle Tales is a folk metal band from Switzerland. They are gathered to tell you grim and bloody tales in an epic and melodic way!",
       "blocks": [
         ["embed", "Greed of a King", "https://bandcamp.com/EmbeddedPlayer/album=3618668310/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -288,6 +311,7 @@
     {
       "slug": "lichter-wald",
       "source": "https://lichterwald.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042947646_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Blutende Lungen", "https://bandcamp.com/EmbeddedPlayer/track=1911112357/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -299,6 +323,7 @@
     {
       "slug": "another-approach",
       "source": "https://anotherapproach.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0007430189_10.jpg",
       "bio": "We are Another Approach, a progressive metal band based in Winterthur, Switzerland. Our music is defined by reconciled opposites: quiet instrumental parts lead into hard hitting breakdowns, slow and intimate vocal passages give way to fast-paced, screeching guitar-solos and atmospheric synthesizer sounds set up catchy melodies.",
       "blocks": [
         ["embed", "∃¬Ø", "https://bandcamp.com/EmbeddedPlayer/album=299613159/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -310,6 +335,7 @@
     {
       "slug": "murge",
       "source": "https://murge.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0029036068_10.jpg",
       "bio": "Murge is a death metal band formed in 2017 in Geneva, Switzerland. They deliver filthy, muddy death metal, inebriated by unholy beverages leaning on Swedish and American death metal legends of the late 90’s.",
       "blocks": [
         ["embed", "The Silent Truth", "https://bandcamp.com/EmbeddedPlayer/track=81219698/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -322,6 +348,7 @@
     {
       "slug": "conjonctive",
       "source": "https://conjonctive.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0036194333_10.jpg",
       "bio": "CONJONCTIVE is a swiss female and male fronted deathcore band!",
       "blocks": [
         ["embed", "Misère de Poussière", "https://bandcamp.com/EmbeddedPlayer/album=2672831997/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -337,6 +364,7 @@
     {
       "slug": "burning-fuses",
       "source": "https://burningfuses.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0022051436_10.jpg",
       "bio": "Burning Fuses had its start in the underground of Berne in Switzerland at the end of the nineties. From then on basements and garages have been glowing under distorted guitars and screaming voices.",
       "blocks": [
         ["embed", "Feed Me", "https://bandcamp.com/EmbeddedPlayer/album=971350828/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -348,6 +376,7 @@
     {
       "slug": "catch-my-story",
       "source": "https://catchmystory.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0021808601_10.jpg",
       "bio": "CATCH MY STORY is a melodic hardcore band based in Switzerland and was founded in 2013 With heavy riffs and driving melodies, the band strives to create a universe true to themselves.",
       "blocks": [
         ["embed", "Into The Sun (single track)", "https://bandcamp.com/EmbeddedPlayer/track=2770244569/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -363,6 +392,7 @@
     {
       "slug": "leaden-fumes",
       "source": "https://leadenfumes.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030708563_10.jpg",
       "bio": "LEADEN FUMES is a sludge'n'doom band whose three members are veterans of the scene. Their music contains elements from punk to black-metal, while retaining the heavyness and slowness of sludge.",
       "blocks": [
         ["embed", "Kanashibari", "https://bandcamp.com/EmbeddedPlayer/album=4252458656/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -375,6 +405,7 @@
     {
       "slug": "giftstoff",
       "source": "https://giftstoff.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030380448_10.jpg",
       "bio": "Giftstoff Punk ist schädlich für Faschismus, Sexismus, Homophobie, Staatsmacht, religiöser Fanatismus und Anhäufung von Kapital in den Händen weniger.",
       "blocks": [
         ["embed", "Offenbarung", "https://bandcamp.com/EmbeddedPlayer/album=1010449911/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -385,6 +416,7 @@
     {
       "slug": "bruyante",
       "source": "https://bruyante.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042476425_10.jpg",
       "bio": "Bruyante was formed in the summer of 2024, they developed a heavy, dense style playing with violent, energy-charged atmospheres and ethereal parts with melancholic and haunting ambiences. Bruyante expresses what lies in our hearts – sadness, anger, fear, hope",
       "blocks": [
         ["embed", "Limb By Limb", "https://bandcamp.com/EmbeddedPlayer/track=3889143389/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -395,6 +427,7 @@
     {
       "slug": "contorsion",
       "source": "https://contorsion.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0033300859_10.jpg",
       "bio": "Formed in 2004, CONTORSION brings you full-contact Thrash Metal. Mainly influenced by the Bay Area bands, they spread their Thrash Metal Domination all over the world!",
       "blocks": [
         ["embed", "The Children Of The Snake", "https://bandcamp.com/EmbeddedPlayer/album=2254272250/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -410,6 +443,7 @@
     {
       "slug": "lavender-park",
       "source": "https://lavenderpark.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0044439175_10.jpg",
       "bio": "a distinctive smell fills the air. sweet melodies catch your ears. you feel at ease. welcome to Lavender Park!",
       "blocks": [
         ["embed", "VIENNA", "https://bandcamp.com/EmbeddedPlayer/album=2598450133/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -420,6 +454,7 @@
     {
       "slug": "cevret",
       "source": "https://cevret.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0045471437_10.jpg",
       "bio": "Modern Progressive Metal from Zurich, Switzerland. We are a modern progressive metal/metalcore band that aims to blend intense musicality with deeply thought-provoking concepts.",
       "blocks": [
         ["embed", "Fake News (feat. Save Your Last Breath)", "https://bandcamp.com/EmbeddedPlayer/track=543849692/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -430,6 +465,7 @@
     {
       "slug": "my-last-hour",
       "source": "https://mylasthour.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042964377_10.jpg",
       "bio": "My Last Hour is a Metalcore band from Switzerland. Formed in 2014. Their sound is characterized by melodic, catchy choruses combined with heavy breakdowns. On stage, the audience can expect an energetic and powerful live show.",
       "blocks": [
         ["embed", "Time Flies By", "https://bandcamp.com/EmbeddedPlayer/track=3259579153/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -441,6 +477,7 @@
     {
       "slug": "voice-of-ruin",
       "source": "https://voiceofruin.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0047976532_10.jpg",
       "bio": "Melodic Death Metal since 2008!",
       "blocks": [
         ["embed", "Breed Of Servants", "https://bandcamp.com/EmbeddedPlayer/track=1015334373/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -453,6 +490,7 @@
     {
       "slug": "unified-move",
       "source": "https://unifiedmove.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038501133_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "F.Y.A", "https://bandcamp.com/EmbeddedPlayer/album=673323529/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -468,6 +506,7 @@
     {
       "slug": "s-g-a-t-v",
       "source": "https://sgatv.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0032607004_10.jpg",
       "bio": "Based in Frauenfeld/ Biel Grim Synth-driven Punk from another cyclopean dimension collides with Heavy Metal guitars... blazing like fire in the midnight sky.",
       "blocks": [
         ["embed", "Now To Ruin", "https://bandcamp.com/EmbeddedPlayer/album=1320355954/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -479,6 +518,7 @@
     {
       "slug": "sexuelle-abstinenz",
       "source": "https://sexuelleabstinenz.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0048377499_10.jpg",
       "bio": "dystopian doomed wave",
       "blocks": [
         ["embed", "Schwester", "https://bandcamp.com/EmbeddedPlayer/track=3158077299/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -488,6 +528,7 @@
     {
       "slug": "speggfalde",
       "source": "https://speggfalde.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041462279_10.jpg",
       "bio": "speggfalde is ‘ne band.",
       "blocks": [
         ["embed", "swoosh", "https://bandcamp.com/EmbeddedPlayer/track=1905739556/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -498,6 +539,7 @@
     {
       "slug": "goreshower",
       "source": "https://goreshower.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0031257808_10.jpg",
       "bio": "Brutal Death Metal from Switzerland. Est. in 2019",
       "blocks": [
         ["embed", "Dismembered and Reassembled", "https://bandcamp.com/EmbeddedPlayer/album=1301300937/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -510,6 +552,7 @@
     {
       "slug": "ruido-ruiz",
       "source": "https://ruidoruiz.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042144306_10.jpg",
       "bio": "powerful pop from switzerland",
       "blocks": [
         ["embed", "I ADMIRE ALL OF YOU", "https://bandcamp.com/EmbeddedPlayer/album=782852518/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -519,6 +562,7 @@
     {
       "slug": "klaw",
       "source": "https://klawmetal.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038843160_10.jpg",
       "bio": "KLAW ...is a Thrash Metal machine from Switzerland bringing you technical yet melodic Old School Thrash with groove, technicality, tempo, amazing riffing and aggressive and varied vocals.",
       "blocks": [
         ["embed", "KLAWstrophy - the B-sides of \"Gods And Creators\"", "https://bandcamp.com/EmbeddedPlayer/album=5575014/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -530,6 +574,7 @@
     {
       "slug": "deconvolution",
       "source": "https://deconvolution.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0031812225_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Concede & False Truths", "https://bandcamp.com/EmbeddedPlayer/album=3673878580/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -539,6 +584,7 @@
     {
       "slug": "still-untitled",
       "source": "https://stilluntitled.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0035651607_10.jpg",
       "bio": "Musik wie eine rostige Lokomotive, die alles kaputt rangiert.",
       "blocks": [
         ["embed", "Parched Minds", "https://bandcamp.com/EmbeddedPlayer/album=3023923848/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -548,6 +594,7 @@
     {
       "slug": "pixxie-dust",
       "source": "https://pixxiedust.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040448280_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Restless Legs", "https://bandcamp.com/EmbeddedPlayer/track=3405188468/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -557,6 +604,7 @@
     {
       "slug": "apolaustic",
       "source": "https://apolaustic.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0039954415_10.jpg",
       "bio": "Melodic Black/Death Metal",
       "blocks": [
         ["embed", "No Plenitude Without Suffering", "https://bandcamp.com/EmbeddedPlayer/album=4172128884/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -567,6 +615,7 @@
     {
       "slug": "stone-hail",
       "source": "https://stonehail.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0039694213_10.jpg",
       "bio": "....das passiert wenn sich ein paar angefressene Metaller-innen, welche in den letzen 20 Jahren immer wieder die Bühnen miteinander geteilt haben wieder treffen... Metal als Leidenschaft, tun worauf man Lust hat, kein zwang",
       "blocks": [
         ["embed", "real (wo)man?", "https://bandcamp.com/EmbeddedPlayer/album=3686154788/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -578,6 +627,7 @@
     {
       "slug": "blaufinger",
       "source": "https://blaufinger.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0046863320_10.jpg",
       "bio": "Blaufinger, based in Switzerland, combines spherical electronic music with a leading guitar voice, creating a timeless space for dancing and dreaming.",
       "blocks": [
         ["embed", "File", "https://bandcamp.com/EmbeddedPlayer/track=1217433262/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -588,6 +638,7 @@
     {
       "slug": "gewaechshausgaertner",
       "source": "https://gewaechshausgaertner.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041607216_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Trapped", "https://bandcamp.com/EmbeddedPlayer/track=3683456978/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -597,6 +648,7 @@
     {
       "slug": "failed-teachers",
       "source": "https://failedteachers.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0043272475_10.jpg",
       "bio": "In 2001 two failed teachers hit Swiss shopping streets with a toy drum kit, battery amp and wild punk “lessons”, earning a reputation as mostly dangerous but always educational.",
       "blocks": [
         ["embed", "We Hate Everything You Adore", "https://bandcamp.com/EmbeddedPlayer/album=2527660594/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -607,6 +659,7 @@
     {
       "slug": "urban-junior",
       "source": "https://urbanjunior.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038503082_10.jpg",
       "bio": "Hot Shit from Switzerland !! A twisted trip into a synthetic world of Minimal Electro Clash Garage Boogie, Blues Trash, ’80s New Wave Death Disco and raw Electro Punk!",
       "blocks": [
         ["embed", "Today", "https://bandcamp.com/EmbeddedPlayer/track=1505078279/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -616,6 +669,7 @@
     {
       "slug": "big-zis",
       "source": "https://bigzis.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0036638659_10.jpg",
       "bio": "Versuche bleiben versucht, oder liegen brach.",
       "blocks": [
         ["embed", "Big Hug", "https://bandcamp.com/EmbeddedPlayer/album=2860440710/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -628,6 +682,7 @@
     {
       "slug": "starrlight",
       "source": "https://starrlight.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0045599067_10.jpg",
       "bio": "Hailing from Outer Space, Starrlight has emerged as a force in the underground hip-hop scene, blending sharp social commentary, wrapped in intense flows with infectious beats that captivate audiences across the globe.",
       "blocks": [
         ["embed", "The First 3ncounter", "https://bandcamp.com/EmbeddedPlayer/album=3108815126/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -639,6 +694,7 @@
     {
       "slug": "future-faces",
       "source": "https://futurefacesnation.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0037669520_10.jpg",
       "bio": "Post-Punk/Cold wave quartet from Geneva - Switzerland",
       "blocks": [
         ["embed", "Memoria", "https://bandcamp.com/EmbeddedPlayer/album=1340505525/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -649,6 +705,7 @@
     {
       "slug": "deleterolf",
       "source": "https://deleterolf.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040163665_10.jpg",
       "bio": "Through a practice of reimagining and reinterpreting the discarded and (almost) deleted, Rolf Laureijs crafts emotionally raw yet thoughtfully produced pop songs. Stemming from what is a self-healing dialogue with a younger self, deleterolf's music evokes an ambiguous sense of nostalgia – as if listening to your long forgotten TEENAGE ANGST RADIO SONGS.",
       "blocks": [
         ["embed", "Teenage Angst Radio Songs", "https://bandcamp.com/EmbeddedPlayer/album=1466482657/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -660,6 +717,7 @@
     {
       "slug": "holiday-wasteland",
       "source": "https://holidaywasteland.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041995461_10.jpg",
       "bio": "New Band, New Songs. Nothing changes.",
       "blocks": [
         ["embed", "Spark", "https://bandcamp.com/EmbeddedPlayer/album=2514306071/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -670,6 +728,7 @@
     {
       "slug": "gurd",
       "source": "https://gurd.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0002220393_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "V.U.L.T.", "https://bandcamp.com/EmbeddedPlayer/track=4069212230/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -679,6 +738,7 @@
     {
       "slug": "vorax",
       "source": "https://vorax.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030160212_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Volcano Shock", "https://bandcamp.com/EmbeddedPlayer/album=685813277/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -689,6 +749,7 @@
     {
       "slug": "vomitheist",
       "source": "https://vomitheist.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0025539026_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Sinister Leader Of The Vomit Cult (Demo)", "https://bandcamp.com/EmbeddedPlayer/album=458090764/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -700,6 +761,7 @@
     {
       "slug": "grotesquerie",
       "source": "https://grotesquerie.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/a1694718469_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Void Ratio", "https://bandcamp.com/EmbeddedPlayer/track=3753341944/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -709,6 +771,7 @@
     {
       "slug": "the-young-gods",
       "source": "https://theyounggods.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0039131221_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "WE ARE ALL YOUNG GODS", "https://bandcamp.com/EmbeddedPlayer/album=4028234912/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -719,6 +782,7 @@
     {
       "slug": "defused",
       "source": "https://defusedpunx.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0011037933_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Another Day", "https://bandcamp.com/EmbeddedPlayer/track=4082657978/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -729,6 +793,7 @@
     {
       "slug": "sprint",
       "source": "https://sprint1.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0037863051_10.jpg",
       "bio": "SPRINT is a metallic hardcore band from Geneva. Grooves to make you dance, lyrics to make you sing along, riffs to make you break your necks.",
       "blocks": [
         ["embed", "No Style", "https://bandcamp.com/EmbeddedPlayer/track=2503650696/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -738,6 +803,7 @@
     {
       "slug": "exorbitant-prices-must-diminish",
       "source": "https://exorbitantpricesmustdiminish.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040062104_10.jpg",
       "bio": "Swiss grindcore since 2015.",
       "blocks": [
         ["embed", "Right to be Well", "https://bandcamp.com/EmbeddedPlayer/track=3247691618/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -747,6 +813,7 @@
     {
       "slug": "discomfort-of-existence",
       "source": "https://doe420.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/a3270794203_10.jpg",
       "bio": "«I don't even know if you should call this a band.» two piece violence from Wil SG",
       "blocks": [
         ["embed", "Lady Gaza Split 2023", "https://bandcamp.com/EmbeddedPlayer/album=3209294967/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -758,6 +825,7 @@
     {
       "slug": "ira-mortis",
       "source": "https://iramortis.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038392079_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "T.S.F.T.S", "https://bandcamp.com/EmbeddedPlayer/album=763945176/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -768,6 +836,7 @@
     {
       "slug": "freezes-deyna",
       "source": "https://freezesdeyna.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0017707379_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Guess Who's Fucked", "https://bandcamp.com/EmbeddedPlayer/album=3808729567/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -779,6 +848,7 @@
     {
       "slug": "a-small-district",
       "source": "https://asmalldistrict.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0006678772_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "In This Moment", "https://bandcamp.com/EmbeddedPlayer/track=1185117941/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -788,6 +858,7 @@
     {
       "slug": "hyora",
       "source": "https://hyora.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041087693_10.jpg",
       "bio": "Zolliwood HC",
       "blocks": [
         ["embed", "The Rich", "https://bandcamp.com/EmbeddedPlayer/track=2979744831/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -797,6 +868,7 @@
     {
       "slug": "sleep-on-wednesday",
       "source": "https://sleeponwednesday.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041175496_10.jpg",
       "bio": "sleep on wednesday: Melodies that bring tears to your eyes and make your head spin. The four Basel natives use their emotions and feelings to write songs that expose the deepest problems of humanity and society. Room-shredding guitars and harsh vocals alternate seamlessly with beautiful singing and idyllic melodies. Anyone who feels will be able to find themselves in their music.",
       "blocks": [
         ["embed", "nature", "https://bandcamp.com/EmbeddedPlayer/album=208070/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -807,6 +879,7 @@
     {
       "slug": "ue-b-l",
       "source": "https://blmusic5.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0039418185_10.jpg",
       "bio": "D-Beat trifft Mandoline. Eine aussergewöhnliche Mischung aus HC-Punk, Crust und D-Beat gepaart mit der Verspieltheit der Mandoline. Dieses Wechselbad zwischen kreativen Gitarrenriffs und „in-die-Fresse“ D-Beat, fügt sich in einem einzigartigen Crust-Geknüppel zusammen.",
       "blocks": [
         ["embed", "Hit 1", "https://bandcamp.com/EmbeddedPlayer/track=869753671/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -816,6 +889,7 @@
     {
       "slug": "huckleberry-kings",
       "source": "https://huckleberrykings.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038471202_10.jpg",
       "bio": "ONE, TWO, THREE, BEER !!! Die Luzerner Band setzt auf harten und rohen Sound, vergisst aber nie die Melodie. Ursprünglich als Projekt gegründet hat sich die Band in dieser Besetzung seit 2023 zu einer Einheit entwickelt. Unterschiedliche Einflüsse aus Hardcore, Metal und Punk definieren ihre Musik.",
       "blocks": [
         ["embed", "Harder", "https://bandcamp.com/EmbeddedPlayer/track=1961090378/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -826,6 +900,7 @@
     {
       "slug": "let-them-eat-money",
       "source": "https://letthemeatmoney.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030916794_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "feed the vultures", "https://bandcamp.com/EmbeddedPlayer/track=3976151522/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -836,6 +911,7 @@
     {
       "slug": "tomorrow-s-ghost",
       "source": "https://tomorrowsghost1.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0036823322_10.jpg",
       "bio": "Listening to their debut album, you'd imagine you're in a sticky London cellar in the mid-eighties: TOMORROW'S GHOST deliver a grimy, disenchanted post-punk - minimalist rock, distorted guitar riffs and disillusioned vocal vituperations",
       "blocks": [
         ["embed", "Two Feet Under", "https://bandcamp.com/EmbeddedPlayer/track=1759073996/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -845,6 +921,7 @@
     {
       "slug": "kabuki-joe",
       "source": "https://kabukijoe.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/a0881244880_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Feels Like Dying", "https://bandcamp.com/EmbeddedPlayer/track=840011244/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -854,6 +931,7 @@
     {
       "slug": "no-less-violent",
       "source": "https://nolessviolent.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040170551_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Lies", "https://bandcamp.com/EmbeddedPlayer/track=2542796118/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -863,6 +941,7 @@
     {
       "slug": "franst",
       "source": "https://franst.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0049046369_10.jpg",
       "bio": "Franst explores the coexistence of fragility and fluidity in live sound performances. Project of interdisciplinary artist June Schade.",
       "blocks": [
         ["embed", "fluidify", "https://bandcamp.com/EmbeddedPlayer/track=3356895014/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -872,6 +951,7 @@
     {
       "slug": "sum-of-r",
       "source": "https://sumofr.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040881681_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Solace (feat. Juho Vanhanen)", "https://bandcamp.com/EmbeddedPlayer/track=3902797086/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -882,6 +962,7 @@
     {
       "slug": "televisionmind",
       "source": "https://televisionmind.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041543237_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Answers are Skin-Deep", "https://bandcamp.com/EmbeddedPlayer/album=1892426666/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -891,6 +972,7 @@
     {
       "slug": "chaufau",
       "source": "https://chaufau.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038795169_10.jpg",
       "bio": "Frottez donc votre merveilleux chauffe-eau trois fois, et vous serez surpris·e·x·s de voir apparaître quatre lurons de Romandie ! Ils n’auront certes pas la prétention d’exaucer tous vos vœux, mais ils vous présenteront avec fierté le fruit de leurs troublantes expérimentations sonores… Nous sommes tou·te·x·s dans le même CHAUFAU !",
       "blocks": [
         ["embed", "C'est nos vis", "https://bandcamp.com/EmbeddedPlayer/album=2176103807/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -900,6 +982,7 @@
     {
       "slug": "gstuerm",
       "source": "https://gstuerm.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0033644879_10.jpg",
       "bio": "Passive aggressive lounge music duo fermenting noise at Sedel, Lucerne. For fans of blast beats, abrupt tempo changes, the absence of guitar solos, screaming and too short mosh parts.",
       "blocks": [
         ["embed", "Split w/ Terrain Vague", "https://bandcamp.com/EmbeddedPlayer/album=497761203/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -910,6 +993,7 @@
     {
       "slug": "bedraengnis",
       "source": "https://bedraengnis.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042590686_10.jpg",
       "bio": "Bedrängnis (engl. Distress) is a black metal duo from Switzerland, formed in 2020. Moving between oppressive melodies and bleak lyrics, Bedrängnis explores inner abysses, interpersonal tension, and existential weight - carried by an atmosphere of bitterness and cold restraint.",
       "blocks": [
         ["embed", "Stiller Abschied", "https://bandcamp.com/EmbeddedPlayer/album=547914683/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -921,6 +1005,7 @@
     {
       "slug": "ruined",
       "source": "https://ruinedpunk.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0021253946_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Anything At All", "https://bandcamp.com/EmbeddedPlayer/track=1445462434/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -931,6 +1016,7 @@
     {
       "slug": "fever-dreams",
       "source": "https://feverdreamsdm.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0027520225_10.jpg",
       "bio": "death metal straight outta city nord!",
       "blocks": [
         ["embed", "Fever Dreams", "https://bandcamp.com/EmbeddedPlayer/album=4222112615/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -941,6 +1027,7 @@
     {
       "slug": "pale-black",
       "source": "https://pale-black.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0005017727_10.jpg",
       "bio": "Pale Black is a death metal band from Berne in Switzerland",
       "blocks": [
         ["embed", "Arabic", "https://bandcamp.com/EmbeddedPlayer/track=651623024/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -950,6 +1037,7 @@
     {
       "slug": "bunker-boys",
       "source": "https://bunkerboys.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0035949887_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Antinazi", "https://bandcamp.com/EmbeddedPlayer/track=3168484169/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -959,6 +1047,7 @@
     {
       "slug": "suicide-catdoors",
       "source": "https://suicidecatdoors.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0047808746_10.jpg",
       "bio": "Wild, raw, and sweat-drenched, Suicide Catdoors isn’t just a concert, it’s demolition. A catharsis. An open invitation to lose control. To feel euphoria.",
       "blocks": [
         ["embed", "Siehst du mich", "https://bandcamp.com/EmbeddedPlayer/track=1499125125/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -968,6 +1057,7 @@
     {
       "slug": "reaptile",
       "source": "https://reaptile.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0044882987_10.jpg",
       "bio": "Sludge, noisy Hardcore and brutal post-nothing from Switzerland since 2016.",
       "blocks": [
         ["embed", "HUMANIDEAD", "https://bandcamp.com/EmbeddedPlayer/album=1633991103/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -978,6 +1068,7 @@
     {
       "slug": "ratc",
       "source": "https://ratc.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/a3406727845_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Sparkling", "https://bandcamp.com/EmbeddedPlayer/track=1402587160/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -987,6 +1078,7 @@
     {
       "slug": "reat",
       "source": "https://reat.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0043238983_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Vendetta (re-recorded)", "https://bandcamp.com/EmbeddedPlayer/track=872138758/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -997,6 +1089,7 @@
     {
       "slug": "acid-breakup",
       "source": "https://acidbreakup.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0029045559_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Mincey Mouse Slaughter House", "https://bandcamp.com/EmbeddedPlayer/track=2025376048/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1006,6 +1099,7 @@
     {
       "slug": "bagage",
       "source": "https://bagagesucks.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038320234_10.jpg",
       "bio": "BAGAGE is a Post-Hardcore trio from switzerland. Like a film noir—dark, raw, atmospheric and full of unexpected moments that intend to stir up emotional resonance.",
       "blocks": [
         ["embed", "Harvest", "https://bandcamp.com/EmbeddedPlayer/track=1331473013/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1015,6 +1109,7 @@
     {
       "slug": "dry-and-shattered",
       "source": "https://dryandshattered.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0038277317_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Systemic Turpitudes", "https://bandcamp.com/EmbeddedPlayer/album=455654057/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1025,6 +1120,7 @@
     {
       "slug": "penkowski",
       "source": "https://penkowski.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041666320_10.jpg",
       "bio": "Penkowski, the tripple agent. Obscure, wild and irresistible No-Wave / Post Punk from Biel, Switzerland",
       "blocks": [
         ["embed", "Final Destination Disneyland", "https://bandcamp.com/EmbeddedPlayer/album=4171973793/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1037,6 +1133,7 @@
     {
       "slug": "mind-operator",
       "source": "https://mindoperator.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0044536685_10.jpg",
       "bio": "This is Mind Operator! Fast hardcore, made for singalongs and stage dives, with just that touch of to split the pit and go side to side. We're here to represent Geneva Hardcore",
       "blocks": [
         ["embed", "DEMO 2", "https://bandcamp.com/EmbeddedPlayer/album=2303223162/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1048,6 +1145,7 @@
     {
       "slug": "impure-wilhelmina",
       "source": "https://impurewilhelmina.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0043238279_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Électricité noire", "https://bandcamp.com/EmbeddedPlayer/track=1763634886/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1058,6 +1156,7 @@
     {
       "slug": "thola",
       "source": "https://thola.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0011097745_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "wOLFbURN", "https://bandcamp.com/EmbeddedPlayer/track=2601311791/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1067,6 +1166,7 @@
     {
       "slug": "fenchel",
       "source": "https://fenchel.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040752150_10.jpg",
       "bio": "Fenchel plays rock music. The lyrics are sung in Swiss German—after all, no one can speak English properly anyway—sometimes profound, angry, confused, or ironic, always with a sense of humor and a wink. Their music style is raw and experimental, with many layers and a hefty dose of atmosphere. The combination of hard guitar riffs and spacey tape echo sounds gives Fenchel its unique character.",
       "blocks": [
         ["embed", "UndSoundSo", "https://bandcamp.com/EmbeddedPlayer/track=3319776510/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1076,6 +1176,7 @@
     {
       "slug": "pig-sweat",
       "source": "https://pigsweat.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0043265631_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "BACKWARD VALUES", "https://bandcamp.com/EmbeddedPlayer/album=2434203251/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1087,6 +1188,7 @@
     {
       "slug": "dark-gravity",
       "source": "https://darkgravity.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0032378786_10.jpg",
       "bio": "A travers une musique musclée et percutante, Dark Gravity aborde des thèmes comme la violence, l’oppression, la rage de vivre ou l’autodestruction. C’est un mélange de brutalité et de mélodie, avec du chant growl poussé par des riffs lourds et puissants, et des passages musicaux plus ouverts donnant toute la place au chant clair.",
       "blocks": [
         ["embed", "Oblivion", "https://bandcamp.com/EmbeddedPlayer/track=998492170/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1096,6 +1198,7 @@
     {
       "slug": "roshani",
       "source": "https://roshaniband.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0047102244_10.jpg",
       "bio": "Roshâni is the explosive fusion of two harmoniously eclectic personalities. From electronic Latin music to oriental disco, ROSHÂNI offers an ultra-danceable tempo",
       "blocks": [
         ["embed", "Shak", "https://bandcamp.com/EmbeddedPlayer/track=1250785641/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1105,6 +1208,7 @@
     {
       "slug": "septacore",
       "source": "https://septacore.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0032442921_10.jpg",
       "bio": "septacore explores deeper emotional worlds and combines them with everyday life. septacore is not a solution, it is the journey from scorpion to eagle.",
       "blocks": [
         ["embed", "Red Blood", "https://bandcamp.com/EmbeddedPlayer/track=2279348146/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1114,6 +1218,7 @@
     {
       "slug": "twenty-two-toads",
       "source": "https://twentytwotoads.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0043426829_10.jpg",
       "bio": "Hey there, we are Twenty Two Toads from Switzerland. Are you ready to set your spirit free?",
       "blocks": [
         ["embed", "Break Free", "https://bandcamp.com/EmbeddedPlayer/track=1161805477/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1123,6 +1228,7 @@
     {
       "slug": "longsleeve-and-the-weirdboys",
       "source": "https://longsleeveandtheweirdboys.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030066190_10.jpg",
       "bio": "Hello, we are Longsleeve and the WEIRDBOYS. The alternative experimental nois punk trio, Longsleeve, Raveboy and Luma from Zurich, Switzerland. We write, produce, shoot and edit our music and music videos. Our goal is your experience we are crazy and weird.",
       "blocks": [
         ["embed", "Childish", "https://bandcamp.com/EmbeddedPlayer/album=1871261429/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1134,6 +1240,7 @@
     {
       "slug": "melicious",
       "source": "https://melicious.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030208914_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Awful Start", "https://bandcamp.com/EmbeddedPlayer/track=1929805603/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1143,6 +1250,7 @@
     {
       "slug": "gomorra",
       "source": "https://gomorraband.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0019677839_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Blood of the Innocent", "https://bandcamp.com/EmbeddedPlayer/album=727345456/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1154,6 +1262,7 @@
     {
       "slug": "this-world-stands-still",
       "source": "https://twsstill.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0042584155_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Incomprehensible", "https://bandcamp.com/EmbeddedPlayer/album=3271946048/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1163,6 +1272,7 @@
     {
       "slug": "the-toksin",
       "source": "https://thetoksin.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0046686686_10.jpg",
       "bio": "The Toksin is a Raw Melodic Punk band from Valais, Switzerland. Formed in June 2023, the trio quickly made a name for themselves with their raw energy and catchy melodies.",
       "blocks": [
         ["embed", "Zoé II", "https://bandcamp.com/EmbeddedPlayer/album=2621606162/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1173,6 +1283,7 @@
     {
       "slug": "zertruemmerte-kniescheiben",
       "source": "https://zertruemmertekniescheiben.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0036085269_10.jpg",
       "bio": "Schaumwein, Jogginghosen und unreflektierter Bullenhass",
       "blocks": [
         ["embed", "Hass Krawall Dosenbier", "https://bandcamp.com/EmbeddedPlayer/track=2166302638/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1182,6 +1293,7 @@
     {
       "slug": "hundefutter",
       "source": "https://hundefutter.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0041237755_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Salbe", "https://bandcamp.com/EmbeddedPlayer/track=2780904649/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1191,6 +1303,7 @@
     {
       "slug": "scheintod",
       "source": "https://scheintod.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0037680974_10.jpg",
       "bio": "",
       "blocks": [
         ["embed", "Vita Reducta (Demo)", "https://bandcamp.com/EmbeddedPlayer/track=3712697855/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
@@ -1200,6 +1313,7 @@
     {
       "slug": "jochen-k-johnny-w",
       "source": "https://jochenkjohnnyw.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0040923064_10.jpg",
       "bio": "We are Jochen K & Johnny W. With melancholic synth sounds and lyrics that wallow in self-pity we pursue 80s post-punk and darkwave. Stay tuned and don't forget to bring your tissues!",
       "blocks": [
         ["embed", "Of Idols and Ghosts", "https://bandcamp.com/EmbeddedPlayer/album=370559452/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
