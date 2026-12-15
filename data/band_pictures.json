@@ -1,0 +1,621 @@
+{
+  "_about": "A picture and one link for local bands in neither band_linktrees.json nor band_bandcamps.json, loaded with `flask bands seed data/band_pictures.json`. Researched 2026-12-15. avatar is the picture the band uploaded to its mx3.ch or Bandcamp page (umoora: its release cover); each page was matched by region and genre. Same format as band_linktrees.json, without bios.",
+  "bands": [
+    {
+      "slug": "a-lost-game",
+      "source": "https://mx3.ch/alostgame",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjYyMjI4LCJwdXIiOiJibG9iX2lkIn19--ac8cb0f61090a2f03333266a12bf66cae28b39d8/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGVnIiwicmVzaXplX3RvX2ZpbGwiOls0MDAsNDAwXSwic3RyaXAiOnRydWV9LCJwdXIiOiJ2YXJpYXRpb24ifX0=--7e6f7524c7ad63791f7f36a48bbf2298a2b59254/da115a5b-f435-4aa7-a887-3e4cd06ea7c6.jpeg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/alostgame"]
+      ]
+    },
+    {
+      "slug": "akudama",
+      "source": "https://mx3.ch/akudama",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTY2NjkyOSwicHVyIjoiYmxvYl9pZCJ9fQ==--79024edaadafdb4f0cecba8fc37e341dd4373f78/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/260201_Akudama_BandPromo26_byriccomat-5%20(2).jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/akudama"]
+      ]
+    },
+    {
+      "slug": "alchemists",
+      "source": "https://mx3.ch/alchemists",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTU2MDM3NiwicHVyIjoiYmxvYl9pZCJ9fQ==--684678993a5a217918d5f5d76d61873738d0f11a/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/ACHEMISTS-2-4x5-INSTA-1.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/alchemists"]
+      ]
+    },
+    {
+      "slug": "alive-for-redemption",
+      "source": "https://alive4redemption.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0032067701_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://alive4redemption.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "all-against-reason",
+      "source": "https://mx3.ch/allagainstreason",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjYxMDY5LCJwdXIiOiJibG9iX2lkIn19--38f7a290695158a0fd50d3796397afe2691c7cf9/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/logo_shirt_final.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/allagainstreason"]
+      ]
+    },
+    {
+      "slug": "all-life-ends",
+      "source": "https://mx3.ch/alllifeends",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzUwMDksInB1ciI6ImJsb2JfaWQifX0=--1d473b8fefd652f4da6928caf212d3d556bd75cf/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/header_ale666.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/alllifeends"]
+      ]
+    },
+    {
+      "slug": "allanoirceur",
+      "source": "https://mx3.ch/allanoirceur",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTYwMDc4MCwicHVyIjoiYmxvYl9pZCJ9fQ==--b433edc79bc637e46d10797b443e9de7b0ec71fb/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/haha%20ur%20ugly%20_28.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/allanoirceur"]
+      ]
+    },
+    {
+      "slug": "angry-rabbit",
+      "source": "https://mx3.ch/angryrabbit",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjQ1NTE3LCJwdXIiOiJibG9iX2lkIn19--7b2bb7cfa560f5fcd0e0fc1871a29efbc61f8639/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/logo-skull-rabbit-ohne-schrift.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/angryrabbit"]
+      ]
+    },
+    {
+      "slug": "applepie",
+      "source": "https://mx3.ch/applepie",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzIxNTk2LCJwdXIiOiJibG9iX2lkIn19--bbbd864a76fcc2e8eec8a39a0e952105f7c156dc/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGVnIiwicmVzaXplX3RvX2ZpbGwiOls0MDAsNDAwXSwic3RyaXAiOnRydWV9LCJwdXIiOiJ2YXJpYXRpb24ifX0=--7e6f7524c7ad63791f7f36a48bbf2298a2b59254/whatsapp-image-2024-06-01-at-17-24-01.jpeg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/applepie"]
+      ]
+    },
+    {
+      "slug": "arcaine",
+      "source": "https://mx3.ch/arcaine",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTg2ODk3LCJwdXIiOiJibG9iX2lkIn19--08271a36878a05e102cd13609a41ba36d151d675/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/arcaine-630x630mm_cover-flat-final-adobergb-profilei.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/arcaine"]
+      ]
+    },
+    {
+      "slug": "benji-bonus",
+      "source": "https://mx3.ch/benjibonus",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzM0MjEsInB1ciI6ImJsb2JfaWQifX0=--71d9274cb9835117dd1217a23f00763f98603fad/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/jibennusbo.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/benjibonus"]
+      ]
+    },
+    {
+      "slug": "blown",
+      "source": "https://mx3.ch/blown",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjgxMDQ2LCJwdXIiOiJibG9iX2lkIn19--e8b87ea994349c80cb501e9ad209ab79d6c47529/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/screenshot-2023-05-03-at-16-57-55.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/blown"]
+      ]
+    },
+    {
+      "slug": "butter",
+      "source": "https://mx3.ch/butter",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzEwMTIwLCJwdXIiOiJibG9iX2lkIn19--6e5a585b42bbe295ae1360360e5bf214f9325595/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/coverbutter_web01-album.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/butter"]
+      ]
+    },
+    {
+      "slug": "caballeros-de-la-muerte",
+      "source": "https://mx3.ch/caballerosdelamuerte",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTYwMDc1NywicHVyIjoiYmxvYl9pZCJ9fQ==--c0873219535eb180370c9b1a63cdf3f1e4529199/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/Band%201.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/caballerosdelamuerte"]
+      ]
+    },
+    {
+      "slug": "cage",
+      "source": "https://mx3.ch/cage",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzU2NDgwLCJwdXIiOiJibG9iX2lkIn19--c6ca6385a25121348d30a80081b74ed2a8d90d0c/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/5e3c6e0c-eb1b-4927-aca5-d5762ee7bb13.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/cage"]
+      ]
+    },
+    {
+      "slug": "cardiac",
+      "source": "https://mx3.ch/cardiac",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTA2NDgyLCJwdXIiOiJibG9iX2lkIn19--960aa2f7e2d70eb8bd51503786aa234d893485b9/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/day6.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/cardiac"]
+      ]
+    },
+    {
+      "slug": "crashtime",
+      "source": "https://mx3.ch/crashtime",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjI3MDE3LCJwdXIiOiJibG9iX2lkIn19--61bb823b1354847bb49a7dd1f5cefa6ca75815c8/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/rz_cover_crashtime_votk.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/crashtime"]
+      ]
+    },
+    {
+      "slug": "deep-sun",
+      "source": "https://mx3.ch/deepsun",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzYyMjI4LCJwdXIiOiJibG9iX2lkIn19--57949180bb8b6db04e82b463236d4b713560c8c6/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/DEEPSUN_BAND_5_webres.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/deepsun"]
+      ]
+    },
+    {
+      "slug": "desert-lily",
+      "source": "https://mx3.ch/desertlily",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTQ2NDQyNiwicHVyIjoiYmxvYl9pZCJ9fQ==--370bf49ad06d9637fd15fd45387e1192322fcd29/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/%C2%A9JessicaChrist_desertlily_wastedwords_20250709_A7405681-Edit.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/desertlily"]
+      ]
+    },
+    {
+      "slug": "devils-rage",
+      "source": "https://mx3.ch/devilsrage",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzQyNjQ2LCJwdXIiOiJibG9iX2lkIn19--59d0cdbe13fe80ea95a6e7cecee33dc8fa7ba300/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/spotify_avatar_750x750.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/devilsrage"]
+      ]
+    },
+    {
+      "slug": "disparaged",
+      "source": "https://mx3.ch/disparaged",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzM2MTQsInB1ciI6ImJsb2JfaWQifX0=--72c3b0d4b45b936a4730a574846ace575cba99ec/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/l_26d89539db75446c8755a015575a931f.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/disparaged"]
+      ]
+    },
+    {
+      "slug": "eit",
+      "source": "https://mx3.ch/eit",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTcwNzAwMCwicHVyIjoiYmxvYl9pZCJ9fQ==--d73ffd3ddc40656b7d183ff8ca17a9f9e20aee38/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGVnIiwicmVzaXplX3RvX2ZpbGwiOls0MDAsNDAwXSwic3RyaXAiOnRydWV9LCJwdXIiOiJ2YXJpYXRpb24ifX0=--7e6f7524c7ad63791f7f36a48bbf2298a2b59254/promoeit36.jpeg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/eit"]
+      ]
+    },
+    {
+      "slug": "elcano",
+      "source": "https://mx3.ch/elcano",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzY1MjQxLCJwdXIiOiJibG9iX2lkIn19--ae7e3025db719a828ae55301d47c9821fccd9ae6/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/Elcano_Photo_2025.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/elcano"]
+      ]
+    },
+    {
+      "slug": "entropy-hill",
+      "source": "https://mx3.ch/entropyhill",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzQ4NDI1LCJwdXIiOiJibG9iX2lkIn19--7033f6d3e5062d61865c7a5fd9cdfdf3e711d29f/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGVnIiwicmVzaXplX3RvX2ZpbGwiOls0MDAsNDAwXSwic3RyaXAiOnRydWV9LCJwdXIiOiJ2YXJpYXRpb24ifX0=--7e6f7524c7ad63791f7f36a48bbf2298a2b59254/band_wall.jpeg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/entropyhill"]
+      ]
+    },
+    {
+      "slug": "fhg-pvp",
+      "source": "https://mx3.ch/fhgpvp",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTYzNzI4OSwicHVyIjoiYmxvYl9pZCJ9fQ==--5e477f6be96b746c7c59a1304da9f5e79e4d303d/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/FACES%20DEF%20NEW.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/fhgpvp"]
+      ]
+    },
+    {
+      "slug": "firecult",
+      "source": "https://mx3.ch/firecult",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjM4ODEzLCJwdXIiOiJibG9iX2lkIn19--a4d7ac4dd111b3402ffce9a46dd55eb9106f9a2a/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/holi-party-by-david-basso.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/firecult"]
+      ]
+    },
+    {
+      "slug": "ghost-lights",
+      "source": "https://mx3.ch/ghostlights",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjIwMDQ1LCJwdXIiOiJibG9iX2lkIn19--5982b660e70d0f01f96fac407161ea479e72d3d5/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/ghost-lights-insta-prof.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/ghostlights"]
+      ]
+    },
+    {
+      "slug": "gloria-volt",
+      "source": "https://mx3.ch/gloriavolt",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjYwNDAyLCJwdXIiOiJibG9iX2lkIn19--6beb981648f6d8e687b577480078f5d972434ac5/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/gv_logo_sw.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/gloriavolt"]
+      ]
+    },
+    {
+      "slug": "gutter-queens",
+      "source": "https://mx3.ch/gutterqueens",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTk0MDIzLCJwdXIiOiJibG9iX2lkIn19--22c233acebb83659aa3d5e209c3a75140d14dc7c/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/inlay-foto.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/gutterqueens"]
+      ]
+    },
+    {
+      "slug": "hard-code",
+      "source": "https://hard-code.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0048465851_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://hard-code.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "hey-satan",
+      "source": "https://mx3.ch/heysatan",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NTQyNjE2LCJwdXIiOiJibG9iX2lkIn19--c952f7f3856d5da689c741c4fbf6f9c2c7fdf000/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/HEY%20SATAN%20LOGO.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/heysatan"]
+      ]
+    },
+    {
+      "slug": "homewards",
+      "source": "https://mx3.ch/homewards",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTY0NTc3OSwicHVyIjoiYmxvYl9pZCJ9fQ==--bba6443680e3c77c1e09203a4f15865b6514328d/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/Moon%20Logo.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/homewards"]
+      ]
+    },
+    {
+      "slug": "i-delusionist",
+      "source": "https://mx3.ch/idelusionist",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzEzMzAzLCJwdXIiOiJibG9iX2lkIn19--d7d14006da2c236fe77203434c1e1f51c1f45dfa/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/i_delusionist_2024_website3.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/idelusionist"]
+      ]
+    },
+    {
+      "slug": "kerberos",
+      "source": "https://kerberosband.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0037980993_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://kerberosband.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "kilmister",
+      "source": "https://mx3.ch/kilmister",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6ODM5MzIsInB1ciI6ImJsb2JfaWQifX0=--224d20917894fb5e497b1a5485bd8ec16b6c7702/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/bildschirmfoto-2014-12-29-um-20-14-42.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/kilmister"]
+      ]
+    },
+    {
+      "slug": "king-sable",
+      "source": "https://mx3.ch/kingsable",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjU4Nzg1LCJwdXIiOiJibG9iX2lkIn19--c581388304c9c933bceb061f44182b054140c447/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/vorschlag-andy_4th_low.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/kingsable"]
+      ]
+    },
+    {
+      "slug": "king-zebra",
+      "source": "https://mx3.ch/kingzebra",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzAxMTQ1LCJwdXIiOiJibG9iX2lkIn19--cfc008959c26b83920160d241987c6752894e091/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/img_1928-2.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/kingzebra"]
+      ]
+    },
+    {
+      "slug": "klaus-egger-trio",
+      "source": "https://mx3.ch/klauseggertrio",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6Mjk5MDg2LCJwdXIiOiJibG9iX2lkIn19--187a7dc6a030d773a29782d5be7e9c02f6501972/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/gf2023_klaus-egger-trio_-c-gurtenfestival-janosch-abel_29832-kopie.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/klauseggertrio"]
+      ]
+    },
+    {
+      "slug": "lilac-attitude",
+      "source": "https://mx3.ch/lilacattitude",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTc5NzU4NywicHVyIjoiYmxvYl9pZCJ9fQ==--0e91d8c984d05ccf2dd3b648e270ddf099e1aa82/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/Profilbild%20-%20LA_analog16.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/lilacattitude"]
+      ]
+    },
+    {
+      "slug": "linksvortritt",
+      "source": "https://mx3.ch/linksvortritt",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzM1MDAsInB1ciI6ImJsb2JfaWQifX0=--aa3719310e9162bab144f944fecebb2c845ddbf3/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/396037_10150997572465017_777110305_n.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/linksvortritt"]
+      ]
+    },
+    {
+      "slug": "manic-pixxies",
+      "source": "https://mx3.ch/manicpixxies",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzAxOTY4LCJwdXIiOiJibG9iX2lkIn19--989d442d8703cab54a522a1446f64e5b4c16c246/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGVnIiwicmVzaXplX3RvX2ZpbGwiOls0MDAsNDAwXSwic3RyaXAiOnRydWV9LCJwdXIiOiJ2YXJpYXRpb24ifX0=--7e6f7524c7ad63791f7f36a48bbf2298a2b59254/image0.jpeg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/manicpixxies"]
+      ]
+    },
+    {
+      "slug": "market-saturee",
+      "source": "https://marketsaturee.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0047888843_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://marketsaturee.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "midnight-deadbeats",
+      "source": "https://mx3.ch/midnightdeadbeats",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjA3NzAwLCJwdXIiOiJibG9iX2lkIn19--0f1b4540028cc526a238162d96d198e1eae6bb72/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGVnIiwicmVzaXplX3RvX2ZpbGwiOls0MDAsNDAwXSwic3RyaXAiOnRydWV9LCJwdXIiOiJ2YXJpYXRpb24ifX0=--7e6f7524c7ad63791f7f36a48bbf2298a2b59254/_lp-front.jpeg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/midnightdeadbeats"]
+      ]
+    },
+    {
+      "slug": "mistio",
+      "source": "https://mx3.ch/mistio",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzQ0NjczLCJwdXIiOiJibG9iX2lkIn19--77d8fee5567c01db04dd47dc30acc4d16dd10ecf/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/_d1a0799.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/mistio"]
+      ]
+    },
+    {
+      "slug": "morla-canem",
+      "source": "https://morlacanem.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0047061772_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://morlacanem.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "mortal-factor",
+      "source": "https://mx3.ch/mortalfactor",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzA0MjksInB1ciI6ImJsb2JfaWQifX0=--49951186a05ce0ef87a9291d5160e947c2e08baf/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/bandfotos_1.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/mortalfactor"]
+      ]
+    },
+    {
+      "slug": "mr-garlic",
+      "source": "https://mx3.ch/mrgarlic",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTg1OTQ2OCwicHVyIjoiYmxvYl9pZCJ9fQ==--bcca3f0169bc4b1206013dd89df3ac2b7062c3c7/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJKUEciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--dbd320c64c205deb2099b95310199922cdb882ab/DSC_5410.JPG",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/mrgarlic"]
+      ]
+    },
+    {
+      "slug": "mystic-sons",
+      "source": "https://mysticsons.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0026033289_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://mysticsons.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "nidhoeggr",
+      "source": "https://mx3.ch/nidhoeggr",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTc1MjE3LCJwdXIiOiJibG9iX2lkIn19--fa2846dffdee74dd1bc3e5d93f55ba5f17c424f8/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/_dsc4170.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/nidhoeggr"]
+      ]
+    },
+    {
+      "slug": "obsydiant",
+      "source": "https://mx3.ch/obsydiant",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTgyNDAxMSwicHVyIjoiYmxvYl9pZCJ9fQ==--23ab5ccfc9699fb11a4c7ad4587994d645144aa7/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/1A-A7401367%20small.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/obsydiant"]
+      ]
+    },
+    {
+      "slug": "oroboros",
+      "source": "https://mx3.ch/oroboros",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTc4NzU2OCwicHVyIjoiYmxvYl9pZCJ9fQ==--a9f425c22709f50265ae8d590b8698490d213cb5/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/OROBOROS-Band_picture-202608.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/oroboros"]
+      ]
+    },
+    {
+      "slug": "padoria",
+      "source": "https://mx3.ch/padoria",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjU5NTM5LCJwdXIiOiJibG9iX2lkIn19--13762b522d0f6214845b6366753de677cf8d5acd/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/dsc01735-5.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/padoria"]
+      ]
+    },
+    {
+      "slug": "pertness",
+      "source": "https://mx3.ch/pertness",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTYxOTMzLCJwdXIiOiJibG9iX2lkIn19--152442ba0625c3245268e514e9e29ab45ee49812/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/autogrammkarte_front_a6_25_01_2019_querformat.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/pertness"]
+      ]
+    },
+    {
+      "slug": "plastic-bags-for-helmets",
+      "source": "https://mx3.ch/plasticbagsforhelmets",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTU5MzEyOSwicHVyIjoiYmxvYl9pZCJ9fQ==--7d85b821e3d68bd284e1147a6559107b78ec0de9/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/pb4h.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/plasticbagsforhelmets"]
+      ]
+    },
+    {
+      "slug": "plutopower-2000",
+      "source": "https://mx3.ch/plutopower2000",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTYwOTc4OSwicHVyIjoiYmxvYl9pZCJ9fQ==--9d103db29c6a4f6798c068061acfc7799a894f6b/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/Personen.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/plutopower2000"]
+      ]
+    },
+    {
+      "slug": "requiem",
+      "source": "https://mx3.ch/requiem",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NzEwODQsInB1ciI6ImJsb2JfaWQifX0=--fd458d17ef6a8c9df78372b8531cb40c979fdae7/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/logo.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/requiem"]
+      ]
+    },
+    {
+      "slug": "rizon",
+      "source": "https://mx3.ch/rizon",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTc3NzMyNCwicHVyIjoiYmxvYl9pZCJ9fQ==--cb65fb819ebd3e72076944e00cc1e2785c85eced/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/Icon%20Rizy%202026%20black%20(1).jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/rizon"]
+      ]
+    },
+    {
+      "slug": "robot-dog-funeral",
+      "source": "https://mx3.ch/robotdogfuneral",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTg0NDY3OCwicHVyIjoiYmxvYl9pZCJ9fQ==--1162689e25d35941c6c9a9fd68512b19dbe6dc2e/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/robot-dog-funeral-press-pic-3_quer.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/robotdogfuneral"]
+      ]
+    },
+    {
+      "slug": "rock-out",
+      "source": "https://mx3.ch/rockoutberne",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6Mjc2MDgxLCJwdXIiOiJibG9iX2lkIn19--f7dfe4f6715b296e7ffdfab5ca686eca6da413b6/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/_dsc6397.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/rockoutberne"]
+      ]
+    },
+    {
+      "slug": "soft-glow",
+      "source": "https://mx3.ch/softglow",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTU5MTU1NSwicHVyIjoiYmxvYl9pZCJ9fQ==--978be90ff3cc782e0cee875669ab9f5f20c07550/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/251207_SoftGlow_%C2%A9NadineNu%CC%88tzi-7.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/softglow"]
+      ]
+    },
+    {
+      "slug": "sonic-juice-box",
+      "source": "https://mx3.ch/sonicjuicebox",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzEwMjc2LCJwdXIiOiJibG9iX2lkIn19--5983b6b7e101b0425ce0c595a3487e71bfa7b692/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/sjb_1x1.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/sonicjuicebox"]
+      ]
+    },
+    {
+      "slug": "sour-shots",
+      "source": "https://mx3.ch/sourshots",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTU3ODYzNCwicHVyIjoiYmxvYl9pZCJ9fQ==--50afb3c9687c86fdaec82bf13d1a0fd37d17f56d/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/03.logo.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/sourshots"]
+      ]
+    },
+    {
+      "slug": "t2b",
+      "source": "https://mx3.ch/t2b",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MzE1NTEzLCJwdXIiOiJibG9iX2lkIn19--6df9b654b5d8019e81576a2cf63d4ade088b2cda/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/img_0679.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/t2b"]
+      ]
+    },
+    {
+      "slug": "teenage-kings",
+      "source": "https://teenagekings.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0005073995_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://teenagekings.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "the-covenant-black",
+      "source": "https://thecovenantblack.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0044965524_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://thecovenantblack.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "the-monsters",
+      "source": "https://mx3.ch/themonsters",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjQ0OTY5LCJwdXIiOiJibG9iX2lkIn19--76118758764e653e74a5c8b586f13a615473a29a/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/spotify.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/themonsters"]
+      ]
+    },
+    {
+      "slug": "the-vibes",
+      "source": "https://mx3.ch/thevibes",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTMzMTQ4LCJwdXIiOiJibG9iX2lkIn19--fae8da5843b0ef68acc6e1098c33a1f8d90c84c4/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/skull.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/thevibes"]
+      ]
+    },
+    {
+      "slug": "tylangir",
+      "source": "https://mx3.ch/tylangir",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjQ0OTkyLCJwdXIiOiJibG9iX2lkIn19--05a9a27a70072d28123ba92cf8426d1e25b1f67d/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/artwork_3000.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/tylangir"]
+      ]
+    },
+    {
+      "slug": "ueberyou",
+      "source": "https://uberyou.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0030534750_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://uberyou.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "umoora",
+      "source": "https://umoora.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/a2124564870_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://umoora.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "vale-tudo",
+      "source": "https://mx3.ch/valetudo",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTk2Mzg2LCJwdXIiOiJibG9iX2lkIn19--0f8772e732e46674abcaf16af9c35adb5a9bc06d/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/vt_2019_01_72dpi.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/valetudo"]
+      ]
+    },
+    {
+      "slug": "velvet-two-stripes",
+      "source": "https://mx3.ch/velvettwostripes",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjgyNjM1LCJwdXIiOiJibG9iX2lkIn19--36c62f61e9d7889618324dc40eb5ea4b85502082/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/230310_vts2301_0856_web.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/velvettwostripes"]
+      ]
+    },
+    {
+      "slug": "viral-pain",
+      "source": "https://viral-pain.bandcamp.com",
+      "avatar": "https://f4.bcbits.com/img/0047518732_10.jpg",
+      "blocks": [
+        ["link", "Bandcamp", "https://viral-pain.bandcamp.com"]
+      ]
+    },
+    {
+      "slug": "wizard-of-wiznan",
+      "source": "https://mx3.ch/wizardsofwiznan",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6Mjg5MTY1LCJwdXIiOiJibG9iX2lkIn19--f835f1b95ccaf429afd7cc430bc76dce0926acc6/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/wizardsofwiznan2022nb_levyloye-5.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/wizardsofwiznan"]
+      ]
+    },
+    {
+      "slug": "wolfer",
+      "source": "https://mx3.ch/wolfer",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjUzNzI3LCJwdXIiOiJibG9iX2lkIn19--c115671f3847e42c440b798bc85e9d5ae521e558/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/img_9525.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/wolfer"]
+      ]
+    },
+    {
+      "slug": "youth",
+      "source": "https://mx3.ch/youth",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTg1NTQ1MywicHVyIjoiYmxvYl9pZCJ9fQ==--cd9a61474520b0c2b528a1477d2a002d1cf12d0f/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJqcGciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--ea24e3fe096cfbc72f22570438b8826307cae5b8/DSCF8260.jpg",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/youth"]
+      ]
+    },
+    {
+      "slug": "ziper",
+      "source": "https://mx3.ch/ziper",
+      "avatar": "https://mx3.ch/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MTg1Njg4NiwicHVyIjoiYmxvYl9pZCJ9fQ==--a264777d87eee77bad397cbdd0408c9aea301cd4/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJwbmciLCJyZXNpemVfdG9fZmlsbCI6WzQwMCw0MDBdLCJzdHJpcCI6dHJ1ZX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--9d16704587ed04b54385155e23a992905e150b46/Hauptbild_Mx3.png",
+      "blocks": [
+        ["link", "mx3", "https://mx3.ch/ziper"]
+      ]
+    }
+  ]
+}
