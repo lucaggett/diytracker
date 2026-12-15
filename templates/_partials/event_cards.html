@@ -9,7 +9,12 @@
    and filter JS key on — include _partials/event_cards_js.html in the page's
    scripts block. The data-* attributes feed the calendar's filter modal; on
    pages without it they are inert. #}
+{% from '_partials/flyer_img.html' import flyer_img with context %}
 {% set today = today_local %}
+{# Date headers are h<card_heading_level> (default 2), event titles one level
+   below. Pages that already have an h2 above the list set it to 3. #}
+{% set _hd = card_heading_level | default(2) %}
+{% set _ht = _hd + 1 %}
 <div class="space-y-6">
   {% for current_date, day_events in grouped_events | dictsort %}
       {% if current_date >= today %}
@@ -22,9 +27,9 @@
 
           {# Date header — uppercase mono, bleed accent. Today gets the HEUTE stamp. #}
           <header class="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-2 border-b border-ink/40 pb-2 mb-3">
-            <div class="font-mono text-xs uppercase tracking-widest {% if is_today %}text-bleed{% else %}text-ink{% endif %}">
+            <h{{ _hd }} class="font-mono text-xs uppercase tracking-widest {% if is_today %}text-bleed{% else %}text-ink{% endif %}">
               {{ format_date(current_date, "EEE '·' dd.MM.yyyy") }}
-            </div>
+            </h{{ _hd }}>
             {% if is_today %}
               <span class="today-stamp inline-block font-mono font-bold text-xs sm:text-base uppercase tracking-[0.15em] sm:tracking-[0.2em] text-bleed px-2 sm:px-3 py-1 border-double border-4 sm:border-[5px] border-current leading-none">
                 {{ _('TODAY') }}
@@ -39,35 +44,37 @@
 
                   <div class="flex justify-between items-start gap-3">
                     <div class="min-w-0 flex-1">
-                      <p class="font-richEatin text-lg leading-tight text-ink truncate">{{ event.name or event.acts }}</p>
+                      {# A real link: keyboard and screen-reader users reach the event page
+                         directly; the chevron button below expands in place. #}
+                      <h{{ _ht }} class="font-richEatin text-lg leading-tight text-ink truncate"><a href="{{ url_for('public.event_page', event_id=event.id) }}" class="hover:text-bleed">{{ event.name or event.acts }}</a></h{{ _ht }}>
                       <p class="font-mono text-xs text-smudge mt-0.5 truncate">
                         {{ event.venue.name }}, {{ event.venue.city }}
                         {% if event.venue.canton %}<span class="text-ink/40">·</span> {{ event.venue.canton }}{% endif %}
                       </p>
                     </div>
-                    <svg class="event-chevron shrink-0 mt-1"
-                         style="width:14px;height:14px;color:var(--ink);"
-                         xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                    </svg>
+                    <button type="button" class="event-toggle shrink-0 mt-1"
+                            aria-expanded="false" aria-controls="details-{{ event.id }}"
+                            aria-label="{{ _('Show details') }}"
+                            data-label-open="{{ _('Show details') }}"
+                            data-label-close="{{ _('Hide details') }}">
+                      <svg class="event-chevron block"
+                           style="width:14px;height:14px;"
+                           xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </button>
                   </div>
 
-                  <div class="event-details-wrap">
+                  <div class="event-details-wrap" id="details-{{ event.id }}">
                     <div class="event-details pt-3 border-t border-ink/30 text-sm font-mono text-ink space-y-1.5">
-                      {# Flyer paths are stored root-relative without a leading
-                         slash; resolved as-is they would break under subpaths
-                         like /label/<slug>/ or /genre/<slug>/. #}
-                      {% if event.flyer %}
-                        <img src="{{ '/' ~ event.flyer.lstrip('/') if '://' not in event.flyer else event.flyer }}" loading="lazy"
-                             alt="{{ event.name }}"
-                             class="w-full h-auto border border-ink mb-3">
-                      {% endif %}
+                      {# Card body is at most ~576px wide (max-w-2xl minus padding). #}
+                      {{ flyer_img(event.flyer, event.name, 'w-full h-auto border border-ink mb-3',
+                                   '(min-width: 672px) 576px, calc(100vw - 4.5rem)') }}
                       {# Compact icon rows: the collapsed header already shows
                          name + venue/city/canton, so only what's new appears here. #}
                       <p class="flex items-start gap-2">
                         <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-clock"/></svg>
-                        <span class="sr-only">{{ _('Date') }}</span>
-                        <span>{{ current_date.strftime('%Y-%m-%d') }} <span class="text-ink/40">·</span> {{ _('doors') }} {{ event.doors.strftime('%H:%M') }}</span>
+                        <span>{{ _('doors') }} {{ event.doors.strftime('%H:%M') }}</span>
                       </p>
                       <p class="flex items-start gap-2">
                         <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-pin"/></svg>

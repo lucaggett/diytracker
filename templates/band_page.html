@@ -1,4 +1,5 @@
 {% extends 'base_public.html' %}
+{% from '_partials/flyer_img.html' import flyer_img with context %}
 
 {# Two zones. Above the torn edge, the band's own (_partials/band_zone.html):
    its colors, fonts, links and players, or the house defaults while nobody
@@ -31,6 +32,7 @@
 
   <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3">{{ _('Upcoming shows') }}</h2>
   {% if grouped_events %}
+    {% set card_heading_level = 3 %}
     {% include '_partials/event_cards.html' %}
   {% else %}
   <p class="text-sm text-smudge">{{ _('No upcoming shows right now.') }}</p>
@@ -49,9 +51,11 @@
     <li>
       <a href="{{ url_for('public.event_page', event_id=event.id) }}" class="block border-2 border-ink bg-ink hover:-rotate-1 transition-transform"
          title="{{ format_date(event.date) }} · {{ event.venue.name }}">
-        <img src="{{ '/' ~ event.flyer.lstrip('/') if '://' not in event.flyer else event.flyer }}" loading="lazy"
-             alt="{{ _('Flyer: %(date)s at %(venue)s', date=format_date(event.date), venue=event.venue.name) }}"
-             class="w-full aspect-[3/4] object-cover grayscale-[30%] hover:grayscale-0">
+        {# 3 columns on phones, 4 from sm (max-w-2xl ≈ 160px each). #}
+        {{ flyer_img(event.flyer,
+                     _('Flyer: %(date)s at %(venue)s', date=format_date(event.date), venue=event.venue.name),
+                     'w-full aspect-[3/4] object-cover grayscale-[30%] hover:grayscale-0',
+                     '(min-width: 640px) 160px, 33vw') }}
       </a>
     </li>
     {% endfor %}

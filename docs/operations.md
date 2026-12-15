@@ -68,6 +68,16 @@ Venues that would end up identical to another one are skipped and listed:
 merge them in `/admin/dedup/venues`. Venues without a postcode are listed
 for fixing by hand.
 
+## Flyer copies
+
+Every upload gets 400 px and 800 px WebP copies next to it (served via
+`srcset`, with the original as the fallback). For uploads from before that,
+run once after deploying (safe to rerun):
+
+```sh
+uv run flask --app diytracker.app:create_app flyers backfill
+```
+
 ## Redirects for removed pages
 
 A venue merged into another, or an event deleted as a duplicate, keeps its

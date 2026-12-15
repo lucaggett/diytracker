@@ -2,9 +2,10 @@
    the bare German URL), as localized_paths() builds them for the hreflang
    tags. Pages without locale variants (404s) link to each locale's home.
    Followable on purpose: these are the real alternate pages, not redirects.
-   current_locale and SUPPORTED_LOCALES come from diytracker/app.py. #}
+   current_locale and SUPPORTED_LOCALES come from diytracker/app.py.
+   lang_switcher_class (optional) replaces the default spacing. #}
 {% set alt_paths = localized_paths() %}
-<div class="font-mono text-xs uppercase tracking-widest flex gap-6">
+<div class="font-mono text-xs uppercase tracking-widest flex {{ lang_switcher_class | default('gap-6') }}" role="group" aria-label="{{ _('Language') }}">
   {% for code in SUPPORTED_LOCALES %}
     {% if code == current_locale %}
       <span class="text-bleed font-bold underline underline-offset-4">{{ code }}</span>

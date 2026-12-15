@@ -114,5 +114,114 @@ def save_flyer_file(file_storage, upload_folder):
             # leave the rejected bytes sitting in static/uploads/.
             Path(fs_path).unlink(missing_ok=True)
             return None
+        # Smaller WebP copies for srcset; the original stays the fallback, so
+        # a failure here costs bandwidth, not the upload.
+        try:
+            write_flyer_variants(fs_path)
+        except Exception:  # noqa: BLE001
+            for width in VARIANT_WIDTHS:
+                variant_path(fs_path, width).unlink(missing_ok=True)
         return path
     return None
+
+
+# --- Responsive variants ----------------------------------------------------
+
+# Widths of the WebP copies written next to each flyer: 400 for phones and
+# the card list, 800 (= _MAX_FLYER_SIDE) for wide and high-density screens.
+VARIANT_WIDTHS = (400, 800)
+_WEBP_QUALITY = 80
+
+
+def variant_path(path, width):
+    """Where the *width* WebP copy of the flyer at *path* lives:
+    x.jpg → x-400.webp. Accepts str or Path; returns a Path.
+    """
+    path = Path(path)
+    return path.with_name(f"{path.stem}-{width}.webp")
+
+
+def _fs_path(path):
+    path = Path(path)
+    return path if path.is_absolute() else ROOT / path
+
+
+def write_flyer_variants(path):
+    """Write the WebP copies of the flyer at *path* that don't exist yet.
+    Returns the number written. GIFs are skipped (animation), and so is a
+    copy that would be no smaller than the one below it.
+    """
+    fs_path = _fs_path(path)
+    written = 0
+    with open_image(fs_path) as opened:
+        if opened.format == "GIF":
+            return 0
+        opened.load()
+        img = opened
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+        previous = 0
+        for width in VARIANT_WIDTHS:
+            target = min(width, img.width)
+            if target <= previous:
+                break
+            previous = target
+            out = variant_path(fs_path, width)
+            if out.exists():
+                continue
+            copy = img.copy()
+            if copy.width > target:
+                copy.thumbnail((target, img.height), Image.LANCZOS)
+            copy.save(out, format="WEBP", quality=_WEBP_QUALITY, method=6)
+            written += 1
+    return written
+
+
+def flyer_image(flyer):
+    """What a template needs to render a stored flyer, or None without one:
+    {"src", "width", "height", "srcset"}. *src* is root-relative (stored
+    paths have no leading slash, so they'd break under /genre/<slug>/);
+    width/height (None if unreadable) reserve the space so the page doesn't
+    jump; srcset lists the WebP copies that exist ("" if none). Remote URLs
+    pass through with no size and no srcset.
+    """
+    if not flyer:
+        return None
+    if "://" in flyer:
+        return {"src": flyer, "width": None, "height": None, "srcset": ""}
+    return _local_flyer_image(flyer)
+
+
+def _local_flyer_image(flyer):
+    # Lazy: keeps this module importable without the cache extension set up.
+    from diytracker.services.cache import cache
+
+    key = f"flyer_image:{flyer}"
+    info = cache.get(key)
+    if info is None:
+        info = _read_flyer_image(flyer)
+        # Upload names are random and files are never rewritten, so the
+        # answer only changes when variants are added: an hour is plenty.
+        cache.set(key, info)
+    return info
+
+
+def _read_flyer_image(flyer):
+    rel = flyer.lstrip("/")
+    info = {"src": "/" + rel, "width": None, "height": None, "srcset": ""}
+    # Stored paths are ROOT-relative; an absolute one (tests, or a custom
+    # UPLOAD_FOLDER) is used as is.
+    fs_path = _fs_path(flyer)
+    try:
+        with open_image(fs_path) as img:
+            info["width"], info["height"] = img.width, img.height
+    except Exception:  # noqa: BLE001 - a missing/broken file renders without size
+        return info
+    parts = []
+    for width in VARIANT_WIDTHS:
+        out = variant_path(fs_path, width)
+        if out.exists():
+            shown = min(width, info["width"])
+            parts.append(f"/{variant_path(rel, width).as_posix()} {shown}w")
+    info["srcset"] = ", ".join(parts)
+    return info

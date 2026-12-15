@@ -294,6 +294,9 @@ def event_json_ld(event):
         "@type": "MusicEvent",
         "name": event.name or event.acts or "Event",
         "startDate": start.isoformat(),
+        # Only the doors time is stored, so it is both: doorTime says what
+        # the time means, and startDate stays the earliest honest start.
+        "doorTime": start.isoformat(),
         "eventStatus": _EVENT_STATUS_URLS.get(
             event.status, _EVENT_STATUS_URLS["scheduled"]
         ),

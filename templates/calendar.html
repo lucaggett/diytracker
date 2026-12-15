@@ -1,5 +1,9 @@
 {% extends 'base_public.html' %}
 
+{% block display_font_preload %}
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/MISPROJECT.woff2') }}" crossorigin>
+{% endblock %}
+
 {% block title %}{{ _('DIY & punk concerts in Switzerland') }} · diytracker.ch{% endblock %}
 {% block meta_description %}{{ _('Every DIY, punk, hardcore and underground show in Switzerland — one calendar, no ads, no algorithm.') }}{% endblock %}
 
@@ -24,8 +28,9 @@
 </div>
 
 {# Floating filter button — same id, restyled. #}
-<button id="filter-button"
+<button id="filter-button" type="button"
         aria-label="{{ _('Open filters') }}"
+        aria-haspopup="dialog" aria-controls="filter-modal" aria-expanded="false"
         class="btn-press fixed bottom-5 right-5 bg-ink text-paper border-2 border-ink p-3 shadow-[3px_3px_0_var(--bleed)] hover:bg-bleed z-40">
   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -34,12 +39,14 @@
 </button>
 
 {# Filter modal — same ids, restyled as a taped-on index card. #}
-<div id="filter-modal" class="fixed inset-0 flex items-center justify-center bg-ink/60 z-50 p-4">
+{# Closed state is visibility:hidden (styles.css), so nothing inside is
+   focusable or announced until it opens. #}
+<div id="filter-modal" role="dialog" aria-modal="true" aria-labelledby="filter-title" class="fixed inset-0 flex items-center justify-center bg-ink/60 z-50 p-4">
   <div class="bg-paper border-2 border-ink shadow-[6px_6px_0_var(--bleed)] p-5 w-full max-w-md max-h-[80vh] overflow-y-auto relative">
     <svg class="absolute -top-3 left-6 w-4 h-4 text-ink" aria-hidden="true"><use href="#sym-staple"/></svg>
     <svg class="absolute -top-3 right-6 w-4 h-4 text-ink" aria-hidden="true"><use href="#sym-staple"/></svg>
 
-    <h2 class="font-richEatin text-3xl mis-reg leading-none mb-4">{{ _('FILTER') }}</h2>
+    <h2 id="filter-title" class="font-richEatin text-3xl mis-reg leading-none mb-4">{{ _('FILTER') }}</h2>
 
     {# Plain GET form: search works with JS disabled, and the query stays in the
        URL so a result set can be shared. Leaves the page, so it stays separate
@@ -62,7 +69,7 @@
       <button type="button" id="close-filters" class="btn-press font-mono text-xs uppercase tracking-widest border-2 border-ink bg-paper text-ink px-4 py-2 hover:bg-ink hover:text-paper transition-colors">
         {{ _('Close') }}
       </button>
-      <button id="apply-filters" class="btn-press font-mono text-xs uppercase tracking-widest border-2 border-ink bg-ink text-paper px-4 py-2 hover:bg-bleed transition-colors">
+      <button type="button" id="apply-filters" class="btn-press font-mono text-xs uppercase tracking-widest border-2 border-ink bg-ink text-paper px-4 py-2 hover:bg-bleed transition-colors">
         {{ _('Apply') }}
       </button>
     </div>
@@ -115,14 +122,54 @@
             'various': new Set()
         };
 
-        // Open / close modal
-        document.getElementById('filter-button').addEventListener('click', function () {
-            document.getElementById('filter-modal').classList.add('is-open');
-        });
+        // Open / close modal. Focus moves into the dialog on open, Tab is
+        // kept inside it while open, Escape closes, and focus returns to the
+        // floating button on close.
+        const filterModal = document.getElementById('filter-modal');
+        const filterButton = document.getElementById('filter-button');
+        const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+        function focusableInModal() {
+            return Array.from(filterModal.querySelectorAll(FOCUSABLE)).filter(function (el) {
+                // Skip controls inside collapsed category sections.
+                return el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+            });
+        }
+
+        function openFilterModal() {
+            filterModal.classList.add('is-open');
+            filterButton.setAttribute('aria-expanded', 'true');
+            // visibility flips immediately on open, so the field is focusable now.
+            document.getElementById('filter-search').focus();
+        }
+        filterButton.addEventListener('click', openFilterModal);
 
         function closeFilterModal() {
-            document.getElementById('filter-modal').classList.remove('is-open');
+            if (!filterModal.classList.contains('is-open')) return;
+            filterModal.classList.remove('is-open');
+            filterButton.setAttribute('aria-expanded', 'false');
+            filterButton.focus();
         }
+
+        filterModal.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeFilterModal();
+                return;
+            }
+            if (e.key !== 'Tab') return;
+            const items = focusableInModal();
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
         document.getElementById('close-filters').addEventListener('click', closeFilterModal);
 
         // Close on outside click
@@ -141,9 +188,13 @@
         for (const category in tagsByCategory) {
             if (category !== 'canton' && tagsByCategory[category].size === 0) continue;
 
-            const categoryHeader = document.createElement('div');
-            categoryHeader.className = 'category-header flex items-center justify-between cursor-pointer py-2 border-b border-ink/30 uppercase tracking-widest text-xs';
+            // A real button so the sections open from the keyboard.
+            const categoryHeader = document.createElement('button');
+            categoryHeader.type = 'button';
+            categoryHeader.className = 'category-header w-full text-left flex items-center justify-between cursor-pointer py-2 border-b border-ink/30 uppercase tracking-widest text-xs';
             categoryHeader.setAttribute('data-category', category);
+            categoryHeader.setAttribute('aria-expanded', 'false');
+            categoryHeader.setAttribute('aria-controls', 'filter-options-' + category);
 
             const categoryTitle = document.createElement('span');
             categoryTitle.className = 'font-bold text-ink';
@@ -151,6 +202,7 @@
 
             const arrowIcon = document.createElement('span');
             arrowIcon.className = 'arrow-icon text-bleed inline-block';
+            arrowIcon.setAttribute('aria-hidden', 'true');
             arrowIcon.innerHTML = '&#9656;';
 
             categoryHeader.appendChild(categoryTitle);
@@ -158,6 +210,7 @@
 
             const optionsWrap = document.createElement('div');
             optionsWrap.className = 'options-wrap';
+            optionsWrap.id = 'filter-options-' + category;
 
             const optionsContainer = document.createElement('div');
             optionsContainer.className = 'options-container pl-3 mt-2 mb-3';
@@ -207,7 +260,8 @@
             filterCategoriesContainer.appendChild(optionsWrap);
 
             categoryHeader.addEventListener('click', function () {
-                this.classList.toggle('is-open');
+                const open = this.classList.toggle('is-open');
+                this.setAttribute('aria-expanded', open ? 'true' : 'false');
             });
         }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 15:47+0100\n"
+"POT-Creation-Date: 2026-12-15 00:17+0100\n"
 "PO-Revision-Date: 2026-04-22 12:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -45,20 +45,20 @@ msgid "Doors Open Time"
 msgstr "Apertura porte"
 
 #: diytracker/forms.py:96 diytracker/forms.py:552
-#: templates/_partials/event_cards.html:80 templates/admin.html:88
-#: templates/bands.html:42 templates/calendar.html:137
+#: templates/_partials/event_cards.html:91 templates/admin.html:88
+#: templates/bands.html:42 templates/calendar.html:180
 #: templates/event_page.html:102 templates/event_queue.html:171
 #: templates/genre.html:17
 msgid "Genre"
 msgstr "Genere"
 
-#: diytracker/forms.py:100 templates/_partials/event_cards.html:87
-#: templates/calendar.html:138 templates/event_page.html:115
+#: diytracker/forms.py:100 templates/_partials/event_cards.html:98
+#: templates/calendar.html:181 templates/event_page.html:115
 #: templates/genre_manage.html:59
 msgid "Tags"
 msgstr "Tag"
 
-#: diytracker/forms.py:102 templates/_partials/event_cards.html:80
+#: diytracker/forms.py:102 templates/_partials/event_cards.html:91
 #: templates/event_queue.html:180
 msgid "Acts"
 msgstr "Artisti"
@@ -115,7 +115,7 @@ msgstr "Indirizzo locale"
 msgid "City"
 msgstr "Città"
 
-#: diytracker/forms.py:135 diytracker/forms.py:381 templates/calendar.html:136
+#: diytracker/forms.py:135 diytracker/forms.py:381 templates/calendar.html:179
 #: templates/canton.html:14 templates/event_queue.html:200
 #: templates/queue_approve_confirm.html:65 templates/venues.html:40
 msgid "Canton"
@@ -1140,12 +1140,12 @@ msgid ""
 "instead."
 msgstr "«%(name)s» è usato da %(num)d eventi. Uniscilo invece a un altro genere."
 
-#: diytracker/services/labels.py:82
+#: diytracker/services/labels.py:83
 #, python-format
 msgid "There is no account for %(email)s."
 msgstr "Non esiste un account per %(email)s."
 
-#: diytracker/services/labels.py:86
+#: diytracker/services/labels.py:87
 #, python-format
 msgid ""
 "%(email)s is not a promoter. Change the account type on the Accounts page"
@@ -1154,15 +1154,15 @@ msgstr ""
 "%(email)s non è un promoter. Cambia prima il tipo di account nella pagina"
 " Account."
 
-#: diytracker/services/labels.py:97
+#: diytracker/services/labels.py:98
 msgid "The label name must not be empty."
 msgstr "Il nome dell'etichetta non può essere vuoto."
 
-#: diytracker/services/labels.py:99
+#: diytracker/services/labels.py:100
 msgid "The label name is too long (100 characters at most)."
 msgstr "Il nome dell'etichetta è troppo lungo (al massimo 100 caratteri)."
 
-#: diytracker/services/labels.py:104
+#: diytracker/services/labels.py:105
 #, python-format
 msgid "A label named %(name)s already exists."
 msgstr "Esiste già un'etichetta di nome %(name)s."
@@ -1194,8 +1194,8 @@ msgstr ""
 "cantone (per esempio ZH o BE)."
 
 #: templates/_partials/header_nav.html:31 templates/about.html:3
-#: templates/band_edit.html:114 templates/band_page.html:99
-#: templates/band_page.html:102 templates/bands.html:85
+#: templates/band_edit.html:114 templates/band_page.html:100
+#: templates/band_page.html:103 templates/bands.html:85
 msgid "About"
 msgstr "Info"
 
@@ -1463,10 +1463,9 @@ msgstr ""
 msgid "ID"
 msgstr "ID"
 
-#: templates/_partials/event_cards.html:69 templates/admin.html:121
-#: templates/admin.html:150 templates/admin_statistics.html:36
-#: templates/event_page.html:81 templates/event_queue.html:80
-#: templates/promoter_dashboard.html:123
+#: templates/admin.html:121 templates/admin.html:150
+#: templates/admin_statistics.html:36 templates/event_page.html:81
+#: templates/event_queue.html:80 templates/promoter_dashboard.html:123
 #: templates/queue_approve_confirm.html:48
 #: templates/queue_approve_confirm.html:128 templates/queue_duplicates.html:62
 #: templates/queue_duplicates.html:103
@@ -1611,7 +1610,7 @@ msgstr "Cerca email"
 
 #: templates/admin_accounts.html:35 templates/admin_accounts.html:36
 #: templates/admin_labels.html:33 templates/admin_labels.html:34
-#: templates/calendar.html:54 templates/event_queue.html:38
+#: templates/calendar.html:57 templates/event_queue.html:38
 #: templates/promoter_claim.html:76 templates/search.html:3
 #: templates/search.html:12 templates/search.html:29
 msgid "Search"
@@ -1679,7 +1678,7 @@ msgstr "Band"
 msgid "Shows"
 msgstr "Concerti"
 
-#: templates/admin_bands.html:27 templates/band_page.html:76
+#: templates/admin_bands.html:27 templates/band_page.html:77
 msgid "Played at"
 msgstr "Ha suonato al"
 
@@ -2138,11 +2137,11 @@ msgid "Nothing in the archive yet."
 msgstr "Ancora niente in archivio."
 
 #: templates/_partials/hero.html:16 templates/archive_index.html:35
-#: templates/band_page.html:106 templates/bands.html:88
+#: templates/band_page.html:107 templates/bands.html:88
 #: templates/canton.html:52 templates/errors/404.html:21
 #: templates/errors/_minimal.html:27 templates/event_page.html:150
 #: templates/genre.html:67 templates/help.html:23 templates/label_page.html:37
-#: templates/search.html:63 templates/search.html:87
+#: templates/search.html:63 templates/search.html:88
 #: templates/venue_accessibility.html:146
 msgid "Back to calendar"
 msgstr "Torna al calendario"
@@ -2226,7 +2225,7 @@ msgstr "Titolo facoltativo, ad es. Ascolta il nostro nuovo singolo"
 msgid "Bandcamp, Spotify, YouTube or SoundCloud link or embed code"
 msgstr "Link o codice di incorporamento di Bandcamp, Spotify, YouTube o SoundCloud"
 
-#: templates/_partials/event_cards.html:74 templates/band_edit.html:34
+#: templates/_partials/event_cards.html:85 templates/band_edit.html:34
 #: templates/event_page.html:92 templates/venue_page.html:31
 msgid "Address"
 msgstr "Indirizzo"
@@ -2393,35 +2392,35 @@ msgstr "Hai modifiche non salvate."
 msgid "Upcoming shows"
 msgstr "Prossimi concerti"
 
-#: templates/band_page.html:36
+#: templates/band_page.html:37
 msgid "No upcoming shows right now."
 msgstr "Nessun concerto in arrivo al momento."
 
-#: templates/band_page.html:41
+#: templates/band_page.html:42
 #, python-format
 msgid "Follow %(band)s in your calendar"
 msgstr "Segui %(band)s nel tuo calendario"
 
-#: templates/band_page.html:46
+#: templates/band_page.html:47
 msgid "Flyer wall"
 msgstr "Muro dei volantini"
 
-#: templates/band_page.html:53
+#: templates/band_page.html:54
 #, python-format
 msgid "Flyer: %(date)s at %(venue)s"
 msgstr "Volantino: %(date)s al %(venue)s"
 
-#: templates/band_page.html:62
+#: templates/band_page.html:63
 msgid "Past shows"
 msgstr "Concerti passati"
 
 #: templates/_partials/footer_public.html:23
-#: templates/_partials/nav_backstage.html:11 templates/band_page.html:89
+#: templates/_partials/nav_backstage.html:11 templates/band_page.html:90
 #: templates/event_queue.html:83 templates/page_texts.html:29
 msgid "Genres"
 msgstr "Generi"
 
-#: templates/band_page.html:98
+#: templates/band_page.html:99
 msgid ""
 "We put this page together from your public links. Is this your band? "
 "Write to us through the contact form on the About page and you can take "
@@ -2431,7 +2430,7 @@ msgstr ""
 "Scrivici tramite il modulo di contatto nella pagina Chi siamo e potrai "
 "prenderla in mano e crearla tu stesso."
 
-#: templates/band_page.html:101
+#: templates/band_page.html:102
 msgid ""
 "Is this your band? Write to us through the contact form on the About page"
 " and you can design this page yourself."
@@ -2439,7 +2438,7 @@ msgstr ""
 "È la tua band? Scrivici tramite il modulo di contatto nella pagina Chi "
 "siamo e potrai creare questa pagina tu stesso."
 
-#: templates/band_page.html:109
+#: templates/band_page.html:110
 msgid "All bands"
 msgstr "Tutte le band"
 
@@ -2522,23 +2521,23 @@ msgstr "Iscriviti al calendario"
 msgid "Open filters"
 msgstr "Apri filtri"
 
-#: templates/calendar.html:42
+#: templates/calendar.html:45
 msgid "FILTER"
 msgstr "FILTRO"
 
-#: templates/calendar.html:48 templates/search.html:22
+#: templates/calendar.html:51 templates/search.html:22
 msgid "Search by band, venue or city"
 msgstr "Cerca per band, locale o città"
 
-#: templates/calendar.html:50 templates/search.html:24
+#: templates/calendar.html:53 templates/search.html:24
 msgid "Band, venue or city"
 msgstr "Band, locale o città"
 
-#: templates/calendar.html:63
+#: templates/calendar.html:66
 msgid "Close"
 msgstr "Chiudi"
 
-#: templates/calendar.html:66
+#: templates/calendar.html:69
 msgid "Apply"
 msgstr "Applica"
 
@@ -2650,7 +2649,7 @@ msgstr "altri show %(genre)s"
 msgid "Price"
 msgstr "Prezzo"
 
-#: templates/_partials/event_cards.html:107 templates/event_page.html:127
+#: templates/_partials/event_cards.html:118 templates/event_page.html:127
 msgid "Tickets"
 msgstr "Biglietti"
 
@@ -3907,23 +3906,32 @@ msgstr "Carica il player da %(host)s."
 msgid "Edit this page"
 msgstr "Modifica questa pagina"
 
-#: templates/_partials/event_cards.html:30
+#: templates/_partials/event_cards.html:34
 msgid "TODAY"
 msgstr "OGGI"
 
-#: templates/_partials/event_cards.html:70
+#: templates/_partials/event_cards.html:56
+#: templates/_partials/event_cards.html:57
+msgid "Show details"
+msgstr "Mostra dettagli"
+
+#: templates/_partials/event_cards.html:58
+msgid "Hide details"
+msgstr "Nascondi dettagli"
+
+#: templates/_partials/event_cards.html:81
 msgid "doors"
 msgstr "porte"
 
-#: templates/_partials/event_cards.html:97
+#: templates/_partials/event_cards.html:108
 msgid "Accessibility info"
 msgstr "Info sull'accessibilità"
 
-#: templates/_partials/event_cards.html:118
+#: templates/_partials/event_cards.html:129
 msgid "Link copied!"
 msgstr "Link copiato!"
 
-#: templates/_partials/event_cards.html:123
+#: templates/_partials/event_cards.html:134
 msgid "Share"
 msgstr "Condividi"
 
