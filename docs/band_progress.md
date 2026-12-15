@@ -1,7 +1,7 @@
 # Band pages: progress
 
 Working notes on classifying acts (local or not) and pre-filling band pages
-from their Linktrees. Last updated 2026-12-10.
+from their Linktrees. Last updated 2026-12-15.
 
 ## Where things stand
 
@@ -44,6 +44,39 @@ Added on 2026-12-10:
 Conventions used: no `mailto:` links (the editor takes http(s) only),
 tracking parameters (`si=`, `igshid`, `utm_*`) removed, and stale ticket links
 left out.
+
+Added on 2026-12-15 (linked from the bands' own Bandcamp pages):
+reforge, catalyst, the-kate-effect, save-your-last-breath, schammasch, taoist,
+annie-taylor.
+
+## Pages filled from Bandcamp (2026-12-15)
+
+114 bands without a usable Linktree are in `band_bandcamps.json`, loaded with
+the same `bands seed` command. `<name>.bandcamp.com` was tried for every local
+page still empty (226), and a page was used only if it states a Swiss location
+(exception: klaw, see below). Every entry has at least a player and the
+Bandcamp link.
+
+Left out:
+
+- **sauvageoness**: the page gives no location and its listed shows are in
+  Brussels and Lille. Check whether the band is Swiss at all.
+- **plutopower-2000, market-saturee, plastic-bags-for-helmets**: the Bandcamp
+  page in our CSV is their label's, not the band's.
+
+Bandcamp's robots.txt allows plain clients on band pages. Linktree's does not
+(`User-agent: *` is disallowed), so don't script requests to it.
+
+Places to check, where Bandcamp disagrees with our CSV (CSV left unchanged):
+
+| Slug | Our CSV | Bandcamp |
+|---|---|---|
+| klaw | Zürich (ZH) | Binzen, Germany (next to Lörrach) |
+| ruido-ruiz | Zürich (ZH) | Basel |
+| let-them-eat-money | Basel (BS) | Bremgarten |
+
+whoresnation: `whoresnation.bandcamp.com` says Besançon, France. Check whether
+it should count as local.
 
 ## Linktrees that need a human
 

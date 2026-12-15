@@ -1,5 +1,5 @@
 {
-  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09 and 2026-12-11: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
+  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09, 2026-12-11 and 2026-12-15: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
   "bands": [
     {
       "slug": "xoxo",
@@ -520,6 +520,131 @@
         ["link", "YouTube", "https://www.youtube.com/@primateanthem8227"],
         ["divider", "", ""],
         ["link", "Sunday Fog Records", "https://sundayfog.ch/"]
+      ]
+    },
+    {
+      "slug": "reforge",
+      "source": "https://linktr.ee/Reforge",
+      "avatar": "https://ugc.production.linktr.ee/P1pt49k7SqKt7SmJ11NE_b0ibD5D90ZA1HZaD",
+      "bio": "East Switzerland D.I.Y. HC",
+      "blocks": [
+        ["embed", "Paradise", "https://bandcamp.com/EmbeddedPlayer/album=1688080857/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
+        ["link", "Spotify", "https://open.spotify.com/album/3BVA69oJRXxL4vAp3hCB3g"],
+        ["link", "Bandcamp", "https://reforge.bandcamp.com/"],
+        ["link", "YouTube", "https://www.youtube.com/@reforgehc"],
+        ["link", "Instagram", "https://www.instagram.com/reforgehc/"],
+        ["link", "Facebook", "https://www.facebook.com/Reforge-101933775452412"]
+      ]
+    },
+    {
+      "slug": "catalyst",
+      "source": "https://linktr.ee/Catalyst.duo",
+      "avatar": "https://ugc.production.linktr.ee/88843441-3d5c-4449-8ca0-726704a99053_3327-009.jpeg",
+      "bio": "Alternative Rock Duo from Switzerland.",
+      "blocks": [
+        ["embed", "Double Sky", "https://bandcamp.com/EmbeddedPlayer/album=395121836/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
+        ["link", "Steel Cap Slippers", "https://orcd.co/steelcapslippers"],
+        ["link", "Tour & tickets", "https://www.catalyst-official.com/tour/"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://catalyst-duo.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/43H3BqSb393e4Rdp8uJHUR"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/catalyst/1544236348"],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCeiuIHmpBhOMOqOAG4b_45A"],
+        ["heading", "Follow", ""],
+        ["link", "Website", "https://www.catalyst-official.com/"],
+        ["link", "Instagram", "https://www.instagram.com/catalyst_duo/"],
+        ["link", "Facebook", "https://www.facebook.com/Official.Band.Catalyst/"]
+      ]
+    },
+    {
+      "slug": "the-kate-effect",
+      "source": "https://linktr.ee/tkemetal",
+      "avatar": "https://ugc.production.linktr.ee/4be22679-6cf6-454a-adc9-0ea77762df04_fd7dc7d1-4d65-4646-b08b-60ac46eb1130.jpeg",
+      "bio": "Modern Metal from Zürich Switzerland!🤘 #tkemetal",
+      "blocks": [
+        ["embed", "Impulse (official music video)", "https://youtu.be/FH8dT1LbyJI"],
+        ["link", "Worth Living For (lyric video)", "https://youtu.be/I6YoAs-3O60"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://thekateeffect.bandcamp.com"],
+        ["link", "Apple Music", "https://music.apple.com/ch/artist/the-kate-effect/1309031169"],
+        ["link", "YouTube", "https://youtube.com/@TKEmetal"],
+        ["link", "mx3.ch", "https://mx3.ch/tkemetal"],
+        ["heading", "Follow", ""],
+        ["link", "Website", "https://www.thekateeffect.ch/"],
+        ["link", "Instagram", "https://www.instagram.com/tkemetal"],
+        ["link", "TikTok", "https://www.tiktok.com/@tkemetal"],
+        ["link", "Facebook", "https://www.facebook.com/TKEmetal"]
+      ]
+    },
+    {
+      "slug": "save-your-last-breath",
+      "source": "https://linktr.ee/SaveYourLastBreath",
+      "avatar": "https://ugc.production.linktr.ee/85f1f425-b3f6-4731-9b4e-ea47d68136ee_SYLB-2025-2-scaled--1-.jpeg",
+      "bio": "",
+      "blocks": [
+        ["embed", "Ghost", "https://open.spotify.com/track/33h7eX1CG4XX39Rlgits3h"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://saveyourlastbreath.bandcamp.com"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/save-your-last-breath/926347525"],
+        ["link", "YouTube", "https://www.youtube.com/user/SaveYourLastBreath"],
+        ["link", "Merch", "https://save-your-last-breath.sumupstore.com/"],
+        ["heading", "Follow", ""],
+        ["link", "Website", "https://saveyourlastbreath.com/"],
+        ["link", "Instagram", "https://www.instagram.com/saveyourlastbreath"],
+        ["link", "TikTok", "https://www.tiktok.com/@saveyourlastbreath"],
+        ["link", "Facebook", "https://www.facebook.com/SaveYourLastBreath/"]
+      ]
+    },
+    {
+      "slug": "schammasch",
+      "source": "https://linktr.ee/schammasch",
+      "avatar": "https://ugc.production.linktr.ee/f0abe250-aadb-4159-9877-0c7b4e277cca_schammasch-emblem-profile-pic.jpeg",
+      "bio": "MUSIC BETWEEN THE EMPYREAN & THE ABYSS",
+      "blocks": [
+        ["embed", "The Maldoror Chants: Old Ocean", "https://bandcamp.com/EmbeddedPlayer/album=2410063532/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
+        ["link", "Website", "https://schammasch.com/"],
+        ["link", "Shop", "https://schammasch.com/shop/"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://schammasch.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/7fZssjCP2TtFtrEkZOX1t9"],
+        ["link", "YouTube", "https://www.youtube.com/user/SchammaschCH"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/schammaschofficial/"],
+        ["link", "Facebook", "https://www.facebook.com/SCHAMMASCH/"],
+        ["link", "Newsletter", "https://schammasch.com/newsletter/"]
+      ]
+    },
+    {
+      "slug": "taoist",
+      "source": "https://linktr.ee/taoist.hc",
+      "avatar": "https://ugc.production.linktr.ee/07f96ba4-d4a3-43dd-bee9-c69c8ce76f53_Taoist-Solo-T-Logo-2-wide.jpeg",
+      "bio": "Heavy Hardcore from Zürich City, Switzerland",
+      "blocks": [
+        ["embed", "Straight From The Underground", "https://bandcamp.com/EmbeddedPlayer/album=3222508340/size=medium/bgcol=ffffff/linkcol=0687f5/artwork=small/transparent=true/"],
+        ["link", "Bandcamp", "https://taoist.bandcamp.com/"],
+        ["link", "Spotify", "https://open.spotify.com/artist/2Jm063EIUmAO020KTlTZKy"],
+        ["link", "YouTube", "https://www.youtube.com/@TaoistHC"],
+        ["link", "Merch", "https://taoist.bigcartel.com/"],
+        ["link", "Instagram", "https://www.instagram.com/taoist.hc/"]
+      ]
+    },
+    {
+      "slug": "annie-taylor",
+      "source": "https://linktr.ee/annietaylor",
+      "avatar": "https://ugc.production.linktr.ee/9c83f006-1bdc-4694-b4c3-beaacd9362d1_AnnieTaylor-01.jpeg",
+      "bio": "",
+      "blocks": [
+        ["embed", "Lucidity (official music video)", "https://youtu.be/69tAczU8ln0"],
+        ["link", "New album «Out Of Scale»", "https://annietaylor.lnk.to/outofscale"],
+        ["link", "KEXP full performance", "https://youtu.be/DftyK0Gix9s"],
+        ["link", "Tour & tickets", "https://www.annietaylorband.com/live"],
+        ["heading", "Listen", ""],
+        ["link", "Bandcamp", "https://annietaylor.bandcamp.com"],
+        ["link", "Spotify", "https://open.spotify.com/artist/3oR0fg4OcsTKOjVY17u1e0"],
+        ["link", "YouTube", "https://www.youtube.com/channel/UCiDZn25GaaIV6-Zu_uekMFw"],
+        ["heading", "Follow", ""],
+        ["link", "Instagram", "https://www.instagram.com/annietaylorband/"],
+        ["link", "Facebook", "https://www.facebook.com/annietaylorband"]
       ]
     }
   ]

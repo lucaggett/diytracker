@@ -580,15 +580,16 @@ class TestSeed:
         assert ActionLog.query.filter_by(action="band.seed").count() == 2
 
 
-def test_band_linktrees_file_is_valid():
-    """The committed research file loads cleanly through the editor's own
+@pytest.mark.parametrize("filename", ["band_linktrees.json", "band_bandcamps.json"])
+def test_band_research_file_is_valid(filename):
+    """The committed research files load cleanly through the editor's own
     block validation."""
     from pathlib import Path
 
     from werkzeug.datastructures import MultiDict
 
     data = json.loads(
-        (Path(__file__).parent.parent / "data" / "band_linktrees.json").read_text()
+        (Path(__file__).parent.parent / "data" / filename).read_text(encoding="utf-8")
     )
     slugs = [entry["slug"] for entry in data["bands"]]
     assert len(slugs) == len(set(slugs))
@@ -601,7 +602,27 @@ def test_band_linktrees_file_is_valid():
         blocks, problems = bands.parse_blocks(form)
         assert problems == [], entry["slug"]
         assert len(blocks) == len(entry["blocks"]), entry["slug"]
-        assert entry["avatar"].startswith("https://ugc.production.linktr.ee/")
+        if filename == "band_linktrees.json":
+            assert entry["avatar"].startswith("https://ugc.production.linktr.ee/")
+        else:
+            # Avatars are only fetched from Linktree's image host.
+            assert "avatar" not in entry
+
+
+def test_band_research_files_do_not_overlap():
+    """A band in both files would be skipped on the second load, or
+    overwritten with --overwrite."""
+    from pathlib import Path
+
+    data = Path(__file__).parent.parent / "data"
+    linktrees, bandcamps = (
+        {
+            entry["slug"]
+            for entry in json.loads((data / name).read_text(encoding="utf-8"))["bands"]
+        }
+        for name in ("band_linktrees.json", "band_bandcamps.json")
+    )
+    assert not linktrees & bandcamps
 
 
 class TestBandOnlyAccounts:
