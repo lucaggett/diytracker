@@ -31,6 +31,7 @@
 
   <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3">{{ _('Upcoming shows') }}</h2>
   {% if grouped_events %}
+    {% set card_heading_level = 3 %}
     {% include '_partials/event_cards.html' %}
   {% else %}
   <p class="text-sm text-smudge">{{ _('No upcoming shows right now.') }}</p>
