@@ -641,6 +641,7 @@ class TestDisplayFontPreload:
         assert resp.status_code == 200
         assert self.PRELOAD not in resp.data.decode()
 
+
 class TestNavigation:
     def test_header_has_language_switcher_not_login_or_about(self, client):
         html = client.get("/").data.decode()
