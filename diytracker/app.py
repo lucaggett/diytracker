@@ -46,8 +46,8 @@ from diytracker.services.seo import (
     localized_paths,
     website_json_ld,
 )
+from diytracker.utils import format_price, is_safe_link, linkify, normalise_canton
 from diytracker.services.uploads import flyer_image
-from diytracker.utils import is_safe_link, linkify, normalise_canton
 
 
 def _warn_about_stale_catalogs(app):
@@ -118,6 +118,7 @@ def create_app(config: Config | None = None) -> Flask:
     app.jinja_env.globals["is_safe_link"] = is_safe_link
     app.jinja_env.globals["flyer_image"] = flyer_image
     app.jinja_env.filters["linkify"] = linkify
+    app.jinja_env.filters["format_price"] = format_price
     app.jinja_env.globals["canonical_url"] = canonical_url
     app.jinja_env.globals["hreflang_entries"] = hreflang_entries
     app.jinja_env.globals["localized_paths"] = localized_paths

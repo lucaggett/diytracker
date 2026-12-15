@@ -524,6 +524,43 @@ def eval_flyers_command(flyers_dir, limit, models, seed, workers):
     click.echo(f"\nMismatches: {mismatch_path}\nAnswers:    {raw_path}")
 
 
+@click.group("cleanup")
+def cleanup_group():
+    """One-off data clean-ups."""
+
+
+@cleanup_group.command("data")
+@click.option("--dry-run", is_flag=True, help="Show what would change; write nothing.")
+def cleanup_data_command(dry_run):
+    """Apply the save-time normalisation to rows stored before it existed:
+    venue whitespace and bilingual city names, event titles that repeat the
+    venue and date, and tracking parameters on ticket/source links.
+    """
+    from diytracker.models import db
+    from diytracker.services.cache import bust_cache
+    from diytracker.services.data_cleanup import clean_existing_rows
+
+    report = clean_existing_rows()
+    for kind, row_id, attr, old, new in report.changes:
+        click.echo(f"{kind} {row_id} {attr}: {old!r} -> {new!r}")
+    for venue_id, key, owner in report.collisions:
+        click.echo(
+            f"SKIPPED venue {venue_id}: would become {key!r}, which venue "
+            f"{owner} already is. Merge them in /admin/dedup/venues."
+        )
+    for venue_id, name in report.missing_plz:
+        click.echo(f"NO POSTCODE: venue {venue_id} {name!r}")
+    summary = (
+        f"{len(report.changes)} change(s), {len(report.collisions)} collision(s), "
+        f"{len(report.missing_plz)} venue(s) without a postcode."
+    )
+    if dry_run:
+        db.session.rollback()
+        click.echo(f"Dry run, nothing written: {summary}")
+        return
+    db.session.commit()
+    bust_cache()
+    click.echo(f"Written: {summary}")
 @click.group("flyers")
 def flyers_group():
     """Flyer image upkeep."""
@@ -568,6 +605,7 @@ def register_commands(app):
         acts_group,
         bands_group,
         eval_flyers_command,
+        cleanup_group,
         flyers_group,
     ):
         app.cli.add_command(command)

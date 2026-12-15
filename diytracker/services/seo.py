@@ -180,15 +180,16 @@ def parse_price(raw):
 
 
 def parse_acts(raw):
-    """Split the free-text acts column (newline-, pipe- or comma-separated)
-    into a deduplicated list of act names.
+    """Act names from the free-text acts column, deduplicated.
+
+    Uses the same splitter as the band links (acts.split_lineup), so a known
+    act with a comma in its name ("I, Delusionist") stays whole, " + " and
+    ";" separate acts, and origin tags like "(DE)" are dropped from the name.
     """
-    seen = {}
-    for part in re.split(r"[\n|,]", raw or ""):
-        name = part.strip()
-        if name:
-            seen.setdefault(name.casefold(), name)
-    return list(seen.values())
+    # Lazy: services.acts imports slugify from this module.
+    from diytracker.services.acts import known_act_slugs, split_lineup
+
+    return [name for name, _tags in split_lineup(raw, keep=known_act_slugs())]
 
 
 def _performer_ld(name):

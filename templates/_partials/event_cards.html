@@ -107,16 +107,17 @@
                       <div class="pt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                         {# Scheme-checked before it reaches the href: a stored
                            `javascript:` link would otherwise run on click. #}
+                        {% set price = event.ticket_price | format_price %}
                         {% if event.ticket_link and is_safe_link(event.ticket_link) %}
                           <a href="{{ event.ticket_link }}" target="_blank" rel="noopener"
                              class="btn-press inline-flex items-center gap-1.5 border-2 border-ink bg-ink text-paper px-3 py-1.5 uppercase tracking-widest text-xs hover:bg-bleed transition-colors">
                             <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#sym-ticket"/></svg>
-                            {{ _('Tickets') }}{% if event.ticket_price %} · {{ event.ticket_price }}{% endif %}
+                            {{ _('Tickets') }}{% if price %} · {{ price }}{% endif %}
                           </a>
-                        {% elif event.ticket_price %}
+                        {% elif price %}
                           <span class="inline-flex items-center gap-1.5 uppercase tracking-widest text-xs">
                             <svg class="w-3.5 h-3.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-ticket"/></svg>
-                            {{ event.ticket_price }}
+                            {{ price }}
                           </span>
                         {% endif %}
                         <a href="{{ url_for('public.event_page', event_id=event.id) }}"

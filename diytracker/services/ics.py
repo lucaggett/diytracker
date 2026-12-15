@@ -24,7 +24,7 @@ from diytracker.services.seo import (
     parse_acts,
     parse_swiss_coords,
 )
-from diytracker.utils import is_safe_link
+from diytracker.utils import format_price, is_safe_link
 
 PRODID = "-//diytracker.ch//diytracker//DE"
 TZID = "Europe/Zurich"
@@ -144,8 +144,9 @@ def _description(event):
         parts.append(", ".join(acts))
     if event.genre_links:
         parts.append(event.genre_names)
-    if event.ticket_price:
-        parts.append(event.ticket_price)
+    price = format_price(event.ticket_price)
+    if price:
+        parts.append(price)
     if event.description:
         parts.append(" ".join(event.description.split()))
     # Same guard as the templates: a non-http(s) ticket link is never rendered.

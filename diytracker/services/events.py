@@ -4,6 +4,7 @@ plus the one definition of what "upcoming" means.
 Writes only stage (see services/transaction.py): the routes commit.
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -20,6 +21,67 @@ from diytracker.services.venue import (
     get_or_create_venue,
     resolve_existing_venue,
 )
+from diytracker.utils import squash_ws, strip_tracking_params
+
+# A title segment separator: a dash, pipe, bullet or slash with spaces around
+# it ("Kiff - Aarau" splits, "Rez-Usine" does not), or "@".
+_TITLE_SEPARATOR = re.compile(r"\s+[-–—|·/@]\s+|\s+@")
+
+
+def _title_key(text):
+    return " ".join(text.casefold().split()).strip(" ,.()")
+
+
+def _date_spellings(date):
+    """Ways a scraped title writes *date*: 18.12.2026, 18.12.26, 18.12.,
+    18.12, 2026-12-18 (day and month with or without a leading zero).
+    """
+    if date is None:
+        return set()
+    d, m, y = date.day, date.month, date.year
+    out = {date.strftime("%Y-%m-%d")}
+    for dd in {f"{d}", f"{d:02d}"}:
+        for mm in {f"{m}", f"{m:02d}"}:
+            out |= {
+                f"{dd}.{mm}.{y}",
+                f"{dd}.{mm}.{y % 100:02d}",
+                f"{dd}.{mm}.",
+                f"{dd}.{mm}",
+            }
+    return out
+
+
+def strip_title_suffix(name, venue_name, city, date):
+    """*name* without a trailing "– Venue, City – dd.mm.yyyy" that only
+    repeats the event's own venue and date ("Mental Cruelty – Kiff, Aarau –
+    18.12.2026" → "Mental Cruelty"). Segments are dropped from the end while
+    they match this event; a segment naming another venue or date stops it,
+    and the name never ends up empty.
+    """
+    name = squash_ws(name) or ""
+    venue_key = _title_key(venue_name or "")
+    city_key = _title_key(city or "")
+    targets = set(_date_spellings(date))
+    if venue_key:
+        targets |= {
+            venue_key,
+            f"{venue_key}, {city_key}",
+            f"{venue_key} {city_key}",
+            f"{venue_key} ({city_key})",
+        }
+    while True:
+        pieces = _TITLE_SEPARATOR.split(name)
+        if len(pieces) < 2:
+            return name
+        tail = _title_key(pieces[-1])
+        if tail not in targets:
+            return name
+        # Cut at the last separator only, keeping earlier ones as written.
+        cut = list(_TITLE_SEPARATOR.finditer(name))[-1].start()
+        head = name[:cut].rstrip(" ,")
+        if not head:
+            return name
+        name = head
 
 
 def upcoming_filter(now=None):
@@ -180,21 +242,21 @@ def _apply(event, data, venue):
     # Lazy import: genre_catalog imports upcoming_filter from this module.
     from diytracker.services.genre_catalog import set_event_genres
 
-    event.name = data.name
+    event.name = strip_title_suffix(data.name, venue.name, venue.city, data.date)
     event.date = data.date
     event.end_date = data.end_date
     event.is_festival = data.is_festival
     event.doors = data.doors
     event.acts = data.acts
     event.ticket_price = data.ticket_price
-    event.ticket_link = data.ticket_link
+    event.ticket_link = strip_tracking_params(squash_ws(data.ticket_link))
     event.status = data.status
     event.label_id = data.label_id
     event.venue_id = venue.id
     if data.description is not None:
         event.description = data.description
     if data.source_url is not None:
-        event.source_url = data.source_url
+        event.source_url = strip_tracking_params(squash_ws(data.source_url))
     if data.flyer:
         event.flyer = data.flyer
     set_event_genres(event, data.genres)
