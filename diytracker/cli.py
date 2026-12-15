@@ -561,6 +561,8 @@ def cleanup_data_command(dry_run):
     db.session.commit()
     bust_cache()
     click.echo(f"Written: {summary}")
+
+
 @click.group("flyers")
 def flyers_group():
     """Flyer image upkeep."""
