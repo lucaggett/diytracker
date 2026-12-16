@@ -680,7 +680,6 @@ def analytics_stats():
 @bp.route("/admin/statistics")
 @admin_required
 def statistics():
-    now = datetime.now()
     show_past = request.args.get("past") == "1"
     return render_template(
         "admin_statistics.html",
@@ -693,7 +692,6 @@ def statistics():
         by_canton=db_stats.events_by_canton(),
         top_venues=db_stats.top_venues(),
         price_stats=db_stats.ticket_price_stats(),
-        now=now,
     )
 
 

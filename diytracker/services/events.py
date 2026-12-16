@@ -6,7 +6,7 @@ Writes only stage (see services/transaction.py): the routes commit.
 
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, time
 
 from sqlalchemy import or_
 
@@ -93,11 +93,13 @@ def upcoming_filter(now=None):
     morning while the calendar still shows it. Both columns hold local Swiss
     wall-clock time (see models.utcnow), hence datetime.now().
 
-    The archive uses a different, deliberately coarser boundary (strictly
-    before the start of today); see services/archive.py.
+    Whole days: Event.date is stored at midnight (the hour is in
+    Event.doors), so comparing it to the current time would drop a show on
+    the morning of its own day. Event.is_past is the same rule for a loaded
+    event.
     """
-    now = now or datetime.now()
-    return or_(Event.date >= now, Event.end_date >= now.date())
+    today = (now or datetime.now()).date()
+    return or_(Event.date >= datetime.combine(today, time.min), Event.end_date >= today)
 
 
 def detach_scrape_approvals(event_id):

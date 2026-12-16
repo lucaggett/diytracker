@@ -47,7 +47,7 @@
             {% if row.event %}
             <a href="{{ url_for('public.event_page', event_id=row.event_id) }}"
                class="text-bleed hover:underline">{{ row.event.name or row.event.acts }}</a>
-            {% if row.event.date < now %}<span class="text-xs text-smudge uppercase tracking-widest ml-1">{{ _('past') }}</span>{% endif %}
+            {% if row.event.is_past %}<span class="text-xs text-smudge uppercase tracking-widest ml-1">{{ _('past') }}</span>{% endif %}
             {% else %}
             <span class="text-smudge">{{ _('Deleted event') }} #{{ row.event_id }}</span>
             {% endif %}

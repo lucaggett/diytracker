@@ -12,6 +12,7 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Fix: today's shows no longer count as past.** Event dates are stored at midnight, so from 00:00 on the day itself the event page said "This event has already taken place", and the show was missing from the venue, canton, genre, band and label pages, search, the map counts and the calendar feed. An event is now past once its last day is over, everywhere.
 - **Pictures for 77 more band pages**, from the bands' own mx3 and Bandcamp pages, in the new `data/band_pictures.json`. Each also gets a link to that page. **Server-side:** after `acts import`, run `flask --app diytracker.app:create_app bands seed data/band_pictures.json`.
 - **Pictures for the 114 band pages pre-filled from Bandcamp.** `data/band_bandcamps.json` now has each band's own picture from its Bandcamp page (for four bands, a release cover), and `bands seed` can download from Bandcamp's image host. The new `--fill-logos` option also adds the picture to pages seeded before that have no logo, without touching their bio, links or design. **Server-side:** after deploying, run `flask --app diytracker.app:create_app bands seed data/band_bandcamps.json --fill-logos`.
 - **"I, Delusionist" and "Different, Separate Band" are read as one band each** on the submit page and everywhere else a line-up is split, even when they are not stored yet. The names are listed in `WHOLE_NAMES` in `services/acts.py`; add a band there if its name contains a comma or another separator.

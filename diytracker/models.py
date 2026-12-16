@@ -97,6 +97,13 @@ class Event(db.Model):
     )
 
     @property
+    def is_past(self):
+        """Whether the event's last day is over. The same whole-day rule as
+        services.events.upcoming_filter(), for a loaded event.
+        """
+        return (self.end_date or self.date.date()) < datetime.now().date()
+
+    @property
     def genres(self):
         return [link.genre for link in self.genre_links]
 

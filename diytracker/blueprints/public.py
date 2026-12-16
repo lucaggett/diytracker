@@ -1,6 +1,6 @@
 import calendar
 from collections import Counter, defaultdict
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 from flask import (
@@ -322,18 +322,10 @@ def event_page(event_id):
         return _redirect_or_404("event", "public.event_page", "event_id", event_id)
     # Past events stay live (they hold rankings for band/venue queries) but
     # get a visible notice plus pointers to what's coming up instead.
-    now = datetime.now()
-    # A festival is over at the end of its last day, not at the opening
-    # night's door time — combining end_date with `doors` would flip the
-    # banner to "past" at 19:00 on the closing day while upcoming_filter()
-    # still has it listed everywhere else.
-    is_past = (
-        datetime.combine(event.end_date, time.max) if event.end_date else event.date
-    ) < now
     more_at_venue = []
-    if is_past:
+    if event.is_past:
         more_at_venue = (
-            Event.query.filter(Event.venue_id == event.venue_id, upcoming_filter(now))
+            Event.query.filter(Event.venue_id == event.venue_id, upcoming_filter())
             .order_by(Event.date.asc())
             .limit(5)
             .all()
@@ -354,7 +346,6 @@ def event_page(event_id):
         event=event,
         act_links=act_links(event),
         event_ld=event_json_ld(event),
-        is_past=is_past,
         more_at_venue=more_at_venue,
         canton_slug=canton_slug,
         canton_name=canton_name,

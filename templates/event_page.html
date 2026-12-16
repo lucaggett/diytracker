@@ -36,7 +36,7 @@
   </div>
   {% endif %}
 
-  {% if is_past %}
+  {% if event.is_past %}
   <div class="border-2 border-ink px-4 py-3 mb-6 text-sm">
     <p class="text-xs uppercase tracking-widest text-smudge mb-1">{{ _('This event has already taken place.') }}</p>
     {% if more_at_venue %}

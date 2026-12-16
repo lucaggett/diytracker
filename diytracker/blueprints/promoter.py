@@ -71,7 +71,6 @@ def dashboard():
         delete_form=DeleteLabelForm(),
         unclaim_form=UnclaimEventForm(),
         notify_form=NotifyToggleForm(),
-        now=datetime.now(),
     )
 
 

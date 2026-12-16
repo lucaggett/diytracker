@@ -1,5 +1,7 @@
 """Public-facing pages: calendar, contact, accessibility, i18n, errors."""
 
+from datetime import date, datetime, time, timedelta
+
 import pytest
 
 from diytracker.models import VenueAccessibility, db, utcnow
@@ -267,6 +269,28 @@ class TestEventPage:
         assert resp.status_code == 200
         assert b"Doom Night" in resp.data
         assert b"Kasheme" in resp.data
+
+    def test_event_is_past_only_once_its_last_day_is_over(self, client, make_event):
+        # Stored at midnight, as the forms and the queue do.
+        today = datetime.combine(date.today(), time.min)
+        yesterday = today - timedelta(days=1)
+        notice = b"This event has already taken place."
+        tonight = make_event(name="Tonight Show")
+        tonight.date = today
+        closing = make_event(name="Closing Day", end_date=today.date())
+        closing.date = yesterday
+        over = make_event(name="Last Night")
+        over.date = yesterday
+        db.session.commit()
+
+        assert notice not in client.get(f"/en/events/{tonight.id}/").data
+        assert notice not in client.get(f"/en/events/{closing.id}/").data
+        assert notice in client.get(f"/en/events/{over.id}/").data
+        # The listings follow the same rule.
+        listing = client.get("/calendar.ics").data
+        assert b"Tonight Show" in listing
+        assert b"Closing Day" in listing
+        assert b"Last Night" not in listing
 
     def test_event_page_404_for_missing_event(self, client):
         assert client.get("/events/9999/").status_code == 404
