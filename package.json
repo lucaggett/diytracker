@@ -1,6 +1,9 @@
 {
   "name": "diytracker",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "dependencies": {
     "tailwindcss": "^4.3.3"
   },
