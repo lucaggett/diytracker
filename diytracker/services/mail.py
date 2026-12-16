@@ -54,7 +54,7 @@ def send_mail(to_address, subject, body, reply_to=None):
     if not (host and username and password):
         raise MailNotConfiguredError(
             "EMAIL_SERVER, EMAIL_USERNAME and EMAIL_PASSWORD must all be set "
-            "to send mail (see .env.example)."
+            "to send mail (see deploy/.env.example)."
         )
     message = EmailMessage()
     message.set_content(body)

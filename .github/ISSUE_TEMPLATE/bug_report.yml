@@ -1,0 +1,26 @@
+name: Bug report
+description: Something on the site or in the code doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        For a wrong or missing show, write to info@diytracker.ch instead.
+        Please report security problems there too, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: The page's address and what you clicked. Leave out personal details.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device

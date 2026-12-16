@@ -12,6 +12,8 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **The repo is set up for contributors.** `CONTRIBUTING.md`, `SECURITY.md`, a pull request template and a bug report form. The new `flask seed-dev` fills a fresh development database with invented venues, bands, shows, a label, a review queue and three logins; it refuses a database that has accounts or events, and any server with `CANONICAL_HOST` set. `docs/development.md` has a quick start that works again (it still pointed at `.env.example` in the repo root). The public footer links to the source code.
+
 - **Vague Visions has a band page**, filled from their Linktree, with three past shows. The new `scripts/import_band_events.py` adds past shows and flyers from `data/band_events.json`, which the queue would reject as over. **Server-side:** after deploying, run `python scripts/import_band_events.py data/band_events.json --apply`, then `flask --app diytracker.app:create_app acts import data/act_origins.csv`, then `flask --app diytracker.app:create_app bands seed data/band_linktrees.json`.
 - **Fix: today's shows no longer count as past.** Event dates are stored at midnight, so from 00:00 on the day itself the event page said "This event has already taken place", and the show was missing from the venue, canton, genre, band and label pages, search, the map counts and the calendar feed. An event is now past once its last day is over, everywhere.
 - **Pictures for 77 more band pages**, from the bands' own mx3 and Bandcamp pages, in the new `data/band_pictures.json`. Each also gets a link to that page. **Server-side:** after `acts import`, run `flask --app diytracker.app:create_app bands seed data/band_pictures.json`.

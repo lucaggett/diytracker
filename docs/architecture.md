@@ -70,9 +70,10 @@ diytracker/              The application package.
                          counted from the nginx logs, bots removed.
     calendar_image.py    OG-image generation for calendar pages.
     scrape_events.py     Source-specific scraping (scrapers.md).
+    dev_seed.py          Sample data for development (`flask seed-dev`).
 
 scripts/                 Operational tools: eventbot forwarder/importer, i18n
-                         extraction, email config checks, dummy data, etc.
+                         extraction, email config checks, etc.
                          Run with `uv run python scripts/<name>.py`.
 
 templates/               Jinja templates. `base_public.html` and
@@ -109,6 +110,22 @@ nonce in a page always matches its header. Data that's expensive to build
 the sitemap, `.ics` feeds and JSON endpoints; `bust_cache()` clears those on
 every write. The calendar also sends `Cache-Control: public, max-age=300` to
 anonymous visitors.
+
+## Two clocks
+
+Dates are stored in one of two ways, depending on the column:
+
+- **When a show happens** (`Event.date`, `Event.doors`, `Event.end_date`):
+  Swiss wall-clock time without a timezone, exactly as entered. Compare these
+  with `datetime.now()`, never with UTC. `Event.date` is midnight of the day;
+  the hour is in `Event.doors`. To ask whether a show is over, use
+  `upcoming_filter()` or `Event.is_past`, which compare whole days.
+- **When something was recorded** (`created_at`, `updated_at`, token
+  expiries): UTC without a timezone. Use `utcnow()` from
+  `diytracker/models.py`.
+
+Mixing the two puts shows an hour or two off, depending on the season. Feeds
+that publish UTC are converted with `to_swiss_local()`, next to the scrapers.
 
 ## Background work
 

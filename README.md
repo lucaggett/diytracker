@@ -99,3 +99,10 @@ To run it locally or find your way around the code, start with the
 - [Genres and tags](docs/genres-and-tags.md)
 - [Operations](docs/operations.md) and [deploy/](deploy/README.md): the
   production server
+
+## Contributing
+
+Help is welcome, with or without code: bands to look up, translations to
+proofread, pages to improve, scrapers to fix. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md) and the
+[open issues](https://github.com/lucaggett/diytracker/issues).
