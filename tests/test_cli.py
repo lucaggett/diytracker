@@ -147,3 +147,47 @@ class TestSuspectReportCommand:
         monkeypatch.setattr(suspect_report, "maybe_send_report", lambda a: False)
         result = app.test_cli_runner().invoke(args=["suspect-report"])
         assert result.exit_code != 0
+
+
+class TestSeedDev:
+    def _run(self, app):
+        return app.test_cli_runner().invoke(args=["seed-dev"])
+
+    def test_fills_a_fresh_database(self, app, client):
+        from diytracker.models import Event, ScrapedEvent, Submitter
+        from diytracker.services import dev_seed
+        from diytracker.services.acts import band_pages
+
+        result = self._run(app)
+        assert result.exit_code == 0, result.output
+        assert Event.query.count() == len(dev_seed.EVENTS)
+        assert ScrapedEvent.query.filter_by(needs_review=True).count() == 1
+        assert ScrapedEvent.query.filter_by(needs_review=False).count() == 2
+        assert len(band_pages()) == len(dev_seed.LOCAL_BANDS)
+
+        admins = Submitter.query.filter_by(is_admin=True).all()
+        assert [a.email for a in admins] == ["admin@example.com"]
+        assert admins[0].check_password(dev_seed.DEV_PASSWORD)
+        assert "Tonight in the Cellar" in client.get("/en/").get_data(as_text=True)
+
+    def test_refuses_to_run_twice(self, app):
+        from diytracker.models import Event
+
+        assert self._run(app).exit_code == 0
+        before = Event.query.count()
+        assert self._run(app).exit_code != 0
+        assert Event.query.count() == before
+
+    def test_refuses_a_database_with_an_account(self, app, make_user):
+        from diytracker.models import Submitter
+
+        make_user()
+        assert self._run(app).exit_code != 0
+        assert Submitter.query.count() == 1
+
+    def test_refuses_a_production_server(self, app, monkeypatch):
+        from diytracker.models import Submitter
+
+        monkeypatch.setitem(app.config, "CANONICAL_HOST", "https://diytracker.ch")
+        assert self._run(app).exit_code != 0
+        assert Submitter.query.count() == 0

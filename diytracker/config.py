@@ -6,7 +6,7 @@ entrypoints that need overrides (tests, the TUI's alternate DB path)
 build the instance themselves and mutate it before passing it in.
 
 Environment variables read by `Config.from_env()` are documented in
-`.env.example` at the repo root.
+`deploy/.env.example`.
 """
 
 import os
@@ -84,7 +84,7 @@ class Config:
         secret_key = os.environ.get("SECRET_KEY")
         if not secret_key:
             raise RuntimeError(
-                "SECRET_KEY is not set. Copy .env.example to .env and fill it in."
+                "SECRET_KEY is not set. Copy deploy/.env.example to .env and fill it in."
             )
         cfg.SECRET_KEY = secret_key
         cfg.SQLALCHEMY_DATABASE_URI = os.environ.get(

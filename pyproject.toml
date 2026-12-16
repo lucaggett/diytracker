@@ -2,6 +2,7 @@
 name = "diytracker"
 version = "0.71.0"
 requires-python = ">=3.14"
+license = "AGPL-3.0-or-later"
 dependencies = [
     "flask>=3.0",
     "flask-sqlalchemy>=3.1",
@@ -78,7 +79,7 @@ ignore = [
     # URLs and strings intact rather than mangling them.
     "E501",
 
-    # --- Conflicts with documented design decisions (see CLAUDE.md) ---
+    # --- Conflicts with documented design decisions (see docs/architecture.md) ---
     # "Two clocks, by column": Event.date/doors/end_date hold naive *local
     # Swiss wall-clock* and must be compared against datetime.now(). Making
     # DTZ happy would introduce the exact off-by-an-hour bug the design avoids.

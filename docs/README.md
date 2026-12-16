@@ -5,7 +5,8 @@ are for working on it.
 
 | File | What's in it |
 |---|---|
-| [development.md](development.md) | Running it locally, environment, schema changes (Alembic), translations |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to pick an issue and get a change merged |
+| [development.md](development.md) | Running it locally, sample data, environment, schema changes (Alembic), translations |
 | [architecture.md](architecture.md) | Code layout, the request lifecycle, background jobs |
 | [ingest.md](ingest.md) | How events reach the queue: submissions, scrapers, the push API, the Signal eventbot, duplicate detection |
 | [scrapers.md](scrapers.md) | The aggregator and venue scrapers, and how to add one |

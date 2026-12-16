@@ -739,7 +739,7 @@ def to_swiss_local(dt: datetime) -> datetime:
     """Convert an aware datetime to naive Swiss wall-clock time.
 
     Event.date/doors/end_date hold the hour a show starts *as entered*, in
-    local Swiss time (see CLAUDE.md, "Two clocks"). Feeds that publish UTC —
+    local Swiss time (see docs/architecture.md, "Two clocks"). Feeds that publish UTC —
     the Events Manager iCal exports do — must be converted here or every
     show lands one or two hours early depending on the season.
     """

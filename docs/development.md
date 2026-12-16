@@ -1,68 +1,89 @@
 # Development
 
-How to run diytracker locally and the day-to-day workflows: schema changes and translations.
+How to run diytracker locally and the day-to-day workflows: checks, schema changes and
+translations. [CONTRIBUTING.md](../CONTRIBUTING.md) explains how to get a change merged.
 For the code layout, see [architecture.md](architecture.md); for the production server, see
 [operations.md](operations.md).
 
 ## Prerequisites
 
-- [uv](https://docs.astral.sh/uv/) (manages Python + dependencies)
-- Node.js, only to rebuild Tailwind CSS while working on templates. Not
-  needed otherwise: CI rebuilds `static/css/output.css` on every push to
-  `main` and commits it if it changed, so a forgotten rebuild never ships
-  stale CSS.
+- [uv](https://docs.astral.sh/uv/). It installs the right Python version and
+  all Python dependencies.
+- Linux, macOS, or [WSL](https://learn.microsoft.com/windows/wsl/install) on
+  Windows. The app doesn't run on Windows directly (it uses `fcntl` file locks).
+- Node.js 26, only if you change styles or templates (see [CSS](#css)).
 
-## Setup
+## Quick start
 
 ```bash
-git clone <this-repo> diytracker
+git clone https://github.com/lucaggett/diytracker.git   # or your fork
 cd diytracker
+uv sync                                                  # Python and dependencies
+cp deploy/.env.example .env                              # the defaults work for development
+uv run pybabel compile -d translations -D messages       # translations
+uv run flask --app diytracker.app:create_app init-db     # empty database
+uv run flask --app diytracker.app:create_app seed-dev    # sample data and logins
+uv run python app.py
+```
 
-# Creates .venv and installs the locked dependencies from uv.lock.
-# uv will fetch the pinned Python version automatically if needed.
-uv sync
+Open <http://localhost:5001>. `seed-dev` adds invented venues, bands, shows, a
+label and a review queue, plus three accounts for `/login`. The password is
+`diytracker-dev` for all of them:
 
-# Compile the translations (also after every pull that changes a .po file;
-# the app logs a warning at startup when one is out of date)
-uv run pybabel compile -d translations -D messages
+| Account | Can |
+|---|---|
+| `admin@example.com` | do everything: `/admin`, `/queue` |
+| `promoter@example.com` | submit shows and run a label page: `/promoter/` |
+| `submitter@example.com` | submit shows: `/submit` |
 
-# Tailwind (only needed to see template or tailwind.config.js changes
-# locally; CI rebuilds and commits output.css on main either way).
-# npm ci installs exactly the Tailwind in package-lock.json, the one CI uses.
-npm ci
+Good to know:
+
+- **Login doesn't stick?** Use Firefox or Chrome. The session cookie is marked
+  Secure, and Safari doesn't accept those over plain http.
+- **Start over:** stop the server, delete `instance/events.db*` and run
+  `init-db` and `seed-dev` again. `seed-dev` only fills an empty database.
+- **Don't run `scrape` just to get data.** It sends requests to the real
+  websites of small venues. Use the sample data, and test parsers against the
+  saved pages in `tests/fixtures/`.
+- **Run everything through `uv run`.** uv doesn't activate the venv, so a bare
+  `python` or `flask` won't find the dependencies.
+- **After pulling:** run `uv sync`, the `pybabel compile` line, and
+  `uv run flask --app diytracker.app:create_app db upgrade`.
+
+## Checks
+
+CI runs these on every pull request. Run them before you push:
+
+```bash
+uv run pytest -n auto                      # tests
+uv run ruff check .                        # lint
+uv run ruff format .                       # formatting
+uv run python scripts/i18n_status.py       # every string translated?
+```
+
+The tests use their own temporary database and never touch `instance/`.
+
+## CSS
+
+```bash
+npm ci     # installs the Tailwind version CI uses
 npx @tailwindcss/cli -i ./static/css/styles.css -o ./static/css/output.css --minify --watch
 ```
 
-> uv does not activate the venv. Run project commands through `uv run`
-> (e.g. `uv run python app.py`). A bare `gunicorn` or `python` will not
-> see the project's dependencies.
+The built file, `static/css/output.css`, is committed. If you forget to
+rebuild it, CI does it on `main`.
 
 ## Environment
 
-```bash
-cp .env.example .env
-```
+The settings live in `.env`. Every variable is documented in
+[`deploy/.env.example`](../deploy/.env.example), and only `SECRET_KEY` is
+required. Optional features such as mail and the flyer reader are off until
+their variables are set. The code reads them in one place, `Config.from_env()`
+in `diytracker/config.py`.
 
-then fill in at least `SECRET_KEY`. Every variable is documented in
-[`.env.example`](../.env.example); environment reading lives in one place,
-`Config.from_env()` in `diytracker/config.py`.
-
-Nothing runs in the background inside the web server. The scraper, the
-traffic stats and the suspect report are one-shot `flask` commands (see
-[Background work](architecture.md#background-work)); in production systemd
-timers run them, and in dev you run them by hand when you need them:
-
-```bash
-uv run flask --app diytracker.app:create_app scrape
-uv run flask --app diytracker.app:create_app stats
-```
-
-The SQLite database (`instance/events.db`) is created by the migrations.
-Set up a new one, schema plus the genre seed, with:
-
-```bash
-uv run flask --app diytracker.app:create_app init-db
-```
+Nothing runs in the background inside the web server: the scraper, the traffic
+stats and the suspect report are one-shot `flask` commands that systemd timers
+run in production (see [Background work](architecture.md#background-work)).
 
 ## Schema changes
 
@@ -104,15 +125,7 @@ uv run python scripts/i18n_status.py
 uv run pybabel compile -d translations -D messages
 ```
 
-## Run
-
-Dev server:
-
-```bash
-uv run python app.py            # http://127.0.0.1:5001
-```
-
-Production (matches `gunicorn_conf.py`):
+## Running it like production
 
 ```bash
 uv run gunicorn -c gunicorn_conf.py app:app

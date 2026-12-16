@@ -9,7 +9,8 @@ deploy/diytracker-job@.service and the timers next to it):
     flask --app diytracker.app:create_app suspect-report
 
 Plus `flask init-db` to set up a new database (schema from the migrations in
-migrations/, then the genre seed).
+migrations/, then the genre seed), and `flask seed-dev` to fill one with
+sample data for development.
 
 systemd never starts a unit that is still running, so a timer can't overlap
 its own previous run; the scrape additionally holds a file lock, so a manual
@@ -85,6 +86,26 @@ def init_db_command():
         # Seeded concurrently by another process; theirs won.
         pass
     click.echo("Database is at the latest revision and seeded.")
+
+
+@click.command("seed-dev")
+def seed_dev_command():
+    """Fill a fresh development database with invented sample data.
+
+    Run it once, after `flask init-db`. It refuses a database that already
+    has accounts or events, and any server with CANONICAL_HOST set.
+    """
+    from diytracker.services import dev_seed
+    from diytracker.services.transaction import unit_of_work
+
+    reason = dev_seed.refusal_reason()
+    if reason:
+        raise click.ClickException(f"{reason} Nothing was changed.")
+    with unit_of_work():
+        dev_seed.seed()
+    click.echo("Sample data added. Log in at /login with any of these:")
+    for email, _rights in dev_seed.ACCOUNTS:
+        click.echo(f"  {email}  (password: {dev_seed.DEV_PASSWORD})")
 
 
 @click.command("add-redirect")
@@ -432,7 +453,9 @@ def eval_flyers_command(flyers_dir, limit, models, seed, workers):
 
     api_key = current_app.config.get("ANTHROPIC_API_KEY")
     if not api_key:
-        raise click.ClickException("ANTHROPIC_API_KEY is not set (see .env.example).")
+        raise click.ClickException(
+            "ANTHROPIC_API_KEY is not set (see deploy/.env.example)."
+        )
     model_ids = [_MODEL_ALIASES.get(m.strip(), m.strip()) for m in models.split(",")]
 
     files = {p.name: p for p in flyers_dir.iterdir() if p.is_file()}
@@ -631,6 +654,7 @@ def register_commands(app):
         stats_command,
         suspect_report_command,
         init_db_command,
+        seed_dev_command,
         add_redirect_command,
         acts_group,
         bands_group,
