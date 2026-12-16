@@ -49,6 +49,8 @@ Added on 2026-12-15 (linked from the bands' own Bandcamp pages):
 reforge, catalyst, the-kate-effect, save-your-last-breath, schammasch, taoist,
 annie-taylor.
 
+Added on 2026-12-16: vague-visions (linktr.ee/vaguevisionsband).
+
 ## Pages filled from Bandcamp (2026-12-15)
 
 114 bands without a usable Linktree are in `band_bandcamps.json`, loaded with

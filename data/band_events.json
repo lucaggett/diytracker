@@ -1,0 +1,37 @@
+{
+  "_about": "Past shows of local bands that the queue never got or rejected, loaded with `uv run python scripts/import_band_events.py data/band_events.json --apply`. A show already in the calendar (same day, and same venue or title) is not added again: only a missing flyer and a line-up that is blank or just repeats the title are filled in. flyer is a file already in static/uploads/, flyer_url an https image to download.",
+  "events": [
+    {
+      "name": "IMPETUS REVIVAL x HALLOWEENCORE",
+      "date": "2026-10-31",
+      "doors": "21:00",
+      "ticket_price": "15.00",
+      "acts": "Vague Visions, Sxokondo, Bruyante",
+      "genres": ["Noise", "Post-Hardcore"],
+      "source_url": "https://www.petzi.ch/en/events/64909-sas-impetus-revival-x-halloweencore/",
+      "flyer": "static/uploads/962baf477598c94b.jpg",
+      "venue": {"name": "SAS", "address": "Rue du 23-Juin 23", "plz": "2800", "city": "Delémont", "canton": "JU"}
+    },
+    {
+      "name": "Noise Fest Vol. III: Suck, Algebra, Darius, Vague Visions",
+      "date": "2025-10-31",
+      "doors": "20:00",
+      "ticket_price": "unknown",
+      "acts": "Suck (DE)\nAlgebra (CH)\nDarius (CH)\nVague Visions (CH)",
+      "genres": ["Noise Rock", "Post-punk"],
+      "source_url": "https://www.petzi.ch/en/events/60337-gaswerk-noise-fest-vol-iii-suck-de-algebra-ch-darius-ch-vague-visions-ch/",
+      "flyer_url": "https://static.petzi.ch/petzi2-media-prod-b81a2aff-61fb-f8f6-6cf8-f985e6f986ae/events/074c0b529e6023fafb3b4c89225920ab0571303f.jpg.800x0_q95.jpg",
+      "venue": {"name": "Gaswerk", "address": "Untere Schöntalstrasse 19", "plz": "8406", "city": "Winterthur", "canton": "ZH"}
+    },
+    {
+      "name": "Vague Visions & Command-K",
+      "date": "2026-12-12",
+      "doors": "19:00",
+      "ticket_price": "20-30",
+      "acts": "Vague Visions, Command-K",
+      "genres": ["Noise Rock", "Post-punk"],
+      "source_url": "https://oazis.app/en/event/vague-visions-command-k-live",
+      "venue": {"name": "Refugium", "address": "Räffelstrasse 11", "plz": "8045", "city": "Zürich", "canton": "ZH"}
+    }
+  ]
+}

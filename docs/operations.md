@@ -51,6 +51,10 @@ Run from the repo root with `uv run python scripts/<name>.py`:
   mail domain. Needs `dnspython` (`uv run --with dnspython ...`).
 - `generate_goaccess_report.py [--timeframe 7d]`: builds a GoAccess HTML
   report from the nginx access logs into `instance/nginx_report.html`.
+- `import_band_events.py data/band_events.json [--apply]`: adds researched past
+  shows with their flyers, or completes the ones already there. A dry run
+  unless `--apply` is given. Run it before `bands seed`, which skips bands
+  without enough shows.
 
 ## Data clean-up
 

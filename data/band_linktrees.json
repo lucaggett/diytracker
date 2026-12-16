@@ -1,5 +1,5 @@
 {
-  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09, 2026-12-11 and 2026-12-15: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
+  "_about": "Band pages pre-filled from each band's public Linktree, loaded with `flask bands seed data/band_linktrees.json`. Researched 2026-12-09, 2026-12-11, 2026-12-15 and 2026-12-16: the most-listed local bands, each checked to be the Swiss band (Linktree text, mx3.ch, label or Bandcamp location). bio is the band's own Linktree tagline, or empty where it has none. blocks are [kind, label, url] as in the editor; embeds are click-to-load players. A band that already has a profile is never touched.",
   "bands": [
     {
       "slug": "xoxo",
@@ -645,6 +645,22 @@
         ["heading", "Follow", ""],
         ["link", "Instagram", "https://www.instagram.com/annietaylorband/"],
         ["link", "Facebook", "https://www.facebook.com/annietaylorband"]
+      ]
+    },
+    {
+      "slug": "vague-visions",
+      "source": "https://linktr.ee/vaguevisionsband",
+      "avatar": "https://ugc.production.linktr.ee/dfc91e79-4273-463f-a10a-4cc353397df5_2025-02-24-21.39.20.jpeg",
+      "bio": "Tapping into the Latent Zones",
+      "blocks": [
+        ["embed", "Live at Changeover Switch 25", "https://youtu.be/AL1KQvMDtlY"],
+        ["embed", "Sadism/Mirror (single out)", "https://open.spotify.com/track/0tmFTuZ4AwCyHCB4joebK5"],
+        ["link", "Bandcamp", "https://vaguevisions.bandcamp.com/album/sadism-mirror"],
+        ["link", "Spotify", "https://open.spotify.com/artist/0lTMWXEjR7fWR9TPvdGN1E"],
+        ["link", "YouTube", "https://www.youtube.com/@vaguevisions"],
+        ["link", "Apple Music", "https://music.apple.com/us/artist/vague-visions/1797648687"],
+        ["link", "Instagram", "https://www.instagram.com/vaguevisionsband"],
+        ["link", "Bandsintown", "https://www.bandsintown.com/a/15585621-vague-visions"]
       ]
     }
   ]
