@@ -51,6 +51,11 @@ Missing show or wrong details on the site? Write to info@diytracker.ch.
 A merge to `main` can go live on diytracker.ch automatically. If your change
 needs a manual step on the server, describe it in the pull request.
 
+## License
+
+diytracker is licensed under the [AGPL-3.0 or later](LICENSE). By opening a
+pull request you agree that your contribution is too.
+
 ## Security problems
 
 Please don't open a public issue. See [SECURITY.md](SECURITY.md).

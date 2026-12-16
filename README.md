@@ -106,3 +106,13 @@ Help is welcome, with or without code: bands to look up, translations to
 proofread, pages to improve, scrapers to fix. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [open issues](https://github.com/lucaggett/diytracker/issues).
+
+## License
+
+The code is free software under the [AGPL-3.0](LICENSE) or any later version.
+If you run a changed version as a public website, you have to offer its
+visitors your source code.
+
+The license doesn't cover work that belongs to others: the fonts in
+`static/fonts/`, the libraries in `static/vendor/` (each under its own
+license), and flyers, band pictures and band bios.
