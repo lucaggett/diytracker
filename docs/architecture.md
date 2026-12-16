@@ -60,6 +60,8 @@ diytracker/              The application package.
     cache.py             Flask-Caching wrapper (data and non-HTML only).
     contact.py           SMTP for the contact form.
     venue.py             Venue matching, creation, edits, deletion, merging.
+    venue_pages.py       Local bands and nearby venues for the venue pages.
+    cities.py            Which cities get a landing page, and their venues.
     ingest_dedup.py      Fuzzy same-day duplicate matching for everything
                          entering the queue (ingest.md).
     queue_review.py      Triage for staged events the ingest dedup flagged;

@@ -34,6 +34,8 @@ from diytracker.services.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
     canton_in,
+    city_in,
+    city_label,
     select_locale,
 )
 from diytracker.services.limits import limiter
@@ -115,6 +117,8 @@ def create_app(config: Config | None = None) -> Flask:
     app.jinja_env.globals["SUPPORTED_LOCALES"] = SUPPORTED_LOCALES
     app.jinja_env.globals["normalise_canton"] = normalise_canton
     app.jinja_env.globals["canton_in"] = canton_in
+    app.jinja_env.globals["city_in"] = city_in
+    app.jinja_env.globals["city_label"] = city_label
     app.jinja_env.globals["is_safe_link"] = is_safe_link
     app.jinja_env.globals["flyer_image"] = flyer_image
     app.jinja_env.filters["linkify"] = linkify

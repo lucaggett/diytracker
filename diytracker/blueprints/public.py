@@ -33,6 +33,11 @@ from diytracker.services.archive import (
 from diytracker.services.auth import current_user, is_logged_in
 from diytracker.services.cache import cache
 from diytracker.services.cantons import canton_directory, known_canton_directory
+from diytracker.services.cities import (
+    cities_in_canton,
+    city_directory,
+    city_page_for,
+)
 from diytracker.services.contact import build_contact_logger, send_contact_email
 from diytracker.services.events import upcoming_filter
 from diytracker.services.genre_catalog import (
@@ -45,6 +50,7 @@ from diytracker.services.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
     canton_in,
+    city_in,
     is_localized_request,
     validate_lang,
 )
@@ -70,6 +76,8 @@ from diytracker.services.seo import (
     venue_json_ld,
 )
 from diytracker.services.transaction import unit_of_work
+from diytracker.services.venue import PLACEHOLDER_VENUE_NAME
+from diytracker.services.venue_pages import nearby_venues, venue_local_bands
 from diytracker.utils import CANTONS, resolve_canton
 
 bp = Blueprint("public", __name__)
@@ -78,6 +86,10 @@ bp = Blueprint("public", __name__)
 # /it/zuerich/, ...) registered under the SAME endpoint; the default locale
 # keeps the bare URL (canonical + hreflang x-default), so nothing Google has
 # already indexed ever redirects. `de` is deliberately absent: /de/... 404s.
+# Past shows listed on one page; the archive has them all.
+VENUE_PAST_SHOWS = 100
+CITY_PAST_SHOWS = 20
+
 _LANG_PREFIX = "/<any(fr, it, en):lang_prefix>"
 
 
@@ -349,6 +361,7 @@ def event_page(event_id):
         more_at_venue=more_at_venue,
         canton_slug=canton_slug,
         canton_name=canton_name,
+        city_page=city_page_for(event.venue),
         genre_links=genre_links,
     )
 
@@ -401,15 +414,52 @@ def venue_page(venue_id):
     if venue is None:
         return _redirect_or_404("venue", "public.venue_page", "venue_id", venue_id)
     events = (
-        Event.query.filter(Event.venue_id == venue.id, upcoming_filter())
-        .order_by(Event.date.asc())
-        .all()
+        Event.query.filter(Event.venue_id == venue.id).order_by(Event.date.asc()).all()
     )
+    upcoming = [event for event in events if not event.is_past]
+    # A cancelled or postponed show did not happen here that day.
+    past = [
+        event
+        for event in reversed(events)
+        if event.is_past and event.status == "scheduled"
+    ]
+    canton_name = CANTONS.get(resolve_canton(venue.canton, venue.city))
+    city_page = city_page_for(venue)
+    place = f"{venue.plz} {venue.city}".strip()
+    if venue.canton:
+        place += f", {venue.canton}"
+    if upcoming:
+        page_description = _(
+            "%(venue)s, %(place)s — upcoming shows: %(num)d, next on %(date)s. "
+            "Dates, line-ups, flyers and accessibility info.",
+            venue=venue.name,
+            place=place,
+            num=len(upcoming),
+            date=upcoming[0].date.strftime("%d.%m.%Y"),
+        )
+    elif past:
+        page_description = _(
+            "%(venue)s, %(place)s — past shows: %(num)d. Dates, line-ups and "
+            "flyers of DIY, punk and underground concerts.",
+            venue=venue.name,
+            place=place,
+            num=len(past),
+        )
+    else:
+        page_description = f"{venue.name} — {place}"
     coords = parse_swiss_coords(venue.coords)
     return render_template(
         "venue_page.html",
         venue=venue,
-        events=events,
+        events=upcoming,
+        past_events=past[:VENUE_PAST_SHOWS],
+        bands=venue_local_bands([event.id for event in past]),
+        flyers=band_service.flyer_wall([event.id for event in [*upcoming, *past]]),
+        nearby=nearby_venues(venue),
+        city_page=city_page,
+        canton_name=canton_name,
+        canton_slug=slugify(canton_name) if canton_name else None,
+        page_description=page_description,
         coords=coords,
         venue_ld=venue_json_ld(venue, coords),
     )
@@ -422,9 +472,14 @@ def canton_page(canton_slug):
     # precedence anyway; unknown-but-valid slugs 404 here. A canton with
     # venues but nothing coming up still resolves: its URL keeps its ranking
     # through a quiet month, and the page lists the venues.
+    # Cities with a page of their own share the URL space; a canton's name
+    # always means the canton (services/cities.py leaves those cities out).
     info = known_canton_directory().get(canton_slug)
     if info is None:
-        abort(404)
+        city = city_directory().get(canton_slug)
+        if city is None:
+            abort(404)
+        return _render_city_page(canton_slug, city)
     events = (
         Event.query.options(joinedload(Event.venue))
         .filter(Event.venue_id.in_(info["venue_ids"]), upcoming_filter())
@@ -458,6 +513,7 @@ def canton_page(canton_slug):
         "canton.html",
         canton=info["name"],
         canton_slug=canton_slug,
+        cities=cities_in_canton(info["code"]),
         events=events,
         venues=venues,
         grouped_events=_group_events_by_date(events),
@@ -469,6 +525,65 @@ def canton_page(canton_slug):
             page_description,
             canonical_url(),
             events,
+        ),
+    )
+
+
+def _render_city_page(slug, info):
+    in_city = city_in(info["name"])
+    events = (
+        Event.query.options(joinedload(Event.venue))
+        .filter(Event.venue_id.in_(info["venue_ids"]))
+        .order_by(Event.date.asc())
+        .all()
+    )
+    upcoming = [event for event in events if not event.is_past]
+    past = [
+        event
+        for event in reversed(events)
+        if event.is_past and event.status == "scheduled"
+    ]
+    shows_per_venue = Counter(event.venue_id for event in events)
+    venues = (
+        Venue.query.filter(
+            Venue.id.in_(shows_per_venue), Venue.name != PLACEHOLDER_VENUE_NAME
+        )
+        .order_by(Venue.name.asc())
+        .all()
+    )
+    # The canton page's wording: city_in() and canton_in() give the same kind of
+    # phrase, so the translations are shared.
+    page_title = _("DIY & punk concerts %(in_canton)s", in_canton=in_city)
+    if upcoming:
+        page_description = _(
+            "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — "
+            "dates, venues, prices and accessibility info.",
+            num=len(upcoming),
+            in_canton=in_city,
+        )
+    else:
+        page_description = _(
+            "DIY, punk and underground shows %(in_city)s: %(venues)d venues and "
+            "%(num)d past shows. New dates are added as they come in.",
+            in_city=in_city,
+            venues=len(venues),
+            num=len(past),
+        )
+    canton_name = CANTONS.get(info["code"])
+    return render_template(
+        "city.html",
+        city=info["name"],
+        city_slug=slug,
+        canton_name=canton_name,
+        canton_slug=slugify(canton_name) if canton_name else None,
+        grouped_events=_group_events_by_date(upcoming),
+        past_events=past[:CITY_PAST_SHOWS],
+        venues=venues,
+        shows_per_venue=shows_per_venue,
+        page_title=page_title,
+        page_description=page_description,
+        city_ld=collection_json_ld(
+            page_title, page_description, canonical_url(), upcoming
         ),
     )
 
@@ -772,7 +887,9 @@ def _ics_feed_cache_key():
     # the cache — one French fetch and every later subscriber, in any
     # language, got "Concerts DIY..." and /fr/events/<id>/ links.
     args = request.args
-    parts = [args.get(name, "") for name in ("canton", "genre", "label", "band")]
+    parts = [
+        args.get(name, "") for name in ("canton", "city", "genre", "label", "band")
+    ]
     # And today's date, so a cached feed never outlives midnight with
     # yesterday's events still in it.
     today = datetime.now().date().isoformat()
@@ -785,7 +902,7 @@ def _ics_feed_cache_key():
 def calendar_ics():
     """Subscribable feed of upcoming shows, optionally filtered.
 
-    ?canton=<slug>, ?genre=<slug>, ?label=<slug> and ?band=<slug> resolve through the same
+    ?canton=, ?city=, ?genre=, ?label= and ?band= take slugs and resolve through the same
     directories the landing pages use; an unknown slug 404s rather than
     silently returning the unfiltered feed, so a shared subscription URL can
     never quietly widen into everything.
@@ -802,6 +919,14 @@ def calendar_ics():
     canton_slug = request.args.get("canton")
     if canton_slug:
         info = known_canton_directory().get(canton_slug)
+        if info is None:
+            abort(404)
+        query = query.filter(Event.venue_id.in_(info["venue_ids"]))
+        name_parts.append(info["name"])
+
+    city_slug = request.args.get("city")
+    if city_slug:
+        info = city_directory().get(city_slug)
         if info is None:
             abort(404)
         query = query.filter(Event.venue_id.in_(info["venue_ids"]))
@@ -947,6 +1072,9 @@ def sitemap():
     for slug in sorted(known_canton_directory()):
         pages += _sitemap_entries("public.canton_page", "daily", canton_slug=slug)
 
+    for slug in sorted(city_directory()):
+        pages += _sitemap_entries("public.canton_page", "daily", canton_slug=slug)
+
     for slug in sorted(known_genre_directory()):
         pages += _sitemap_entries("public.genre_page", "daily", genre_slug=slug)
 
@@ -990,6 +1118,12 @@ def sitemap():
             event_id=event.id,
         )
 
+    # A venue's page lists its shows, so a changed show changes the page.
+    shows_updated = dict(
+        db.session.query(Event.venue_id, db.func.max(Event.updated_at)).group_by(
+            Event.venue_id
+        )
+    )
     accessibility = {
         row.venue_id: row.updated_at
         for row in db.session.query(
@@ -998,7 +1132,11 @@ def sitemap():
     }
     venues = Venue.query.order_by(Venue.id.asc()).all()
     for venue in venues:
-        lastmod_candidates = [venue.updated_at, accessibility.get(venue.id)]
+        lastmod_candidates = [
+            venue.updated_at,
+            accessibility.get(venue.id),
+            shows_updated.get(venue.id),
+        ]
         lastmod = max((ts for ts in lastmod_candidates if ts), default=None)
         pages += _sitemap_entries(
             "public.venue_page",
@@ -1069,8 +1207,11 @@ def llms_txt():
     # sections — individual events churn too fast to belong here.
     cantons = sorted(canton_directory().items(), key=lambda kv: kv[1]["name"])
     genres = sorted(genre_directory().items(), key=lambda kv: kv[1]["name"])
+    cities = sorted(city_directory().items(), key=lambda kv: kv[1]["name"])
     labels = Label.query.order_by(Label.name.asc()).all()
-    body = render_template("llms.txt", cantons=cantons, genres=genres, labels=labels)
+    body = render_template(
+        "llms.txt", cantons=cantons, cities=cities, genres=genres, labels=labels
+    )
     return Response(body, mimetype="text/plain")
 
 

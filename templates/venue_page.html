@@ -1,7 +1,7 @@
 {% extends 'base_public.html' %}
 
 {% block title %}{{ venue.name }}{% if venue.city %} — {{ _('concerts in %(city)s', city=venue.city) }}{% endif %} · diytracker.ch{% endblock %}
-{% block meta_description %}{{ venue.name }} — {{ venue.plz }} {{ venue.city }}{% if venue.canton %}, {{ venue.canton }}{% endif %} · {{ _('%(num)d upcoming events', num=events|length) }}{% if events %} · {{ _('next on %(date)s', date=events[0].date.strftime('%d.%m.%Y')) }}{% endif %}{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
 
 {% block json_ld %}
   <script type="application/ld+json" nonce="{{ csp_nonce() }}">{{ venue_ld | tojson }}</script>
@@ -68,6 +68,53 @@
   </div>
   {% else %}
   <p class="text-sm text-smudge">{{ _('No upcoming events at this venue.') }}</p>
+  {% endif %}
+
+  {% if flyers %}{% include '_partials/flyer_wall.html' %}{% endif %}
+
+  {% if bands %}
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3 mt-10">{{ _('Local bands that played here') }}</h2>
+  <p class="text-sm">
+    {% for slug, band in bands %}
+    <a href="{{ url_for('public.band_page', act_slug=slug) }}" class="text-bleed underline">{{ band }}</a>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  {% if past_events %}
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3 mt-10">{{ _('Past shows') }}</h2>
+  <ul class="space-y-2 text-sm">
+    {% for event in past_events %}
+    <li>
+      <span class="text-smudge">{{ format_date(event.date) }}</span>
+      <a href="{{ url_for('public.event_page', event_id=event.id) }}"
+         class="text-bleed underline">{{ event.name or event.acts }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if nearby.venues %}
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3 mt-10">
+    {%- if nearby.scope == 'city' %}{{ _('More venues %(in_place)s', in_place=city_in(venue.city)) }}
+    {%- else %}{{ _('More venues %(in_place)s', in_place=canton_in(canton_name)) }}{% endif -%}
+  </h2>
+  <ul class="space-y-2 text-sm">
+    {% for other in nearby.venues %}
+    <li>
+      <a href="{{ url_for('public.venue_page', venue_id=other.id) }}"
+         class="text-bleed underline">{{ other.name }}</a>
+      <span class="text-smudge">· {{ other.city }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if city_page or canton_slug %}
+  <p class="text-sm mt-10">
+    {% if city_page %}<a href="{{ url_for('public.canton_page', canton_slug=city_page[0]) }}" class="text-bleed underline">{{ _('More events %(in_canton)s', in_canton=city_in(city_page[1])) }}</a>{% if canton_slug %} · {% endif %}{% endif %}
+    {% if canton_slug %}<a href="{{ url_for('public.canton_page', canton_slug=canton_slug) }}" class="text-bleed underline">{{ _('More events %(in_canton)s', in_canton=canton_in(canton_name)) }}</a>{% endif %}
+  </p>
   {% endif %}
 
   {% set back_url = url_for('public.venue_map') %}
