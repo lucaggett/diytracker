@@ -15,10 +15,12 @@ For the code layout, see [architecture.md](architecture.md); for the production 
 
 ## Quick start
 
+If you do not have UV installed, see [Prerequisites](#Prerequisites) above
+
 ```bash
 git clone https://github.com/lucaggett/diytracker.git   # or your fork
 cd diytracker
-uv sync                                                  # Python and dependencies
+uv sync                                                  # Python and dependencies 
 cp deploy/.env.example .env                              # the defaults work for development
 uv run pybabel compile -d translations -D messages       # translations
 uv run flask --app diytracker.app:create_app init-db     # empty database
@@ -38,17 +40,14 @@ label and a review queue, plus three accounts for `/login`. The password is
 
 Good to know:
 
-- **Login doesn't stick?** Use Firefox or Chrome. The session cookie is marked
-  Secure, and Safari doesn't accept those over plain http.
-- **Start over:** stop the server, delete `instance/events.db*` and run
+- Use Firefox or Chrome if possible. Safari drops the secure login cookies when running locally over HTTP, meaning logins get dropped after every session close
+- **Wiping the DB:** stop the server, delete `instance/events.db*` and run
   `init-db` and `seed-dev` again. `seed-dev` only fills an empty database.
 - **Don't run `scrape` just to get data.** It sends requests to the real
   websites of small venues. Use the sample data, and test parsers against the
   saved pages in `tests/fixtures/`.
 - **Run everything through `uv run`.** uv doesn't activate the venv, so a bare
   `python` or `flask` won't find the dependencies.
-- **After pulling:** run `uv sync`, the `pybabel compile` line, and
-  `uv run flask --app diytracker.app:create_app db upgrade`.
 
 ## Checks
 
@@ -81,9 +80,8 @@ required. Optional features such as mail and the flyer reader are off until
 their variables are set. The code reads them in one place, `Config.from_env()`
 in `diytracker/config.py`.
 
-Nothing runs in the background inside the web server: the scraper, the traffic
-stats and the suspect report are one-shot `flask` commands that systemd timers
-run in production (see [Background work](architecture.md#background-work)).
+The scraper, the traffic stats and the suspect report are `flask` commands that systemd timers
+run in production (see [Background work](architecture.md#background-work)), so they will not run on a test instance unless manully called
 
 ## Schema changes
 
@@ -96,14 +94,6 @@ uv run flask --app diytracker.app:create_app db migrate -m "what changed"
 # 2. apply it locally
 uv run flask --app diytracker.app:create_app db upgrade
 ```
-
-SQLite changes most things by rebuilding the table; the revisions use
-Alembic's batch mode for that, and `migrations/env.py` turns foreign keys off
-during a run and checks them afterwards. Data changes go in the same
-revisions. `tests/test_migrations.py` fails when the models and the migrations
-disagree, and `deploy/deploy.sh` runs `db upgrade` before every restart.
-Downgrades are not supported: back the database up before a deploy that
-migrates.
 
 ## Translations
 
