@@ -711,6 +711,20 @@ for _official, _names in _BILINGUAL_TOWNS:
                 _OFFICIAL_CITY_NAMES[f"{_a}/{_b}"] = _official
 _CITY_SEPARATOR = re.compile(r"\s*[/-]\s*")
 
+# City → locale → name, for the cities whose name differs between languages.
+# A missing locale means the stored name is right there. Consumed by
+# services.i18n.city_label() and city_in().
+CITY_LOCAL_NAMES = {
+    "Basel": {"fr": "Bâle", "it": "Basilea"},
+    "Biel/Bienne": {"de": "Biel", "fr": "Bienne", "it": "Bienne"},
+    "Chur": {"fr": "Coire", "it": "Coira"},
+    "Lausanne": {"it": "Losanna"},
+    "Murten/Morat": {"de": "Murten", "fr": "Morat", "it": "Morat"},
+    "Sierre/Siders": {"de": "Siders", "fr": "Sierre", "it": "Sierre"},
+    "Thun": {"fr": "Thoune"},
+    "Winterthur": {"fr": "Winterthour"},
+}
+
 
 def official_city_name(city):
     """The official name for a bilingual town ("Bienne", "Biel / Bienne",

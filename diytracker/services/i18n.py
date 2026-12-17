@@ -22,6 +22,27 @@ def canton_in(name):
     return phrase or f"in {gettext(name)}"
 
 
+def city_label(name):
+    """A city's name in the current language ("Basel" → "Bâle")."""
+    from diytracker.utils import CITY_LOCAL_NAMES
+
+    return CITY_LOCAL_NAMES.get(name, {}).get(current_locale(), name)
+
+
+def city_in(name):
+    """The localized "in <city>" phrase. Unlike the cantons' (canton_in), the
+    preposition is the same for every city, except that French contracts it
+    with a masculine article ("au Locle").
+    """
+    locale = current_locale()
+    label = city_label(name)
+    if locale == "fr":
+        if label.startswith("Le "):
+            return f"au {label.removeprefix('Le ')}"
+        return f"à {label}"
+    return f"a {label}" if locale == "it" else f"in {label}"
+
+
 def current_locale():
     """The active locale; the default outside a request (CLI, tests)."""
     try:

@@ -1,0 +1,72 @@
+{% extends 'base_public.html' %}
+
+{# The city twin of canton.html, at the same kind of URL; which cities get one
+   is decided in services/cities.py. page_title/page_description are built in
+   the view so the <meta> tags and the JSON-LD in city_ld can't drift apart. #}
+{% block title %}{{ page_title }} · diytracker.ch{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+
+{% block json_ld %}
+  <script type="application/ld+json" nonce="{{ csp_nonce() }}">{{ city_ld | tojson }}</script>
+{% endblock %}
+
+{% block banner_preload %}{% endblock %}
+{% block header_hero %}
+  {% set hero_eyebrow = _('City') %}
+  {% set hero_title = page_title %}
+  {% set hero_description = _('DIY, punk, hardcore and underground shows %(in_city)s: what is coming up, who has played and where. Hand-curated and non-commercial.', in_city=city_in(city)) %}
+  {% include '_partials/hero.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+
+  {% if grouped_events %}
+    {% include '_partials/event_cards.html' %}
+  {% else %}
+  <p class="text-sm text-smudge">{{ _('No upcoming events right now.') }}</p>
+  {% endif %}
+
+  {% set ics_path = url_for('public.calendar_ics', city=city_slug) %}
+  {% include '_partials/subscribe_calendar.html' %}
+
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3 mt-10">{{ _('Venues') }}</h2>
+  <ul class="space-y-2 text-sm">
+    {% for venue in venues %}
+    <li>
+      <a href="{{ url_for('public.venue_page', venue_id=venue.id) }}"
+         class="text-bleed underline">{{ venue.name }}</a>
+      <span class="text-smudge">· {% if venue.address %}{{ venue.address }} · {% endif %}{{ _('shows: %(num)d', num=shows_per_venue[venue.id]) }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if past_events %}
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3 mt-10">{{ _('Past shows') }}</h2>
+  <ul class="space-y-2 text-sm">
+    {% for event in past_events %}
+    <li>
+      <span class="text-smudge">{{ format_date(event.date) }}</span>
+      <a href="{{ url_for('public.event_page', event_id=event.id) }}"
+         class="text-bleed underline">{{ event.name or event.acts }}</a>
+      <span class="text-smudge">· {{ event.venue.name }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if canton_slug %}
+  <p class="text-sm mt-10">
+    <a href="{{ url_for('public.canton_page', canton_slug=canton_slug) }}" class="text-bleed underline">{{ _('More events %(in_canton)s', in_canton=canton_in(canton_name)) }}</a>
+  </p>
+  {% endif %}
+
+  {% set back_url = url_for('public.calendar_view') %}
+  {% set back_label = _('Back to calendar') %}
+  {% include '_partials/back_link.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% include '_partials/event_cards_js.html' %}
+{% endblock %}

@@ -21,6 +21,13 @@ default, unprefixed locale).
 {% for slug, info in cantons -%}
 - [{{ info.name }}]({{ canonical_url(url_for('public.canton_page', canton_slug=slug, lang_prefix=None)) }})
 {% endfor %}
+{% if cities %}
+## Cities
+
+{% for slug, info in cities -%}
+- [{{ info.name }}]({{ canonical_url(url_for('public.canton_page', canton_slug=slug, lang_prefix=None)) }})
+{% endfor %}
+{% endif %}
 ## Genres
 
 {% for slug, info in genres -%}
