@@ -12,7 +12,7 @@
 | diytracker/blueprints/auth.py            |       54 |        5 |       18 |        3 |     86% |71, 76-78, 80 |
 | diytracker/blueprints/band.py            |       80 |        5 |       24 |        5 |     90% |38, 50, 69, 162, 166 |
 | diytracker/blueprints/promoter.py        |      166 |        5 |       34 |        4 |     96% |82, 180, 261-262, 296 |
-| diytracker/blueprints/public.py          |      479 |        5 |      130 |        3 |     99% |354, 435-\>437, 951-953, 1249 |
+| diytracker/blueprints/public.py          |      510 |        5 |      142 |        3 |     99% |360, 521-\>523, 1043-1045, 1357 |
 | diytracker/blueprints/submissions.py     |      296 |       18 |       74 |        7 |     93% |119-\>121, 205-206, 249-250, 300, 318, 374, 382-384, 462, 502, 506-508, 525-\>535, 531-533 |
 | diytracker/cli.py                        |      327 |      142 |       92 |        6 |     57% |64, 75-88, 127, 143-150, 172, 205-226, 280-\>288, 335-343, 350-412, 440-575, 603, 637, 644-646 |
 | diytracker/config.py                     |       60 |       16 |        4 |        0 |     72% |23, 83-107 |
@@ -54,7 +54,7 @@
 | diytracker/services/mail.py              |       33 |        0 |        6 |        0 |    100% |           |
 | diytracker/services/notifications.py     |       16 |        0 |        2 |        0 |    100% |           |
 | diytracker/services/page\_texts.py       |       13 |        0 |        0 |        0 |    100% |           |
-| diytracker/services/page\_views.py       |       66 |        1 |       18 |        1 |     98% |       106 |
+| diytracker/services/page\_views.py       |       66 |        1 |       18 |        1 |     98% |       107 |
 | diytracker/services/queue\_approval.py   |      108 |        0 |       26 |        1 |     99% | 109-\>112 |
 | diytracker/services/queue\_review.py     |       73 |        2 |       10 |        2 |     95% |  109, 111 |
 | diytracker/services/redirects.py         |       16 |        0 |        6 |        0 |    100% |           |
@@ -70,11 +70,11 @@
 | diytracker/services/transaction.py       |       31 |        0 |        4 |        0 |    100% |           |
 | diytracker/services/uploads.py           |      123 |        5 |       38 |        3 |     94% |79, 121-123, 162, 223-\>221 |
 | diytracker/services/venue.py             |      239 |        1 |      106 |        4 |     99% |74-\>78, 151, 162-\>158, 226-\>199 |
-| diytracker/services/venue\_pages.py      |       28 |        1 |       10 |        1 |     95% |        37 |
+| diytracker/services/venue\_pages.py      |       56 |        1 |       18 |        1 |     97% |       112 |
 | diytracker/services/venue\_parsers.py    |      519 |      168 |      214 |       31 |     66% |75, 109, 128-129, 146-147, 218, 224, 265, 268, 309-311, 313, 354-355, 357, 394-395, 397, 436-440, 442, 475-476, 479-481, 502, 506, 510, 551-552, 554, 586, 592-593, 595, 627, 630-631, 634-641, 673, 676, 679-680, 682, 714, 717-718, 720, 725-726, 769, 772, 778-779, 818, 821-822, 824, 862, 872-894, 925-962, 974-979, 990-1008, 1026-1058, 1062 |
 | diytracker/services/venue\_sources.py    |       40 |        0 |        0 |        0 |    100% |           |
 | diytracker/utils.py                      |      135 |        1 |       62 |        1 |     99% |       551 |
-| **TOTAL**                                | **8622** |  **732** | **2572** |  **323** | **89%** |           |
+| **TOTAL**                                | **8681** |  **732** | **2592** |  **323** | **89%** |           |
 
 
 ## Setup coverage badge
