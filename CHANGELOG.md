@@ -15,6 +15,8 @@ in git history (`git log -p -- CHANGELOG.md`).
 - **The repo is set up for contributors.** `CONTRIBUTING.md`, `SECURITY.md`, a pull request template and a bug report form. The new `flask seed-dev` fills a fresh development database with invented venues, bands, shows, a label, a review queue and three logins; it refuses a database that has accounts or events, and any server with `CANONICAL_HOST` set. `docs/development.md` has a quick start that works again (it still pointed at `.env.example` in the repo root). The public footer links to the source code.
 - **License: AGPL-3.0 or later** (`LICENSE`). Until now the repo had none.
 
+- **A page of similar calendars elsewhere** at `/calendars/`, in all four languages: 17 non-commercial calendars and directories, grouped by country, linked from the footer, the sitemap and `llms.txt`. The list and the rule for what belongs on it are in `services/calendars.py`. Catalogs updated (de/fr/it).
+
 - **City pages** at `/winterthur/`, `/biel-bienne/`, `/lausanne/` and so on, next to the canton pages: upcoming shows, venues, the latest past shows and a calendar feed (`/calendar.ics?city=winterthur`).
   - A city gets a page once it has at least two venues with shows and five shows, past ones included, so pages don't come and go with the calendar. That is 14 cities today. Cities named like their canton (Zürich, Bern, Luzern, ...) keep the canton page only. The rule is in `services/cities.py`.
   - Canton pages, venue pages and past event pages link to them, and they are in the sitemap and `llms.txt`. City names and prepositions follow the page's language ("in Biel", "à Bienne").

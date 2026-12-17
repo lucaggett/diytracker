@@ -39,6 +39,7 @@ RESERVED_SLUGS = frozenset(
         "bands",
         "api",
         "calendar.ics",
+        "calendars",
         "csp-report",
         "datenschutz",
         "events",
