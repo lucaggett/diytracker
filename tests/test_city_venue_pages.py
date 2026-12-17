@@ -1,6 +1,7 @@
 """City landing pages (services/cities.py) and what venue pages show besides
 their own upcoming shows (services/venue_pages.py)."""
 
+import json
 import re
 
 import pytest
@@ -162,6 +163,23 @@ class TestVenuePage:
         assert "Soon" in section(html, "Upcoming events")
         assert not section(html, "Past shows")
         assert "upcoming shows: 1, next on" in description(html)
+
+    def test_json_ld_lists_upcoming_shows(self, client, make_venue, make_event):
+        venue = make_venue()
+        make_event(name="Over", venue=venue, days_from_now=-5)
+        soon = make_event(name="Soon", venue=venue, status="cancelled")
+        html = client.get(f"/en/venues/{venue.id}/").data.decode()
+        blocks = re.findall(
+            r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.DOTALL
+        )
+        (ld,) = [
+            data for data in map(json.loads, blocks) if data["@type"] == "MusicVenue"
+        ]
+        (event,) = ld["event"]
+        assert event["name"] == "Soon"
+        assert event["url"].endswith(f"/events/{soon.id}/")
+        assert event["eventStatus"] == "https://schema.org/EventCancelled"
+        assert event["location"]["name"] == venue.name
 
     def test_venue_without_shows(self, client, make_venue):
         resp = client.get(f"/en/venues/{make_venue().id}/")

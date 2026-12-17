@@ -461,7 +461,7 @@ def venue_page(venue_id):
         canton_slug=slugify(canton_name) if canton_name else None,
         page_description=page_description,
         coords=coords,
-        venue_ld=venue_json_ld(venue, coords),
+        venue_ld=venue_json_ld(venue, coords, upcoming),
     )
 
 

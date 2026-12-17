@@ -219,21 +219,28 @@ def band_json_ld(name, place, url, events):
     if place:
         ld["foundingLocation"] = {"@type": "Place", "name": place}
     if events:
-        ld["event"] = [
-            {
-                "@type": "MusicEvent",
-                "name": event.name or event.acts or name,
-                "startDate": event.date.isoformat(),
-                "url": canonical_url(url_for("public.event_page", event_id=event.id)),
-                "location": {
-                    "@type": "MusicVenue",
-                    "name": event.venue.name,
-                    "address": _postal_address(event.venue),
-                },
-            }
-            for event in events
-        ]
+        ld["event"] = [_event_summary_ld(event, name) for event in events]
     return ld
+
+
+def _event_summary_ld(event, fallback_name):
+    """A show as listed on a band or venue page; its own page has the full
+    MusicEvent (event_json_ld).
+    """
+    return {
+        "@type": "MusicEvent",
+        "name": event.name or event.acts or fallback_name,
+        "startDate": event.date.isoformat(),
+        "eventStatus": _EVENT_STATUS_URLS.get(
+            event.status, _EVENT_STATUS_URLS["scheduled"]
+        ),
+        "url": canonical_url(url_for("public.event_page", event_id=event.id)),
+        "location": {
+            "@type": "MusicVenue",
+            "name": event.venue.name,
+            "address": _postal_address(event.venue),
+        },
+    }
 
 
 def _flyer_url(flyer):
@@ -364,7 +371,8 @@ _AMENITY_FEATURES = (
 )
 
 
-def venue_json_ld(venue, coords=None):
+def venue_json_ld(venue, coords=None, events=()):
+    """MusicVenue JSON-LD for a venue page, with its upcoming *events*."""
     ld = {
         "@context": "https://schema.org",
         "@type": "MusicVenue",
@@ -388,6 +396,9 @@ def venue_json_ld(venue, coords=None):
         ]
         if features:
             ld["amenityFeature"] = features
+
+    if events:
+        ld["event"] = [_event_summary_ld(event, venue.name) for event in events]
 
     return ld
 
