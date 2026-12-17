@@ -32,6 +32,7 @@ from diytracker.services.archive import (
 )
 from diytracker.services.auth import current_user, is_logged_in
 from diytracker.services.cache import cache
+from diytracker.services.calendars import calendars_by_country
 from diytracker.services.cantons import canton_directory, known_canton_directory
 from diytracker.services.cities import (
     cities_in_canton,
@@ -277,6 +278,11 @@ def about():
         flash(_("Thanks! We will get back to you as soon as possible."))
         return redirect(url_for("public.about"))
     return render_template("about.html", form=form)
+
+
+@localized_route("/calendars/")
+def calendars():
+    return render_template("calendars.html", groups=calendars_by_country())
 
 
 @localized_route("/help")
@@ -1066,6 +1072,7 @@ def sitemap():
     pages += _sitemap_entries("public.about", "monthly")
     pages += _sitemap_entries("public.help_page", "monthly")
     pages += _sitemap_entries("public.venue_map", "weekly")
+    pages += _sitemap_entries("public.calendars", "monthly")
     for doc in ("impressum", "agb", "datenschutz"):
         pages += _sitemap_entries("public.legal", "yearly", doc=doc)
 

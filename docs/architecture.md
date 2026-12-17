@@ -61,6 +61,7 @@ diytracker/              The application package.
     contact.py           SMTP for the contact form.
     venue.py             Venue matching, creation, edits, deletion, merging.
     venue_pages.py       Local bands and nearby venues for the venue pages.
+    calendars.py         The hand-picked list on /calendars/, and what belongs on it.
     cities.py            Which cities get a landing page, and their venues.
     ingest_dedup.py      Fuzzy same-day duplicate matching for everything
                          entering the queue (ingest.md).
