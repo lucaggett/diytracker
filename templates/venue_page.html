@@ -3,6 +3,10 @@
 {% block title %}{{ venue.name }}{% if venue.city %} — {{ _('concerts in %(city)s', city=venue.city) }}{% endif %} · diytracker.ch{% endblock %}
 {% block meta_description %}{{ page_description }}{% endblock %}
 
+{% block og_image -%}
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% else %}{{ super() }}{% endif %}
+{%- endblock %}
+
 {% block json_ld %}
   <script type="application/ld+json" nonce="{{ csp_nonce() }}">{{ venue_ld | tojson }}</script>
 {% endblock %}
@@ -25,6 +29,21 @@
     <h1 class="font-richEatin text-4xl mis-reg leading-none mb-2">{{ venue.name }}</h1>
   </header>
 
+  {% if gone or (profile and profile.status_note) %}
+  <p class="border-2 {{ 'border-bleed' if gone else 'border-ink' }} p-3 mb-6 text-sm">
+    {% if profile.status == 'closed' %}<strong>{{ _('This venue has closed.') }}</strong>
+    {% elif profile.status == 'moved' %}<strong>{{ _('This venue has moved.') }}</strong>{% endif %}
+    {{ profile.status_note or '' }}
+  </p>
+  {% endif %}
+
+  {% if profile and profile.image %}
+  <img src="/{{ profile.image.lstrip('/') }}" alt="{{ venue.name }}" class="w-full max-h-96 object-cover border-2 border-ink mb-6">
+  {% endif %}
+  {% if profile and profile.description %}
+  <p class="text-sm mb-6 whitespace-pre-line">{{ profile.description }}</p>
+  {% endif %}
+
   <div class="space-y-2 text-sm">
     {% if venue.address %}
     <p>
@@ -42,7 +61,31 @@
       {% for slug, name in genres %}<a href="{{ url_for('public.genre_page', genre_slug=slug) }}" class="text-bleed underline">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
     </p>
     {% endif %}
+    {% macro fact(label, value) %}
+    <p><span class="text-smudge uppercase tracking-wider text-xs">{{ label }}</span> {{ value }}</p>
+    {% endmacro %}
+    {% if profile %}
+    {% if profile.venue_type in options.venue_type %}{{ fact(_('Type of place'), options.venue_type[profile.venue_type]) }}{% endif %}
+    {% if profile.capacity %}{{ fact(_('Capacity'), profile.capacity) }}{% endif %}
+    {% if profile.status == 'occasional' %}{{ fact(_('Status'), options.status.occasional) }}{% endif %}
+    {% endif %}
+    {% if links %}
+    <p>
+      <span class="text-smudge uppercase tracking-wider text-xs">{{ _('Links') }}</span>
+      {% for label, url in links %}<a href="{{ url }}" rel="noopener" class="text-bleed underline">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+    </p>
+    {% endif %}
   </div>
+
+  {% if profile and (profile.payment or profile.age_limit or profile.awareness_team or profile.food or profile.getting_home) %}
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-3 mt-8">{{ _('Good to know') }}</h2>
+  <div class="space-y-2 text-sm">
+    {% for name, label in [('payment', _('Payment')), ('age_limit', _('Age limit')), ('awareness_team', _('Awareness team')), ('food', _('Food'))] %}
+    {% if profile[name] in options[name] %}{{ fact(label, options[name][profile[name]]) }}{% endif %}
+    {% endfor %}
+    {% if profile.getting_home %}{{ fact(_('Getting home at night'), profile.getting_home) }}{% endif %}
+  </div>
+  {% endif %}
 
   {% if coords %}
   <div class="flyer-card p-2 relative mt-8">

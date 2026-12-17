@@ -14,6 +14,7 @@ from flask import current_app, request, url_for
 from werkzeug.routing import BaseConverter
 
 from diytracker.services.i18n import DEFAULT_LOCALE, SUPPORTED_LOCALES
+from diytracker.services.venue_profiles import LINKS
 
 ZURICH = ZoneInfo("Europe/Zurich")
 
@@ -383,6 +384,16 @@ def venue_json_ld(venue, coords=None, events=()):
     }
     if coords:
         ld["geo"] = _geo(coords)
+
+    profile = venue.profile
+    if profile:
+        links = [url for field in LINKS if (url := getattr(profile, field))]
+        if links:
+            ld["sameAs"] = links
+        if profile.image:
+            ld["image"] = canonical_url("/" + profile.image.lstrip("/"))
+        if profile.capacity:
+            ld["maximumAttendeeCapacity"] = profile.capacity
 
     info = venue.accessibility
     if info:

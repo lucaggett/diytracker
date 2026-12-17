@@ -1,0 +1,1104 @@
+{
+  "_about": "Venue profiles loaded with `flask venues seed data/venue_profiles.json`. Researched 2026-12-17 for venues with three or more shows. Website and social links were checked against the venue's own site; age limit, payment, food, awareness team and capacity are only set where a listed source states them. status is active where the site was live and the calendar had a recent show. The type of place is our own reading. Descriptions and pictures are left for the venues. A venue that already has a profile is never touched.",
+  "venues": [
+    {
+      "name": "Kiff",
+      "city": "Aarau",
+      "plz": "5001",
+      "sources": [
+        "https://kiff.ch/"
+      ],
+      "profile": {
+        "website": "https://kiff.ch/",
+        "link_social_1": "https://www.instagram.com/kiffaarau",
+        "link_social_2": "https://www.facebook.com/kiffaarau",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "age_limit": "16",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "Dynamo Werk21",
+      "city": "Zürich",
+      "plz": "8006",
+      "sources": [
+        "https://www.dynamo.ch/"
+      ],
+      "profile": {
+        "website": "https://www.dynamo.ch/",
+        "link_social_1": "https://www.instagram.com/dynamo_zuerich",
+        "venue_type": "youth_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Dynamo Saal",
+      "city": "Zürich",
+      "plz": "8006",
+      "sources": [
+        "https://www.dynamo.ch/"
+      ],
+      "profile": {
+        "website": "https://www.dynamo.ch/",
+        "link_social_1": "https://www.instagram.com/dynamo_zuerich",
+        "venue_type": "youth_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Sedel",
+      "city": "Emmenbrücke",
+      "plz": "6020",
+      "sources": [
+        "https://sedel.ch/"
+      ],
+      "profile": {
+        "website": "https://sedel.ch/",
+        "link_social_1": "https://www.instagram.com/sedeltheclub",
+        "link_social_2": "https://www.facebook.com/sedellucerne",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "capacity": 250
+      }
+    },
+    {
+      "name": "Ebrietas",
+      "city": "Zürich",
+      "plz": "8001",
+      "sources": [
+        "https://ebrietas.ch/"
+      ],
+      "profile": {
+        "website": "https://ebrietas.ch/",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Metbar",
+      "city": "Lenzburg",
+      "plz": "5600",
+      "sources": [
+        "https://metbar.ch/"
+      ],
+      "profile": {
+        "website": "https://metbar.ch/",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Valhalla Basel",
+      "city": "Basel",
+      "plz": "4051",
+      "sources": [
+        "https://valhalla-basel.ch/"
+      ],
+      "profile": {
+        "website": "https://valhalla-basel.ch/",
+        "link_social_1": "https://www.instagram.com/valhallabarbasel",
+        "link_social_2": "https://www.facebook.com/valhallabarbasel",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Gaswerk",
+      "city": "Winterthur",
+      "plz": "8406",
+      "sources": [
+        "https://www.gaswerk.ch/"
+      ],
+      "profile": {
+        "website": "https://www.gaswerk.ch/",
+        "link_social_1": "https://www.instagram.com/gaswerk_kulturzentrum",
+        "link_social_2": "https://www.facebook.com/gaswerk",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "PTR Usine",
+      "city": "Genève",
+      "plz": "1204",
+      "sources": [
+        "https://ptrnet.ch/"
+      ],
+      "profile": {
+        "website": "https://ptrnet.ch/",
+        "link_social_1": "https://www.facebook.com/PTRUsine",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "KUZEB - Kulturzentrum Bremgarten",
+      "city": "Bremgarten",
+      "plz": "5620",
+      "sources": [
+        "https://www.kuzeb.ch/"
+      ],
+      "profile": {
+        "website": "https://www.kuzeb.ch/",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Sunset Bar",
+      "city": "Martigny",
+      "plz": "1920",
+      "sources": [
+        "https://www.sunsetbar.info/"
+      ],
+      "profile": {
+        "website": "https://www.sunsetbar.info/",
+        "link_social_1": "https://www.instagram.com/sunsetbarmartigny",
+        "link_social_2": "https://www.facebook.com/sunsetbar",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Horstklub",
+      "city": "Kreuzlingen",
+      "plz": "8280",
+      "sources": [
+        "https://horstklub.ch/"
+      ],
+      "profile": {
+        "website": "https://horstklub.ch/",
+        "link_social_1": "https://www.instagram.com/horstklub",
+        "link_social_2": "https://www.facebook.com/horstklub",
+        "venue_type": "club",
+        "status": "active",
+        "awareness_team": "sometimes"
+      }
+    },
+    {
+      "name": "Kofmehl",
+      "city": "Solothurn",
+      "plz": "4503",
+      "sources": [
+        "https://kofmehl.net/",
+        "https://kofmehl.net/infos/"
+      ],
+      "profile": {
+        "website": "https://kofmehl.net/",
+        "link_social_1": "https://www.instagram.com/kofmehlsolothurn",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "payment": "cashless"
+      }
+    },
+    {
+      "name": "Werkk Kulturlokal",
+      "city": "Baden",
+      "plz": "5400",
+      "sources": [
+        "https://werkk-baden.ch/"
+      ],
+      "profile": {
+        "website": "https://werkk-baden.ch/",
+        "link_social_1": "https://www.instagram.com/werkkbaden",
+        "link_social_2": "https://www.facebook.com/werkkbaden",
+        "venue_type": "youth_centre",
+        "status": "active",
+        "age_limit": "16",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "Royal",
+      "city": "Baden",
+      "plz": "5400",
+      "sources": [
+        "https://royalbaden.ch/"
+      ],
+      "profile": {
+        "website": "https://royalbaden.ch/",
+        "link_social_1": "https://www.facebook.com/royalbadenkultur",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "age_limit": "varies"
+      }
+    },
+    {
+      "name": "Schüür",
+      "city": "Luzern",
+      "plz": "6005",
+      "sources": [
+        "https://www.schuur.ch/"
+      ],
+      "profile": {
+        "website": "https://www.schuur.ch/",
+        "link_social_1": "https://www.instagram.com/konzerthaus_schuur",
+        "link_social_2": "https://www.facebook.com/konzerthausschuur",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "age_limit": "16",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "Post Squat",
+      "city": "Zürich",
+      "plz": "8000",
+      "sources": [
+        "https://post.zureich.rip/"
+      ],
+      "profile": {
+        "website": "https://post.zureich.rip/",
+        "venue_type": "squat",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Flösserplatz",
+      "city": "Aarau",
+      "plz": "5000",
+      "sources": [
+        "https://www.floesserplatz.ch/"
+      ],
+      "profile": {
+        "website": "https://www.floesserplatz.ch/",
+        "link_social_1": "https://www.instagram.com/floesserplatz",
+        "link_social_2": "https://www.facebook.com/floesserplatz",
+        "venue_type": "youth_centre",
+        "status": "active",
+        "age_limit": "16",
+        "awareness_team": "yes"
+      }
+    },
+    {
+      "name": "Rössli Bar - Verein Restaurant Sous Le Pont",
+      "city": "Bern",
+      "plz": "3011",
+      "sources": [
+        "https://www.souslepont-roessli.ch/"
+      ],
+      "profile": {
+        "website": "https://www.souslepont-roessli.ch/",
+        "link_social_1": "https://www.instagram.com/souli_rossli",
+        "link_social_2": "https://www.facebook.com/SouliRossli",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Sommercasino",
+      "city": "Basel",
+      "plz": "4052",
+      "sources": [
+        "https://sommercasino.ch/"
+      ],
+      "profile": {
+        "website": "https://sommercasino.ch/",
+        "link_social_1": "https://www.facebook.com/sommercasino",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Docks",
+      "city": "Lausanne",
+      "plz": "1004",
+      "sources": [
+        "https://www.docks.ch/"
+      ],
+      "profile": {
+        "website": "https://www.docks.ch/",
+        "link_social_1": "https://www.instagram.com/lesdocks_lausanne",
+        "link_social_2": "https://www.facebook.com/dockslausanne",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 1000
+      }
+    },
+    {
+      "name": "Z7 Konzertfabrik",
+      "city": "Pratteln",
+      "plz": "4133",
+      "sources": [
+        "https://z-7.ch/"
+      ],
+      "profile": {
+        "website": "https://z-7.ch/",
+        "link_social_1": "https://www.instagram.com/konzertfabrik_z7",
+        "link_social_2": "https://www.facebook.com/z7pratteln",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Pont Rouge",
+      "city": "Montey",
+      "plz": "1870",
+      "sources": [
+        "https://www.pontrouge.ch/"
+      ],
+      "profile": {
+        "website": "https://www.pontrouge.ch/",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "age_limit": "16"
+      }
+    },
+    {
+      "name": "Bad Bonn",
+      "city": "Düdingen",
+      "plz": "3186",
+      "sources": [
+        "https://club.badbonn.ch/"
+      ],
+      "profile": {
+        "website": "https://club.badbonn.ch/",
+        "link_social_1": "https://www.facebook.com/badbonn66",
+        "venue_type": "club",
+        "status": "active",
+        "capacity": 250
+      }
+    },
+    {
+      "name": "Die Cafete",
+      "city": "Bern",
+      "plz": "3012",
+      "sources": [
+        "https://cafete.ch/"
+      ],
+      "profile": {
+        "website": "https://cafete.ch/",
+        "link_social_1": "https://www.instagram.com/cafete_reitschule",
+        "venue_type": "club",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Börömpömpöm",
+      "city": "Oberentfelden",
+      "plz": "5036",
+      "sources": [
+        "https://boeroem.ch/"
+      ],
+      "profile": {
+        "website": "https://boeroem.ch/",
+        "link_social_1": "https://www.instagram.com/boeroem",
+        "link_social_2": "https://www.facebook.com/boeroemoberentfelden",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Rümpeltum",
+      "city": "St. Gallen",
+      "plz": "9008",
+      "sources": [
+        "https://rumpeltum.ch/"
+      ],
+      "profile": {
+        "website": "https://rumpeltum.ch/",
+        "link_social_1": "https://www.instagram.com/ruempeltum",
+        "link_social_2": "https://www.facebook.com/ruempeltum",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "payment": "cash_only"
+      }
+    },
+    {
+      "name": "Picadilly Brugg",
+      "city": "Brugg",
+      "plz": "5200",
+      "sources": [
+        "https://www.p-i-c.ch/"
+      ],
+      "profile": {
+        "website": "https://www.p-i-c.ch/",
+        "link_social_1": "https://www.facebook.com/jugendkulturhaus.piccadilly",
+        "venue_type": "youth_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Alte Post",
+      "city": "Zürich",
+      "plz": "8000",
+      "sources": [
+        "https://altepost.zureich.rip/"
+      ],
+      "profile": {
+        "website": "https://altepost.zureich.rip/",
+        "venue_type": "squat",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Les Caves du Manoir",
+      "city": "Martigny",
+      "plz": "1920",
+      "sources": [
+        "https://cavesdumanoir.ch/"
+      ],
+      "profile": {
+        "website": "https://cavesdumanoir.ch/",
+        "link_social_1": "https://www.instagram.com/cavesdumanoir",
+        "link_social_2": "https://www.facebook.com/CavesDuManoir",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "Gaskessel",
+      "city": "Bern",
+      "plz": "3007",
+      "sources": [
+        "https://gaskessel.ch/"
+      ],
+      "profile": {
+        "website": "https://gaskessel.ch/",
+        "link_social_1": "https://www.instagram.com/gaskesselbern",
+        "link_social_2": "https://www.facebook.com/gaskessel.bern",
+        "venue_type": "youth_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Rockfact Music Club",
+      "city": "Münchenstein",
+      "plz": "4142",
+      "sources": [
+        "https://www.rockfact.ch/"
+      ],
+      "profile": {
+        "website": "https://www.rockfact.ch/",
+        "link_social_1": "https://www.instagram.com/rockfactmusicclub",
+        "venue_type": "club",
+        "status": "active",
+        "age_limit": "18",
+        "payment": "cash_twint"
+      }
+    },
+    {
+      "name": "QuaiDuBas30",
+      "city": "Biel/Bienne",
+      "plz": "2503",
+      "sources": [
+        "https://quaidubas30.ch/"
+      ],
+      "profile": {
+        "website": "https://quaidubas30.ch/",
+        "status": "active"
+      }
+    },
+    {
+      "name": "CASE à CHOCS",
+      "city": "Neuchâtel",
+      "plz": "2000",
+      "sources": [
+        "https://case-a-chocs.ch/"
+      ],
+      "profile": {
+        "website": "https://case-a-chocs.ch/",
+        "link_social_1": "https://www.instagram.com/case_a_chocs",
+        "link_social_2": "https://www.facebook.com/Caseachocs",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 1000,
+        "age_limit": "varies"
+      }
+    },
+    {
+      "name": "Hirscheneck",
+      "city": "Basel",
+      "plz": "4058",
+      "sources": [
+        "https://www.hirscheneck.ch/"
+      ],
+      "profile": {
+        "website": "https://www.hirscheneck.ch/",
+        "link_social_1": "https://www.instagram.com/hirscheneck",
+        "link_social_2": "https://www.facebook.com/hirscheneckbasel",
+        "venue_type": "bar",
+        "status": "active",
+        "food": "yes"
+      }
+    },
+    {
+      "name": "ISC",
+      "city": "Bern",
+      "plz": "3012",
+      "sources": [
+        "https://isc-club.ch/"
+      ],
+      "profile": {
+        "website": "https://isc-club.ch/",
+        "link_social_1": "https://www.instagram.com/iscbern",
+        "link_social_2": "https://www.facebook.com/iscclub.bern",
+        "venue_type": "club",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Südpol",
+      "city": "Kriens",
+      "plz": "6010",
+      "sources": [
+        "https://www.sudpol.ch/"
+      ],
+      "profile": {
+        "website": "https://www.sudpol.ch/",
+        "link_social_1": "https://www.instagram.com/suedpolluzern",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "La Brèche",
+      "city": "Lausanne",
+      "plz": "1003",
+      "sources": [
+        "https://www.la-breche.fun/"
+      ],
+      "profile": {
+        "website": "https://www.la-breche.fun/",
+        "link_social_1": "https://www.instagram.com/la.breche_",
+        "link_social_2": "https://www.facebook.com/la.breche.lausanne",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "AKuT Thun",
+      "city": "Thun",
+      "plz": "3600",
+      "sources": [
+        "https://akut-thun.ch/"
+      ],
+      "profile": {
+        "website": "https://akut-thun.ch/",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "capacity": 100
+      }
+    },
+    {
+      "name": "OXIL",
+      "city": "Zofingen",
+      "plz": "4800",
+      "sources": [
+        "https://oxil.ch/"
+      ],
+      "profile": {
+        "website": "https://oxil.ch/",
+        "link_social_1": "https://www.instagram.com/oxil.zofingen",
+        "link_social_2": "https://www.facebook.com/oxilzofingen",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "age_limit": "16"
+      }
+    },
+    {
+      "name": "Fri-Son",
+      "city": "Fribourg/Freiburg",
+      "plz": "1700",
+      "sources": [
+        "https://www.fri-son.ch/"
+      ],
+      "profile": {
+        "website": "https://www.fri-son.ch/",
+        "link_social_1": "https://www.instagram.com/fri_son",
+        "link_social_2": "https://www.facebook.com/frisonclub",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 1200,
+        "age_limit": "16",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "Komplex 457",
+      "city": "Zürich",
+      "plz": "8048",
+      "sources": [
+        "https://komplex-457.ch/"
+      ],
+      "profile": {
+        "website": "https://komplex-457.ch/",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Grabenhalle",
+      "city": "St-Gallen",
+      "plz": "9000",
+      "sources": [
+        "https://www.grabenhalle.ch/"
+      ],
+      "profile": {
+        "website": "https://www.grabenhalle.ch/",
+        "link_social_1": "https://www.facebook.com/grabenhalle",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "ZAK",
+      "city": "Jona",
+      "plz": "8645",
+      "sources": [
+        "https://zak-jona.ch/"
+      ],
+      "profile": {
+        "website": "https://zak-jona.ch/",
+        "link_social_1": "https://www.instagram.com/zak_jona",
+        "link_social_2": "https://www.facebook.com/zak.jona",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "age_limit": "varies"
+      }
+    },
+    {
+      "name": "Ebullition",
+      "city": "Bulle",
+      "plz": "1630",
+      "sources": [
+        "https://www.ebull.ch/"
+      ],
+      "profile": {
+        "website": "https://www.ebull.ch/",
+        "link_social_1": "https://www.instagram.com/ebull_ition",
+        "link_social_2": "https://www.facebook.com/EbullITION1",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Sudhaus Basel",
+      "city": "Basel",
+      "plz": "4068",
+      "sources": [
+        "https://sudhaus.ch/"
+      ],
+      "profile": {
+        "website": "https://sudhaus.ch/",
+        "link_social_1": "https://www.instagram.com/sudhaus_basel",
+        "link_social_2": "https://www.facebook.com/sudhausbasel",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "age_limit": "18",
+        "payment": "cash_cards"
+      }
+    },
+    {
+      "name": "Provitreff",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://provitreff.ch/"
+      ],
+      "profile": {
+        "website": "https://provitreff.ch/"
+      }
+    },
+    {
+      "name": "Dachstock",
+      "city": "Bern",
+      "plz": "3011",
+      "sources": [
+        "https://www.dachstock.ch/",
+        "https://www.dachstock.ch/faq"
+      ],
+      "profile": {
+        "website": "https://www.dachstock.ch/",
+        "link_social_1": "https://www.instagram.com/dachstock_reitschule",
+        "link_social_2": "https://www.facebook.com/dachstock",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "payment": "cash_only"
+      }
+    },
+    {
+      "name": "Café Bar Treppenhaus",
+      "city": "Rorschach",
+      "plz": "9400",
+      "sources": [
+        "https://treppenhaus.ch/"
+      ],
+      "profile": {
+        "website": "https://treppenhaus.ch/",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Camäleon",
+      "city": "Vaduz",
+      "plz": "9490",
+      "sources": [
+        "https://camaleon.li/"
+      ],
+      "profile": {
+        "website": "https://camaleon.li/",
+        "link_social_1": "https://www.instagram.com/camaleonfl",
+        "link_social_2": "https://www.facebook.com/jugendcafe.camaeleon",
+        "venue_type": "youth_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Kulturhalle Sägegasse",
+      "city": "Burgdorf",
+      "plz": "3400",
+      "sources": [
+        "https://www.saegegasse.ch/"
+      ],
+      "profile": {
+        "website": "https://www.saegegasse.ch/",
+        "link_social_1": "https://www.instagram.com/kulturhalle_saegegasse",
+        "link_social_2": "https://www.facebook.com/KulturhalleSaegegasse",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Manoir Pub",
+      "city": "St-Maurice",
+      "plz": "1890",
+      "sources": [
+        "https://manoirpub.ch/"
+      ],
+      "profile": {
+        "website": "https://manoirpub.ch/",
+        "link_social_1": "https://www.instagram.com/manoirpub",
+        "link_social_2": "https://www.facebook.com/manoirpub",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "SAS",
+      "city": "Delémont",
+      "plz": "2800",
+      "sources": [
+        "https://www.sasdelemont.ch/"
+      ],
+      "profile": {
+        "website": "https://www.sasdelemont.ch/",
+        "link_social_1": "https://www.instagram.com/sasdelemont.levrai",
+        "link_social_2": "https://www.facebook.com/SASdelemont",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Kaschemme",
+      "city": "Basel",
+      "plz": "4052",
+      "sources": [
+        "https://www.kaschemme.ch/"
+      ],
+      "profile": {
+        "website": "https://www.kaschemme.ch/",
+        "link_social_1": "https://www.instagram.com/kaschemme_basel",
+        "venue_type": "club",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Eldorado Biel",
+      "city": "Biel/Bienne",
+      "plz": "2503",
+      "sources": [
+        "https://eldoradobielbienne.ch/"
+      ],
+      "profile": {
+        "website": "https://eldoradobielbienne.ch/",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Götter Brauerei",
+      "city": "Baar",
+      "plz": "6340",
+      "sources": [
+        "https://goetterbrauerei.ch/"
+      ],
+      "profile": {
+        "website": "https://goetterbrauerei.ch/",
+        "link_social_1": "https://www.instagram.com/goetterbrauerei",
+        "link_social_2": "https://www.facebook.com/goetterbrauerei",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "X-tra Musikcafé",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://www.x-tra.ch/"
+      ],
+      "profile": {
+        "website": "https://www.x-tra.ch/",
+        "link_social_1": "https://www.instagram.com/xtrazuerich",
+        "link_social_2": "https://www.facebook.com/XTRA.Zuerich",
+        "venue_type": "club",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Kraftfeld",
+      "city": "Winterthur",
+      "plz": "8400",
+      "sources": [
+        "https://www.kraftfeld.ch/"
+      ],
+      "profile": {
+        "website": "https://www.kraftfeld.ch/",
+        "link_social_1": "https://www.instagram.com/kraftfeld_winti",
+        "link_social_2": "https://www.facebook.com/KraftfeldLagerplatz",
+        "venue_type": "club",
+        "status": "active",
+        "awareness_team": "yes"
+      }
+    },
+    {
+      "name": "Nouveau Monde",
+      "city": "Fribourg/Freiburg",
+      "plz": "1700",
+      "sources": [
+        "https://www.nouveaumonde.ch/"
+      ],
+      "profile": {
+        "website": "https://www.nouveaumonde.ch/",
+        "link_social_1": "https://www.instagram.com/nouveaumonde",
+        "link_social_2": "https://www.facebook.com/nouveaumonde.fribourg",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "L'Amalgame",
+      "city": "Yverdon-les-Bains",
+      "plz": "1400",
+      "sources": [
+        "https://www.amalgameclub.ch/",
+        "https://www.yverdon-les-bains.ch/fileadmin/documents/ylb/Culture/pdf/Sallealouer/ListeDesSitesAlouerYverdonEtAlentour202603.pdf"
+      ],
+      "profile": {
+        "website": "https://www.amalgameclub.ch/",
+        "link_social_1": "https://www.instagram.com/amalgameyverdon",
+        "link_social_2": "https://www.facebook.com/L.Amalgame",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 350
+      }
+    },
+    {
+      "name": "Schüxenhaus Ins",
+      "city": "Ins",
+      "plz": "3232",
+      "sources": [
+        "https://www.schuexenhaus.ch/"
+      ],
+      "profile": {
+        "website": "https://www.schuexenhaus.ch/",
+        "link_social_1": "https://www.instagram.com/schuxenhaus",
+        "link_social_2": "https://www.facebook.com/schuexenhaus",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "GANNET",
+      "city": "Basel",
+      "plz": "4057",
+      "sources": [
+        "https://www.gannet.lv/"
+      ],
+      "profile": {
+        "website": "https://www.gannet.lv/",
+        "link_social_1": "https://www.instagram.com/gannet.lv",
+        "link_social_2": "https://www.facebook.com/Gannet.lv",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "food": "yes"
+      }
+    },
+    {
+      "name": "Chat Noir",
+      "city": "Carouge",
+      "plz": "1227",
+      "sources": [
+        "https://www.chatnoir.ch/"
+      ],
+      "profile": {
+        "website": "https://www.chatnoir.ch/",
+        "link_social_1": "https://www.instagram.com/chatnoirch",
+        "link_social_2": "https://www.facebook.com/ChatNoirCH",
+        "venue_type": "bar",
+        "status": "active",
+        "food": "yes"
+      }
+    },
+    {
+      "name": "Satellite",
+      "city": "Lausanne",
+      "plz": "1015",
+      "sources": [
+        "https://satellite.bar/"
+      ],
+      "profile": {
+        "website": "https://satellite.bar/",
+        "link_social_1": "https://www.instagram.com/barsatellite",
+        "link_social_2": "https://www.facebook.com/BarSatellite",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Safari Bar",
+      "city": "Zürich",
+      "plz": "8001",
+      "sources": [
+        "https://www.safaribar.ch/"
+      ],
+      "profile": {
+        "website": "https://www.safaribar.ch/",
+        "link_social_1": "https://www.instagram.com/safaribarzh",
+        "link_social_2": "https://www.facebook.com/safaribarzuerich",
+        "venue_type": "bar"
+      }
+    },
+    {
+      "name": "Mundwerk",
+      "city": "Zürich",
+      "plz": "8050",
+      "sources": [
+        "https://mundwerk.club/"
+      ],
+      "profile": {
+        "website": "https://mundwerk.club/",
+        "link_social_1": "https://www.instagram.com/mundwerk_oerlikon",
+        "link_social_2": "https://www.facebook.com/mundwerkZH",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Stellwerk",
+      "city": "Bern",
+      "plz": "3012",
+      "sources": [
+        "https://www.stellwerk.be/"
+      ],
+      "profile": {
+        "website": "https://www.stellwerk.be/",
+        "link_social_1": "https://www.instagram.com/stellwerkbern",
+        "status": "active"
+      }
+    },
+    {
+      "name": "KAFF",
+      "city": "Frauenfeld",
+      "plz": "8500",
+      "sources": [
+        "https://www.kaff.ch/"
+      ],
+      "profile": {
+        "website": "https://www.kaff.ch/",
+        "link_social_1": "https://www.instagram.com/kaffkaffkaff",
+        "venue_type": "youth_centre",
+        "status": "active",
+        "capacity": 300
+      }
+    },
+    {
+      "name": "Kuppel Basel",
+      "city": "Basel",
+      "plz": "4051",
+      "sources": [
+        "https://www.srf.ch/news/schweiz/clubszene-im-wandel-neues-kapitel-fuer-die-kuppel-basler-kult-club-feiert-comeback"
+      ],
+      "profile": {
+        "venue_type": "concert_hall",
+        "capacity": 600
+      }
+    },
+    {
+      "name": "Reitschule Bern",
+      "city": "Bern",
+      "plz": "3012",
+      "sources": [
+        "https://www.reitschule.ch/"
+      ],
+      "profile": {
+        "website": "https://www.reitschule.ch/",
+        "link_social_1": "https://www.instagram.com/reitschulebern",
+        "venue_type": "squat",
+        "status": "active"
+      }
+    },
+    {
+      "name": "GALVANIK",
+      "city": "Zug",
+      "plz": "6300",
+      "sources": [
+        "https://galvanik-zug.ch/"
+      ],
+      "profile": {
+        "website": "https://galvanik-zug.ch/",
+        "link_social_1": "https://www.facebook.com/kulturzentrumgalvanik",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Schützi Olten",
+      "city": "Olten",
+      "plz": "4600",
+      "sources": [
+        "https://schuetzi.ch/"
+      ],
+      "profile": {
+        "website": "https://schuetzi.ch/",
+        "link_social_1": "https://www.instagram.com/schuetziolten",
+        "link_social_2": "https://www.facebook.com/schuetzi.olten",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "capacity": 600
+      }
+    },
+    {
+      "name": "L'Écurie",
+      "city": "Genève",
+      "plz": "1201",
+      "sources": [
+        "https://lecurie.ch/"
+      ],
+      "profile": {
+        "website": "https://lecurie.ch/",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "District 28",
+      "city": "Siebnen",
+      "plz": "8854",
+      "sources": [
+        "https://www.district28.ch/"
+      ],
+      "profile": {
+        "website": "https://www.district28.ch/",
+        "link_social_1": "https://www.facebook.com/district28siebnen",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    }
+  ]
+}

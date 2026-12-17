@@ -9,6 +9,7 @@ from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache
 from diytracker.services.redirects import record_redirect
 from diytracker.services.transaction import after_commit
+from diytracker.services.venue_profiles import merge_profiles, stored_fields
 from diytracker.utils import (
     ALLOWED_VENUE_CANTONS,
     official_city_name,
@@ -125,6 +126,8 @@ def delete_venue(venue):
     # otherwise reject the delete.
     if venue.accessibility:
         db.session.delete(venue.accessibility)
+    if venue.profile:
+        db.session.delete(venue.profile)
     db.session.delete(venue)
     after_commit(bust_cache)
 
@@ -429,8 +432,8 @@ def planned_backfills(survivor, losers):
 
 
 def merge_group(survivor, losers):
-    """Fold `losers` into `survivor`: backfill empty fields, repoint events and
-    accessibility data, then delete the losers. Flushes but does not commit.
+    """Fold `losers` into `survivor`: backfill empty fields, repoint events,
+    accessibility data and the profile, then delete the losers. Flushes but does not commit.
     Returns a stats dict describing what happened.
     """
     stats = {
@@ -444,6 +447,7 @@ def merge_group(survivor, losers):
 
     for field, value, _source_id in stats["backfilled"]:
         setattr(survivor, field, value)
+    stats["profile"] = merge_profiles(survivor, losers)
 
     survivor_acc = VenueAccessibility.query.filter_by(venue_id=survivor.id).first()
     loser_accs = (
@@ -549,6 +553,7 @@ def merge_venues(survivor, losers, actor):
             f"#{loser.id} name={loser.name!r} address={loser.address!r} "
             f"city={loser.city!r} plz={loser.plz!r} canton={loser.canton!r} "
             f"coords={loser.coords!r}"
+            + (f" profile={stored_fields(loser.profile)!r}" if loser.profile else "")
             for loser in losers
         ),
     )

@@ -19,6 +19,7 @@ from diytracker.services.labels import create_label
 from diytracker.services.seo import slugify
 from diytracker.services.tags import resolve_tags
 from diytracker.services.venue import get_or_create_venue
+from diytracker.services.venue_profiles import save_profile
 
 # Public on purpose: these accounts only ever exist on a developer's machine.
 DEV_PASSWORD = "diytracker-dev"  # noqa: S105
@@ -36,6 +37,22 @@ VENUES = {
     "cantina": ("Cantina Finta", "Via Esempio 7", "Lugano", "TI", "6900", "46.005,8.952"),
     "hafen": ("Hafenbaracke", "Musterplatz 9", "Basel", "BS", "4057", "47.573,7.591"),
 }  # fmt: skip
+
+VENUE_PROFILES = {
+    "keller": {
+        "website": "https://example.com/",
+        "description": "An invented cellar, so there is a full profile to look at.",
+        "venue_type": "squat",
+        "capacity": 120,
+        "status": "active",
+        "payment": "cash_only",
+        "age_limit": "16",
+        "awareness_team": "sometimes",
+        "food": "yes",
+        "getting_home": "Night bus from the corner at weekends.",
+    },
+    "hafen": {"status": "closed", "status_note": "Closed in spring; invented."},
+}
 
 # Local bands get a page under /bands/; the others are there for contrast.
 LOCAL_BANDS = {
@@ -107,6 +124,8 @@ def seed():
     label.description = "An invented crew, so there is a label page to look at."
 
     venues = {key: get_or_create_venue(*row)[0] for key, row in VENUES.items()}
+    for key, values in VENUE_PROFILES.items():
+        save_profile(venues[key], values, admin)
 
     for origin, bands in (("local", LOCAL_BANDS), ("foreign", FOREIGN_BANDS)):
         for name, place in bands.items():

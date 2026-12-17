@@ -28,6 +28,7 @@
     <li>{{ _('Empty field %(field)s is filled with "%(value)s" from #%(id)d.', field=field, value=value, id=source_id) }}</li>
     {% endfor %}
     <li>{{ _('Accessibility data the kept venue lacks is taken over; the rest is dropped.') }}</li>
+    <li>{{ _('Profile fields the kept venue lacks are filled in from the deleted ones.') }}</li>
     {% else %}
     <li>{{ _('%(num)d queue entries that pointed at the deleted event point at the kept one.', num=preview.scraped_events_repointed) }}</li>
     <li>{{ _('%(num)d days of page-view counts of the deleted event are dropped.', num=preview.view_rows_dropped) }}</li>
