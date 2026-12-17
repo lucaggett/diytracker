@@ -34,7 +34,7 @@ from diytracker.forms import (
     MergeForm,
     PageTextForm,
     RemoveBandMemberForm,
-    VenueForm,
+    VenueEditForm,
     get_canton_choices,
 )
 from diytracker.models import (
@@ -54,7 +54,7 @@ from diytracker.models import (
 )
 from diytracker.services import accounts as account_service
 from diytracker.services import bands as band_service
-from diytracker.services import db_stats, event_dedup
+from diytracker.services import db_stats, event_dedup, venue_profiles
 from diytracker.services import labels as label_service
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
@@ -443,21 +443,41 @@ def remove_band_member(member_id):
 def venues():
     rows = (
         db.session.query(Venue, func.count(Event.id).label("event_count"))
+        .options(joinedload(Venue.profile), joinedload(Venue.accessibility))
         .outerjoin(Event, Event.venue_id == Venue.id)
         .group_by(Venue.id)
         .order_by(func.lower(Venue.name).asc())
         .all()
     )
-    return render_template("venues.html", venues=rows, delete_form=DeleteVenueForm())
+    total = len(rows)
+    # ?missing= lists what is left to fill in.
+    missing = request.args.get("missing")
+    if missing == "coords":
+        rows = [row for row in rows if not (row[0].coords or "").strip()]
+    elif missing in ("website", "status"):
+        rows = [row for row in rows if not getattr(row[0].profile, missing, None)]
+    else:
+        missing = None
+    return render_template(
+        "venues.html",
+        venues=rows,
+        total=total,
+        missing=missing,
+        statuses=venue_profiles.STATUSES,
+        delete_form=DeleteVenueForm(),
+    )
 
 
 @bp.route("/admin/venues/<int:venue_id>/edit", methods=["GET", "POST"])
 @admin_required
 def edit_venue(venue_id):
     venue = Venue.query.get_or_404(venue_id)
-    form = VenueForm(obj=venue)
+    form = VenueEditForm(obj=venue, data=venue_profiles.profile_values(venue.profile))
     form.canton.choices = [("", _("— none —")), *get_canton_choices()]
     if request.method == "POST" and form.validate_on_submit():
+        # The upload is saved first: a failed one must not block the rest.
+        folder = current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
+        image = save_flyer_file(form.image.data, folder)
         with unit_of_work():
             update_venue(
                 venue,
@@ -468,6 +488,15 @@ def edit_venue(venue_id):
                 plz=form.plz.data,
                 coords=form.coords.data,
             )
+            venue_profiles.save_profile(
+                venue,
+                form.profile_values(),
+                current_user(),
+                image=image,
+                remove_image=form.remove_image.data,
+            )
+        if form.image.data and not image:
+            flash(_("The picture could not be read and was not saved."), "error")
         flash(_("Venue updated successfully!"))
         return redirect(url_for("admin.venues"))
     return render_template("edit_venue.html", form=form, venue=venue)

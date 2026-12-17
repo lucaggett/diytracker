@@ -12,6 +12,12 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Venue profiles** (migration `0013_venue_profiles`): a venue page can now show a website and social links, a description, a picture, the type of place, the capacity, and a "Good to know" block (payment, age limit, awareness team, food, getting home at night). All of it is optional and edited on the venue's page under `/admin/venues`. The options are translated; the description is shown as written in every language.
+  - **Closed and moved venues:** the page stays up with a notice, but the venue leaves the map and the "more venues" lists and goes to the end of `/venues/`. If a show is still announced there, the show wins and the venue stays listed and on the map.
+  - `/admin/venues` shows each venue's status and can list the ones missing a website, coordinates or a status. Merging venues fills the kept venue's blank profile fields from the deleted one; profile edits are in the audit log (`venue.profile`).
+  - `data/venue_profiles.json` has researched profiles for 74 of the 82 venues with three or more shows, each with its sources.
+  - **Server-side:** after deploying, check the result of `flask --app diytracker.app:create_app venues seed data/venue_profiles.json --dry-run`, then run it without `--dry-run`. Venues that already have a profile are skipped. Catalogs updated (de/fr/it).
+
 - **A public list of venues** at `/venues/`, in all four languages, like `/bands/`: every venue with a show, the ones with shows coming up first, filterable by canton and genre. Linked from the header, the map, venue pages, the sitemap and `llms.txt`.
   - Venue pages get a calendar feed (`/calendar.ics?venue=<id>`; a merged venue's old ID keeps working), the genres the venue mostly hosts, all past shows grouped by year (was the latest 100), how often each local band played there, and a link to report mistakes.
   - **Server-side:** no migration. Catalogs updated (de/fr/it). Merge duplicate venues on `/admin/dedup/venues` first, as they now show up next to each other.

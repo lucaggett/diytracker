@@ -412,6 +412,55 @@ def _score_flyer(event, fields):
     return scores
 
 
+@click.group("venues")
+def venues_group():
+    """Venue pages (/venues/<id>/) and their profiles."""
+
+
+@venues_group.command("seed")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--dry-run", is_flag=True, help="Show what would change; write nothing.")
+def venues_seed_command(path, dry_run):
+    """Pre-fill venue profiles from a JSON file of researched facts
+    (data/venue_profiles.json). Venues are matched by name, city and postcode,
+    never by ID. One that already has a profile is skipped, so it is safe to
+    run again.
+    """
+    import json
+
+    from diytracker.services.transaction import unit_of_work
+    from diytracker.services.venue import resolve_existing_venue
+    from diytracker.services.venue_profiles import profile_problems, save_profile
+
+    entries = json.loads(path.read_text(encoding="utf-8"))["venues"]
+    written = 0
+    for entry in entries:
+        where = f"{entry['name']}, {entry['city']}"
+        problems = profile_problems(entry["profile"])
+        if problems:
+            click.echo(f"{where}: skipped ({'; '.join(problems)})")
+            continue
+        venue, candidates = resolve_existing_venue(
+            entry["name"], entry["city"], entry.get("plz", "")
+        )
+        if venue is None:
+            near = ", ".join(f"#{v.id} {v.name}" for v in candidates[:3])
+            click.echo(
+                f"{where}: skipped, "
+                + (f"unclear: {near}" if near else "no such venue")
+            )
+            continue
+        if venue.profile:
+            click.echo(f"{where}: skipped, already has a profile")
+            continue
+        if not dry_run:
+            with unit_of_work():
+                save_profile(venue, entry["profile"], "cli")
+        written += 1
+        click.echo(f"{where}: #{venue.id} {', '.join(entry['profile'])}")
+    click.echo(f"{written} profiles {'to write' if dry_run else 'written'}.")
+
+
 @click.command("eval-flyers")
 @click.option(
     "--flyers-dir",
@@ -658,6 +707,7 @@ def register_commands(app):
         add_redirect_command,
         acts_group,
         bands_group,
+        venues_group,
         eval_flyers_command,
         cleanup_group,
         flyers_group,

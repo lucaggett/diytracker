@@ -297,6 +297,37 @@ class VenueAccessibility(db.Model):
     venue = db.relationship("Venue", backref=db.backref("accessibility", uselist=False))
 
 
+class VenueProfile(db.Model):
+    """What a venue says about itself on its page, all optional. The option
+    fields hold keys from services/venue_profiles.OPTIONS; a blank status
+    means nobody has checked. Written only through that module.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    venue_id = db.Column(
+        db.Integer, db.ForeignKey("venue.id", ondelete="CASCADE"), nullable=False
+    )
+    website = db.Column(db.String(300), nullable=True)
+    link_social_1 = db.Column(db.String(300), nullable=True)
+    link_social_2 = db.Column(db.String(300), nullable=True)
+    description = db.Column(db.Text, nullable=True)
+    image = db.Column(db.String(200), nullable=True)  # same convention as Event.flyer
+    venue_type = db.Column(db.String(20), nullable=True)
+    capacity = db.Column(db.Integer, nullable=True)
+    status = db.Column(db.String(20), nullable=True)
+    status_note = db.Column(db.String(200), nullable=True)  # "moved to ..."
+    payment = db.Column(db.String(20), nullable=True)
+    age_limit = db.Column(db.String(20), nullable=True)
+    awareness_team = db.Column(db.String(20), nullable=True)
+    food = db.Column(db.String(20), nullable=True)
+    getting_home = db.Column(db.String(300), nullable=True)
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    venue = db.relationship("Venue", backref=db.backref("profile", uselist=False))
+
+    __table_args__ = (db.Index("ux_venue_profile_venue_id", "venue_id", unique=True),)
+
+
 class Submitter(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(100), nullable=False)

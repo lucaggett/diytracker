@@ -1,0 +1,35 @@
+{# The fields of forms.VenueProfileForm. Context: form, venue, and field from
+   _partials/forms.html. #}
+<div class="flex mb-4 space-x-4">
+  <div class="w-1/2">{{ field(form.venue_type, wrapper='') }}</div>
+  <div class="w-1/2">{{ field(form.capacity, wrapper='', min=1) }}</div>
+</div>
+{{ field(form.description, rows=4, hint=_('Shown as written in all languages.')) }}
+{{ field(form.website, placeholder='https://…') }}
+{{ field(form.link_social_1, placeholder='https://…') }}
+{{ field(form.link_social_2, placeholder='https://…') }}
+{% call field(form.image, hint=_('Optional. JPG or PNG formats only.')) %}
+  {% if venue.profile and venue.profile.image %}
+  <div class="mt-2 flex items-center gap-3">
+    <img src="/{{ venue.profile.image.lstrip('/') }}" alt="" class="w-16 h-16 object-cover border border-ink">
+    {{ form.remove_image(class="w-4 h-4 cursor-pointer accent-bleed") }}
+    {{ form.remove_image.label(class="text-xs uppercase tracking-widest cursor-pointer") }}
+  </div>
+  {% endif %}
+{% endcall %}
+
+<div class="flex mb-4 space-x-4">
+  <div class="w-1/3">{{ field(form.status, wrapper='') }}</div>
+  <div class="w-2/3">{{ field(form.status_note, wrapper='', placeholder=_('e.g. moved to Hauptstrasse 3 in 2025')) }}</div>
+</div>
+
+<h3 class="text-xs uppercase tracking-widest font-bold mb-3 mt-6">{{ _('Good to know') }}</h3>
+<div class="flex mb-4 space-x-4">
+  <div class="w-1/2">{{ field(form.payment, wrapper='') }}</div>
+  <div class="w-1/2">{{ field(form.age_limit, wrapper='') }}</div>
+</div>
+<div class="flex mb-4 space-x-4">
+  <div class="w-1/2">{{ field(form.awareness_team, wrapper='') }}</div>
+  <div class="w-1/2">{{ field(form.food, wrapper='') }}</div>
+</div>
+{{ field(form.getting_home, placeholder=_('e.g. last train to Zurich at 00:30, night bus at weekends')) }}

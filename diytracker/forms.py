@@ -21,10 +21,12 @@ from wtforms.validators import (
     Email,
     EqualTo,
     Length,
+    NumberRange,
     Optional,
     ValidationError,
 )
 
+from diytracker.services import venue_profiles
 from diytracker.utils import is_safe_link
 
 try:
@@ -381,6 +383,65 @@ class VenueForm(FlaskForm):
     canton = SelectField(_l("Canton"), choices=[], validators=[Optional()])
     plz = StringField(_l("ZIP Code"), validators=[DataRequired(), Length(max=10)])
     coords = StringField(_l("Coordinates"), validators=[Optional(), Length(max=50)])
+
+
+def _venue_option(label, field, blank="—"):
+    """A dropdown over venue_profiles.OPTIONS[field]."""
+    return SelectField(
+        label,
+        choices=[("", blank), *venue_profiles.OPTIONS[field].items()],
+        validators=[Optional()],
+    )
+
+
+def _venue_text(label, field, cls=StringField, *validators):
+    return cls(
+        label,
+        validators=[
+            Optional(),
+            *validators,
+            Length(max=venue_profiles.MAX_LENGTHS[field]),
+        ],
+    )
+
+
+class VenueProfileForm(FlaskForm):
+    """The fields of VenueProfile (services/venue_profiles.py)."""
+
+    venue_type = _venue_option(_l("Type of place"), "venue_type")
+    capacity = IntegerField(
+        _l("Capacity"),
+        validators=[
+            Optional(),
+            NumberRange(min=1, max=venue_profiles.MAX_CAPACITY),
+        ],
+    )
+    description = _venue_text(_l("Description"), "description", TextAreaField)
+    website = _venue_text(_l("Website"), "website", StringField, SafeLink())
+    link_social_1 = _venue_text(
+        _l("Social link"), "link_social_1", StringField, SafeLink()
+    )
+    link_social_2 = _venue_text(
+        _l("Second social link"), "link_social_2", StringField, SafeLink()
+    )
+    image = FileField(_l("Picture"), validators=[Optional()])
+    remove_image = BooleanField(_l("Remove the current picture"))
+
+    status = _venue_option(_l("Status"), "status", blank=_l("Not checked"))
+    status_note = _venue_text(_l("Note on the status"), "status_note")
+
+    payment = _venue_option(_l("Payment"), "payment")
+    age_limit = _venue_option(_l("Age limit"), "age_limit")
+    awareness_team = _venue_option(_l("Awareness team"), "awareness_team")
+    food = _venue_option(_l("Food"), "food")
+    getting_home = _venue_text(_l("Getting home at night"), "getting_home")
+
+    def profile_values(self):
+        return {field: self[field].data for field in venue_profiles.FIELDS}
+
+
+class VenueEditForm(VenueForm, VenueProfileForm):
+    """The admin's edit page: the venue row and its profile in one form."""
 
 
 class DeleteVenueForm(FlaskForm):

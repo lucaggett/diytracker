@@ -22,9 +22,17 @@ from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
 from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
-from diytracker.models import Event, Label, Venue, VenueAccessibility, db, utcnow
+from diytracker.models import (
+    Event,
+    Label,
+    Venue,
+    VenueAccessibility,
+    VenueProfile,
+    db,
+    utcnow,
+)
 from diytracker.services import bands as band_service
-from diytracker.services import seasonal
+from diytracker.services import seasonal, venue_profiles
 from diytracker.services.acts import act_links, band_pages, canonical_slug
 from diytracker.services.archive import (
     adjacent_months,
@@ -86,7 +94,8 @@ from diytracker.services.venue_pages import (
     venue_genres,
     venue_local_bands,
 )
-from diytracker.utils import CANTONS, resolve_canton
+from diytracker.services.venue_profiles import is_gone
+from diytracker.utils import CANTONS, is_safe_link, resolve_canton
 
 bp = Blueprint("public", __name__)
 
@@ -390,7 +399,8 @@ def venue_map():
     )
 
     venues = (
-        Venue.query.filter(
+        Venue.query.options(joinedload(Venue.profile))
+        .filter(
             Venue.coords.isnot(None),
             Venue.coords != "",
         )
@@ -401,7 +411,8 @@ def venue_map():
     markers = []
     for venue in venues:
         parsed = parse_swiss_coords(venue.coords)
-        if parsed is None:
+        # Closed and moved venues are off the map, unless a show says otherwise.
+        if parsed is None or (is_gone(venue) and venue.id not in upcoming_counts):
             continue
         lat, lon = parsed
         markers.append(
@@ -466,8 +477,10 @@ def venues_index():
     )
     return render_template(
         "venues_index.html",
+        venue_types=venue_profiles.VENUE_TYPES,
         active=[venue for venue in shown if venue["upcoming"]],
-        quiet=[venue for venue in shown if not venue["upcoming"]],
+        quiet=[v for v in shown if not v["upcoming"] and not v["gone"]],
+        gone=[venue for venue in shown if venue["gone"]],
         shown=len(shown),
         total=len(venues),
         cantons=cantons,
@@ -540,9 +553,23 @@ def venue_page(venue_id):
     else:
         page_description = f"{venue.name} — {place}"
     coords = parse_swiss_coords(venue.coords)
+    profile = venue.profile
     return render_template(
         "venue_page.html",
         venue=venue,
+        profile=profile,
+        options=venue_profiles.OPTIONS,
+        gone=is_gone(venue),
+        links=[
+            (band_service.platform_of(url) or _("Website"), url)
+            for field in venue_profiles.LINKS
+            if (url := getattr(profile, field, None)) and is_safe_link(url)
+        ],
+        og_image=(
+            canonical_url("/" + profile.image.lstrip("/"))
+            if profile and profile.image
+            else None
+        ),
         events=upcoming,
         past_by_year=[
             (year, list(shows))
@@ -1245,11 +1272,13 @@ def sitemap():
             VenueAccessibility.venue_id, VenueAccessibility.updated_at
         )
     }
+    profiles = dict(db.session.query(VenueProfile.venue_id, VenueProfile.updated_at))
     venues = Venue.query.order_by(Venue.id.asc()).all()
     for venue in venues:
         lastmod_candidates = [
             venue.updated_at,
             accessibility.get(venue.id),
+            profiles.get(venue.id),
             shows_updated.get(venue.id),
         ]
         lastmod = max((ts for ts in lastmod_candidates if ts), default=None)

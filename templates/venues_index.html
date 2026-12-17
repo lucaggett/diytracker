@@ -28,16 +28,22 @@
   <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-1 mt-8">{{ title }} <span class="text-smudge">({{ venues|length }})</span></h2>
   <ul class="divide-y-2 divide-ink/10">
     {% for venue in venues %}
-    <li class="py-3 text-sm">
+    <li class="flex items-center gap-3 py-3 text-sm">
+      {% if venue.image %}
+      <img src="/{{ venue.image.lstrip('/') }}" alt="" loading="lazy" class="w-12 h-12 object-cover border-2 border-ink shrink-0">
+      {% endif %}
+      <div class="min-w-0">
       <a href="{{ url_for('public.venue_page', venue_id=venue.id) }}" class="font-bold text-bleed underline">{{ venue.name }}</a>
       {% if venue.city %}<span class="text-smudge">· {{ venue.city }}</span>{% endif %}
       <div class="text-xs text-smudge">
+        {% if venue.type %}{{ venue_types[venue.type] }} · {% endif %}
         {% if venue.next_date %}
           {{ _('Next show %(date)s', date=format_date(venue.next_date)) }} · {{ _('upcoming: %(num)d', num=venue.upcoming) }}
         {% else %}
           {{ _('past shows: %(num)d', num=venue.shows) }}
         {% endif %}
         {% if venue.genres %}· {% for slug, name in venue.genres %}{{ name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+      </div>
       </div>
     </li>
     {% endfor %}
@@ -74,6 +80,7 @@
 
   {% if active %}{{ venue_list(_('Shows coming up'), active) }}{% endif %}
   {% if quiet %}{{ venue_list(_('Nothing announced right now'), quiet) }}{% endif %}
+  {% if gone %}{{ venue_list(_('No longer there'), gone) }}{% endif %}
   {% if not shown %}
   <p class="text-sm text-smudge mt-8">{{ _('No venues match these filters.') }}
     <a href="{{ url_for('public.venues_index') }}" class="text-bleed underline">{{ _('Show all venues') }}</a>.

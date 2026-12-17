@@ -16,7 +16,7 @@
 
 {{ form_errors(form) }}
 
-<form method="POST" class="border-2 border-ink bg-paper p-6">
+<form method="POST" enctype="multipart/form-data" class="border-2 border-ink bg-paper p-6">
   {{ form.hidden_tag() }}
 
   {{ field(form.name) }}
@@ -33,6 +33,9 @@
 
   {{ field(form.canton) }}
   {{ field(form.coords) }}
+
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-4 mt-8">{{ _('Profile') }}</h2>
+  {% include '_partials/venue_profile_fields.html' %}
 
   {{ submit_row(_('Update Venue'), cancel_url=url_for('admin.venues')) }}
 </form>

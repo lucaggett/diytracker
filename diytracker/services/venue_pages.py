@@ -15,6 +15,7 @@ from diytracker.services.events import upcoming_filter
 from diytracker.services.genres import known_genre_directory
 from diytracker.services.seo import slugify
 from diytracker.services.venue import PLACEHOLDER_VENUE_NAME
+from diytracker.services.venue_profiles import GONE, is_gone
 from diytracker.utils import CANTONS, resolve_canton
 
 NEARBY_LIMIT = 8
@@ -42,7 +43,8 @@ def venue_directory():
 
     Keys: id, name, city, canton (slug or None), upcoming, shows, next_date,
     genres (its TOP_GENRES most frequent, [(slug, name)]), genre_slugs (all of
-    them, for the filter). Past shows that were cancelled or postponed don't
+    them, for the filter), type (a venue_profiles.VENUE_TYPES key or None), image, gone (closed or moved,
+    and nothing coming up: those are listed last). Past shows that were cancelled or postponed don't
     count, as on the venue page. Cached; bust_cache() on any event or venue
     write invalidates it.
     """
@@ -50,7 +52,7 @@ def venue_directory():
     for event in (
         Event.query.join(Event.venue)
         .options(
-            joinedload(Event.venue),
+            joinedload(Event.venue).joinedload(Venue.profile),
             selectinload(Event.genre_links).joinedload(EventGenre.genre),
         )
         .filter(Venue.name != PLACEHOLDER_VENUE_NAME)
@@ -65,6 +67,7 @@ def venue_directory():
         upcoming = [event for event in shows if not event.is_past]
         canton_name = CANTONS.get(resolve_canton(venue.canton, venue.city))
         genres = venue_genres(shows)
+        profile = venue.profile
         entries.append(
             {
                 "id": venue.id,
@@ -76,13 +79,18 @@ def venue_directory():
                 "next_date": upcoming[0].date if upcoming else None,
                 "genres": genres[:TOP_GENRES],
                 "genre_slugs": frozenset(slug for slug, _name in genres),
+                "type": profile.venue_type if profile else None,
+                "image": profile.image if profile else None,
+                # A show announced at a "closed" venue means the status is
+                # out of date, so the show wins.
+                "gone": bool(profile and profile.status in GONE and not upcoming),
             }
         )
 
     def order(entry):
         if entry["next_date"]:
             return (0, entry["next_date"].timestamp(), entry["name"].casefold())
-        return (1, -entry["shows"], entry["name"].casefold())
+        return (2 if entry["gone"] else 1, -entry["shows"], entry["name"].casefold())
 
     return sorted(entries, key=order)
 
@@ -105,7 +113,8 @@ def venue_local_bands(event_ids):
 def nearby_venues(venue):
     """Other venues in the same city, or in the same canton when the city has
     no other: {"scope": "city" or "canton", "venues": [...]}. Venues with
-    shows coming up first, then by shows listed; those without any are left out.
+    shows coming up first, then by shows listed; those without any, and closed
+    or moved ones, are left out.
     """
     code = resolve_canton(venue.canton, venue.city)
     if not code:
@@ -114,11 +123,12 @@ def nearby_venues(venue):
     others = [
         other
         for other in db.session.query(Venue)
+        .options(joinedload(Venue.profile))
         .join(Event, Event.venue_id == Venue.id)
         .filter(Venue.id != venue.id, Venue.name != PLACEHOLDER_VENUE_NAME)
         .group_by(Venue.id)
         .order_by(upcoming.desc(), db.func.count(Event.id).desc(), Venue.name)
-        if resolve_canton(other.canton, other.city) == code
+        if resolve_canton(other.canton, other.city) == code and not is_gone(other)
     ]
     slug = city_slug(venue.city)
     same_city = [other for other in others if city_slug(other.city) == slug]

@@ -30,6 +30,15 @@
   <p class="text-xs text-smudge">{{ venues|length }} {{ _('venues') }}</p>
 </header>
 
+<p class="text-xs uppercase tracking-widest mb-4 flex flex-wrap gap-4">
+  <span class="text-smudge">{{ _('Missing') }}:</span>
+  {% for key, label in [('website', _('Website')), ('coords', _('Coordinates')), ('status', _('Status'))] %}
+  <a href="{{ url_for('admin.venues', missing=key) }}"{% if missing == key %} aria-current="true"{% endif %}
+     class="{{ 'text-bleed underline' if missing == key else 'hover:text-bleed' }}">{{ label }}</a>
+  {% endfor %}
+  {% if missing %}<a href="{{ url_for('admin.venues') }}" class="hover:text-bleed">{{ _('Show all') }} ({{ total }})</a>{% endif %}
+</p>
+
 <div class="overflow-x-auto border-2 border-ink">
   <table class="min-w-full text-sm">
     <thead class="bg-ink text-paper uppercase tracking-widest text-xs">
@@ -40,6 +49,7 @@
         <th class="px-3 py-2 text-left">{{ _('Canton') }}</th>
         <th class="px-3 py-2 text-left">{{ _('ZIP Code') }}</th>
         <th class="px-3 py-2 text-right">{{ _('Events') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('Status') }}</th>
         <th class="px-3 py-2 text-center">{{ _('Access.') }}</th>
         <th class="px-3 py-2 text-right">{{ _('Actions') }}</th>
       </tr>
@@ -53,6 +63,7 @@
         <td class="px-3 py-2">{{ venue.canton or '—' }}</td>
         <td class="px-3 py-2">{{ venue.plz }}</td>
         <td class="px-3 py-2 text-right">{{ event_count }}</td>
+        <td class="px-3 py-2">{{ statuses.get(venue.profile.status, '—') if venue.profile else '—' }}</td>
         <td class="px-3 py-2 text-center">
           {% if venue.accessibility %}
             <a href="{{ url_for('public.venue_accessibility', venue_id=venue.id) }}"
