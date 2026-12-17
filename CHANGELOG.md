@@ -12,6 +12,10 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **A public list of venues** at `/venues/`, in all four languages, like `/bands/`: every venue with a show, the ones with shows coming up first, filterable by canton and genre. Linked from the header, the map, venue pages, the sitemap and `llms.txt`.
+  - Venue pages get a calendar feed (`/calendar.ics?venue=<id>`; a merged venue's old ID keeps working), the genres the venue mostly hosts, all past shows grouped by year (was the latest 100), how often each local band played there, and a link to report mistakes.
+  - **Server-side:** no migration. Catalogs updated (de/fr/it). Merge duplicate venues on `/admin/dedup/venues` first, as they now show up next to each other.
+
 - **The repo is set up for contributors.** `CONTRIBUTING.md`, `SECURITY.md`, a pull request template and a bug report form. The new `flask seed-dev` fills a fresh development database with invented venues, bands, shows, a label, a review queue and three logins; it refuses a database that has accounts or events, and any server with `CANONICAL_HOST` set. `docs/development.md` has a quick start that works again (it still pointed at `.env.example` in the repo root). The public footer links to the source code.
 - **License: AGPL-3.0 or later** (`LICENSE`). Until now the repo had none.
 

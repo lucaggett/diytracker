@@ -1,6 +1,7 @@
 import calendar
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
+from itertools import groupby
 
 from dateutil.relativedelta import relativedelta
 from flask import (
@@ -78,7 +79,13 @@ from diytracker.services.seo import (
 )
 from diytracker.services.transaction import unit_of_work
 from diytracker.services.venue import PLACEHOLDER_VENUE_NAME
-from diytracker.services.venue_pages import nearby_venues, venue_local_bands
+from diytracker.services.venue_pages import (
+    TOP_GENRES,
+    nearby_venues,
+    venue_directory,
+    venue_genres,
+    venue_local_bands,
+)
 from diytracker.utils import CANTONS, resolve_canton
 
 bp = Blueprint("public", __name__)
@@ -88,7 +95,6 @@ bp = Blueprint("public", __name__)
 # keeps the bare URL (canonical + hreflang x-default), so nothing Google has
 # already indexed ever redirects. `de` is deliberately absent: /de/... 404s.
 # Past shows listed on one page; the archive has them all.
-VENUE_PAST_SHOWS = 100
 CITY_PAST_SHOWS = 20
 
 _LANG_PREFIX = "/<any(fr, it, en):lang_prefix>"
@@ -414,6 +420,86 @@ def venue_map():
     return render_template("map.html", markers=markers)
 
 
+@localized_route("/venues/")
+def venues_index():
+    """Every venue with a show, filterable by canton and parent genre, the
+    same way as /bands/.
+    """
+    venues = venue_directory()
+    known_cantons = known_canton_directory()
+    known_genres = known_genre_directory()
+    canton_slug = request.args.get("canton") or None
+    genre_slug = request.args.get("genre") or None
+    if canton_slug and canton_slug not in known_cantons:
+        abort(404)
+    if genre_slug and genre_slug not in known_genres:
+        abort(404)
+
+    # Choices: only cantons and genres at least one listed venue has.
+    cantons = sorted(
+        (slug, known_cantons[slug]["name"])
+        for slug in {venue["canton"] for venue in venues}
+        if slug in known_cantons
+    )
+    genre_counts = Counter(slug for venue in venues for slug in venue["genre_slugs"])
+    genres = sorted(
+        (
+            (slug, known_genres[slug]["name"])
+            for slug in genre_counts
+            if slug in known_genres
+        ),
+        key=lambda pair: (-genre_counts[pair[0]], pair[1]),
+    )
+
+    shown = [
+        venue
+        for venue in venues
+        if (not canton_slug or venue["canton"] == canton_slug)
+        and (not genre_slug or genre_slug in venue["genre_slugs"])
+    ]
+    page_title = _("DIY & punk venues in Switzerland")
+    page_description = _(
+        "%(num)d venues for DIY, punk and underground concerts, %(upcoming)d of "
+        "them with shows coming up — dates, genres and addresses.",
+        num=len(venues),
+        upcoming=sum(1 for venue in venues if venue["upcoming"]),
+    )
+    return render_template(
+        "venues_index.html",
+        active=[venue for venue in shown if venue["upcoming"]],
+        quiet=[venue for venue in shown if not venue["upcoming"]],
+        shown=len(shown),
+        total=len(venues),
+        cantons=cantons,
+        genres=genres,
+        canton_slug=canton_slug,
+        genre_slug=genre_slug,
+        page_title=page_title,
+        page_description=page_description,
+        venues_ld={
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": page_title,
+            "description": page_description,
+            "url": canonical_url(),
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i,
+                        "url": canonical_url(
+                            url_for("public.venue_page", venue_id=venue["id"])
+                        ),
+                        "name": venue["name"],
+                    }
+                    for i, venue in enumerate(venues, start=1)
+                ],
+            },
+        },
+    )
+
+
 @localized_route("/venues/<int:venue_id>/")
 def venue_page(venue_id):
     venue = db.session.get(Venue, venue_id)
@@ -458,7 +544,11 @@ def venue_page(venue_id):
         "venue_page.html",
         venue=venue,
         events=upcoming,
-        past_events=past[:VENUE_PAST_SHOWS],
+        past_by_year=[
+            (year, list(shows))
+            for year, shows in groupby(past, key=lambda event: event.date.year)
+        ],
+        genres=venue_genres([*upcoming, *past])[:TOP_GENRES],
         bands=venue_local_bands([event.id for event in past]),
         flyers=band_service.flyer_wall([event.id for event in [*upcoming, *past]]),
         nearby=nearby_venues(venue),
@@ -894,7 +984,8 @@ def _ics_feed_cache_key():
     # language, got "Concerts DIY..." and /fr/events/<id>/ links.
     args = request.args
     parts = [
-        args.get(name, "") for name in ("canton", "city", "genre", "label", "band")
+        args.get(name, "")
+        for name in ("canton", "city", "genre", "label", "band", "venue")
     ]
     # And today's date, so a cached feed never outlives midnight with
     # yesterday's events still in it.
@@ -908,10 +999,11 @@ def _ics_feed_cache_key():
 def calendar_ics():
     """Subscribable feed of upcoming shows, optionally filtered.
 
-    ?canton=, ?city=, ?genre=, ?label= and ?band= take slugs and resolve through the same
-    directories the landing pages use; an unknown slug 404s rather than
-    silently returning the unfiltered feed, so a shared subscription URL can
-    never quietly widen into everything.
+    ?canton=, ?city=, ?genre=, ?label= and ?band= take slugs and resolve
+    through the same directories the landing pages use; ?venue= takes the
+    venue's ID. An unknown value 404s rather than silently returning the
+    unfiltered feed, so a shared subscription URL can never quietly widen into
+    everything.
     """
     now = datetime.now()
     # upcoming_filter(), not Event.date >= now: a festival that has already
@@ -959,6 +1051,21 @@ def calendar_ics():
             abort(404)
         query = query.filter(Event.id.in_(info["event_ids"]))
         name_parts.append(info["name"])
+
+    venue_arg = request.args.get("venue")
+    if venue_arg:
+        venue_id = request.args.get("venue", type=int)
+        if venue_id is None:
+            abort(404)
+        venue = db.session.get(Venue, venue_id)
+        if venue is None:
+            # Merged into another venue: answer with that one's shows instead
+            # of a redirect, which some calendar apps don't follow.
+            venue = db.session.get(Venue, lookup_redirect("venue", venue_id) or 0)
+        if venue is None:
+            abort(404)
+        query = query.filter(Event.venue_id == venue.id)
+        name_parts.append(venue.name)
 
     events = query.order_by(Event.date.asc()).all()
     name = "diytracker.ch"
@@ -1072,6 +1179,7 @@ def sitemap():
     pages += _sitemap_entries("public.about", "monthly")
     pages += _sitemap_entries("public.help_page", "monthly")
     pages += _sitemap_entries("public.venue_map", "weekly")
+    pages += _sitemap_entries("public.venues_index", "daily")
     pages += _sitemap_entries("public.calendars", "monthly")
     for doc in ("impressum", "agb", "datenschutz"):
         pages += _sitemap_entries("public.legal", "yearly", doc=doc)

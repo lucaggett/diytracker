@@ -50,6 +50,7 @@ _PAGE_ENDPOINTS = frozenset(
         "public.event_page",
         "public.venue_map",
         "public.venue_page",
+        "public.venues_index",
         "public.canton_page",
         "public.genre_page",
         "public.label_page",
