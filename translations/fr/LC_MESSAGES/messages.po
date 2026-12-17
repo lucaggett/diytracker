@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:26+0100\n"
+"POT-Creation-Date: 2026-12-17 12:50+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -34,7 +34,7 @@ msgid "End Date"
 msgstr "Date de fin"
 
 #: diytracker/forms.py:91 templates/event_page.html:64
-#: templates/venue_page.html:60
+#: templates/venue_page.html:66
 msgid "Festival"
 msgstr "Festival"
 
@@ -46,7 +46,7 @@ msgstr "Heure d'ouverture des portes"
 #: templates/_partials/event_cards.html:87 templates/admin.html:88
 #: templates/bands.html:42 templates/calendar.html:184
 #: templates/event_page.html:107 templates/event_queue.html:171
-#: templates/genre.html:17
+#: templates/genre.html:17 templates/venues_index.html:61
 msgid "Genre"
 msgstr "Genre"
 
@@ -116,6 +116,7 @@ msgstr "Ville"
 #: diytracker/forms.py:135 diytracker/forms.py:381 templates/calendar.html:183
 #: templates/canton.html:14 templates/event_queue.html:200
 #: templates/queue_approve_confirm.html:65 templates/venues.html:40
+#: templates/venues_index.html:51
 msgid "Canton"
 msgstr "Canton"
 
@@ -839,11 +840,11 @@ msgstr "Label mis à jour !"
 msgid "Label deleted."
 msgstr "Label supprimé."
 
-#: diytracker/blueprints/public.py:228
+#: diytracker/blueprints/public.py:234
 msgid "Liechtenstein"
 msgstr "Liechtenstein"
 
-#: diytracker/blueprints/public.py:268
+#: diytracker/blueprints/public.py:274
 msgid ""
 "Your message could not be sent — please write to us directly at "
 "info@diytracker.ch."
@@ -851,15 +852,28 @@ msgstr ""
 "Le message n'a pas pu être envoyé — écris-nous directement à "
 "info@diytracker.ch."
 
-#: diytracker/blueprints/public.py:278
+#: diytracker/blueprints/public.py:284
 msgid "Thanks! We will get back to you as soon as possible."
 msgstr "Merci ! Nous te répondrons dès que possible."
 
-#: diytracker/blueprints/public.py:313
+#: diytracker/blueprints/public.py:319
 msgid "Accessibility info saved — thank you!"
 msgstr "Informations d'accessibilité enregistrées — merci !"
 
-#: diytracker/blueprints/public.py:439
+#: diytracker/blueprints/public.py:460
+msgid "DIY & punk venues in Switzerland"
+msgstr "Lieux DIY & punk en Suisse"
+
+#: diytracker/blueprints/public.py:462
+#, python-format
+msgid ""
+"%(num)d venues for DIY, punk and underground concerts, %(upcoming)d of "
+"them with shows coming up — dates, genres and addresses."
+msgstr ""
+"%(num)d lieux de concerts DIY, punk et underground, dont %(upcoming)d "
+"avec des concerts à venir — dates, genres et adresses."
+
+#: diytracker/blueprints/public.py:525
 #, python-format
 msgid ""
 "%(venue)s, %(place)s — upcoming shows: %(num)d, next on %(date)s. Dates, "
@@ -868,7 +882,7 @@ msgstr ""
 "%(venue)s, %(place)s — concerts à venir : %(num)d, le prochain le "
 "%(date)s. Dates, affiches, flyers et infos accessibilité."
 
-#: diytracker/blueprints/public.py:448
+#: diytracker/blueprints/public.py:534
 #, python-format
 msgid ""
 "%(venue)s, %(place)s — past shows: %(num)d. Dates, line-ups and flyers of"
@@ -877,12 +891,12 @@ msgstr ""
 "%(venue)s, %(place)s — concerts passés : %(num)d. Dates, affiches et "
 "flyers de concerts DIY, punk et underground."
 
-#: diytracker/blueprints/public.py:503 diytracker/blueprints/public.py:562
+#: diytracker/blueprints/public.py:593 diytracker/blueprints/public.py:652
 #, python-format
 msgid "DIY & punk concerts %(in_canton)s"
 msgstr "Concerts DIY & punk %(in_canton)s"
 
-#: diytracker/blueprints/public.py:507 diytracker/blueprints/public.py:565
+#: diytracker/blueprints/public.py:597 diytracker/blueprints/public.py:655
 #, python-format
 msgid ""
 "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — dates, "
@@ -891,7 +905,7 @@ msgstr ""
 "%(num)d concerts DIY, punk et underground à venir %(in_canton)s — dates, "
 "lieux, prix et infos accessibilité."
 
-#: diytracker/blueprints/public.py:514
+#: diytracker/blueprints/public.py:604
 #, python-format
 msgid ""
 "DIY, punk and underground venues %(in_canton)s — no shows announced right"
@@ -900,7 +914,7 @@ msgstr ""
 "Lieux DIY, punk et underground %(in_canton)s — aucun concert annoncé pour"
 " le moment ; les nouvelles dates sont ajoutées au fur et à mesure."
 
-#: diytracker/blueprints/public.py:572
+#: diytracker/blueprints/public.py:662
 #, python-format
 msgid ""
 "DIY, punk and underground shows %(in_city)s: %(venues)d venues and "
@@ -910,12 +924,12 @@ msgstr ""
 "%(num)d concerts passés. Les nouvelles dates sont ajoutées au fur et à "
 "mesure."
 
-#: diytracker/blueprints/public.py:631
+#: diytracker/blueprints/public.py:721
 #, python-format
 msgid "%(genre)s concerts in Switzerland"
 msgstr "Concerts %(genre)s en Suisse"
 
-#: diytracker/blueprints/public.py:634
+#: diytracker/blueprints/public.py:724
 #, python-format
 msgid ""
 "%(num)d upcoming %(genre)s shows in Switzerland — dates, venues, prices "
@@ -924,7 +938,7 @@ msgstr ""
 "%(num)d concerts %(genre)s à venir en Suisse — dates, lieux, prix et "
 "infos accessibilité."
 
-#: diytracker/blueprints/public.py:641
+#: diytracker/blueprints/public.py:731
 #, python-format
 msgid ""
 "%(genre)s venues in Switzerland — no shows announced right now; new dates"
@@ -933,11 +947,11 @@ msgstr ""
 "Lieux %(genre)s en Suisse — aucun concert annoncé pour le moment ; les "
 "nouvelles dates sont ajoutées au fur et à mesure."
 
-#: diytracker/blueprints/public.py:704
+#: diytracker/blueprints/public.py:794
 msgid "Local DIY & punk bands from Switzerland"
 msgstr "Groupes DIY & punk locaux de Suisse"
 
-#: diytracker/blueprints/public.py:706
+#: diytracker/blueprints/public.py:796
 #, python-format
 msgid ""
 "%(num)d local bands from the DIY, punk and underground scene, "
@@ -946,12 +960,12 @@ msgstr ""
 "%(num)d groupes locaux de la scène DIY, punk et underground, dont "
 "%(upcoming)d avec des concerts à venir — dates, salles et liens."
 
-#: diytracker/blueprints/public.py:781
+#: diytracker/blueprints/public.py:871
 #, python-format
 msgid "%(band)s — concerts and dates"
 msgstr "%(band)s — concerts et dates"
 
-#: diytracker/blueprints/public.py:785
+#: diytracker/blueprints/public.py:875
 #, python-format
 msgid ""
 "Next show: %(date)s at %(venue)s, %(city)s. %(num)d shows listed — dates,"
@@ -960,12 +974,12 @@ msgstr ""
 "Prochain concert : %(date)s à %(venue)s, %(city)s. %(num)d concerts "
 "répertoriés — dates, lieux et billets."
 
-#: diytracker/blueprints/public.py:794
+#: diytracker/blueprints/public.py:884
 #, python-format
 msgid "%(num)d past shows by %(band)s — dates, venues and line-ups."
 msgstr "%(num)d concerts passés de %(band)s — dates, lieux et line-ups."
 
-#: diytracker/blueprints/public.py:853
+#: diytracker/blueprints/public.py:943
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -974,7 +988,7 @@ msgstr ""
 "Prochains concerts de %(label)s — dates, lieux, prix et infos "
 "d'accessibilité."
 
-#: diytracker/blueprints/public.py:970
+#: diytracker/blueprints/public.py:1077
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerts DIY, punk et underground en Suisse."
 
@@ -1329,6 +1343,7 @@ msgstr ""
 #: templates/_partials/footer_public.html:34 templates/about.html:3
 #: templates/band_edit.html:114 templates/band_page.html:86
 #: templates/band_page.html:89 templates/bands.html:85
+#: templates/venues_index.html:84
 msgid "About"
 msgstr "À propos"
 
@@ -1492,7 +1507,7 @@ msgstr ""
 msgid "Save accessibility info"
 msgstr "Enregistrer les informations d'accessibilité"
 
-#: templates/_partials/header_nav.html:13 templates/admin.html:3
+#: templates/_partials/header_nav.html:14 templates/admin.html:3
 #: templates/admin_accounts.html:5
 msgid "Admin"
 msgstr "Admin"
@@ -1556,9 +1571,11 @@ msgstr "Dernière mise à jour :"
 msgid "Collecting stats…"
 msgstr "Collecte des statistiques…"
 
+#: templates/_partials/header_nav.html:9
 #: templates/_partials/nav_backstage.html:18 templates/admin.html:68
 #: templates/canton.html:48 templates/city.html:33 templates/genre.html:42
 #: templates/search.html:38 templates/venues.html:3
+#: templates/venues_index.html:15
 msgid "Venues"
 msgstr "Lieux"
 
@@ -1580,7 +1597,8 @@ msgstr "Semaine du"
 
 #: templates/admin.html:91 templates/admin_bands.html:14
 #: templates/bands.html:34 templates/bands.html:44
-#: templates/event_queue.html:30
+#: templates/event_queue.html:30 templates/venues_index.html:53
+#: templates/venues_index.html:63
 msgid "All"
 msgstr "Tous"
 
@@ -1994,7 +2012,7 @@ msgstr "Vérifier la fusion"
 msgid "Possible duplicates"
 msgstr "Doublons possibles"
 
-#: templates/_partials/header_nav.html:16
+#: templates/_partials/header_nav.html:17
 #: templates/_partials/nav_backstage.html:12
 #: templates/_partials/nav_backstage.html:25 templates/admin_label_edit.html:4
 #: templates/admin_label_edit.html:7 templates/admin_labels.html:3
@@ -2292,6 +2310,7 @@ msgstr "Rien dans les archives pour l'instant."
 #: templates/event_page.html:156 templates/genre.html:67 templates/help.html:23
 #: templates/label_page.html:37 templates/search.html:63
 #: templates/search.html:88 templates/venue_accessibility.html:146
+#: templates/venues_index.html:87
 msgid "Back to calendar"
 msgstr "Retour au calendrier"
 
@@ -2313,7 +2332,7 @@ msgstr "%(num)d événements passés ce mois-là."
 msgid "Back to archive"
 msgstr "Retour aux archives"
 
-#: templates/_partials/header_nav.html:22
+#: templates/_partials/header_nav.html:23
 #: templates/_partials/nav_backstage.html:13 templates/band_dashboard.html:4
 msgid "My band"
 msgstr "Mon groupe"
@@ -2553,7 +2572,7 @@ msgid "Follow %(band)s in your calendar"
 msgstr "Suivre %(band)s dans ton agenda"
 
 #: templates/band_page.html:49 templates/city.html:45
-#: templates/venue_page.html:85
+#: templates/venue_page.html:94
 msgid "Past shows"
 msgstr "Concerts passés"
 
@@ -2608,17 +2627,17 @@ msgstr "%(num)d groupes sur %(total)d"
 msgid "%(num)d bands"
 msgstr "%(num)d groupes"
 
-#: templates/bands.html:68
+#: templates/bands.html:68 templates/venues_index.html:36
 #, python-format
 msgid "Next show %(date)s"
 msgstr "Prochain concert %(date)s"
 
-#: templates/bands.html:68
+#: templates/bands.html:68 templates/venues_index.html:36
 #, python-format
 msgid "upcoming: %(num)d"
 msgstr "à venir : %(num)d"
 
-#: templates/bands.html:70
+#: templates/bands.html:70 templates/venues_index.html:38
 #, python-format
 msgid "past shows: %(num)d"
 msgstr "concerts passés : %(num)d"
@@ -2750,14 +2769,14 @@ msgstr ""
 "Concerts DIY, punk, hardcore et underground %(in_city)s : ce qui arrive, "
 "qui a joué et où. Sélection faite à la main, non commerciale."
 
-#: templates/city.html:39
+#: templates/city.html:39 templates/venue_page.html:97
 #, python-format
 msgid "shows: %(num)d"
 msgstr "concerts : %(num)d"
 
 #: templates/city.html:60 templates/event_page.html:56
-#: templates/event_page.html:57 templates/venue_page.html:115
-#: templates/venue_page.html:116
+#: templates/event_page.html:57 templates/venue_page.html:129
+#: templates/venue_page.html:130
 #, python-format
 msgid "More events %(in_canton)s"
 msgstr "Plus d'événements %(in_canton)s"
@@ -3323,19 +3342,23 @@ msgstr "Utilise Ctrl + molette pour zoomer"
 msgid "%(upcoming)d of %(total)d venues with upcoming shows"
 msgstr "%(upcoming)d lieux sur %(total)d avec des concerts à venir"
 
-#: templates/map.html:113
+#: templates/map.html:113 templates/venues_index.html:79
 msgid "Show all venues"
 msgstr "Afficher tous les lieux"
 
-#: templates/map.html:248
+#: templates/map.html:123
+msgid "All venues as a list"
+msgstr "Tous les lieux en liste"
+
+#: templates/map.html:252
 msgid "no upcoming events"
 msgstr "pas de concerts à venir"
 
-#: templates/map.html:249
+#: templates/map.html:253
 msgid "upcoming events"
 msgstr "événements à venir"
 
-#: templates/map.html:255
+#: templates/map.html:259
 msgid "Venue page"
 msgstr "Page du lieu"
 
@@ -4019,30 +4042,42 @@ msgstr "Informations supplémentaires"
 msgid "concerts in %(city)s"
 msgstr "concerts à %(city)s"
 
-#: templates/venue_page.html:45
+#: templates/venue_page.html:41
+msgid "Mostly"
+msgstr "Surtout"
+
+#: templates/venue_page.html:51
 msgid "Map showing the venue location"
 msgstr "Carte montrant l'emplacement du lieu"
 
-#: templates/venue_page.html:51
+#: templates/venue_page.html:57
 msgid "Upcoming events"
 msgstr "Concerts à venir"
 
-#: templates/venue_page.html:70
+#: templates/venue_page.html:76
 msgid "No upcoming events at this venue."
 msgstr "Pas de concerts à venir dans ce lieu."
 
-#: templates/venue_page.html:76
+#: templates/venue_page.html:85
 msgid "Local bands that played here"
 msgstr "Groupes locaux qui ont joué ici"
 
-#: templates/venue_page.html:99 templates/venue_page.html:100
+#: templates/venue_page.html:113 templates/venue_page.html:114
 #, python-format
 msgid "More venues %(in_place)s"
 msgstr "D'autres lieux %(in_place)s"
 
-#: templates/venue_page.html:121
-msgid "Back to the map"
-msgstr "Retour à la carte"
+#: templates/venue_page.html:134
+msgid "Something wrong or missing on this page?"
+msgstr "Une erreur ou un oubli sur cette page ?"
+
+#: templates/venue_page.html:135
+msgid "Write to us"
+msgstr "Écris-nous"
+
+#: templates/venue_page.html:138
+msgid "All venues"
+msgstr "Tous les lieux"
 
 #: templates/venues.html:9
 msgid "Accessibility form link — share this with the venue"
@@ -4079,6 +4114,45 @@ msgstr "Supprime d'abord les événements"
 #: templates/venues.html:88
 msgid "Delete venue permanently?"
 msgstr "Supprimer le lieu définitivement ?"
+
+#: templates/venues_index.html:17
+msgid ""
+"Squats, bars, youth centres and concert halls: the places that host the "
+"shows on this calendar. Each one has its own page with its dates, past "
+"shows and address."
+msgstr ""
+"Squats, bars, centres de jeunesse et salles de concert : les lieux qui "
+"accueillent les concerts de ce calendrier. Chacun a sa propre page avec "
+"ses dates, ses concerts passés et son adresse."
+
+#: templates/venues_index.html:71
+#, python-format
+msgid "%(num)d of %(total)d venues"
+msgstr "%(num)d lieux sur %(total)d"
+
+#: templates/venues_index.html:72
+msgid "Show on the map"
+msgstr "Afficher sur la carte"
+
+#: templates/venues_index.html:75
+msgid "Shows coming up"
+msgstr "Avec des concerts à venir"
+
+#: templates/venues_index.html:76
+msgid "Nothing announced right now"
+msgstr "Rien d'annoncé pour le moment"
+
+#: templates/venues_index.html:78
+msgid "No venues match these filters."
+msgstr "Aucun lieu ne correspond à ces filtres."
+
+#: templates/venues_index.html:83
+msgid ""
+"Is a venue missing, or do you run one of these? Write to us through the "
+"contact form on the About page."
+msgstr ""
+"Il manque un lieu, ou tu gères l'un d'eux ? Écris-nous via le formulaire "
+"de contact de la page À propos."
 
 #: templates/_partials/accessibility_cta.html:10
 msgid "No accessibility info for this venue yet."
@@ -4353,16 +4427,16 @@ msgstr "Validation"
 msgid "Calendar"
 msgstr "Calendrier"
 
-#: templates/_partials/header_nav.html:9
+#: templates/_partials/header_nav.html:10
 msgid "Map"
 msgstr "Carte"
 
-#: templates/_partials/header_nav.html:19
+#: templates/_partials/header_nav.html:20
 #: templates/_partials/nav_backstage.html:10
 msgid "Submit"
 msgstr "Soumettre"
 
-#: templates/_partials/header_nav.html:26
+#: templates/_partials/header_nav.html:27
 #: templates/_partials/nav_backstage.html:40
 msgid "Logout"
 msgstr "Déconnexion"
@@ -4819,4 +4893,7 @@ msgstr ""
 
 #~ msgid "next on %(date)s"
 #~ msgstr "prochain le %(date)s"
+
+#~ msgid "Back to the map"
+#~ msgstr "Retour à la carte"
 

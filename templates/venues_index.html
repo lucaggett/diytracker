@@ -1,0 +1,90 @@
+{% extends 'base_public.html' %}
+
+{# /venues/: every venue with a show (services/venue_pages.venue_directory()).
+   Built like bands.html: the filters are plain links, and the canonical drops
+   the query. venues.html is the admin list. #}
+{% block title %}{{ page_title }} · diytracker.ch{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+
+{% block json_ld %}
+  <script type="application/ld+json" nonce="{{ csp_nonce() }}">{{ venues_ld | tojson }}</script>
+{% endblock %}
+
+{% block banner_preload %}{% endblock %}
+{% block header_hero %}
+  {% set hero_eyebrow = _('Venues') %}
+  {% set hero_title = page_title %}
+  {% set hero_description = _('Squats, bars, youth centres and concert halls: the places that host the shows on this calendar. Each one has its own page with its dates, past shows and address.') %}
+  {% include '_partials/hero.html' %}
+{% endblock %}
+
+{% macro chip(label, href, active) -%}
+  <a href="{{ href }}"
+     class="inline-block border-2 border-ink px-2 py-0.5 {{ 'bg-ink text-paper' if active else 'hover:bg-ink hover:text-paper' }}"
+     {% if active %}aria-current="true"{% endif %}>{{ label }}</a>
+{%- endmacro %}
+
+{% macro venue_list(title, venues) %}
+  <h2 class="text-xs uppercase tracking-widest font-bold border-b-2 border-ink pb-1 mb-1 mt-8">{{ title }} <span class="text-smudge">({{ venues|length }})</span></h2>
+  <ul class="divide-y-2 divide-ink/10">
+    {% for venue in venues %}
+    <li class="py-3 text-sm">
+      <a href="{{ url_for('public.venue_page', venue_id=venue.id) }}" class="font-bold text-bleed underline">{{ venue.name }}</a>
+      {% if venue.city %}<span class="text-smudge">· {{ venue.city }}</span>{% endif %}
+      <div class="text-xs text-smudge">
+        {% if venue.next_date %}
+          {{ _('Next show %(date)s', date=format_date(venue.next_date)) }} · {{ _('upcoming: %(num)d', num=venue.upcoming) }}
+        {% else %}
+          {{ _('past shows: %(num)d', num=venue.shows) }}
+        {% endif %}
+        {% if venue.genres %}· {% for slug, name in venue.genres %}{{ name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+
+  {% if cantons %}
+  <h2 class="text-xs uppercase tracking-widest font-bold mb-2">{{ _('Canton') }}</h2>
+  <p class="flex flex-wrap gap-2 text-xs uppercase tracking-wider mb-5">
+    {{ chip(_('All'), url_for('public.venues_index', genre=genre_slug), not canton_slug) }}
+    {% for slug, name in cantons %}
+    {{ chip(_(name), url_for('public.venues_index', canton=slug, genre=genre_slug), slug == canton_slug) }}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  {% if genres %}
+  <h2 class="text-xs uppercase tracking-widest font-bold mb-2">{{ _('Genre') }}</h2>
+  <p class="flex flex-wrap gap-2 text-xs uppercase tracking-wider mb-5">
+    {{ chip(_('All'), url_for('public.venues_index', canton=canton_slug), not genre_slug) }}
+    {% for slug, name in genres %}
+    {{ chip(name, url_for('public.venues_index', canton=canton_slug, genre=slug), slug == genre_slug) }}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  <p class="text-sm">
+    {% if canton_slug or genre_slug %}{{ _('%(num)d of %(total)d venues', num=shown, total=total) }} · {% endif %}
+    <a href="{{ url_for('public.venue_map') }}" class="text-bleed underline">{{ _('Show on the map') }}</a>
+  </p>
+
+  {% if active %}{{ venue_list(_('Shows coming up'), active) }}{% endif %}
+  {% if quiet %}{{ venue_list(_('Nothing announced right now'), quiet) }}{% endif %}
+  {% if not shown %}
+  <p class="text-sm text-smudge mt-8">{{ _('No venues match these filters.') }}
+    <a href="{{ url_for('public.venues_index') }}" class="text-bleed underline">{{ _('Show all venues') }}</a>.
+  </p>
+  {% endif %}
+
+  <p class="text-xs text-smudge mt-10">{{ _('Is a venue missing, or do you run one of these? Write to us through the contact form on the About page.') }}
+    <a href="{{ url_for('public.about') }}" class="text-bleed underline">{{ _('About') }}</a></p>
+
+  {% set back_url = url_for('public.calendar_view') %}
+  {% set back_label = _('Back to calendar') %}
+  {% include '_partials/back_link.html' %}
+</div>
+{% endblock %}
