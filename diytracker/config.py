@@ -78,6 +78,10 @@ class Config:
     ANTHROPIC_API_KEY = ""
     FLYER_MODEL = "claude-opus-5-5"
 
+    # services/auto_approval.py: "off", "trial" (the queue shows what it would
+    # publish) or "on" (it publishes after each scrape).
+    AUTO_APPROVE = "trial"
+
     @classmethod
     def from_env(cls):
         cfg = cls()
@@ -103,6 +107,9 @@ class Config:
             )
         )
         cfg.ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+        cfg.AUTO_APPROVE = (
+            os.environ.get("AUTO_APPROVE", "").strip().lower() or cls.AUTO_APPROVE
+        )
         cfg.FLYER_MODEL = os.environ.get("FLYER_MODEL", cls.FLYER_MODEL)
         return cfg
 

@@ -12,6 +12,16 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **27 more venue scrapers**, for venues that are usually busy but had nothing announced: Sedel, Ebrietas, Südpol, Sudhaus, Böröm pöm pöm, ISC, ZAK, SAS, Fri-Son, Sägegasse, Hirscheneck, Manoir Pub, Flösserplatz, Camäleon, Dynamo (Saal and Werk21), AKuT, Mundwerk, Satellite, Estri.ch, Kult-Turm, Boschbar, Helsinki, District 28, APA, Heavysound Bar and Valhalla. They read concerts only, not party nights.
+  - Rümpeltum and Safari Bar work again after their sites changed. KuZeB still returns nothing: its server leaves out a certificate.
+
+- **Auto-approval, as a trial run** (migration `0016_auto_approval`). The queue marks the shows that could be published without a person looking, and says why the others couldn't. Shows that fit but have unchecked bands are flagged with the names. Nothing is published until `AUTO_APPROVE=on` is set.
+  - It wants small, local shows: every band checked by a person, at least one local band, and a genre and venue that usually get approved. Large houses and promoters need at least half local bands.
+  - `/admin/auto-approval` (backstage nav, under "More") has the blocklist for bands, venues and organizers, the list of large houses and promoters, the bands waiting for a check, and how the trial compares with the admins' decisions. Blocked names also get a warning in the queue.
+  - **Server-side:** run the migration. Catalogs updated (de/fr/it).
+
+- **The queue asks "which venue?" less often.** If every earlier approval of the same venue name went to the same venue, that answer is used again.
+
 - **More venue data.** `data/venue_profiles.json` now covers 116 venues (was 74): every venue with two or more shows where something could be found. New are 39 capacities, 30 age limits, 14 payment answers, 39 websites, and accessibility info for 55.
   - `flask venues seed` now **fills blanks** in existing profiles instead of skipping them. Stored values are never changed; where the file says something else, it prints "kept".
   - **Researched accessibility info** (migration `0015_accessibility_source`) comes only from a venue's own website or an accessibility organisation. The page names the source and the date, and says the venue hasn't filled it in itself. It is never added to a venue that has answered, and saving the venue's form clears the source. When venues are merged, a venue's own answers beat researched ones.

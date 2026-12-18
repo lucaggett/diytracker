@@ -739,6 +739,10 @@ class ScrapedEvent(db.Model):
         db.Boolean, nullable=False, default=False, server_default=db.text("0")
     )
     review_reason = db.Column(db.String(300), nullable=True)
+    # What services/auto_approval.py would have said when an admin resolved
+    # the row ("approve", "flag", "hold", "blocked"), or "published" when it resolved
+    # the row itself. Blank while pending and for rows from before it existed.
+    auto_verdict = db.Column(db.String(10), nullable=True)
 
     # Metadata. server_default rather than default=utcnow because these rows are
     # also written by bulk inserts that bypass the ORM; SQLite's now() is UTC
@@ -747,6 +751,33 @@ class ScrapedEvent(db.Model):
 
     def __repr__(self):
         return f"<ScrapedEvent {self.id}: {self.title} on {self.start_date}>"
+
+
+class ScreenedName(db.Model):
+    """A band, venue or organizer an admin has judged, for auto-approval
+    (services/auto_approval.py). "blocked" names always stop a show, for any
+    problem with them; "large" houses and promoters need more local bands;
+    "cleared" bands have been checked and are fine. The note is for admins
+    only and never shown in public.
+    """
+
+    KINDS = ("band", "venue", "organizer")
+    CLEARED, BLOCKED, LARGE = VERDICTS = ("cleared", "blocked", "large")
+
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(10), nullable=False)
+    key = db.Column(db.String(200), nullable=False)  # auto_approval.name_key()
+    name = db.Column(db.String(200), nullable=False)
+    verdict = db.Column(db.String(10), nullable=False)
+    note = db.Column(db.String(300), nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
+
+    __table_args__ = (
+        db.Index("ux_screened_name_kind_key", "kind", "key", unique=True),
+    )
+
+    def __repr__(self):
+        return f"<ScreenedName {self.kind} {self.key}: {self.verdict}>"
 
 
 class SkippedUrl(db.Model):

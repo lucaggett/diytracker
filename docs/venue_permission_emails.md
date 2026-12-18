@@ -100,6 +100,12 @@ has already refused in machine-readable form.
 | 13 | Café Bar Treppenhaus, Rorschach | info@treppenhaus.ch | de | https://treppenhaus.ch/events/ |
 | 14 | Nouveau Monde, Fribourg | info@nouveaumonde.ch | **fr** | https://www.nouveaumonde.ch/agenda/ |
 | 15 | QuaiDuBas30, Biel/Bienne | contact@quaidubas30.ch | **fr** | https://quaidubas30.ch/fr/events/ |
+| 16 | Südpol, Kriens | info@sudpol.ch | de | https://www.sudpol.ch/programm |
+| 17 | Flösserplatz, Aarau | info.floesserplatz@aarau.ch | de | https://www.floesserplatz.ch/de/programm |
+| 18 | Kult-Turm, Seewen | info@kult-turm.ch | de | https://www.kult-turm.ch/programm/ |
+| 19 | Helsinki, Zürich | ahoi@helsinkiklub.ch | de | https://www.helsinkiklub.ch/ |
+| 20 | Heavysound Bar, Olten | booking@heavysound.ch | de | https://www.heavysound.ch/Heavysound-Bar.htm |
+| 21 | Camäleon, Vaduz | team@camaleon.li | de | https://camaleon.li/aktuelles/ |
 
 Notes on individual sends:
 
@@ -145,6 +151,34 @@ Notes on individual sends:
   > aus. Deshalb frage ich lieber direkt: wäre es für euch in Ordnung, wenn wir
   > eure Programmseite auslesen? Wenn ja, würde ich mich freuen; wenn nein,
   > bleibt einfach alles wie es ist.
+
+## Scraped, address still to find
+
+Added in December 2026. No general address turned up on the pages the scraper
+reads, so look at the venue's contact page or write on social media.
+
+| Venue | Lang | Programme URL |
+| --- | --- | --- |
+| Sedel, Emmenbrücke | de | https://sedel.ch/ |
+| Ebrietas, Zürich | de | https://ebrietas.ch/konzerte |
+| Sudhaus, Basel (only a rentals address is published) | de | https://sudhaus.ch/programm |
+| Böröm pöm pöm, Oberentfelden | de | https://boeroem.ch/ |
+| ISC, Bern | de | https://isc-club.ch/programm/ |
+| ZAK, Jona | de | https://zak-jona.ch/ |
+| SAS, Delémont | fr | https://www.sasdelemont.ch/programme.html |
+| Fri-Son, Fribourg | fr | https://www.fri-son.ch/fr/programme |
+| Kulturhalle Sägegasse, Burgdorf | de | https://www.saegegasse.ch/programm |
+| Hirscheneck, Basel | de | https://www.hirscheneck.ch/veranstaltungen |
+| Manoir Pub, St-Maurice | fr | https://manoirpub.ch/programme.ics |
+| Dynamo (Saal and Werk21), Zürich | de | https://www.dynamo.ch/events-kurse |
+| AKuT, Thun | de | https://akut-thun.ch/ |
+| Mundwerk, Zürich | de | https://mw-club.ch/ |
+| Satellite, Lausanne | fr | https://satellite.bar/events/ |
+| Estri.ch, Winistorf | de | https://www.estri.ch/ |
+| Boschbar, Zürich | de | https://www.boschbar.ch/ |
+| District 28, Siebnen | de | https://www.district28.ch/ |
+| APA KultA, Olten | de | https://www.apa-olten.ch/ |
+| Valhalla, Basel (pages read on Eventfrog) | de | https://valhalla-basel.ch/events/ |
 
 ## No address found
 

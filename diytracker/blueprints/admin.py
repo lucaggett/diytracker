@@ -46,7 +46,9 @@ from diytracker.models import (
     Label,
     PageText,
     ParentGenre,
+    ScrapedEvent,
     ScrapeSuspect,
+    ScreenedName,
     Submitter,
     Tag,
     Venue,
@@ -54,8 +56,14 @@ from diytracker.models import (
     utcnow,
 )
 from diytracker.services import accounts as account_service
+from diytracker.services import (
+    auto_approval,
+    db_stats,
+    event_dedup,
+    help_tasks,
+    venue_profiles,
+)
 from diytracker.services import bands as band_service
-from diytracker.services import db_stats, event_dedup, help_tasks, venue_profiles
 from diytracker.services import labels as label_service
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
@@ -748,6 +756,76 @@ def clear_scrape_suspects():
     db.session.commit()
     flash(_("Cleared %(n)d suspect(s).", n=deleted), "success")
     return redirect(url_for("admin.scrape_suspects"))
+
+
+@bp.route("/admin/auto-approval")
+@admin_required
+def auto_approval_page():
+    """What auto-approval would do, the names it waits for, and its lists."""
+    would, waiting = [], []
+    if auto_approval.mode() != auto_approval.OFF:
+        screener = auto_approval.Screener()
+        for rec in auto_approval.pending_rows():
+            verdict = screener.check(rec)
+            if verdict.outcome == auto_approval.APPROVE:
+                would.append((rec, verdict))
+            elif verdict.outcome == auto_approval.FLAG:
+                waiting.append((rec, verdict))
+    lists = {verdict: [] for verdict in ScreenedName.VERDICTS}
+    for row in ScreenedName.query.order_by(ScreenedName.kind, ScreenedName.key):
+        lists[row.verdict].append(row)
+    published = (
+        db.session.query(Event)
+        .join(ScrapedEvent, ScrapedEvent.approved_event_id == Event.id)
+        .filter(ScrapedEvent.auto_verdict == auto_approval.PUBLISHED)
+        .order_by(ScrapedEvent.approved_at.desc())
+        .limit(50)
+        .all()
+    )
+    return render_template(
+        "admin_auto_approval.html",
+        mode=auto_approval.mode(),
+        would=would,
+        waiting=waiting,
+        lists=lists,
+        published=published,
+        summary=auto_approval.trial_summary(),
+    )
+
+
+@bp.route("/admin/auto-approval/names", methods=["POST"])
+@admin_required
+def screen_name():
+    """Judge a name: from the list of unchecked bands, or typed in."""
+    name = request.form.get("name", "").strip()
+    kind = request.form.get("kind", "band")
+    decision = request.form.get("decision", "")
+    actor = current_user()
+    with unit_of_work():
+        if decision in ("local", "foreign", "not_a_band"):
+            row = auto_approval.clear_name(
+                name, decision, actor, is_title=request.form.get("is_title") == "1"
+            )
+        elif (
+            decision in (ScreenedName.BLOCKED, ScreenedName.LARGE)
+            and kind in ScreenedName.KINDS
+        ):
+            row = auto_approval.list_name(
+                kind, name, decision, actor, note=request.form.get("note")
+            )
+        else:
+            abort(400)
+    flash(_("Saved: %(name)s", name=name) if row else _("That name can't be saved."))
+    return redirect(url_for("admin.auto_approval_page"))
+
+
+@bp.route("/admin/auto-approval/names/<int:name_id>/remove", methods=["POST"])
+@admin_required
+def unscreen_name(name_id):
+    row = db.session.get(ScreenedName, name_id) or abort(404)
+    with unit_of_work():
+        auto_approval.unlist(row, current_user())
+    return redirect(url_for("admin.auto_approval_page"))
 
 
 @bp.route("/admin/help")

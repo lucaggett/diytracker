@@ -81,7 +81,7 @@ Each item is independent. Fix it with a regression test, and keep
 - Rows are untyped dicts. Use a `ScrapedRow` dataclass.
 - Date parsing is spread over many `strptime` sites, and `GERMAN_MONTHS` is
   defined more than once.
-- There are no fixture tests for `ruempeltum`, `garedelion` or `safaribar`.
+- There are no fixture tests for `garedelion` or `safaribar`.
 - `services/scrape_events.py` still carries a CLI `main()`. Move it to
   `scripts/`.
 

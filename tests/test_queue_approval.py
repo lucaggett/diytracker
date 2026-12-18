@@ -151,6 +151,37 @@ class TestApprove:
         outcome = _approve(rec, admin, venue_choice=str(venue.id))
         assert outcome.event.venue_id == venue.id
 
+    def test_the_venue_answer_is_remembered(self, staged, admin, make_venue):
+        venue = make_venue(name="X-tra Musikcafé", city="Zürich", plz="8005")
+        first = staged(venue_name="x-tra", city="Zürich", postal_code="")
+        _approve(first, admin, venue_choice=str(venue.id))
+        second = staged(
+            url="https://metalgigs.ch/konzerte/show-2",
+            title="Other Show",
+            performers="Someone",
+            venue_name="X-TRA",
+            city="Zürich",
+            postal_code="",
+            start_date=date.today() + timedelta(days=40),
+        )
+        assert _approve(second, admin).event.venue_id == venue.id
+
+    def test_contradicting_venue_answers_ask_again(self, staged, admin, make_venue):
+        one = make_venue(name="X-tra Musikcafé", city="Zürich", plz="8005")
+        two = make_venue(name="X-tra Limmathaus", city="Zürich", plz="8005")
+        for i, venue in enumerate((one, two, None)):
+            rec = staged(
+                url=f"https://metalgigs.ch/konzerte/show-{i}",
+                title=f"Show Number {i}",
+                venue_name="x-tra",
+                city="Zürich",
+                postal_code="",
+                start_date=date.today() + timedelta(days=40 + i),
+            )
+            answer = {"venue_choice": str(venue.id)} if venue else {}
+            outcome = _approve(rec, admin, **answer)
+        assert isinstance(outcome, qa.NeedsConfirmation)
+
     def test_a_deleted_venue_answer_is_refused(self, staged, admin):
         with pytest.raises(qa.QueueActionRefusedError) as err:
             _approve(staged(), admin, venue_choice="999")
