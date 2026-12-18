@@ -18,7 +18,7 @@ which copies its fields into a real `Event` row and sets
 
 Aggregators are only half the picture: the DIY spaces the site exists for —
 squats, autonomous centres, small bars — never appear on petzi. Those are
-scraped per venue, and because there are nineteen sources rather than two,
+scraped per venue, and because there are dozens of sources rather than two,
 they are declared rather than hardcoded:
 
 | File | Role |
@@ -27,7 +27,7 @@ they are declared rather than hardcoded:
 | `diytracker/services/venue_parsers.py` | The fetchers. Feed readers where a venue publishes iCal/RSS/CSV/JSON, listing-page parsers otherwise. |
 
 Most venues are **listing sources**: `fetcher()` makes one request and returns
-every row. Two venues (Gare de Lion, Safari Bar) hide the date from their
+every row. Two venues (Gare de Lion, Valhalla) hide the date from their
 listing, so they set `discover()` + `parser(url)` instead and go through the
 same per-URL dedup as metalgigs and petzi.
 
@@ -83,3 +83,31 @@ for asking a venue whether scraping is okay.
 
 No schema or admin-side changes are needed; new rows show up in the
 admin event queue on the next scrape tick.
+
+## Auto-approval
+
+`diytracker/services/auto_approval.py` decides which queue entries could be
+published without a person. The aim is small, independent shows. An entry
+qualifies only if all of this holds; everything else stays in the queue:
+
+- nothing about it is on the blocklist (bands, venues, organizers);
+- it has a date, venue and genre, isn't cancelled, and isn't a possible
+  duplicate;
+- every band has been checked: it played a show on the calendar, or an admin
+  ticked it on `/admin/auto-approval`. Parts of a line-up that can't be read
+  count as unchecked;
+- past decisions on its genres and its venue lean towards yes;
+- at least one band is local. At large houses and promoters (the list on the
+  same page, plus venues for 600 people or more) at least half are.
+
+An entry that fits except for unchecked bands is flagged in the queue with
+their names. It is never published automatically, in any mode.
+
+`AUTO_APPROVE` in `.env` sets what happens: `trial` (default) only marks the
+entries in the queue, `on` publishes them after each scrape, `off` computes
+nothing. While it runs, every decision an admin takes is stored beside what the
+rule would have said (`scraped_event.auto_verdict`); the page adds it up.
+
+The blocklist covers any kind of problem with a band, venue or organizer. It
+lives in the database only. Never put names in the code or the docs: the
+repository is public.

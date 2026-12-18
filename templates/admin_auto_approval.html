@@ -1,0 +1,114 @@
+{% extends 'base_backstage.html' %}
+{# What services/auto_approval.py would publish, the names it waits for, and
+   the lists it goes by. Notes are for admins only. #}
+{% block title %}{{ _('Auto-approval') }} · diytracker.ch{% endblock %}
+{% set kinds = {'band': _('Band'), 'venue': _('Venue'), 'organizer': _('Organizer')} %}
+{% set btn = 'border border-ink px-3 py-1 text-xs uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors' %}
+{% set inp = 'border-2 border-ink bg-paper px-2 py-1 text-sm' %}
+{% set h2 = 'text-xs font-bold uppercase tracking-wider mb-3' %}
+{% macro show_line(rec) %}
+  <span class="font-semibold">{{ rec.start_date }}</span> · {{ rec.title }} · {{ rec.venue_name }}, {{ rec.city }}
+  {% if rec.url %}<a href="{{ rec.url }}" target="_blank" rel="noopener" class="text-xs text-bleed hover:underline">↗</a>{% endif %}
+{% endmacro %}
+{% macro names(rows) %}
+  <ul class="space-y-1 text-sm mb-4">
+    {% for row in rows %}
+    <li class="flex flex-wrap items-center gap-2">
+      <span class="text-xs text-smudge uppercase tracking-wider">{{ kinds[row.kind] }}</span>
+      <span>{{ row.name }}</span>
+      {% if row.note %}<span class="text-xs text-smudge">{{ row.note }}</span>{% endif %}
+      <form method="post" action="{{ url_for('admin.unscreen_name', name_id=row.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="text-xs text-bleed hover:underline">{{ _('Remove') }}</button>
+      </form>
+    </li>
+    {% else %}
+    <li class="text-smudge">{{ _('Nothing here yet.') }}</li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+{% macro add_form(decision, options) %}
+  <form method="post" action="{{ url_for('admin.screen_name') }}" class="flex flex-wrap items-center gap-2 mb-10">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="decision" value="{{ decision }}">
+    <select name="kind" aria-label="{{ _('Type') }}" class="{{ inp }}">
+      {% for kind in options %}<option value="{{ kind }}">{{ kinds[kind] }}</option>{% endfor %}
+    </select>
+    <input type="text" name="name" required maxlength="200" placeholder="{{ _('Name') }}" aria-label="{{ _('Name') }}" class="{{ inp }}">
+    <input type="text" name="note" maxlength="300" placeholder="{{ _('Reason or source (admins only)') }}" aria-label="{{ _('Reason or source (admins only)') }}" class="{{ inp }} grow min-w-40">
+    <button type="submit" class="{{ btn }}">{{ _('Add') }}</button>
+  </form>
+{% endmacro %}
+{% block content %}
+<h1 class="text-lg font-bold uppercase tracking-wider mb-3">{{ _('Auto-approval') }}</h1>
+<p class="text-sm mb-6">
+  {% if mode == 'on' %}{{ _('On: the shows below are published after the next scrape.') }}
+  {% elif mode == 'trial' %}{{ _('Trial run: nothing is published. The queue only shows what would be.') }}
+  {% else %}{{ _('Switched off.') }}{% endif %}
+</p>
+
+{% if mode != 'off' %}
+<h2 class="{{ h2 }}">{{ _('Compared with your decisions') }}</h2>
+<ul class="text-sm mb-10">
+  <li>{{ _('Would have approved: you approved %(yes)d and rejected %(no)d.', yes=summary.approve.published, no=summary.approve.rejected) }}</li>
+  <li>{{ _('Flagged for a band check: you approved %(yes)d and rejected %(no)d.', yes=summary.flag.published, no=summary.flag.rejected) }}</li>
+  <li>{{ _('Would have left in the queue: you approved %(yes)d and rejected %(no)d.', yes=summary.hold.published, no=summary.hold.rejected) }}</li>
+</ul>
+
+<h2 class="{{ h2 }}">{{ _('Would be approved (%(n)d)', n=would|length) }}</h2>
+<ul class="space-y-2 text-sm mb-10">
+  {% for rec, verdict in would %}
+  <li>{{ show_line(rec) }}<div class="text-xs text-smudge">{{ verdict.reasons[0][1] }}</div></li>
+  {% else %}<li class="text-smudge">{{ _('Nothing here yet.') }}</li>{% endfor %}
+</ul>
+
+<h2 class="{{ h2 }}">{{ _('Waiting for a band check (%(n)d)', n=waiting|length) }}</h2>
+<p class="text-sm text-smudge mb-3">{{ _('These shows fit, but nobody has checked these names yet or said whether the band is local. Each name is asked about once.') }}</p>
+<ul class="space-y-3 mb-10">
+  {% for rec, verdict in waiting %}
+  <li class="border border-ink p-4 text-sm">
+    <div class="mb-2">{{ show_line(rec) }}</div>
+    {% for item in verdict.unknown + verdict.undecided %}
+    <form method="post" action="{{ url_for('admin.screen_name') }}" class="flex flex-wrap items-center gap-2 mb-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="name" value="{{ item.name }}">
+      <input type="hidden" name="kind" value="band">
+      {% if item.is_title %}<input type="hidden" name="is_title" value="1">{% endif %}
+      <span class="font-semibold">{{ item.name }}</span>
+      <a href="https://duckduckgo.com/?q={{ (item.name ~ ' band')|urlencode }}" target="_blank" rel="noopener noreferrer" class="text-xs text-bleed hover:underline">{{ _('Search') }} ↗</a>
+      {% if not item.is_title %}
+      <button type="submit" name="decision" value="local" class="{{ btn }}">{{ _('OK, local') }}</button>
+      <button type="submit" name="decision" value="foreign" class="{{ btn }}">{{ _('OK, not local') }}</button>
+      {% endif %}
+      <button type="submit" name="decision" value="not_a_band" class="{{ btn }}">{{ _('Just a title') if item.is_title else _('OK, not a band') }}</button>
+      <button type="submit" name="decision" value="blocked" class="{{ btn }}">{{ _('Block') }}</button>
+    </form>
+    {% endfor %}
+  </li>
+  {% else %}<li class="text-sm text-smudge">{{ _('Nothing here yet.') }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<h2 class="{{ h2 }}">{{ _('Blocklist') }}</h2>
+<p class="text-sm text-smudge mb-3">{{ _('A show with one of these is never approved automatically, and the queue warns about it.') }}</p>
+{{ names(lists.blocked) }}
+{{ add_form('blocked', ['band', 'venue', 'organizer']) }}
+
+<h2 class="{{ h2 }}">{{ _('Large houses and promoters') }}</h2>
+<p class="text-sm text-smudge mb-3">{{ _('Here at least half of the bands must be local. Venues for 600 people or more count without being listed.') }}</p>
+{{ names(lists.large) }}
+{{ add_form('large', ['venue', 'organizer']) }}
+
+{% if published %}
+<h2 class="{{ h2 }}">{{ _('Published automatically') }}</h2>
+<ul class="space-y-1 text-sm mb-10">
+  {% for event in published %}
+  <li>{{ event.date.strftime('%Y-%m-%d') }} · {{ event.name }} · <a href="{{ url_for('admin.edit_event', event_id=event.id) }}" class="text-bleed hover:underline">{{ _('Edit') }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if lists.cleared %}
+<details class="mb-10"><summary class="{{ h2 }} cursor-pointer">{{ _('Checked names (%(n)d)', n=lists.cleared|length) }}</summary>{{ names(lists.cleared) }}</details>
+{% endif %}
+{% endblock %}

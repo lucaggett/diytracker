@@ -21,6 +21,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 # The day the fixtures were captured.
 FROZEN_TODAY = date(2026, 8, 5)
+# The same for the venues added in December 2026.
+DECEMBER_2026 = date(2026, 12, 18)
 
 # Which fixture answers which request. Matched as a substring of the URL, so
 # the fetchers keep their real URLs in the code under test.
@@ -39,6 +41,24 @@ ROUTES = {
     "kuzeb.ch/events": "kuzeb_listing.html",
     "nouveaumonde.ch/agenda": "nouveaumonde_listing.html",
     "kaschemme.ch/programm": "kaschemme_listing.html",
+    # Captured on DECEMBER_2026, shortened to two to four entries each.
+    "sedel.ch/": "sedel_listing.html",
+    "sudpol.ch/programm": "sudpol_listing.html",
+    "sudhaus.ch/programm": "sudhaus_listing.html",
+    "isc-club.ch/programm": "isc_listing.html",
+    "sasdelemont.ch/programme": "sas_listing.html",
+    "fri-son.ch/fr/programme": "frison_listing.html",
+    "saegegasse.ch/programm": "saegegasse_listing.html",
+    "hirscheneck.ch/veranstaltungen": "hirscheneck_listing.html",
+    "floesserplatz.ch/de/programm": "floesserplatz_listing.html",
+    "mw-club.ch/": "mundwerk_listing.html",
+    "satellite.bar/events": "satellite_listing.html",
+    "estri.ch/": "estrich_listing.html",
+    "kult-turm.ch/programm": "kultturm_listing.html",
+    "boschbar.ch/": "boschbar_listing.html",
+    "helsinkiklub.ch/": "helsinki_listing.html",
+    "akut-thun.ch/": "akut_listing.html",
+    "rumpeltum.ch/programm": "ruempeltum_listing.html",
 }
 
 
@@ -336,3 +356,82 @@ class TestRowContract:
                 assert source.fetcher() == []
             else:
                 assert source.discover() == []
+
+
+class TestComingLists:
+    """Helpers for pages that list what is coming, without a year."""
+
+    def test_coming_date_reaches_almost_a_year_ahead(self):
+        assert venue_parsers._coming_date(6, 1) == date(2027, 6, 1)
+        assert venue_parsers._coming_date(12, 18) == date(2026, 12, 18)
+
+    def test_coming_date_keeps_a_forgotten_entry_in_the_past(self):
+        assert venue_parsers._coming_date(7, 20) == date(2026, 7, 20)
+
+    def test_month_reads_german_and_french_abbreviations(self):
+        assert [venue_parsers._month(m) for m in ("Juil.", "Mär", "Déc", "x")] == [
+            7,
+            3,
+            12,
+            None,
+        ]
+
+    def test_not_a_show_keeps_release_parties(self):
+        assert venue_parsers._not_a_show("SUDHUUS LOTTO 4.0")
+        assert venue_parsers._not_a_show("Ü30 PARTY")
+        assert not venue_parsers._not_a_show("EP-Release & Christmas Party")
+        assert not venue_parsers._not_a_show("Los Fastidios")
+
+    def test_ebrietas_splits_days_and_bands(self, monkeypatch):
+        page = (
+            "<p>FREITAG, 14.8. Punk ♪ One ♪ Two SAMSTAG,15.8. ♪ Three</p>"
+            "<p>Bei allen Shows gilt: 19.30 Türöffnung 20.00 Konzertbeginn // 20.-</p>"
+        )
+        monkeypatch.setattr(venue_parsers, "fetch_url", lambda *a, **k: page)
+        rows = venue_parsers.fetch_ebrietas()
+        assert [r["title"] for r in rows] == ["One, Two", "Three"]
+        assert (rows[0]["doors_open"], rows[0]["start_time"]) == ("19:30", "20:00")
+        assert rows[0]["ticket_price"] == "20"
+
+
+class TestDecember2026Sources:
+    """One real entry per venue: title, date, start, doors, own page."""
+
+    @pytest.fixture(autouse=True)
+    def _december(self, monkeypatch, _frozen_today):
+        monkeypatch.setattr(venue_parsers, "_today", lambda: DECEMBER_2026)
+
+    @pytest.mark.parametrize(
+        ("key", "title", "day", "start", "doors", "has_url"),
+        [
+            ("sedel", "Los Fastidios | Zoo Escape | The Fags", "2026-12-18", "20:00", "", True),
+            ("sudpol", "Intercity Jazz Nights", "2026-12-17", "", "", True),
+            ("isc", "Master Peace", "2027-02-13", "", "", True),
+            ("sas", "GIRLS BEHIND THE DECKS", "2026-12-19", "", "", True),
+            ("frison", "SHEHERAZAAD (US, Erased Tapes)", "2027-01-30", "", "20:00", True),
+            ("saegegasse", "Bitch*Noise // Tierli im Wald // Die Kekse", "2027-01-22", "20:00", "", True),
+            ("hirscheneck", "AYA405 / Slaymobil & Bassluder", "2026-12-19", "", "", False),
+            ("floesserplatz", "God in Therapy – Album Release Show", "2026-12-19", "", "", True),
+            ("mundwerk", "BASSWERK", "2026-12-19", "19:30", "19:30", True),
+            ("satellite", "Metal Concert", "2027-03-03", "", "", True),
+            ("estrich", "Rock Night: The Order & The Crumpets", "2027-01-15", "", "", False),
+            ("kultturm", "Bagage & Toushar", "2027-02-13", "21:00", "", True),
+            ("boschbar", "OHM SWEET (live, Leysin)", "2026-12-21", "", "", False),
+            ("helsinki", "NOAH LIBBEY + BERENICE", "2026-12-18", "20:30", "20:00", False),
+            ("ruempeltum", "Silvester mit FORREST CHILDREN SOUNDSYSTEM", "2026-12-31", "", "", False),
+        ],
+    )  # fmt: skip
+    def test_reads_a_real_entry(self, key, title, day, start, doors, has_url):
+        row = _by_title(venue_sources.sources_by_key()[key].fetcher(), title)
+        assert (row["start_date"], row["start_time"], row["doors_open"]) == (
+            day,
+            start,
+            doors,
+        )
+        assert bool(row["url"]) is has_url
+        assert row["url"] or row["source_id"]
+
+    def test_party_nights_are_left_out(self):
+        # Every entry in these two fixtures is a party or the weekly bar.
+        assert venue_parsers.fetch_sudhaus() == []
+        assert venue_parsers.fetch_akut() == []

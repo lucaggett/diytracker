@@ -23,7 +23,7 @@ from datetime import date as date_type
 from datetime import datetime
 from datetime import time as time_type
 
-from diytracker.models import ScrapedEvent, Venue, db, utcnow
+from diytracker.models import Event, ScrapedEvent, Venue, db, utcnow
 from diytracker.services.acts import apply_lineup_choices
 from diytracker.services.audit import record
 from diytracker.services.events import EventData, create_event, normalise_event_status
@@ -39,6 +39,8 @@ from diytracker.services.venue import (
     PLACEHOLDER_VENUE_NAME,
     VenueOutsideSwitzerlandError,
     get_or_create_venue,
+    normalize_city,
+    normalize_name,
     resolve_existing_venue,
 )
 from diytracker.utils import is_safe_link
@@ -202,6 +204,35 @@ class NeedsConfirmation:
     canton_missing: bool = False
 
 
+def find_venue(name, city, plz="", street=""):
+    """resolve_existing_venue(), with past answers to the same question.
+
+    Returns (venue, candidates). Sources keep sending the same spelling, so
+    when every earlier approval of this venue name and city went to one of the
+    candidates, that is the venue and nobody is asked again.
+    """
+    venue, candidates = resolve_existing_venue(name, city, plz, street)
+    if venue is not None or not candidates:
+        return venue, candidates
+    wanted = (normalize_name(name), normalize_city(city or ""))
+    if wanted[0] == normalize_name(PLACEHOLDER_VENUE_NAME):
+        return None, candidates
+    answers = {
+        venue_id
+        for staged_name, staged_city, venue_id in db.session.query(
+            ScrapedEvent.venue_name, ScrapedEvent.city, Event.venue_id
+        )
+        .join(Event, Event.id == ScrapedEvent.approved_event_id)
+        .distinct()
+        if (normalize_name(staged_name), normalize_city(staged_city or "")) == wanted
+    }
+    if len(answers) == 1:
+        settled = next((v for v in candidates if v.id in answers), None)
+        if settled is not None:
+            return settled, []
+    return None, candidates
+
+
 def approve(
     rec,
     values,
@@ -239,7 +270,7 @@ def approve(
             raise QueueActionRefusedError("venue_gone")
         forced_venue = str(venue.id)
     else:
-        venue, candidates = resolve_existing_venue(
+        venue, candidates = find_venue(
             values.venue_name, values.city, values.plz, values.street
         )
     if venue is None and candidates:
@@ -289,6 +320,7 @@ def approve(
             # canton; rejecting stays the way out for a show really abroad.
             return NeedsConfirmation(forced_venue="new", canton_missing=True)
 
+    _note_auto_verdict([rec])
     # Matched before the event exists: once it is flushed, a cold directory
     # would count this line-up's own names as known bands.
     bands = apply_lineup_choices(values.acts, values.name, band_choices or {})
@@ -317,7 +349,8 @@ def approve(
             status=normalise_event_status(rec.event_status),
         ),
         venue=venue,
-        submitter=actor,
+        # Auto-approval acts under a plain name, not an account.
+        submitter=None if isinstance(actor, str) else actor,
     )
     db.session.flush()
     rec.status = ScrapedEvent.STATUS_PUBLISHED
@@ -347,6 +380,17 @@ def approve(
     return Approved(event)
 
 
+def _note_auto_verdict(rows):
+    # Imported here: auto_approval publishes through this module.
+    from diytracker.services import auto_approval
+
+    if auto_approval.mode() == auto_approval.OFF:
+        return
+    screener = auto_approval.Screener()
+    for rec in rows:
+        auto_approval.note_decision(rec, screener)
+
+
 def _reject(rec, actor, reason):
     rec.status = ScrapedEvent.STATUS_REJECTED
     rec.approved_at = utcnow()
@@ -370,6 +414,7 @@ def reject(rec, actor, reason=""):
     """
     if rec.status != ScrapedEvent.STATUS_PENDING:
         raise QueueActionRefusedError("not_pending")
+    _note_auto_verdict([rec])
     _reject(rec, actor, reason)
 
 
@@ -381,6 +426,7 @@ def reject_many(scraped_ids, actor, reason=""):
         ScrapedEvent.id.in_([int(i) for i in scraped_ids]),
         ScrapedEvent.status == ScrapedEvent.STATUS_PENDING,
     ).all()
+    _note_auto_verdict(rows)
     for rec in rows:
         _reject(rec, actor, reason)
     return len(rows)
