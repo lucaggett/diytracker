@@ -421,22 +421,38 @@ def venues_group():
 @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option("--dry-run", is_flag=True, help="Show what would change; write nothing.")
 def venues_seed_command(path, dry_run):
-    """Pre-fill venue profiles from a JSON file of researched facts
+    """Fill in venue pages from a JSON file of researched facts
     (data/venue_profiles.json). Venues are matched by name, city and postcode,
-    never by ID. One that already has a profile is skipped, so it is safe to
-    run again.
+    never by ID. Only blanks are filled: what is stored stays, and is listed
+    as "kept" where the file says something else. Accessibility info is only
+    added to venues that have none. Safe to run again.
     """
     import json
 
+    from diytracker.models import db
     from diytracker.services.transaction import unit_of_work
-    from diytracker.services.venue import resolve_existing_venue
-    from diytracker.services.venue_profiles import profile_problems, save_profile
+    from diytracker.services.venue import fill_venue, resolve_existing_venue
+    from diytracker.services.venue_accessibility import (
+        accessibility_problems,
+        add_researched,
+    )
+    from diytracker.services.venue_profiles import fill_profile, profile_problems
 
     entries = json.loads(path.read_text(encoding="utf-8"))["venues"]
     written = 0
     for entry in entries:
         where = f"{entry['name']}, {entry['city']}"
-        problems = profile_problems(entry["profile"])
+        profile = entry.get("profile", {})
+        row = entry.get("venue", {})
+        access = entry.get("accessibility")
+        problems = profile_problems(profile)
+        problems += [
+            f"unknown venue field {key!r}"
+            for key in row
+            if key not in ("address", "plz")
+        ]
+        if access is not None:
+            problems += accessibility_problems(access)
         if problems:
             click.echo(f"{where}: skipped ({'; '.join(problems)})")
             continue
@@ -450,15 +466,62 @@ def venues_seed_command(path, dry_run):
                 + (f"unclear: {near}" if near else "no such venue")
             )
             continue
-        if venue.profile:
-            click.echo(f"{where}: skipped, already has a profile")
+        venue_id = venue.id
+        with unit_of_work():
+            changes, kept = fill_profile(venue, profile, "cli")
+            done = [*fill_venue(venue, row, "cli"), *changes]
+            if access is not None and add_researched(venue, access, "cli"):
+                done.append("accessibility")
+            if dry_run:
+                db.session.rollback()
+        for field, (stored, offered) in kept.items():
+            click.echo(f"{where}: kept {field} {stored!r} (file: {offered!r})")
+        if done:
+            written += 1
+            click.echo(f"{where}: #{venue_id} {', '.join(done)}")
+    click.echo(f"{written} venues {'to fill in' if dry_run else 'filled in'}.")
+
+
+@venues_group.command("geocode")
+@click.option("--dry-run", is_flag=True, help="Show what would change; write nothing.")
+def venues_geocode_command(dry_run):
+    """Look up coordinates for venues that have an address but none yet, in
+    the federal address register. Only exact matches are stored; the others
+    are listed, to be placed by hand on /admin/venues.
+    """
+    import time
+
+    import requests
+
+    from diytracker.models import Venue
+    from diytracker.services.transaction import unit_of_work
+    from diytracker.services.venue import fill_venue
+    from diytracker.services.venue_geocode import locate
+
+    venues = [
+        venue
+        for venue in Venue.query.order_by(Venue.id)
+        if (venue.address or "").strip() and not (venue.coords or "").strip()
+    ]
+    written = 0
+    for venue in venues:
+        where = f"#{venue.id} {venue.name}, {venue.city} ({venue.address})"
+        try:
+            found, problem = locate(venue)
+        except requests.RequestException as error:
+            found, problem = None, f"lookup failed: {type(error).__name__}"
+        time.sleep(0.2)  # a free public service; no need to rush it
+        if found is None:
+            click.echo(f"{where}: {problem}")
             continue
         if not dry_run:
             with unit_of_work():
-                save_profile(venue, entry["profile"], "cli")
+                fill_venue(venue, found, "cli")
         written += 1
-        click.echo(f"{where}: #{venue.id} {', '.join(entry['profile'])}")
-    click.echo(f"{written} profiles {'to write' if dry_run else 'written'}.")
+        click.echo(f"{where}: {found['coords']}")
+    click.echo(
+        f"{written} of {len(venues)} venues {'can be placed' if dry_run else 'placed'}."
+    )
 
 
 @click.command("eval-flyers")

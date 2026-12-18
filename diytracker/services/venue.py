@@ -113,6 +113,30 @@ def update_venue(venue, *, name, address, city, canton, plz, coords):
     after_commit(bust_cache)
 
 
+def fill_venue(venue, values, actor):
+    """Stage *values* (address, plz, coords) for those of *venue*'s fields
+    that are blank; filled ones stay. Returns what was written.
+    """
+    new = {
+        field: squash_ws(value)
+        for field, value in values.items()
+        if _filled(value) and not _filled(getattr(venue, field))
+    }
+    if not new:
+        return {}
+    for field, value in new.items():
+        setattr(venue, field, value)
+    record(
+        "venue.fill",
+        "venue",
+        venue.id,
+        actor=actor,
+        detail="; ".join(f"{field}: {value!r}" for field, value in new.items()),
+    )
+    after_commit(bust_cache)
+    return new
+
+
 def delete_venue(venue):
     """Stage deleting a venue no event uses; raises VenueInUseError if any
     still does (they have to be reassigned or deleted first).
@@ -455,6 +479,20 @@ def merge_group(survivor, losers):
         .order_by(VenueAccessibility.updated_at.desc())
         .all()
     )
+    # What a venue said itself beats what we looked up, whichever row is kept.
+    loser_accs.sort(key=lambda acc: acc.source_url is not None)
+    if (
+        survivor_acc
+        and survivor_acc.source_url
+        and loser_accs
+        and not loser_accs[0].source_url
+    ):
+        stats["warnings"].append(
+            f"dropped researched accessibility data of venue #{survivor.id}"
+        )
+        db.session.delete(survivor_acc)
+        db.session.flush()
+        survivor_acc = None
     if loser_accs:
         keep = None
         if survivor_acc is None:

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 10:26+0100\n"
+"POT-Creation-Date: 2026-12-18 17:16+0100\n"
 "PO-Revision-Date: 2026-04-22 12:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -317,7 +317,7 @@ msgstr "Nome dell'etichetta"
 msgid "Description"
 msgstr "Descrizione"
 
-#: diytracker/blueprints/public.py:626 diytracker/forms.py:341
+#: diytracker/blueprints/public.py:628 diytracker/forms.py:341
 #: diytracker/forms.py:422 templates/venues.html:35
 msgid "Website"
 msgstr "Sito web"
@@ -405,7 +405,7 @@ msgstr "Italiano"
 msgid "English"
 msgstr "Inglese"
 
-#: diytracker/forms.py:502 templates/venue_accessibility.html:71
+#: diytracker/forms.py:502 templates/venue_accessibility.html:78
 msgid "Step-free entrance"
 msgstr "Ingresso senza barriere"
 
@@ -413,11 +413,11 @@ msgstr "Ingresso senza barriere"
 msgid "Entrance notes"
 msgstr "Note sull'ingresso"
 
-#: diytracker/forms.py:508 templates/venue_accessibility.html:72
+#: diytracker/forms.py:508 templates/venue_accessibility.html:79
 msgid "Step-free throughout interior"
 msgstr "Interni completamente privi di barriere"
 
-#: diytracker/forms.py:511 templates/venue_accessibility.html:73
+#: diytracker/forms.py:511 templates/venue_accessibility.html:80
 msgid "Accessible toilet"
 msgstr "Bagno accessibile"
 
@@ -425,7 +425,7 @@ msgstr "Bagno accessibile"
 msgid "Toilet notes"
 msgstr "Note sul bagno"
 
-#: diytracker/forms.py:517 templates/venue_accessibility.html:76
+#: diytracker/forms.py:517 templates/venue_accessibility.html:83
 msgid "Dedicated wheelchair spaces"
 msgstr "Posti riservati alle sedie a rotelle"
 
@@ -433,11 +433,11 @@ msgstr "Posti riservati alle sedie a rotelle"
 msgid "Number of wheelchair spaces"
 msgstr "Numero di posti per sedie a rotelle"
 
-#: diytracker/forms.py:523 templates/venue_accessibility.html:83
+#: diytracker/forms.py:523 templates/venue_accessibility.html:90
 msgid "Floor surface"
 msgstr "Tipo di pavimento"
 
-#: diytracker/forms.py:528 templates/venue_accessibility.html:93
+#: diytracker/forms.py:528 templates/venue_accessibility.html:100
 msgid "Strobe / flashing lights"
 msgstr "Stroboscopio / luci lampeggianti"
 
@@ -445,11 +445,11 @@ msgstr "Stroboscopio / luci lampeggianti"
 msgid "Warning given before strobes"
 msgstr "Avviso prima degli stroboscopi"
 
-#: diytracker/forms.py:534 templates/venue_accessibility.html:95
+#: diytracker/forms.py:534 templates/venue_accessibility.html:102
 msgid "Smoke / haze machines"
 msgstr "Macchine per fumo / nebbia"
 
-#: diytracker/forms.py:537 templates/venue_accessibility.html:96
+#: diytracker/forms.py:537 templates/venue_accessibility.html:103
 msgid "Typical sound level"
 msgstr "Livello sonoro tipico"
 
@@ -473,7 +473,7 @@ msgstr "Anello magnetico (loop di induzione)"
 msgid "Sign language interpretation at events"
 msgstr "Interpretariato in lingua dei segni agli eventi"
 
-#: diytracker/forms.py:563 templates/venue_accessibility.html:112
+#: diytracker/forms.py:563 templates/venue_accessibility.html:119
 msgid "Refrigerator for medication"
 msgstr "Frigorifero per farmaci"
 
@@ -485,7 +485,7 @@ msgstr "Kit di primo soccorso in loco"
 msgid "AED (defibrillator) on site"
 msgstr "DAE (defibrillatore) in loco"
 
-#: diytracker/forms.py:574 templates/venue_accessibility.html:125
+#: diytracker/forms.py:574 templates/venue_accessibility.html:132
 msgid "Accessible parking"
 msgstr "Parcheggio accessibile"
 
@@ -493,7 +493,7 @@ msgstr "Parcheggio accessibile"
 msgid "Public transport access"
 msgstr "Accesso ai trasporti pubblici"
 
-#: diytracker/forms.py:580 templates/venue_accessibility.html:132
+#: diytracker/forms.py:580 templates/venue_accessibility.html:139
 msgid "Gender-neutral toilets"
 msgstr "Bagni senza distinzione di genere"
 
@@ -931,15 +931,15 @@ msgstr "Grazie! Ti risponderemo al più presto."
 msgid "Thank you! Your answer has reached us."
 msgstr "Grazie! La tua risposta ci è arrivata."
 
-#: diytracker/blueprints/public.py:390
+#: diytracker/blueprints/public.py:392
 msgid "Accessibility info saved — thank you!"
 msgstr "Informazioni sull'accessibilità salvate — grazie!"
 
-#: diytracker/blueprints/public.py:533
+#: diytracker/blueprints/public.py:535
 msgid "DIY & punk venues in Switzerland"
 msgstr "Locali DIY & punk in Svizzera"
 
-#: diytracker/blueprints/public.py:535
+#: diytracker/blueprints/public.py:537
 #, python-format
 msgid ""
 "%(num)d venues for DIY, punk and underground concerts, %(upcoming)d of "
@@ -948,7 +948,7 @@ msgstr ""
 "%(num)d locali per concerti DIY, punk e underground, di cui %(upcoming)d "
 "con concerti in arrivo — date, generi e indirizzi."
 
-#: diytracker/blueprints/public.py:600
+#: diytracker/blueprints/public.py:602
 #, python-format
 msgid ""
 "%(venue)s, %(place)s — upcoming shows: %(num)d, next on %(date)s. Dates, "
@@ -957,7 +957,7 @@ msgstr ""
 "%(venue)s, %(place)s — prossimi concerti: %(num)d, il primo il %(date)s. "
 "Date, line-up, volantini e informazioni sull'accessibilità."
 
-#: diytracker/blueprints/public.py:609
+#: diytracker/blueprints/public.py:611
 #, python-format
 msgid ""
 "%(venue)s, %(place)s — past shows: %(num)d. Dates, line-ups and flyers of"
@@ -966,12 +966,12 @@ msgstr ""
 "%(venue)s, %(place)s — concerti passati: %(num)d. Date, line-up e "
 "volantini di concerti DIY, punk e underground."
 
-#: diytracker/blueprints/public.py:682 diytracker/blueprints/public.py:741
+#: diytracker/blueprints/public.py:684 diytracker/blueprints/public.py:743
 #, python-format
 msgid "DIY & punk concerts %(in_canton)s"
 msgstr "Concerti DIY & punk %(in_canton)s"
 
-#: diytracker/blueprints/public.py:686 diytracker/blueprints/public.py:744
+#: diytracker/blueprints/public.py:688 diytracker/blueprints/public.py:746
 #, python-format
 msgid ""
 "%(num)d upcoming DIY, punk and underground shows %(in_canton)s — dates, "
@@ -980,7 +980,7 @@ msgstr ""
 "%(num)d concerti DIY, punk e underground in arrivo %(in_canton)s — date, "
 "locali, prezzi e informazioni sull'accessibilità."
 
-#: diytracker/blueprints/public.py:693
+#: diytracker/blueprints/public.py:695
 #, python-format
 msgid ""
 "DIY, punk and underground venues %(in_canton)s — no shows announced right"
@@ -989,7 +989,7 @@ msgstr ""
 "Locali DIY, punk e underground %(in_canton)s — nessun concerto annunciato"
 " al momento; le nuove date vengono aggiunte man mano."
 
-#: diytracker/blueprints/public.py:751
+#: diytracker/blueprints/public.py:753
 #, python-format
 msgid ""
 "DIY, punk and underground shows %(in_city)s: %(venues)d venues and "
@@ -998,12 +998,12 @@ msgstr ""
 "Concerti DIY, punk e underground %(in_city)s: %(venues)d locali e %(num)d"
 " concerti passati. Le nuove date vengono aggiunte man mano."
 
-#: diytracker/blueprints/public.py:810
+#: diytracker/blueprints/public.py:812
 #, python-format
 msgid "%(genre)s concerts in Switzerland"
 msgstr "Concerti %(genre)s in Svizzera"
 
-#: diytracker/blueprints/public.py:813
+#: diytracker/blueprints/public.py:815
 #, python-format
 msgid ""
 "%(num)d upcoming %(genre)s shows in Switzerland — dates, venues, prices "
@@ -1012,7 +1012,7 @@ msgstr ""
 "%(num)d concerti %(genre)s in arrivo in Svizzera — date, locali, prezzi e"
 " info sull'accessibilità."
 
-#: diytracker/blueprints/public.py:820
+#: diytracker/blueprints/public.py:822
 #, python-format
 msgid ""
 "%(genre)s venues in Switzerland — no shows announced right now; new dates"
@@ -1021,11 +1021,11 @@ msgstr ""
 "Locali %(genre)s in Svizzera — nessun concerto annunciato al momento; le "
 "nuove date vengono aggiunte man mano."
 
-#: diytracker/blueprints/public.py:883
+#: diytracker/blueprints/public.py:885
 msgid "Local DIY & punk bands from Switzerland"
 msgstr "Band DIY & punk locali dalla Svizzera"
 
-#: diytracker/blueprints/public.py:885
+#: diytracker/blueprints/public.py:887
 #, python-format
 msgid ""
 "%(num)d local bands from the DIY, punk and underground scene, "
@@ -1034,12 +1034,12 @@ msgstr ""
 "%(num)d band locali della scena DIY, punk e underground, %(upcoming)d "
 "delle quali con concerti in arrivo — date, locali e link."
 
-#: diytracker/blueprints/public.py:960
+#: diytracker/blueprints/public.py:962
 #, python-format
 msgid "%(band)s — concerts and dates"
 msgstr "%(band)s — concerti e date"
 
-#: diytracker/blueprints/public.py:964
+#: diytracker/blueprints/public.py:966
 #, python-format
 msgid ""
 "Next show: %(date)s at %(venue)s, %(city)s. %(num)d shows listed — dates,"
@@ -1048,12 +1048,12 @@ msgstr ""
 "Prossimo concerto: %(date)s al %(venue)s, %(city)s. %(num)d concerti "
 "elencati — date, locali e biglietti."
 
-#: diytracker/blueprints/public.py:973
+#: diytracker/blueprints/public.py:975
 #, python-format
 msgid "%(num)d past shows by %(band)s — dates, venues and line-ups."
 msgstr "%(num)d concerti passati di %(band)s — date, locali e line-up."
 
-#: diytracker/blueprints/public.py:1032
+#: diytracker/blueprints/public.py:1034
 #, python-format
 msgid ""
 "Upcoming shows by %(label)s — dates, venues, prices and accessibility "
@@ -1062,7 +1062,7 @@ msgstr ""
 "Prossimi concerti di %(label)s — date, locali, prezzi e informazioni "
 "sull'accessibilità."
 
-#: diytracker/blueprints/public.py:1166
+#: diytracker/blueprints/public.py:1168
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerti DIY, punk e underground in Svizzera."
 
@@ -1632,7 +1632,7 @@ msgstr ""
 "Compila tutto ciò che sai. Lascia i campi vuoti se non sei sicuro/a — "
 "anche le informazioni parziali sono utili."
 
-#: templates/accessibility_form.html:26 templates/venue_accessibility.html:70
+#: templates/accessibility_form.html:26 templates/venue_accessibility.html:77
 msgid "Mobility & Wheelchair"
 msgstr "Mobilità & sedia a rotelle"
 
@@ -1644,7 +1644,7 @@ msgstr "es. rampa all'ingresso laterale, chiedere al personale"
 msgid "e.g. located near main bar, key required from staff"
 msgstr "es. vicino al bar principale, chiave disponibile presso il personale"
 
-#: templates/accessibility_form.html:46 templates/venue_accessibility.html:92
+#: templates/accessibility_form.html:46 templates/venue_accessibility.html:99
 msgid "Sensory, Epilepsy & Autism"
 msgstr "Sensoriale, epilessia & autismo"
 
@@ -1662,7 +1662,7 @@ msgstr ""
 msgid "Events with reduced lights, lower volume, and a relaxed atmosphere"
 msgstr "Serate con luci ridotte, volume più basso e atmosfera rilassata"
 
-#: templates/accessibility_form.html:57 templates/venue_accessibility.html:104
+#: templates/accessibility_form.html:57 templates/venue_accessibility.html:111
 msgid "Hearing"
 msgstr "Udito"
 
@@ -1672,7 +1672,7 @@ msgstr ""
 "Un loop di induzione che trasmette il suono direttamente agli apparecchi "
 "acustici"
 
-#: templates/accessibility_form.html:63 templates/venue_accessibility.html:111
+#: templates/accessibility_form.html:63 templates/venue_accessibility.html:118
 msgid "Medical"
 msgstr "Medico"
 
@@ -1684,7 +1684,7 @@ msgstr "Per insulina, EpiPen o altri farmaci sensibili alla temperatura"
 msgid "Automated External Defibrillator"
 msgstr "Defibrillatore automatico esterno"
 
-#: templates/accessibility_form.html:70 templates/venue_accessibility.html:124
+#: templates/accessibility_form.html:70 templates/venue_accessibility.html:131
 msgid "General & Social"
 msgstr "Generale & sociale"
 
@@ -2539,7 +2539,7 @@ msgstr "Ancora niente in archivio."
 #: templates/errors/_minimal.html:27 templates/event_page.html:156
 #: templates/genre.html:67 templates/help.html:23 templates/label_page.html:37
 #: templates/search.html:63 templates/search.html:88
-#: templates/venue_accessibility.html:146 templates/venues_index.html:94
+#: templates/venue_accessibility.html:153 templates/venues_index.html:94
 msgid "Back to calendar"
 msgstr "Torna al calendario"
 
@@ -3185,14 +3185,16 @@ msgstr ""
 msgid ""
 "Each venue page has room for step-free access, accessible toilets, "
 "strobes and smoke machines, sound levels, quiet rooms, hearing loops and "
-"more. Only the venues can fill it in, through a private link we send "
-"them, and most haven’t yet, often because nobody asked."
+"more. The venues fill it in through a private link we send them; where a "
+"venue’s website states something clearly, we add that with its source. "
+"For most venues nothing is there yet, often because nobody asked."
 msgstr ""
 "Ogni pagina di un locale ha spazio per l’accesso senza gradini, i bagni "
 "accessibili, luci stroboscopiche e macchine del fumo, il volume, gli "
-"spazi tranquilli, gli anelli a induzione e altro. Possono compilarla solo"
-" i locali, tramite un link privato che mandiamo loro, e la maggior parte "
-"non l’ha ancora fatto, spesso perché nessuno l’ha chiesto."
+"spazi tranquilli, gli anelli a induzione e altro. I locali la compilano "
+"tramite un link privato che mandiamo loro; quando il sito di un locale "
+"dice qualcosa in modo chiaro, lo aggiungiamo con la fonte. Per la maggior"
+" parte non c’è ancora nulla, spesso perché nessuno l’ha chiesto."
 
 #: templates/contribute.html:171
 msgid ""
@@ -4510,55 +4512,66 @@ msgstr "Nelle vicinanze"
 msgid "No accessibility information available yet for this venue."
 msgstr "Nessuna informazione sull'accessibilità disponibile per questo locale."
 
-#: templates/venue_accessibility.html:94
+#: templates/venue_accessibility.html:65
+msgid "We took this from a public source. The venue has not filled it in itself."
+msgstr ""
+"Abbiamo preso queste informazioni da una fonte pubblica. Il locale non le"
+" ha compilate di persona."
+
+#: templates/venue_accessibility.html:67
+#, python-format
+msgid "checked on %(date)s"
+msgstr "verificato il %(date)s"
+
+#: templates/venue_accessibility.html:101
 msgid "Warning before strobes"
 msgstr "Avviso prima degli stroboscopi"
 
-#: templates/venue_accessibility.html:97
+#: templates/venue_accessibility.html:104
 msgid "Quiet / low-stimulation room"
 msgstr "Stanza silenziosa / a bassa stimolazione"
 
-#: templates/venue_accessibility.html:98
+#: templates/venue_accessibility.html:105
 msgid "Free earplugs"
 msgstr "Tappi per le orecchie gratuiti"
 
-#: templates/venue_accessibility.html:99
+#: templates/venue_accessibility.html:106
 msgid "Sensory-friendly events"
 msgstr "Serate a bassa stimolazione"
 
-#: templates/venue_accessibility.html:105
+#: templates/venue_accessibility.html:112
 msgid "Hearing loop"
 msgstr "Anello magnetico"
 
-#: templates/venue_accessibility.html:106
+#: templates/venue_accessibility.html:113
 msgid "Sign language interpretation"
 msgstr "Interpretariato in lingua dei segni"
 
-#: templates/venue_accessibility.html:113
+#: templates/venue_accessibility.html:120
 msgid "First aid kit"
 msgstr "Kit di primo soccorso"
 
-#: templates/venue_accessibility.html:114
+#: templates/venue_accessibility.html:121
 msgid "AED (defibrillator)"
 msgstr "DAE (defibrillatore)"
 
-#: templates/venue_accessibility.html:128
+#: templates/venue_accessibility.html:135
 msgid "Public transport"
 msgstr "Trasporti pubblici"
 
-#: templates/venue_accessibility.html:133
+#: templates/venue_accessibility.html:140
 msgid "Rest / seating areas"
 msgstr "Zone di riposo / sedute"
 
-#: templates/venue_accessibility.html:134
+#: templates/venue_accessibility.html:141
 msgid "Guide dogs welcome"
 msgstr "Cani di assistenza benvenuti"
 
-#: templates/venue_accessibility.html:135
+#: templates/venue_accessibility.html:142
 msgid "Quiet / alternative entrance"
 msgstr "Ingresso alternativo / tranquillo"
 
-#: templates/venue_accessibility.html:139
+#: templates/venue_accessibility.html:146
 msgid "Additional notes"
 msgstr "Note aggiuntive"
 
@@ -5449,4 +5462,25 @@ msgstr "Fusibile saltato, cavo rotto, qualcosa tra il palco e il mixer."
 
 #~ msgid "Back to the map"
 #~ msgstr "Torna alla mappa"
+
+#~ msgid ""
+#~ "Each venue page has room for "
+#~ "step-free access, accessible toilets, "
+#~ "strobes and smoke machines, sound "
+#~ "levels, quiet rooms, hearing loops and"
+#~ " more. Only the venues can fill "
+#~ "it in, through a private link we"
+#~ " send them, and most haven’t yet, "
+#~ "often because nobody asked."
+#~ msgstr ""
+#~ "Ogni pagina di un locale ha spazio"
+#~ " per l’accesso senza gradini, i bagni"
+#~ " accessibili, luci stroboscopiche e "
+#~ "macchine del fumo, il volume, gli "
+#~ "spazi tranquilli, gli anelli a induzione"
+#~ " e altro. Possono compilarla solo i"
+#~ " locali, tramite un link privato che"
+#~ " mandiamo loro, e la maggior parte"
+#~ " non l’ha ancora fatto, spesso perché"
+#~ " nessuno l’ha chiesto."
 

@@ -12,6 +12,12 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **More venue data.** `data/venue_profiles.json` now covers 116 venues (was 74): every venue with two or more shows where something could be found. New are 39 capacities, 30 age limits, 14 payment answers, 39 websites, and accessibility info for 55.
+  - `flask venues seed` now **fills blanks** in existing profiles instead of skipping them. Stored values are never changed; where the file says something else, it prints "kept".
+  - **Researched accessibility info** (migration `0015_accessibility_source`) comes only from a venue's own website or an accessibility organisation. The page names the source and the date, and says the venue hasn't filled it in itself. It is never added to a venue that has answered, and saving the venue's form clears the source. When venues are merged, a venue's own answers beat researched ones.
+  - New `flask venues geocode`: coordinates for venues with an address but no place on the map, from the federal address register (swisstopo, no key). Only exact matches are stored; the rest are listed.
+  - **Server-side:** run the migration, then `venues seed data/venue_profiles.json` and `venues geocode`, each with `--dry-run` first. Catalogs updated (de/fr/it).
+
 - **A page for helping without code** at `/contribute/` (`/fr/contribute/`, `/it/…`, `/en/…`), so people can help without a GitHub account. Linked from the footer, `/about`, the sitemap and `llms.txt`.
   - Three tasks have lists built from the data that shrink as answers go in: venues with shows that lack an age limit, payment or capacity; bands with enough shows whose origin is unknown; cantons with no venue that has ever had a show. The other tasks are fixed texts: missing crews, asking venues for accessibility info, testing calendar subscriptions, a phone test and proofreading.
   - Each answer is stored (migration `0014_help_answers`) and mailed to info@diytracker.ch with the subject `Mithelfen: <task>`, with Reply-To set when the sender left an address. If the mail fails, the answer is still stored. Honeypot and 10 posts an hour, as on `/about`.

@@ -386,6 +386,8 @@ def accessibility_form(token):
             form.populate_obj(info)
             info.venue_id = venue.id
             info.updated_at = utcnow()
+            # From here on these are the venue's own answers, not ours.
+            info.source_url = info.source_checked = None
             db.session.add(info)
         flash(_("Accessibility info saved — thank you!"))
         return redirect(url_for("public.accessibility_form", token=token))

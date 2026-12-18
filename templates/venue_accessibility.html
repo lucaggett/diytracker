@@ -60,6 +60,13 @@
   {% else %}
 
   <p class="text-xs text-smudge mb-6">{{ _('Last updated') }}: {{ info.updated_at.strftime('%d.%m.%Y') }}</p>
+  {% if info.source_url %}
+  <p class="text-xs text-smudge mb-6">
+    {{ _('We took this from a public source. The venue has not filled it in itself.') }}
+    <a class="text-bleed underline break-all" href="{{ info.source_url }}" rel="noopener nofollow">{{ info.source_url.split('://', 1)[-1].rstrip('/') }}</a>
+    {% if info.source_checked %}({{ _('checked on %(date)s', date=info.source_checked.strftime('%d.%m.%Y')) }}){% endif %}
+  </p>
+  {% endif %}
 
   {# ── MOBILITY & WHEELCHAIR ─────────────────────────────────────────────── #}
   {% set mobility_fields = [

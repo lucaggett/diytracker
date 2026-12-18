@@ -294,6 +294,11 @@ class VenueAccessibility(db.Model):
     quiet_entrance = db.Column(db.String(5), nullable=True)  # yes/no
     additional_notes = db.Column(db.Text, nullable=True)
 
+    # Set when we took the info from a public source; NULL when the venue
+    # filled it in itself. See services/venue_accessibility.py.
+    source_url = db.Column(db.String(300), nullable=True)
+    source_checked = db.Column(db.Date, nullable=True)
+
     venue = db.relationship("Venue", backref=db.backref("accessibility", uselist=False))
 
 
