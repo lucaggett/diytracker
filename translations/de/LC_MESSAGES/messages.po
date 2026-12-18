@@ -2149,12 +2149,6 @@ msgstr ""
 "Eingeschaltet: Die Konzerte unten werden nach dem nächsten Scrape "
 "veröffentlicht."
 
-#: templates/admin_auto_approval.html:46
-msgid "Trial run: nothing is published. The queue only shows what would be."
-msgstr ""
-"Probelauf: Es wird nichts veröffentlicht. Die Warteschlange zeigt nur, "
-"was es würde."
-
 #: templates/admin_auto_approval.html:47
 msgid "Switched off."
 msgstr "Ausgeschaltet."
@@ -2189,14 +2183,6 @@ msgstr "Würde freigegeben (%(n)d)"
 #, python-format
 msgid "Waiting for a band check (%(n)d)"
 msgstr "Wartet auf eine Band-Prüfung (%(n)d)"
-
-#: templates/admin_auto_approval.html:66
-msgid ""
-"These shows fit, but nobody has checked these names yet or said whether "
-"the band is local. Each name is asked about once."
-msgstr ""
-"Diese Konzerte passen, aber diese Namen hat noch niemand geprüft oder als"
-" lokal eingeordnet. Nach jedem Namen wird nur einmal gefragt."
 
 #: templates/admin_auto_approval.html:80
 msgid "OK, local"

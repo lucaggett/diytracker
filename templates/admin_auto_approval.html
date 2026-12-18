@@ -41,11 +41,12 @@
 {% endmacro %}
 {% block content %}
 <h1 class="text-lg font-bold uppercase tracking-wider mb-3">{{ _('Auto-approval') }}</h1>
+{% if mode != 'trial' %}
 <p class="text-sm mb-6">
   {% if mode == 'on' %}{{ _('On: the shows below are published after the next scrape.') }}
-  {% elif mode == 'trial' %}{{ _('Trial run: nothing is published. The queue only shows what would be.') }}
   {% else %}{{ _('Switched off.') }}{% endif %}
 </p>
+{% endif %}
 
 {% if mode != 'off' %}
 <h2 class="{{ h2 }}">{{ _('Compared with your decisions') }}</h2>
@@ -63,7 +64,6 @@
 </ul>
 
 <h2 class="{{ h2 }}">{{ _('Waiting for a band check (%(n)d)', n=waiting|length) }}</h2>
-<p class="text-sm text-smudge mb-3">{{ _('These shows fit, but nobody has checked these names yet or said whether the band is local. Each name is asked about once.') }}</p>
 <ul class="space-y-3 mb-10">
   {% for rec, verdict in waiting %}
   <li class="border border-ink p-4 text-sm">

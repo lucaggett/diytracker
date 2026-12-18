@@ -2042,10 +2042,6 @@ msgstr ""
 msgid "On: the shows below are published after the next scrape."
 msgstr ""
 
-#: templates/admin_auto_approval.html:46
-msgid "Trial run: nothing is published. The queue only shows what would be."
-msgstr ""
-
 #: templates/admin_auto_approval.html:47
 msgid "Switched off."
 msgstr ""
@@ -2077,12 +2073,6 @@ msgstr ""
 #: templates/admin_auto_approval.html:65
 #, python-format
 msgid "Waiting for a band check (%(n)d)"
-msgstr ""
-
-#: templates/admin_auto_approval.html:66
-msgid ""
-"These shows fit, but nobody has checked these names yet or said whether "
-"the band is local. Each name is asked about once."
 msgstr ""
 
 #: templates/admin_auto_approval.html:80

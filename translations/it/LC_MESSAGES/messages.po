@@ -2127,10 +2127,6 @@ msgstr "Aggiungi"
 msgid "On: the shows below are published after the next scrape."
 msgstr "Attivo: i concerti qui sotto saranno pubblicati dopo la prossima raccolta."
 
-#: templates/admin_auto_approval.html:46
-msgid "Trial run: nothing is published. The queue only shows what would be."
-msgstr "Prova: non viene pubblicato nulla. La coda mostra solo cosa lo sarebbe."
-
 #: templates/admin_auto_approval.html:47
 msgid "Switched off."
 msgstr "Disattivato."
@@ -2163,14 +2159,6 @@ msgstr "Sarebbero approvati (%(n)d)"
 #, python-format
 msgid "Waiting for a band check (%(n)d)"
 msgstr "In attesa di un controllo delle band (%(n)d)"
-
-#: templates/admin_auto_approval.html:66
-msgid ""
-"These shows fit, but nobody has checked these names yet or said whether "
-"the band is local. Each name is asked about once."
-msgstr ""
-"Questi concerti vanno bene, ma nessuno ha ancora controllato questi nomi "
-"o detto se la band è locale. Ogni nome viene chiesto una sola volta."
 
 #: templates/admin_auto_approval.html:80
 msgid "OK, local"

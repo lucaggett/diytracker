@@ -2150,12 +2150,6 @@ msgstr ""
 "Activé : les concerts ci-dessous seront publiés après la prochaine "
 "collecte."
 
-#: templates/admin_auto_approval.html:46
-msgid "Trial run: nothing is published. The queue only shows what would be."
-msgstr ""
-"Essai : rien n'est publié. La file d'attente montre seulement ce qui le "
-"serait."
-
 #: templates/admin_auto_approval.html:47
 msgid "Switched off."
 msgstr "Désactivé."
@@ -2188,14 +2182,6 @@ msgstr "Seraient approuvés (%(n)d)"
 #, python-format
 msgid "Waiting for a band check (%(n)d)"
 msgstr "En attente d'une vérification des groupes (%(n)d)"
-
-#: templates/admin_auto_approval.html:66
-msgid ""
-"These shows fit, but nobody has checked these names yet or said whether "
-"the band is local. Each name is asked about once."
-msgstr ""
-"Ces concerts conviennent, mais personne n'a encore vérifié ces noms ni "
-"dit si le groupe est local. Chaque nom n'est demandé qu'une fois."
 
 #: templates/admin_auto_approval.html:80
 msgid "OK, local"
