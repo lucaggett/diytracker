@@ -41,6 +41,7 @@ RESERVED_SLUGS = frozenset(
         "api",
         "calendar.ics",
         "calendars",
+        "contribute",
         "csp-report",
         "datenschutz",
         "events",

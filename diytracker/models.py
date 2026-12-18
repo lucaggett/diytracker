@@ -837,3 +837,28 @@ class ActionLog(db.Model):
 
     def __repr__(self):
         return f"<ActionLog {self.action} {self.target_type}={self.target_id} by {self.actor}>"
+
+
+class HelpAnswer(db.Model):
+    """An answer sent through /contribute/, where anyone can help without a
+    GitHub account. task is a key from services/help_tasks.TASKS; item names
+    what the answer is about (a venue, a band) when the task has a list.
+    Each answer is also mailed to the contact address; done_at is set by an
+    admin once the answer is in the data, or dismissed.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
+    task = db.Column(db.String(40), nullable=False)
+    item = db.Column(db.String(200), nullable=True)
+    answer = db.Column(db.Text, nullable=False)
+    link = db.Column(db.String(300), nullable=True)
+    name = db.Column(db.String(100), nullable=True)
+    email = db.Column(db.String(200), nullable=True)
+    locale = db.Column(db.String(5), nullable=False)
+    done_at = db.Column(db.DateTime, nullable=True)  # UTC
+
+    __table_args__ = (db.Index("ix_help_answer_done_at", "done_at"),)
+
+    def __repr__(self):
+        return f"<HelpAnswer {self.id}: {self.task}>"
