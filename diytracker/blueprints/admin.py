@@ -42,6 +42,7 @@ from diytracker.models import (
     BandMember,
     Event,
     Genre,
+    HelpAnswer,
     Label,
     PageText,
     ParentGenre,
@@ -54,7 +55,7 @@ from diytracker.models import (
 )
 from diytracker.services import accounts as account_service
 from diytracker.services import bands as band_service
-from diytracker.services import db_stats, event_dedup, venue_profiles
+from diytracker.services import db_stats, event_dedup, help_tasks, venue_profiles
 from diytracker.services import labels as label_service
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
@@ -747,6 +748,44 @@ def clear_scrape_suspects():
     db.session.commit()
     flash(_("Cleared %(n)d suspect(s).", n=deleted), "success")
     return redirect(url_for("admin.scrape_suspects"))
+
+
+@bp.route("/admin/help")
+@admin_required
+def help_answers():
+    # Answers from /contribute/: open ones first, oldest first so nothing
+    # waits forever; the last 50 done ones below for reference.
+    open_rows = (
+        db.session.query(HelpAnswer)
+        .filter(HelpAnswer.done_at.is_(None))
+        .order_by(HelpAnswer.created_at)
+        .all()
+    )
+    done_rows = (
+        db.session.query(HelpAnswer)
+        .filter(HelpAnswer.done_at.isnot(None))
+        .order_by(HelpAnswer.done_at.desc())
+        .limit(50)
+        .all()
+    )
+    return render_template(
+        "admin_help.html",
+        open_rows=open_rows,
+        done_rows=done_rows,
+        task_titles=help_tasks.TASK_TITLES,
+    )
+
+
+@bp.route("/admin/help/<int:answer_id>/done", methods=["POST"])
+@admin_required
+def help_answer_done(answer_id):
+    row = db.get_or_404(HelpAnswer, answer_id)
+    done = request.form.get("done", "1") == "1"
+    with unit_of_work():
+        help_tasks.set_done(row, done)
+        action = "help_answer_done" if done else "help_answer_reopened"
+        record(action, "help_answer", row.id, current_user())
+    return redirect(url_for("admin.help_answers"))
 
 
 @bp.route("/admin/weekly-image")

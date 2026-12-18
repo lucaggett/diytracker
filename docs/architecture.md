@@ -62,6 +62,8 @@ diytracker/              The application package.
     venue.py             Venue matching, creation, edits, deletion, merging.
     venue_pages.py       Local bands and nearby venues for the venue pages.
     calendars.py         The hand-picked list on /calendars/, and what belongs on it.
+    help_tasks.py        The /contribute/ page: tasks, their lists from the data,
+                         and storing and mailing the answers.
     cities.py            Which cities get a landing page, and their venues.
     ingest_dedup.py      Fuzzy same-day duplicate matching for everything
                          entering the queue (ingest.md).

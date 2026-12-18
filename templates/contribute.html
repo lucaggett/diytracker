@@ -1,0 +1,213 @@
+{% extends 'base_public.html' %}
+
+{# Small jobs for people who don't write code. The lists come from
+   services/help_tasks.py and shrink as the answers go into the data; the
+   other tasks are fixed texts here. Every form posts to the same view, told
+   apart by its hidden task field. #}
+{% block title %}{{ _('Help out') }} · diytracker.ch{% endblock %}
+{% block meta_description %}{{ _('Small jobs for diytracker.ch that need no code and no account: tell us about venues, bands and crews you know, or test the site.') }}{% endblock %}
+
+{% block banner_preload %}{% endblock %}
+{% block header_hero %}
+  {% set hero_eyebrow = _('Contribute') %}
+  {% set hero_title = _('Help out') %}
+  {% set hero_description = _('diytracker is kept up by hand. You can help without writing code or making an account: most of these take a few minutes, and one answer is already useful.') %}
+  {% include '_partials/hero.html' %}
+{% endblock %}
+
+{% macro field_error(form, name) -%}
+  {% if form and form[name].errors %}<p class="text-bleed text-xs font-mono mt-1">{{ form[name].errors[0] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro answer_form(task, item_label=None, items=[]) %}
+  {% set form = failed if failed and failed.task.data == task else none %}
+  <details class="mt-4"{% if form %} open{% endif %}>
+    <summary class="cursor-pointer font-mono text-xs uppercase tracking-widest text-bleed hover:underline underline-offset-4">{{ _('Answer') }} →</summary>
+    <form method="POST" action="{{ url_for('public.contribute') }}#{{ task }}" class="mt-4 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="task" value="{{ task }}">
+      {# Honeypot: hidden from humans, fillable by bots. #}
+      <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+        <label for="website-{{ task }}">Website</label>
+        <input id="website-{{ task }}" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      {% set label_class = 'block font-mono text-xs uppercase tracking-widest text-smudge mb-1' %}
+      {% set input_class = 'border-2 border-ink bg-paper px-3 py-2 w-full font-mono text-sm focus:outline-hidden focus:border-bleed' %}
+      {% if item_label %}
+      <div>
+        <label class="{{ label_class }}" for="item-{{ task }}">{{ item_label }}</label>
+        <input id="item-{{ task }}" name="item" type="text" maxlength="200" class="{{ input_class }}"
+               value="{{ (form.item.data or '') if form else '' }}"{% if items %} list="items-{{ task }}"{% endif %}>
+        {% if items %}
+        <datalist id="items-{{ task }}">
+          {% for value in items %}<option value="{{ value }}">{% endfor %}
+        </datalist>
+        {% endif %}
+        {{ field_error(form, 'item') }}
+      </div>
+      {% endif %}
+      <div>
+        <label class="{{ label_class }}" for="answer-{{ task }}">{{ _('Your answer') }}</label>
+        <textarea id="answer-{{ task }}" name="answer" rows="4" required maxlength="2000" class="{{ input_class }}">{{ (form.answer.data or '') if form else '' }}</textarea>
+        {{ field_error(form, 'answer') }}
+      </div>
+      <div>
+        <label class="{{ label_class }}" for="link-{{ task }}">{{ _('Link (optional)') }}</label>
+        <input id="link-{{ task }}" name="link" type="url" maxlength="300" class="{{ input_class }}"
+               placeholder="https://" value="{{ (form.link.data or '') if form else '' }}">
+        {{ field_error(form, 'link') }}
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="{{ label_class }}" for="name-{{ task }}">{{ _('Name (optional)') }}</label>
+          <input id="name-{{ task }}" name="name" type="text" maxlength="100" class="{{ input_class }}"
+                 value="{{ (form.name.data or '') if form else '' }}">
+          {{ field_error(form, 'name') }}
+        </div>
+        <div>
+          <label class="{{ label_class }}" for="email-{{ task }}">{{ _('Email (optional)') }}</label>
+          <input id="email-{{ task }}" name="email" type="email" maxlength="200" class="{{ input_class }}"
+                 value="{{ (form.email.data or '') if form else '' }}">
+          {{ field_error(form, 'email') }}
+        </div>
+      </div>
+      <p class="font-mono text-xs text-smudge">{{ _('Your answer goes to us only, not onto the site. Leave an email address if you would like a reply.') }}</p>
+      <button type="submit"
+              class="w-full bg-ink text-paper font-mono uppercase tracking-widest text-sm py-3 hover:bg-bleed transition-colors">
+        {{ _('Send') }} →
+      </button>
+    </form>
+  </details>
+{% endmacro %}
+
+{% macro more_note(entries) %}
+  {% if entries|length > list_limit %}
+  <p class="text-smudge mt-2">{{ _('…and %(n)d more.', n=entries|length - list_limit) }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+
+  <nav class="text-sm mb-10" aria-label="{{ _('Tasks') }}">
+    <ul class="space-y-1">
+      {% for task in tasks %}
+      <li><a class="text-bleed underline underline-offset-4" href="#{{ task }}">{{ task_titles[task] }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  {% set section_class = 'flyer-card p-6 mb-8 scroll-mt-4' %}
+  {% set h2_class = 'font-bold uppercase tracking-wider text-sm border-b border-ink pb-1 mb-4' %}
+
+  {# ---- Venues: door details ---- #}
+  {% set venues = lists['venue_details'] %}
+  <section id="venue_details" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Age limit, cash or card, capacity: do you know these venues?') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('Every venue page can say who gets in, how you pay and how big the place is. For these venues we have not found it yet. Pick one you go to and tell us what you know: the age limit (all ages, 16+, 18+, depends on the show), whether you can pay by card or TWINT, and roughly how many people fit.') }}</p>
+    <p class="leading-relaxed mb-3">{{ _('A link that says so helps (the venue’s site, a flyer, a post). If you only know it from being there, say that: it still helps.') }}</p>
+    {% if venues %}
+    <details class="text-sm">
+      <summary class="cursor-pointer font-mono text-xs uppercase tracking-widest">{{ _('Venues still missing something (%(n)d)', n=venues|length) }}</summary>
+      {% set field_labels = {'age_limit': _('Age limit'), 'payment': _('Payment'), 'capacity': _('Capacity')} %}
+      <ul class="mt-3 space-y-1">
+        {% for v in venues[:list_limit] %}
+        <li>{{ v.name }} <span class="text-smudge">· {{ v.city }} · {% for f in v.missing %}{{ field_labels[f] }}{% if not loop.last %}, {% endif %}{% endfor %}</span></li>
+        {% endfor %}
+      </ul>
+      {{ more_note(venues) }}
+    </details>
+    {% else %}
+    <p class="text-smudge text-sm">{{ _('Nothing missing right now. Thank you!') }}</p>
+    {% endif %}
+    {{ answer_form('venue_details', _('Which venue?'), venues|map(attribute='name')|unique|list) }}
+  </section>
+
+  {# ---- Acts: local or not ---- #}
+  {% set acts = lists['act_origins'] %}
+  <section id="act_origins" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Where is this band from?') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('Bands from Switzerland, Liechtenstein and the border region get their own page on diytracker. For these acts we could not find out where they are from.') }}</p>
+    <p class="leading-relaxed mb-3">{{ _('If you know one, tell us the town and add a link that shows it (Bandcamp, Instagram, mx3). Please don’t guess from the name alone: many names are used by several acts.') }}</p>
+    {% if acts %}
+    <details class="text-sm">
+      <summary class="cursor-pointer font-mono text-xs uppercase tracking-widest">{{ _('Acts we could not place (%(n)d)', n=acts|length) }}</summary>
+      <ul class="mt-3 space-y-1">
+        {% for a in acts[:list_limit] %}
+        <li>{{ a.name }}{% if a.venues %} <span class="text-smudge">· {{ _('played at %(venues)s', venues=a.venues|join(', ')) }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {{ more_note(acts) }}
+    </details>
+    {% else %}
+    <p class="text-smudge text-sm">{{ _('Nothing missing right now. Thank you!') }}</p>
+    {% endif %}
+    {{ answer_form('act_origins', _('Which band?'), acts|map(attribute='name')|list) }}
+  </section>
+
+  {# ---- Regions without venues ---- #}
+  {% set quiet = lists['regions'] %}
+  <section id="regions" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Shows where we list none') }}</h2>
+    {% if quiet %}
+    <p class="leading-relaxed mb-3">{{ _('We don’t list a single show in these cantons:') }} <strong>{% for code in quiet %}{{ canton_names[code] }}{% if not loop.last %}, {% endif %}{% endfor %}</strong>.</p>
+    {% endif %}
+    <p class="leading-relaxed mb-3">{{ _('We doubt nothing happens there; we just don’t know where to look. Tell us about any place or crew that puts on DIY, punk, hardcore, metal or other underground shows: the name, the town, and where the shows are announced (a website, Instagram, a Telegram channel, a newsletter). Youth centres, bars with a band now and then, squats and one-off festivals all count.') }}</p>
+    {{ answer_form('regions', _('Which place or crew?')) }}
+  </section>
+
+  {# ---- Crews ---- #}
+  <section id="crews" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Which crews, collectives and labels are we missing?') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('Behind most shows there is a crew: a collective, a label, a booking group, a few friends. On diytracker they can have a page with their logo, links and every upcoming show, and anyone can subscribe to its calendar. Tell us about crews that put on shows in Switzerland: the name, the town, and a link.') }}</p>
+    <p class="leading-relaxed mb-3">{{ _('Are you in one yourself? Write to info@diytracker.ch for an account. You can then add your shows and claim the ones we already collected.') }}</p>
+    {{ answer_form('crews', _('Which crew?')) }}
+  </section>
+
+  {# ---- Accessibility ---- #}
+  <section id="accessibility" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Ask a venue you go to to fill in its accessibility info') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('Each venue page has room for step-free access, accessible toilets, strobes and smoke machines, sound levels, quiet rooms, hearing loops and more. Only the venues can fill it in, through a private link we send them, and most haven’t yet, often because nobody asked.') }}</p>
+    <p class="leading-relaxed mb-3">{{ _('If you know people at a venue, tell them about it and ask them to write to info@diytracker.ch. They don’t need an account. A message from someone they know works much better than an email from us. Then let us know here which venue to expect.') }}</p>
+    {{ answer_form('accessibility', _('Which venue?')) }}
+  </section>
+
+  {# ---- Calendar subscription ---- #}
+  <section id="calendar_test" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Try the calendar subscription in your calendar app') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('You can subscribe to diytracker in your own calendar app, to everything or to one canton, genre or crew, and new shows appear on their own. Calendar apps handle this differently, and we want to know where it breaks.') }}</p>
+    <p class="leading-relaxed mb-3">{{ _('Subscribe to one calendar, wait a day, then tell us: which app and device you use, whether the subscribe button worked or you had to copy the link, whether times, venues and links look right, and whether new shows turned up. “It just worked” is a useful answer too.') }}</p>
+    {{ answer_form('calendar_test', _('Which app and device?')) }}
+  </section>
+
+  {# ---- Phone test ---- #}
+  <section id="phone_test" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Use the site on your phone and tell us what got in the way') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('Most people open diytracker on a phone. Try one of these, then tell us what was annoying, confusing or broken:') }}</p>
+    <ul class="list-disc pl-6 mb-3 space-y-1">
+      <li>{{ _('Find a show this weekend in your canton.') }}</li>
+      <li>{{ _('Find out whether a show is all ages and what it costs.') }}</li>
+      <li>{{ _('Find the shows of one band, or at one venue.') }}</li>
+      <li>{{ _('Put a show in your calendar.') }}</li>
+    </ul>
+    <p class="leading-relaxed mb-3">{{ _('Say which phone and browser you used. Small things count: a button that is hard to hit, a word you didn’t understand, a page that took forever.') }}</p>
+    {{ answer_form('phone_test', _('Which phone and browser?')) }}
+  </section>
+
+  {# ---- Proofreading ---- #}
+  <section id="proofread" class="{{ section_class }}">
+    <h2 class="{{ h2_class }}">{{ _('Proofread the site in your language') }}</h2>
+    <p class="leading-relaxed mb-3">{{ _('The site is in German, French, Italian and English. Does anything sound wrong, stiff, or like a machine wrote it? Are the words the ones people in the scene actually use? Tell us the page, the current text and what you would write instead. One page is already useful.') }}</p>
+    {{ answer_form('proofread', _('Which page?')) }}
+  </section>
+
+  <p class="text-sm mt-10">{{ _('You write code? The code is open, and the work to do is on GitHub:') }}
+    <a class="text-bleed underline" href="https://github.com/lucaggett/diytracker/issues" rel="noopener">{{ _('Source code') }}</a></p>
+  <p class="text-sm mt-2">{{ _('Missing show or wrong details on the site? Write to us:') }}
+    <a class="text-bleed underline" href="mailto:info@diytracker.ch">info@diytracker.ch</a></p>
+
+  {% set back_url = url_for('public.calendar_view') %}
+  {% set back_label = _('Back to calendar') %}
+  {% include '_partials/back_link.html' %}
+</div>
+{% endblock %}

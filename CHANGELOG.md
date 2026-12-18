@@ -12,6 +12,12 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **A page for helping without code** at `/contribute/` (`/fr/contribute/`, `/it/…`, `/en/…`), so people can help without a GitHub account. Linked from the footer, `/about`, the sitemap and `llms.txt`.
+  - Three tasks have lists built from the data that shrink as answers go in: venues with shows that lack an age limit, payment or capacity; bands with enough shows whose origin is unknown; cantons with no venue that has ever had a show. The other tasks are fixed texts: missing crews, asking venues for accessibility info, testing calendar subscriptions, a phone test and proofreading.
+  - Each answer is stored (migration `0014_help_answers`) and mailed to info@diytracker.ch with the subject `Mithelfen: <task>`, with Reply-To set when the sender left an address. If the mail fails, the answer is still stored. Honeypot and 10 posts an hour, as on `/about`.
+  - `/admin/help` (backstage nav: "Help answers") lists open answers, oldest first, and marks them done or open again; both are in the audit log.
+  - **Server-side:** run the migration. Catalogs updated (de/fr/it). The privacy page doesn't mention this form yet: answers can include a name and an email address.
+
 - **Venue profiles** (migration `0013_venue_profiles`): a venue page can now show a website and social links, a description, a picture, the type of place, the capacity, and a "Good to know" block (payment, age limit, awareness team, food, getting home at night). All of it is optional and edited on the venue's page under `/admin/venues`. The options are translated; the description is shown as written in every language.
   - **Closed and moved venues:** the page stays up with a notice, but the venue leaves the map and the "more venues" lists and goes to the end of `/venues/`. If a show is still announced there, the show wins and the venue stays listed and on the map.
   - `/admin/venues` shows each venue's status and can list the ones missing a website, coordinates or a status. Merging venues fills the kept venue's blank profile fields from the deleted one; profile edits are in the audit log (`venue.profile`).
