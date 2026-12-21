@@ -30,7 +30,7 @@
 | diytracker/services/auto\_approval.py       |      266 |       15 |      100 |       11 |     92% |169-175, 384, 391-\>395, 412, 437, 495, 583-584, 586-587, 603-\>596, 616, 620, 622-\>625 |
 | diytracker/services/bands.py                |      328 |       23 |      156 |       17 |     91% |214, 230, 249, 275, 277, 294, 298-\>290, 302, 312-\>290, 328, 360, 384, 403, 428-\>431, 432, 568-577, 595, 614 |
 | diytracker/services/cache.py                |        7 |        0 |        0 |        0 |    100% |           |
-| diytracker/services/calendar\_image.py      |      232 |       40 |       92 |       15 |     79% |48-57, 101-\>99, 108-\>107, 110, 122-\>121, 124, 156-158, 175-187, 200-207, 248, 253, 297-298, 315-316, 336, 340-\>348, 342-\>344 |
+| diytracker/services/calendar\_image.py      |      232 |       30 |       92 |       14 |     83% |48-57, 101-\>99, 108-\>107, 110, 122-\>121, 124, 156-158, 175-187, 248, 253, 315-316, 336, 340-\>348, 342-\>344 |
 | diytracker/services/calendars.py            |       17 |        0 |        4 |        1 |     95% | 181-\>183 |
 | diytracker/services/cantons.py              |       35 |        2 |       10 |        2 |     91% |    41, 61 |
 | diytracker/services/cities.py               |       49 |        0 |       14 |        0 |    100% |           |
@@ -79,7 +79,7 @@
 | diytracker/services/venue\_profiles.py      |       82 |        1 |       28 |        1 |     98% |       122 |
 | diytracker/services/venue\_sources.py       |       67 |        0 |        0 |        0 |    100% |           |
 | diytracker/utils.py                         |      135 |        1 |       62 |        1 |     99% |       551 |
-| **TOTAL**                                   | **10091** |  **948** | **3106** |  **385** | **88%** |           |
+| **TOTAL**                                   | **10091** |  **938** | **3106** |  **384** | **88%** |           |
 
 
 ## Setup coverage badge
