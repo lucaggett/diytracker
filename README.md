@@ -42,9 +42,7 @@ hardcore, metal and underground shows across Switzerland.
 - **Accessibility info per venue:** step-free entrance, accessible toilets,
   strobes and smoke machines, sound levels, quiet rooms, hearing loops and
   more, filled in by the venues themselves through a private link.
-- **Label pages** for the crews, collectives and labels behind the shows,
-  each with its own calendar subscription, so anyone can follow a crew's
-  shows.
+- **Venue and Band Pages:** A page for 400+ bands and venues, with social links and various information
 - **Four languages:** German (the default), French, Italian and English.
 
 ## For bands, crews and venues
