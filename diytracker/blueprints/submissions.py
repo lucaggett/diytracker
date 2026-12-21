@@ -22,7 +22,7 @@ from diytracker.models import (
     Tag,
     db,
 )
-from diytracker.services import queue_approval, queue_review
+from diytracker.services import auto_approval, queue_approval, queue_review
 from diytracker.services import tags as tag_catalog
 from diytracker.services.acts import (
     apply_lineup_choices,
@@ -273,7 +273,12 @@ def event_queue():
         ScrapedEvent.status == ScrapedEvent.STATUS_PENDING,
         ScrapedEvent.needs_review.is_(True),
     ).count()
+    verdicts = {}
+    if auto_approval.mode() != auto_approval.OFF:
+        screener = auto_approval.Screener()
+        verdicts = {rec.id: screener.check(rec) for rec in pagination.items}
     for event in events:
+        event["_auto"] = verdicts.get(event["_scraped_id"])
         event["_bands"] = match_lineup(event["performers"], event["title"])
     return render_template(
         "event_queue.html",

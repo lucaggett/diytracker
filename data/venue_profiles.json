@@ -1,12 +1,13 @@
 {
-  "_about": "Venue profiles loaded with `flask venues seed data/venue_profiles.json`. Researched 2026-12-17 for venues with three or more shows. Website and social links were checked against the venue's own site; age limit, payment, food, awareness team and capacity are only set where a listed source states them. status is active where the site was live and the calendar had a recent show. The type of place is our own reading. Descriptions and pictures are left for the venues. A venue that already has a profile is never touched.",
+  "_about": "Venue facts loaded with `flask venues seed data/venue_profiles.json`, which only fills blanks and never changes what is stored. Researched 2026-12-17 and 2026-12-18 for venues with two or more shows. Website and social links were checked against the venue's own site where it names them; age limit, payment, food, awareness team and capacity are only set where a listed source states them, and left out where sources disagree. status is active where the site was live and the calendar had a recent show. The type of place is our own reading. accessibility is only set where the venue's website or an accessibility organisation says it outright; its source is shown on the page, and it is never added to a venue that has filled in the form. Descriptions and pictures are left for the venues.",
   "venues": [
     {
       "name": "Kiff",
       "city": "Aarau",
       "plz": "5001",
       "sources": [
-        "https://kiff.ch/"
+        "https://kiff.ch/",
+        "https://kiff.ch/besuch/gastro"
       ],
       "profile": {
         "website": "https://kiff.ch/",
@@ -14,8 +15,9 @@
         "link_social_2": "https://www.facebook.com/kiffaarau",
         "venue_type": "concert_hall",
         "status": "active",
+        "payment": "cash_cards",
         "age_limit": "16",
-        "payment": "cash_cards"
+        "food": "sometimes"
       }
     },
     {
@@ -23,13 +25,16 @@
       "city": "Zürich",
       "plz": "8006",
       "sources": [
-        "https://www.dynamo.ch/"
+        "https://www.dynamo.ch/",
+        "https://www.dynamo.ch/inventar/werk-21"
       ],
       "profile": {
         "website": "https://www.dynamo.ch/",
         "link_social_1": "https://www.instagram.com/dynamo_zuerich",
+        "link_social_2": "https://www.facebook.com/DynamoZurich",
         "venue_type": "youth_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 200
       }
     },
     {
@@ -37,13 +42,22 @@
       "city": "Zürich",
       "plz": "8006",
       "sources": [
-        "https://www.dynamo.ch/"
+        "https://www.dynamo.ch/",
+        "https://www.dynamo.ch/inventar/saal",
+        "https://dynamo.nodehive.app/sites/default/files/2024-02/dynamo-barrierefrei-2021-2.pdf"
       ],
       "profile": {
         "website": "https://www.dynamo.ch/",
         "link_social_1": "https://www.instagram.com/dynamo_zuerich",
+        "link_social_2": "https://www.facebook.com/DynamoZurich",
         "venue_type": "youth_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 650
+      },
+      "accessibility": {
+        "additional_notes": "Der Plan des Hauses zeigt einen rollstuhlgerechten Weg zum Saal (Ebene 3): Eingang Ebene 2 über das Parkdeck mit automatischer Türe, dann Lift (Eurokey). WC mit Eurokey auf Ebene E, per Lift erreichbar. Fragen: info@dynamo.ch oder 044 415 76 60.\nStand des Plans: 2021.",
+        "source_url": "https://dynamo.nodehive.app/sites/default/files/2024-02/dynamo-barrierefrei-2021-2.pdf",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -67,12 +81,16 @@
       "city": "Zürich",
       "plz": "8001",
       "sources": [
-        "https://ebrietas.ch/"
+        "https://ebrietas.ch/",
+        "https://ebrietas.ch/konzerte",
+        "https://ebrietas.ch/food"
       ],
       "profile": {
         "website": "https://ebrietas.ch/",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "payment": "cash_only",
+        "food": "yes"
       }
     },
     {
@@ -84,6 +102,8 @@
       ],
       "profile": {
         "website": "https://metbar.ch/",
+        "link_social_1": "https://www.instagram.com/metbar_lenzburg/",
+        "link_social_2": "https://www.facebook.com/MetBar.Lenzburg/",
         "venue_type": "bar",
         "status": "active"
       }
@@ -93,14 +113,16 @@
       "city": "Basel",
       "plz": "4051",
       "sources": [
-        "https://valhalla-basel.ch/"
+        "https://valhalla-basel.ch/",
+        "https://valhalla-basel.ch/wp-content/uploads/2025/11/Valhalla-Menu-25.pdf"
       ],
       "profile": {
         "website": "https://valhalla-basel.ch/",
         "link_social_1": "https://www.instagram.com/valhallabarbasel",
         "link_social_2": "https://www.facebook.com/valhallabarbasel",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "food": "yes"
       }
     },
     {
@@ -108,7 +130,8 @@
       "city": "Winterthur",
       "plz": "8406",
       "sources": [
-        "https://www.gaswerk.ch/"
+        "https://www.gaswerk.ch/",
+        "https://www.gaswerk.ch/infos"
       ],
       "profile": {
         "website": "https://www.gaswerk.ch/",
@@ -116,7 +139,8 @@
         "link_social_2": "https://www.facebook.com/gaswerk",
         "venue_type": "cultural_centre",
         "status": "active",
-        "payment": "cash_cards"
+        "payment": "cash_cards",
+        "age_limit": "16"
       }
     },
     {
@@ -124,13 +148,33 @@
       "city": "Genève",
       "plz": "1204",
       "sources": [
-        "https://ptrnet.ch/"
+        "https://ptrnet.ch/",
+        "https://ptrnet.ch/informations/",
+        "https://ptrnet.ch/age-et-identite/",
+        "https://culture-accessible.ch/lieux/le-rez-lusine"
       ],
       "profile": {
         "website": "https://ptrnet.ch/",
         "link_social_1": "https://www.facebook.com/PTRUsine",
+        "link_social_2": "https://www.instagram.com/post_tenebras_rock/",
         "venue_type": "concert_hall",
-        "status": "active"
+        "status": "active",
+        "payment": "cash_cards",
+        "age_limit": "varies"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_entrance_notes": "Entrée côté barrage du Seujet (Rhône), puis rampe d'accès du sas à la salle. Les personnes en fauteuil roulant peuvent éviter la file en s'annonçant à la sortie.",
+        "step_free_interior": "yes",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "À gauche du bar. Ouverture avec une Eurokey, ou par une personne de la sécurité.",
+        "accessible_parking": "nearby",
+        "hearing_loop": "no",
+        "seating_areas": "no",
+        "public_transport_notes": "Arrêts Palladium et Stand.",
+        "additional_notes": "État des informations: octobre 2024.",
+        "source_url": "https://culture-accessible.ch/lieux/le-rez-lusine",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -166,7 +210,8 @@
       "city": "Kreuzlingen",
       "plz": "8280",
       "sources": [
-        "https://horstklub.ch/"
+        "https://horstklub.ch/",
+        "https://horstklub.ch/Booking.html"
       ],
       "profile": {
         "website": "https://horstklub.ch/",
@@ -174,6 +219,7 @@
         "link_social_2": "https://www.facebook.com/horstklub",
         "venue_type": "club",
         "status": "active",
+        "capacity": 150,
         "awareness_team": "sometimes"
       }
     },
@@ -183,14 +229,17 @@
       "plz": "4503",
       "sources": [
         "https://kofmehl.net/",
-        "https://kofmehl.net/infos/"
+        "https://kofmehl.net/infos/",
+        "https://kofmehl.net/programm/gentediaare-70/"
       ],
       "profile": {
         "website": "https://kofmehl.net/",
         "link_social_1": "https://www.instagram.com/kofmehlsolothurn",
+        "link_social_2": "https://www.facebook.com/tschieh",
         "venue_type": "concert_hall",
         "status": "active",
-        "payment": "cashless"
+        "payment": "cashless",
+        "age_limit": "varies"
       }
     },
     {
@@ -198,7 +247,8 @@
       "city": "Baden",
       "plz": "5400",
       "sources": [
-        "https://werkk-baden.ch/"
+        "https://werkk-baden.ch/",
+        "https://werkk-baden.ch/info/allgemein/"
       ],
       "profile": {
         "website": "https://werkk-baden.ch/",
@@ -206,8 +256,14 @@
         "link_social_2": "https://www.facebook.com/werkkbaden",
         "venue_type": "youth_centre",
         "status": "active",
-        "age_limit": "16",
-        "payment": "cash_cards"
+        "payment": "cash_cards",
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "additional_notes": "Laut Werkk barrierefrei besuchbar. Für den Lift braucht es einen Eurokey; wer keinen hat, wendet sich an das Personal.",
+        "public_transport_notes": "Nächste Haltestellen: Bruggerstrasse (ab Bahnhof) oder Römerstrasse (Richtung Bahnhof).",
+        "source_url": "https://werkk-baden.ch/info/allgemein/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -220,6 +276,7 @@
       "profile": {
         "website": "https://royalbaden.ch/",
         "link_social_1": "https://www.facebook.com/royalbadenkultur",
+        "link_social_2": "https://www.instagram.com/royalbaden/",
         "venue_type": "cultural_centre",
         "status": "active",
         "age_limit": "varies"
@@ -230,7 +287,8 @@
       "city": "Luzern",
       "plz": "6005",
       "sources": [
-        "https://www.schuur.ch/"
+        "https://www.schuur.ch/",
+        "https://www.schuur.ch/info/mietanfragen"
       ],
       "profile": {
         "website": "https://www.schuur.ch/",
@@ -238,8 +296,10 @@
         "link_social_2": "https://www.facebook.com/konzerthausschuur",
         "venue_type": "concert_hall",
         "status": "active",
+        "capacity": 700,
+        "payment": "cash_cards",
         "age_limit": "16",
-        "payment": "cash_cards"
+        "food": "yes"
       }
     },
     {
@@ -247,12 +307,15 @@
       "city": "Zürich",
       "plz": "8000",
       "sources": [
-        "https://post.zureich.rip/"
+        "https://post.zureich.rip/",
+        "https://post.zureich.rip/kalender/"
       ],
       "profile": {
         "website": "https://post.zureich.rip/",
+        "link_social_1": "https://t.me/postsquat",
         "venue_type": "squat",
-        "status": "active"
+        "status": "active",
+        "food": "sometimes"
       }
     },
     {
@@ -260,7 +323,8 @@
       "city": "Aarau",
       "plz": "5000",
       "sources": [
-        "https://www.floesserplatz.ch/"
+        "https://www.floesserplatz.ch/",
+        "https://www.floesserplatz.ch/de/infos"
       ],
       "profile": {
         "website": "https://www.floesserplatz.ch/",
@@ -268,6 +332,7 @@
         "link_social_2": "https://www.facebook.com/floesserplatz",
         "venue_type": "youth_centre",
         "status": "active",
+        "payment": "cash_cards",
         "age_limit": "16",
         "awareness_team": "yes"
       }
@@ -284,7 +349,8 @@
         "link_social_1": "https://www.instagram.com/souli_rossli",
         "link_social_2": "https://www.facebook.com/SouliRossli",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "food": "yes"
       }
     },
     {
@@ -292,13 +358,24 @@
       "city": "Basel",
       "plz": "4052",
       "sources": [
-        "https://sommercasino.ch/"
+        "https://sommercasino.ch/",
+        "https://sommercasino.ch/villa/raeume/",
+        "https://sommercasino.ch/wp-content/uploads/2026/02/2026-Infosheet-Sommercasino-Saal.pdf",
+        "https://sommercasino.ch/wp-content/uploads/2026/02/2026-Infosheet-Sommercasino-Club.pdf"
       ],
       "profile": {
         "website": "https://sommercasino.ch/",
         "link_social_1": "https://www.facebook.com/sommercasino",
+        "link_social_2": "https://www.instagram.com/sommercasinobasel",
         "venue_type": "cultural_centre",
         "status": "active"
+      },
+      "accessibility": {
+        "step_free_interior": "partial",
+        "accessible_toilet": "no",
+        "additional_notes": "Nicht alle Räume sind barrierefrei erreichbar. Club im UG: nicht barrierefrei zugänglich (längere Treppe, weitere Stufen vor Club und WCs). WCs beim Saal im Zwischengeschoss, nicht barrierefrei erreichbar.\nWeitere Quellen / autres sources: https://sommercasino.ch/wp-content/uploads/2026/02/2026-Infosheet-Sommercasino-Saal.pdf , https://sommercasino.ch/wp-content/uploads/2026/02/2026-Infosheet-Sommercasino-Club.pdf",
+        "source_url": "https://sommercasino.ch/villa/raeume/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -306,7 +383,9 @@
       "city": "Lausanne",
       "plz": "1004",
       "sources": [
-        "https://www.docks.ch/"
+        "https://www.docks.ch/",
+        "https://www.docks.ch/pratiques/",
+        "https://www.docks.ch/accessibilite/"
       ],
       "profile": {
         "website": "https://www.docks.ch/",
@@ -314,7 +393,23 @@
         "link_social_2": "https://www.facebook.com/dockslausanne",
         "venue_type": "concert_hall",
         "status": "active",
-        "capacity": 1000
+        "capacity": 1000,
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_interior": "partial",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Accessible avec une clé Kaba 5000; une clé est disponible à la caisse.",
+        "strobe_lights": "regularly",
+        "smoke_machines": "sometimes",
+        "earplugs_available": "yes",
+        "hearing_loop": "no",
+        "accessible_parking": "nearby",
+        "public_transport_notes": "Bus 16 (arrêt Belvédère), M1 (arrêts Vigie ou Montelly), tram 5 (arrêt EPSIC). Un ascenseur entre les nos 54 et 56 de l’Avenue de Sévelin facilite l’accès depuis la rue de Genève.",
+        "additional_notes": "Pas de plateforme surélevée ni de place assise dans la salle; la visibilité en chaise roulante peut être réduite selon l’affluence. Place recommandée: côté gauche en regardant la scène. Place offerte pour une personne accompagnante sur demande préalable (info@docks.ch).\nWeitere Quellen / autres sources: https://www.docks.ch/pratiques/",
+        "source_url": "https://www.docks.ch/accessibilite/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -322,14 +417,29 @@
       "city": "Pratteln",
       "plz": "4133",
       "sources": [
-        "https://z-7.ch/"
+        "https://z-7.ch/",
+        "https://z-7.ch/ueber-uns/",
+        "https://z-7.ch/besucherinfos/"
       ],
       "profile": {
         "website": "https://z-7.ch/",
         "link_social_1": "https://www.instagram.com/konzertfabrik_z7",
         "link_social_2": "https://www.facebook.com/z7pratteln",
         "venue_type": "concert_hall",
-        "status": "active"
+        "status": "active",
+        "capacity": 1600,
+        "payment": "cash_twint",
+        "age_limit": "16",
+        "food": "yes"
+      },
+      "accessibility": {
+        "step_free_interior": "partial",
+        "wheelchair_spaces": "yes",
+        "accessible_parking": "no",
+        "earplugs_available": "yes",
+        "additional_notes": "WCs in der Halle: eine Stufe. Toilettenanlage im Aussenbereich per Rampe zugänglich.\nBeinahe barrierefrei zugänglich. Begleitperson erhält kostenlosen Eintritt. Podest mit Rampe auf der rechten Saalseite. Stuhl oder Barhocker auf Anfrage an der grossen Bar. Der Parkdienst weist meist einen Parkplatz nahe am Eingang zu.",
+        "source_url": "https://z-7.ch/besucherinfos/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -337,13 +447,25 @@
       "city": "Montey",
       "plz": "1870",
       "sources": [
-        "https://www.pontrouge.ch/"
+        "https://www.pontrouge.ch/",
+        "https://www.pontrouge.ch/_files/ugd/31f45b_a4539bb942144ca987297be6912c0987.pdf",
+        "https://www.pontrouge.ch/infos"
       ],
       "profile": {
         "website": "https://www.pontrouge.ch/",
+        "link_social_1": "https://www.instagram.com/pont_rouge/",
+        "link_social_2": "https://www.facebook.com/pontrouge.monthey/",
         "venue_type": "concert_hall",
         "status": "active",
+        "capacity": 300,
         "age_limit": "16"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "public_transport_notes": "Gare CFF de Monthey à 12 minutes de marche.",
+        "additional_notes": "Accès à la salle via une plateforme élévatrice. Pas de plateforme surélevée; la visibilité en chaise roulante peut être réduite selon le remplissage. Gratuité pour la personne accompagnante, à annoncer à l’avance (infos@pontrouge.ch).",
+        "source_url": "https://www.pontrouge.ch/infos",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -351,11 +473,13 @@
       "city": "Düdingen",
       "plz": "3186",
       "sources": [
-        "https://club.badbonn.ch/"
+        "https://club.badbonn.ch/",
+        "https://club.badbonn.ch/info"
       ],
       "profile": {
         "website": "https://club.badbonn.ch/",
         "link_social_1": "https://www.facebook.com/badbonn66",
+        "link_social_2": "https://www.instagram.com/badbonnkilbi",
         "venue_type": "club",
         "status": "active",
         "capacity": 250
@@ -371,6 +495,7 @@
       "profile": {
         "website": "https://cafete.ch/",
         "link_social_1": "https://www.instagram.com/cafete_reitschule",
+        "link_social_2": "https://www.facebook.com/die.cafete",
         "venue_type": "club",
         "status": "active"
       }
@@ -395,7 +520,11 @@
       "city": "St. Gallen",
       "plz": "9008",
       "sources": [
-        "https://rumpeltum.ch/"
+        "https://rumpeltum.ch/",
+        "https://rumpeltum.ch/kontakt/",
+        "https://rumpeltum.ch/awareness/awareness-konzept-rump/",
+        "https://rumpeltum.ch/about/uber-uns/",
+        "https://rumpeltum.ch/toiletten-spenden-update/"
       ],
       "profile": {
         "website": "https://rumpeltum.ch/",
@@ -403,7 +532,15 @@
         "link_social_2": "https://www.facebook.com/ruempeltum",
         "venue_type": "cultural_centre",
         "status": "active",
-        "payment": "cash_only"
+        "capacity": 100,
+        "payment": "cash_only",
+        "awareness_team": "yes",
+        "food": "sometimes"
+      },
+      "accessibility": {
+        "additional_notes": "Der Weg zum Rümpeltum und zum WC ist ein Kiesweg.",
+        "source_url": "https://rumpeltum.ch/toiletten-spenden-update/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -411,13 +548,16 @@
       "city": "Brugg",
       "plz": "5200",
       "sources": [
-        "https://www.p-i-c.ch/"
+        "https://www.p-i-c.ch/",
+        "https://www.p-i-c.ch/index.php/privatanlaesse/"
       ],
       "profile": {
         "website": "https://www.p-i-c.ch/",
         "link_social_1": "https://www.facebook.com/jugendkulturhaus.piccadilly",
+        "link_social_2": "https://www.instagram.com/piccadilly.brugg/",
         "venue_type": "youth_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 200
       }
     },
     {
@@ -438,7 +578,8 @@
       "city": "Martigny",
       "plz": "1920",
       "sources": [
-        "https://cavesdumanoir.ch/"
+        "https://cavesdumanoir.ch/",
+        "https://cavesdumanoir.ch/infos/"
       ],
       "profile": {
         "website": "https://cavesdumanoir.ch/",
@@ -447,6 +588,13 @@
         "venue_type": "concert_hall",
         "status": "active",
         "payment": "cash_cards"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "public_transport_notes": "Gare CFF Martigny à 7 minutes à pied.",
+        "additional_notes": "Un ascenseur garantit l’accès des personnes à mobilité réduite. Il est conseillé d’arriver tôt pour bénéficier du meilleur emplacement.",
+        "source_url": "https://cavesdumanoir.ch/infos/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -469,15 +617,25 @@
       "city": "Münchenstein",
       "plz": "4142",
       "sources": [
-        "https://www.rockfact.ch/"
+        "https://www.rockfact.ch/",
+        "https://www.rockfact.ch/faq",
+        "https://www.rockfact.ch/anfahrt"
       ],
       "profile": {
         "website": "https://www.rockfact.ch/",
         "link_social_1": "https://www.instagram.com/rockfactmusicclub",
+        "link_social_2": "https://facebook.com/rockfact",
         "venue_type": "club",
         "status": "active",
+        "payment": "cash_twint",
         "age_limit": "18",
-        "payment": "cash_twint"
+        "food": "yes"
+      },
+      "accessibility": {
+        "public_transport_notes": "Tramlinie 10 bis Haltestelle Walzwerk; Buslinie 58 bis Münchenstein, Gstad; Bahnhof Münchenstein 5–10 Minuten zu Fuss.",
+        "additional_notes": "Der Zugang ist über einen Lift möglich. Wer mit dem Rollstuhl kommt, meldet sich am besten kurz vorher, damit das Team beim Zugang unterstützen kann.\nWeitere Quellen / autres sources: https://www.rockfact.ch/anfahrt",
+        "source_url": "https://www.rockfact.ch/faq",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -485,11 +643,20 @@
       "city": "Biel/Bienne",
       "plz": "2503",
       "sources": [
-        "https://quaidubas30.ch/"
+        "https://quaidubas30.ch/",
+        "https://quaidubas30.ch/de/projects/la-bas/",
+        "https://quaidubas30.ch/de/projects/k%C3%BCfa/"
       ],
       "profile": {
         "website": "https://quaidubas30.ch/",
-        "status": "active"
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "food": "sometimes"
+      },
+      "accessibility": {
+        "additional_notes": "Laut Website ist das Konzertlokal LaBas «barrierefrei für alle zugänglich» (ohne weitere Details).",
+        "source_url": "https://quaidubas30.ch/de/projects/la-bas/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -497,7 +664,11 @@
       "city": "Neuchâtel",
       "plz": "2000",
       "sources": [
-        "https://case-a-chocs.ch/"
+        "https://case-a-chocs.ch/",
+        "https://case-a-chocs.ch/charte/",
+        "https://case-a-chocs.ch/interlope/",
+        "https://case-a-chocs.ch/informations-pratiques/",
+        "https://case-a-chocs.ch/acces/"
       ],
       "profile": {
         "website": "https://case-a-chocs.ch/",
@@ -506,7 +677,16 @@
         "venue_type": "concert_hall",
         "status": "active",
         "capacity": 1000,
-        "age_limit": "varies"
+        "age_limit": "varies",
+        "awareness_team": "sometimes",
+        "food": "sometimes"
+      },
+      "accessibility": {
+        "earplugs_available": "yes",
+        "additional_notes": "La Grande Salle est accessible aux personnes à mobilité réduite par l’entrée des artistes, rue de l’Evole 39. Merci de prendre contact à l’avance (032 544 35 84). Entrée gratuite pour la personne accompagnante.\nWeitere Quellen / autres sources: https://case-a-chocs.ch/acces/",
+        "public_transport_notes": "Depuis la gare de Neuchâtel (arrêt Gare nord), bus 107 jusqu’à Régional, ou bus jusqu’à Place Pury puis 7 minutes à pied.",
+        "source_url": "https://case-a-chocs.ch/informations-pratiques/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -514,7 +694,8 @@
       "city": "Basel",
       "plz": "4058",
       "sources": [
-        "https://www.hirscheneck.ch/"
+        "https://www.hirscheneck.ch/",
+        "https://www.hirscheneck.ch/kultur"
       ],
       "profile": {
         "website": "https://www.hirscheneck.ch/",
@@ -522,6 +703,7 @@
         "link_social_2": "https://www.facebook.com/hirscheneckbasel",
         "venue_type": "bar",
         "status": "active",
+        "capacity": 100,
         "food": "yes"
       }
     },
@@ -530,14 +712,28 @@
       "city": "Bern",
       "plz": "3012",
       "sources": [
-        "https://isc-club.ch/"
+        "https://isc-club.ch/",
+        "https://isc-club.ch/wp-content/uploads/2026/01/ISClub_VenueInformations_2025.pdf",
+        "https://isc-club.ch/club/",
+        "https://isc-club.ch/awareness/"
       ],
       "profile": {
         "website": "https://isc-club.ch/",
         "link_social_1": "https://www.instagram.com/iscbern",
         "link_social_2": "https://www.facebook.com/iscclub.bern",
         "venue_type": "club",
-        "status": "active"
+        "status": "active",
+        "capacity": 250,
+        "payment": "cash_cards",
+        "age_limit": "18"
+      },
+      "accessibility": {
+        "step_free_interior": "no",
+        "strobe_lights": "regularly",
+        "public_transport_notes": "8 Gehminuten vom Bahnhof Bern, Buslinie 11 Richtung Neufeld, nahe Haltestelle Henkerbrünnli. Keine Parkplätze beim ISC.",
+        "additional_notes": "Ehemalige Kellerräume mit steilen Treppen, Schwellen und engen Verhältnissen; nicht rollstuhlfreundlich.\nNicht barrierefrei. Wer im Alltag Begleitung braucht, kann eine Person gratis mitnehmen. Für individuelle Bedürfnisse bitte eine Woche vorher melden: info@isc-club.ch.\nWeitere Quellen / autres sources: https://isc-club.ch/wp-content/uploads/2026/01/ISClub_VenueInformations_2025.pdf , https://isc-club.ch/awareness/",
+        "source_url": "https://isc-club.ch/club/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -545,13 +741,29 @@
       "city": "Kriens",
       "plz": "6010",
       "sources": [
-        "https://www.sudpol.ch/"
+        "https://www.sudpol.ch/",
+        "https://www.sudpol.ch/informationen/tickets-ermaessigungen",
+        "https://www.sudpol.ch/gastronomie/bistro",
+        "https://www.sudpol.ch/informationen/anreise",
+        "https://www.sudpol.ch/barrierefreiheit"
       ],
       "profile": {
         "website": "https://www.sudpol.ch/",
         "link_social_1": "https://www.instagram.com/suedpolluzern",
         "venue_type": "cultural_centre",
-        "status": "active"
+        "status": "active",
+        "payment": "cash_cards",
+        "food": "yes"
+      },
+      "accessibility": {
+        "accessible_parking": "yes",
+        "public_transport_notes": "Bus 30 (Richtung Horw Zentrum) ab Bahnhof Luzern hält direkt vor dem Haus; die Haltestelle Südpol ist barrierefrei.",
+        "wheelchair_spaces": "yes",
+        "guide_dogs_welcome": "yes",
+        "sign_language": "sometimes",
+        "additional_notes": "Der Eingang an der Arsenalstrasse verfügt über einen Lift. Der Vorplatz mit der Buvette ist mit Kies bedeckt.\nAlle öffentlichen Räume sind für Publikum mit Rollstuhl uneingeschränkt zugänglich. Bei Konzerten in der Grossen Halle kann eine erhöhte Plattform mit Lift aufgestellt werden. Assistenzpersonen haben freien Eintritt. Bei fast allen Veranstaltungen sind Sitzsackplätze buchbar.\nWeitere Quellen / autres sources: https://www.sudpol.ch/informationen/anreise",
+        "source_url": "https://www.sudpol.ch/barrierefreiheit",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -559,14 +771,25 @@
       "city": "Lausanne",
       "plz": "1003",
       "sources": [
-        "https://www.la-breche.fun/"
+        "https://www.la-breche.fun/",
+        "https://www.lausanne.ch/applications/actualites/index.php?actu_id=80230",
+        "https://www.la-breche.fun/infos-pratiques"
       ],
       "profile": {
         "website": "https://www.la-breche.fun/",
         "link_social_1": "https://www.instagram.com/la.breche_",
         "link_social_2": "https://www.facebook.com/la.breche.lausanne",
         "venue_type": "concert_hall",
-        "status": "active"
+        "status": "active",
+        "capacity": 160,
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "public_transport_notes": "M2: arrêt Flon.",
+        "additional_notes": "Accès à la salle et aux toilettes en toute autonomie pour les personnes à mobilité réduite.",
+        "source_url": "https://www.la-breche.fun/infos-pratiques",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -574,13 +797,23 @@
       "city": "Thun",
       "plz": "3600",
       "sources": [
-        "https://akut-thun.ch/"
+        "https://akut-thun.ch/",
+        "https://akut-thun.ch/einblick-ins-akut/",
+        "https://akut-thun.ch/praktische-infos/"
       ],
       "profile": {
         "website": "https://akut-thun.ch/",
         "venue_type": "cultural_centre",
         "status": "active",
-        "capacity": 100
+        "capacity": 100,
+        "age_limit": "all_ages"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "public_transport_notes": "Ca. 5 Min. vom Bahnhof; der Weg ist eher dunkel, der Eingang befindet sich gleisseitig.",
+        "additional_notes": "Grundsätzlich rollstuhlgängig (Bar, Konzertraum, Aussenbereich); Infokiosk und ein Bereich des Barraums nicht. Räume eher dunkel, keine Handläufe. Bei Unsicherheiten Kontakt aufnehmen.",
+        "source_url": "https://akut-thun.ch/praktische-infos/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -588,7 +821,8 @@
       "city": "Zofingen",
       "plz": "4800",
       "sources": [
-        "https://oxil.ch/"
+        "https://oxil.ch/",
+        "https://oxil.ch/infos/"
       ],
       "profile": {
         "website": "https://oxil.ch/",
@@ -597,6 +831,11 @@
         "venue_type": "cultural_centre",
         "status": "active",
         "age_limit": "16"
+      },
+      "accessibility": {
+        "additional_notes": "Das OXIL ist rollstuhlgängig (beim Personal melden). Wer eine bestimmte Zugangshilfe braucht, kann sich vorab beim OXIL melden. Assistenzpersonen besuchen die Veranstaltungen kostenlos.",
+        "source_url": "https://oxil.ch/infos/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -604,7 +843,10 @@
       "city": "Fribourg/Freiburg",
       "plz": "1700",
       "sources": [
-        "https://www.fri-son.ch/"
+        "https://www.fri-son.ch/",
+        "https://www.fri-son.ch/fr/visiter-fri-son/faq",
+        "https://www.fri-son.ch/fr/visiter-fri-son/accessibilite",
+        "https://www.ginto.guide/entries/dbf6a68e-ca93-406d-8fad-78d0f2bbb776"
       ],
       "profile": {
         "website": "https://www.fri-son.ch/",
@@ -613,8 +855,27 @@
         "venue_type": "concert_hall",
         "status": "active",
         "capacity": 1200,
+        "payment": "cash_cards",
         "age_limit": "16",
-        "payment": "cash_cards"
+        "food": "no"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_entrance_notes": "Chemin sans marches (pente 7%) ; porte non automatique avec ferme-porte.",
+        "step_free_interior": "partial",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Avec Eurokey ; le staff remet une clé à l’arrivée. Barre d’appui en L.",
+        "wheelchair_spaces": "yes",
+        "strobe_lights": "regularly",
+        "smoke_machines": "regularly",
+        "earplugs_available": "yes",
+        "hearing_loop": "no",
+        "accessible_parking": "nearby",
+        "guide_dogs_welcome": "yes",
+        "public_transport_notes": "Bus 7 arrêt Fonderie ; bus 1 et 3 arrêt Charmettes ; 15 minutes à pied de la gare.",
+        "additional_notes": "Rampe intérieure raide (environ 15%). Plateforme surélevée selon les événements, sur demande, accès uniquement par l’extérieur. Espace chill lors de certains événements. La personne accompagnante ne paie pas, s’annoncer à l’avance.\nWeitere Quellen / autres sources: https://www.fri-son.ch/fr/visiter-fri-son/faq , https://www.ginto.guide/entries/dbf6a68e-ca93-406d-8fad-78d0f2bbb776",
+        "source_url": "https://www.fri-son.ch/fr/visiter-fri-son/accessibilite",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -622,12 +883,14 @@
       "city": "Zürich",
       "plz": "8048",
       "sources": [
-        "https://komplex-457.ch/"
+        "https://komplex-457.ch/",
+        "https://www.zuerich.com/de/besuchen/bars-lounges/komplex-457"
       ],
       "profile": {
         "website": "https://komplex-457.ch/",
         "venue_type": "concert_hall",
-        "status": "active"
+        "status": "active",
+        "capacity": 2200
       }
     },
     {
@@ -635,13 +898,28 @@
       "city": "St-Gallen",
       "plz": "9000",
       "sources": [
-        "https://www.grabenhalle.ch/"
+        "https://www.grabenhalle.ch/",
+        "https://www.grabenhalle.ch/das-sind-wir/",
+        "https://www.grabenhalle.ch/faq/",
+        "https://www.grabenhalle.ch/awareness-sicherheit/",
+        "https://www.grabenhalle.ch/barrierefreiheit/"
       ],
       "profile": {
         "website": "https://www.grabenhalle.ch/",
         "link_social_1": "https://www.facebook.com/grabenhalle",
+        "link_social_2": "https://www.instagram.com/grabenhallest.gallen/",
         "venue_type": "cultural_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 450,
+        "payment": "cash_twint",
+        "age_limit": "all_ages",
+        "awareness_team": "sometimes"
+      },
+      "accessibility": {
+        "earplugs_available": "yes",
+        "additional_notes": "Durchgehend rollstuhlgängig vom Foyer über die Konzerthalle bis zur Toilette. Mehrere Parkplätze auf dem Vorplatz. Konzerte und Partys werden von einer Lichtshow begleitet, die lichtsensitive Menschen stören kann.\nWeitere Quellen / autres sources: https://www.grabenhalle.ch/faq/",
+        "source_url": "https://www.grabenhalle.ch/barrierefreiheit/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -649,7 +927,9 @@
       "city": "Jona",
       "plz": "8645",
       "sources": [
-        "https://zak-jona.ch/"
+        "https://zak-jona.ch/",
+        "https://zak-jona.ch/miete/",
+        "https://zak-jona.ch/infos/"
       ],
       "profile": {
         "website": "https://zak-jona.ch/",
@@ -657,7 +937,15 @@
         "link_social_2": "https://www.facebook.com/zak.jona",
         "venue_type": "cultural_centre",
         "status": "active",
+        "capacity": 230,
         "age_limit": "varies"
+      },
+      "accessibility": {
+        "earplugs_available": "yes",
+        "public_transport_notes": "Direkt beim Bahnhof Jona.",
+        "additional_notes": "Momentan nicht rollstuhlgängig, da der Lift defekt ist.",
+        "source_url": "https://zak-jona.ch/infos/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -665,14 +953,23 @@
       "city": "Bulle",
       "plz": "1630",
       "sources": [
-        "https://www.ebull.ch/"
+        "https://www.ebull.ch/",
+        "https://fribourg.ch/en/la-gruyere/theaters-shows-concerts/centre-culturel-ebullition/",
+        "https://www.ebull.ch/fr/contacts"
       ],
       "profile": {
         "website": "https://www.ebull.ch/",
         "link_social_1": "https://www.instagram.com/ebull_ition",
         "link_social_2": "https://www.facebook.com/EbullITION1",
         "venue_type": "cultural_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 300,
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "additional_notes": "Ebullition est accessible aux personnes à mobilité réduite. Pas de parking dédié.",
+        "source_url": "https://www.ebull.ch/fr/contacts",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -680,7 +977,8 @@
       "city": "Basel",
       "plz": "4068",
       "sources": [
-        "https://sudhaus.ch/"
+        "https://sudhaus.ch/",
+        "https://sudhaus.ch/informationen/infos_zum_club"
       ],
       "profile": {
         "website": "https://sudhaus.ch/",
@@ -688,8 +986,18 @@
         "link_social_2": "https://www.facebook.com/sudhausbasel",
         "venue_type": "cultural_centre",
         "status": "active",
-        "age_limit": "18",
-        "payment": "cash_cards"
+        "payment": "cash_cards",
+        "age_limit": "18"
+      },
+      "accessibility": {
+        "step_free_entrance": "partial",
+        "step_free_entrance_notes": "Nur durch den Hintereingang; Rampe ist steil, Hilfe wird benötigt. Bitte 1-2 Tage vorher per Mail anmelden und bei Ankunft zuerst an der Kasse melden.",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Beim Hintereingang per Lift erreichbar.",
+        "public_transport_notes": "5 Gehminuten von der Tramstation Wettsteinplatz.",
+        "additional_notes": "Beim Sudhaus hat es keine Parkplätze.",
+        "source_url": "https://sudhaus.ch/informationen/infos_zum_club",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -697,10 +1005,14 @@
       "city": "Zürich",
       "plz": "8005",
       "sources": [
-        "https://provitreff.ch/"
+        "https://provitreff.ch/",
+        "https://provitreff.ch/provi"
       ],
       "profile": {
-        "website": "https://provitreff.ch/"
+        "website": "https://provitreff.ch/",
+        "link_social_1": "https://www.instagram.com/provitreff/",
+        "venue_type": "cultural_centre",
+        "status": "active"
       }
     },
     {
@@ -709,7 +1021,8 @@
       "plz": "3011",
       "sources": [
         "https://www.dachstock.ch/",
-        "https://www.dachstock.ch/faq"
+        "https://www.dachstock.ch/faq",
+        "https://www.dachstock.ch/accessibility"
       ],
       "profile": {
         "website": "https://www.dachstock.ch/",
@@ -717,7 +1030,17 @@
         "link_social_2": "https://www.facebook.com/dachstock",
         "venue_type": "concert_hall",
         "status": "active",
-        "payment": "cash_only"
+        "payment": "cash_only",
+        "awareness_team": "yes"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Ebenerdig neben der Bar, mit Stützklappgriff. Meistens abgeschlossen, Schlüssel an der Bar. Tür 75 cm breit.",
+        "strobe_lights": "sometimes",
+        "guide_dogs_welcome": "yes",
+        "additional_notes": "Zugang durch das Rössli über zwei Treppenläufe. Am Seiteneingang an der Neubrückstrasse gibt es einen Treppenlift, der vom Personal bedient wird; wer allein kommt, meldet sich im Voraus (info@dachstock.ch, +41 31 306 69 61). Tür 94 cm breit.\nEs kann relativ laut sein; Ohropax sind an den Bars erhältlich. Holzriemenboden. Mit IV-Ausweis ein Drittel Ermässigung, eine Begleitperson gratis.\nWeitere Quellen / autres sources: https://www.dachstock.ch/faq",
+        "source_url": "https://www.dachstock.ch/accessibility",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -725,12 +1048,29 @@
       "city": "Rorschach",
       "plz": "9400",
       "sources": [
-        "https://treppenhaus.ch/"
+        "https://treppenhaus.ch/",
+        "https://treppenhaus.ch/aperos-raummiete/",
+        "https://treppenhaus.ch/offnungszeiten/",
+        "https://treppenhaus.ch/wp-content/uploads/2026/11/getraenkekarte_okt_2026-nov.pdf",
+        "https://treppenhaus.ch/kontakt/"
       ],
       "profile": {
         "website": "https://treppenhaus.ch/",
+        "link_social_1": "https://www.instagram.com/treppenhaus_rorschach",
+        "link_social_2": "https://www.facebook.com/treppenhaus.rorschach",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "capacity": 130,
+        "age_limit": "varies",
+        "food": "yes"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "IV-WC mit dem Fahrstuhl erreichbar.",
+        "public_transport_notes": "Vom Stadt- und vom Hafenbahnhof Rorschach etwa fünf Gehminuten, vom Hauptbahnhof etwa zehn Minuten zu Fuss.",
+        "additional_notes": "Laut Website rollstuhltauglich. Für Konzertbesuche bitten sie Personen im Rollstuhl, sich vorher per E-Mail an booking@treppenhaus.ch zu melden.",
+        "source_url": "https://treppenhaus.ch/kontakt/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -738,14 +1078,16 @@
       "city": "Vaduz",
       "plz": "9490",
       "sources": [
-        "https://camaleon.li/"
+        "https://camaleon.li/",
+        "https://camaleon.li/angebot/raumangebot/"
       ],
       "profile": {
         "website": "https://camaleon.li/",
         "link_social_1": "https://www.instagram.com/camaleonfl",
         "link_social_2": "https://www.facebook.com/jugendcafe.camaeleon",
         "venue_type": "youth_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 250
       }
     },
     {
@@ -753,14 +1095,17 @@
       "city": "Burgdorf",
       "plz": "3400",
       "sources": [
-        "https://www.saegegasse.ch/"
+        "https://www.saegegasse.ch/",
+        "https://www.saegegasse.ch/die-saegegasse"
       ],
       "profile": {
         "website": "https://www.saegegasse.ch/",
         "link_social_1": "https://www.instagram.com/kulturhalle_saegegasse",
         "link_social_2": "https://www.facebook.com/KulturhalleSaegegasse",
         "venue_type": "cultural_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 480,
+        "age_limit": "varies"
       }
     },
     {
@@ -768,14 +1113,18 @@
       "city": "St-Maurice",
       "plz": "1890",
       "sources": [
-        "https://manoirpub.ch/"
+        "https://manoirpub.ch/",
+        "https://manoirpub.ch/pdf/manoirpub-flyer-location.pdf",
+        "https://manoirpub.ch/pizzas/"
       ],
       "profile": {
         "website": "https://manoirpub.ch/",
         "link_social_1": "https://www.instagram.com/manoirpub",
         "link_social_2": "https://www.facebook.com/manoirpub",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "capacity": 250,
+        "food": "yes"
       }
     },
     {
@@ -783,14 +1132,21 @@
       "city": "Delémont",
       "plz": "2800",
       "sources": [
-        "https://www.sasdelemont.ch/"
+        "https://www.sasdelemont.ch/",
+        "https://www.sasdelemont.ch/fr/informations/acces.html"
       ],
       "profile": {
         "website": "https://www.sasdelemont.ch/",
         "link_social_1": "https://www.instagram.com/sasdelemont.levrai",
         "link_social_2": "https://www.facebook.com/SASdelemont",
         "venue_type": "concert_hall",
-        "status": "active"
+        "status": "active",
+        "age_limit": "varies"
+      },
+      "accessibility": {
+        "additional_notes": "Les deux salles sont accessibles aux personnes à mobilité réduite.",
+        "source_url": "https://www.sasdelemont.ch/fr/informations/acces.html",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -798,13 +1154,22 @@
       "city": "Basel",
       "plz": "4052",
       "sources": [
-        "https://www.kaschemme.ch/"
+        "https://www.kaschemme.ch/",
+        "https://www.kaschemme.ch/miete",
+        "https://www.kaschemme.ch/s/Vermietungs_Dossier.pdf"
       ],
       "profile": {
         "website": "https://www.kaschemme.ch/",
         "link_social_1": "https://www.instagram.com/kaschemme_basel",
         "venue_type": "club",
-        "status": "active"
+        "status": "active",
+        "capacity": 200
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "additional_notes": "Laut Vermietungsdossier barrierefrei inkl. separater Toilette.\nWeitere Quellen / autres sources: https://www.kaschemme.ch/s/Vermietungs_Dossier.pdf",
+        "source_url": "https://www.kaschemme.ch/miete",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -816,6 +1181,7 @@
       ],
       "profile": {
         "website": "https://eldoradobielbienne.ch/",
+        "link_social_2": "https://www.facebook.com/Eldorado-Bar-557593397670931/",
         "venue_type": "bar",
         "status": "active"
       }
@@ -825,14 +1191,16 @@
       "city": "Baar",
       "plz": "6340",
       "sources": [
-        "https://goetterbrauerei.ch/"
+        "https://goetterbrauerei.ch/",
+        "https://goetterbrauerei.ch/de/events/circles-fest/"
       ],
       "profile": {
         "website": "https://goetterbrauerei.ch/",
         "link_social_1": "https://www.instagram.com/goetterbrauerei",
         "link_social_2": "https://www.facebook.com/goetterbrauerei",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "food": "sometimes"
       }
     },
     {
@@ -840,14 +1208,16 @@
       "city": "Zürich",
       "plz": "8005",
       "sources": [
-        "https://www.x-tra.ch/"
+        "https://www.x-tra.ch/",
+        "https://www.x-tra.ch/en/door/"
       ],
       "profile": {
         "website": "https://www.x-tra.ch/",
         "link_social_1": "https://www.instagram.com/xtrazuerich",
         "link_social_2": "https://www.facebook.com/XTRA.Zuerich",
         "venue_type": "club",
-        "status": "active"
+        "status": "active",
+        "age_limit": "varies"
       }
     },
     {
@@ -855,7 +1225,8 @@
       "city": "Winterthur",
       "plz": "8400",
       "sources": [
-        "https://www.kraftfeld.ch/"
+        "https://www.kraftfeld.ch/",
+        "https://www.kraftfeld.ch/de/infos/zugaenglichkeit.html"
       ],
       "profile": {
         "website": "https://www.kraftfeld.ch/",
@@ -864,6 +1235,16 @@
         "venue_type": "club",
         "status": "active",
         "awareness_team": "yes"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_entrance_notes": "Rampe vor der Eingangstüre (ohne Automatik, Höhe 13 cm, Steigung 6.2 %). Eingang, Barbereich, WC und alle Türen sind rollstuhlgängig.",
+        "step_free_interior": "partial",
+        "gender_neutral_toilets": "yes",
+        "strobe_lights": "sometimes",
+        "additional_notes": "Eine Kabine mit Haltegriffen, 1.5 x 2.15 m; Lavabo 77 cm hoch.\nNächste Parkmöglichkeit 250 m entfernt (Halle 53). Begleitpersonen von Menschen mit Behinderung erhalten freien Eintritt zur Party. Kulturbegleitung auf Anfrage. Nebenraum Blinker nur über Stufen.",
+        "source_url": "https://www.kraftfeld.ch/de/infos/zugaenglichkeit.html",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -871,14 +1252,26 @@
       "city": "Fribourg/Freiburg",
       "plz": "1700",
       "sources": [
-        "https://www.nouveaumonde.ch/"
+        "https://www.nouveaumonde.ch/",
+        "https://www.nouveaumonde.ch/locations/",
+        "https://www.nouveaumonde.ch/associationbenevolat/",
+        "https://www.nouveaumonde.ch/informations/"
       ],
       "profile": {
         "website": "https://www.nouveaumonde.ch/",
         "link_social_1": "https://www.instagram.com/nouveaumonde",
         "link_social_2": "https://www.facebook.com/nouveaumonde.fribourg",
         "venue_type": "cultural_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 300,
+        "food": "yes"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Dans l'Aile Est du bâtiment.",
+        "additional_notes": "L'accès pour les personnes en chaise roulante se trouve du côté de la voie 1, sur l'arrière du café. Place offerte pour un·e accompagnant·e, à annoncer à billetterie@nouveaumonde.ch.",
+        "source_url": "https://www.nouveaumonde.ch/informations/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -887,7 +1280,9 @@
       "plz": "1400",
       "sources": [
         "https://www.amalgameclub.ch/",
-        "https://www.yverdon-les-bains.ch/fileadmin/documents/ylb/Culture/pdf/Sallealouer/ListeDesSitesAlouerYverdonEtAlentour202603.pdf"
+        "https://www.yverdon-les-bains.ch/fileadmin/documents/ylb/Culture/pdf/Sallealouer/ListeDesSitesAlouerYverdonEtAlentour202603.pdf",
+        "https://www.amalgameclub.ch/infos-pratiques/",
+        "https://www.amalgameclub.ch/technique-et-residence/"
       ],
       "profile": {
         "website": "https://www.amalgameclub.ch/",
@@ -895,7 +1290,15 @@
         "link_social_2": "https://www.facebook.com/L.Amalgame",
         "venue_type": "concert_hall",
         "status": "active",
-        "capacity": 350
+        "capacity": 300,
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "public_transport_notes": "À environ 10 minutes à pied de la gare d’Yverdon.",
+        "additional_notes": "Salle accessible aux personnes à mobilité réduite.",
+        "source_url": "https://www.amalgameclub.ch/infos-pratiques/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -918,7 +1321,9 @@
       "city": "Basel",
       "plz": "4057",
       "sources": [
-        "https://www.gannet.lv/"
+        "https://www.gannet.lv/",
+        "https://www.gannet.lv/events",
+        "https://www.gannet.lv/kontakt"
       ],
       "profile": {
         "website": "https://www.gannet.lv/",
@@ -926,7 +1331,13 @@
         "link_social_2": "https://www.facebook.com/Gannet.lv",
         "venue_type": "cultural_centre",
         "status": "active",
+        "capacity": 300,
         "food": "yes"
+      },
+      "accessibility": {
+        "additional_notes": "Zufahrt mit dem Auto direkt zum Schiff nur für Menschen mit mobiler Einschränkung (nur zum Ausladen).",
+        "source_url": "https://www.gannet.lv/kontakt",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -934,7 +1345,10 @@
       "city": "Carouge",
       "plz": "1227",
       "sources": [
-        "https://www.chatnoir.ch/"
+        "https://www.chatnoir.ch/",
+        "https://www.chatnoir.ch/technique/",
+        "https://www.chatnoir.ch/faq/",
+        "https://culture-accessible.ch/lieux/le-chat-noir"
       ],
       "profile": {
         "website": "https://www.chatnoir.ch/",
@@ -942,7 +1356,22 @@
         "link_social_2": "https://www.facebook.com/ChatNoirCH",
         "venue_type": "bar",
         "status": "active",
+        "capacity": 200,
+        "age_limit": "varies",
         "food": "yes"
+      },
+      "accessibility": {
+        "step_free_entrance": "no",
+        "step_free_entrance_notes": "Une marche sans main-courante, à l'entrée du bar comme à celle de l'immeuble du 11 rue Vautier (ascenseur).",
+        "step_free_interior": "partial",
+        "accessible_toilet": "no",
+        "accessible_parking": "no",
+        "hearing_loop": "no",
+        "guide_dogs_welcome": "yes",
+        "public_transport_notes": "Arrêts Marché et Armes.",
+        "additional_notes": "La salle de concerts est au sous-sol : escalier de plus de 10 marches ou ascenseur, accompagné d'un membre du personnel (cabine d'un mètre de profondeur, portes de 70 cm).\nÉtat des informations: juin 2020.",
+        "source_url": "https://culture-accessible.ch/lieux/le-chat-noir",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -950,14 +1379,22 @@
       "city": "Lausanne",
       "plz": "1015",
       "sources": [
-        "https://satellite.bar/"
+        "https://satellite.bar/",
+        "https://satellite.bar/bar/",
+        "https://satellite.bar/infosPratiques/"
       ],
       "profile": {
         "website": "https://satellite.bar/",
         "link_social_1": "https://www.instagram.com/barsatellite",
         "link_social_2": "https://www.facebook.com/BarSatellite",
         "venue_type": "bar",
-        "status": "active"
+        "status": "active",
+        "food": "yes"
+      },
+      "accessibility": {
+        "additional_notes": "Accès via les escaliers extérieurs depuis l’avenue Piccard (2e étage). Accès en ascenseur possible par le bâtiment CM.",
+        "source_url": "https://satellite.bar/infosPratiques/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -971,7 +1408,8 @@
         "website": "https://www.safaribar.ch/",
         "link_social_1": "https://www.instagram.com/safaribarzh",
         "link_social_2": "https://www.facebook.com/safaribarzuerich",
-        "venue_type": "bar"
+        "venue_type": "bar",
+        "status": "active"
       }
     },
     {
@@ -994,12 +1432,29 @@
       "city": "Bern",
       "plz": "3012",
       "sources": [
-        "https://www.stellwerk.be/"
+        "https://www.stellwerk.be/",
+        "https://www.stellwerk.be/agb",
+        "https://www.stellwerk.be/assets/pdf/venue-specs-stellwerk_de_jun24.pdf",
+        "https://www.stellwerk.be/kontakt",
+        "https://www.stellwerk.be/klub/klub-details",
+        "https://www.stellwerk.be/bistro"
       ],
       "profile": {
         "website": "https://www.stellwerk.be/",
         "link_social_1": "https://www.instagram.com/stellwerkbern",
-        "status": "active"
+        "link_social_2": "https://www.facebook.com/stellwerk.be",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "capacity": 400,
+        "payment": "cash_cards",
+        "age_limit": "varies",
+        "food": "yes"
+      },
+      "accessibility": {
+        "public_transport_notes": "Am Bahnhof Bern: 2 Gehminuten vom Gleis, mit dem Aufzug in den 3. Stock bis vor den Eingang.",
+        "additional_notes": "Das Stellwerk ist vollumfänglich rollstuhlgängig. In Kooperation mit dem Nachtschwärmer-Projekt von Blindspot gibt es Begleitungen für Menschen mit Behinderungen.",
+        "source_url": "https://www.stellwerk.be/kontakt",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -1007,14 +1462,33 @@
       "city": "Frauenfeld",
       "plz": "8500",
       "sources": [
-        "https://www.kaff.ch/"
+        "https://www.kaff.ch/",
+        "https://www.kaff.ch/info/zuganglichkeit",
+        "https://www.kaff.ch/events/2000er-party-by-hype-events",
+        "https://www.kaff.ch/info/awareness"
       ],
       "profile": {
         "website": "https://www.kaff.ch/",
         "link_social_1": "https://www.instagram.com/kaffkaffkaff",
         "venue_type": "youth_centre",
         "status": "active",
-        "capacity": 300
+        "capacity": 300,
+        "payment": "cash_cards",
+        "age_limit": "varies",
+        "awareness_team": "yes"
+      },
+      "accessibility": {
+        "step_free_entrance": "partial",
+        "step_free_entrance_notes": "Rampe mit maximal etwa 10% Steigung; Schwelle beim Eingang. Das Team hilft vor Ort oder via awareness@kaff.ch.",
+        "step_free_interior": "partial",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Auf dem Weg zum WC gibt es eine Schwelle.",
+        "quiet_space": "yes",
+        "earplugs_available": "yes",
+        "public_transport_notes": "Rund 500 m vom Bahnhof Frauenfeld; Anreise mit Zug oder Bus.",
+        "additional_notes": "Der Saal ist eben, ein Teil der Bar ist vom Rollstuhl aus gut erreichbar; Bühne und Backstage sind nicht barrierefrei. Es werden Stroboskop-Lichter und andere Lichteffekte verwendet. Assistenzpersonen haben freien Eintritt. Kartengeräte mit Touchscreen sind nicht barrierefrei bedienbar.",
+        "source_url": "https://www.kaff.ch/info/zuganglichkeit",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -1022,11 +1496,28 @@
       "city": "Basel",
       "plz": "4051",
       "sources": [
-        "https://www.srf.ch/news/schweiz/clubszene-im-wandel-neues-kapitel-fuer-die-kuppel-basler-kult-club-feiert-comeback"
+        "https://www.srf.ch/news/schweiz/clubszene-im-wandel-neues-kapitel-fuer-die-kuppel-basler-kult-club-feiert-comeback",
+        "https://kuppel-basel.ch/kontakt",
+        "https://kuppel-basel.ch/",
+        "https://kuppel-basel.ch/info",
+        "https://kuppel-basel.ch/ueberuns"
       ],
       "profile": {
+        "website": "https://kuppel-basel.ch/",
+        "link_social_1": "https://www.instagram.com/kuppel.basel/",
+        "link_social_2": "https://www.facebook.com/p/Kuppel-Basel-100057355492202/",
         "venue_type": "concert_hall",
-        "capacity": 600
+        "status": "active",
+        "capacity": 600,
+        "payment": "cashless",
+        "age_limit": "varies",
+        "food": "yes"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "additional_notes": "Sämtliche Veranstaltungsräume sind schwellenfrei erreichbar. Assistenzpersonen erhalten freien Eintritt. Ohrstöpsel gibt es an der Kasse, an der Garderobe und an den Bars.",
+        "source_url": "https://kuppel-basel.ch/info",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -1034,13 +1525,15 @@
       "city": "Bern",
       "plz": "3012",
       "sources": [
-        "https://www.reitschule.ch/"
+        "https://www.reitschule.ch/",
+        "https://www.souslepont-roessli.ch/"
       ],
       "profile": {
         "website": "https://www.reitschule.ch/",
         "link_social_1": "https://www.instagram.com/reitschulebern",
         "venue_type": "squat",
-        "status": "active"
+        "status": "active",
+        "food": "yes"
       }
     },
     {
@@ -1048,13 +1541,26 @@
       "city": "Zug",
       "plz": "6300",
       "sources": [
-        "https://galvanik-zug.ch/"
+        "https://galvanik-zug.ch/",
+        "https://galvanik-zug.ch/mieten/",
+        "https://galvanik-zug.ch/informationen/",
+        "https://galvanik-zug.ch/daskleineg/"
       ],
       "profile": {
         "website": "https://galvanik-zug.ch/",
         "link_social_1": "https://www.facebook.com/kulturzentrumgalvanik",
         "venue_type": "cultural_centre",
-        "status": "active"
+        "status": "active",
+        "capacity": 500,
+        "age_limit": "16",
+        "food": "yes"
+      },
+      "accessibility": {
+        "earplugs_available": "yes",
+        "additional_notes": "Laut Website komplett rollstuhlgängig. Die meisten Anlässe sind unbestuhlt; Besucher*innen mit körperlichen Einschränkungen können sich melden, damit ein geeigneter Platz organisiert wird.",
+        "public_transport_notes": "S-Bahn Linie 1 bis Chollermüli, durch die Unterführung auf die Strassenseite, dann 50 m.",
+        "source_url": "https://galvanik-zug.ch/informationen/",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -1062,7 +1568,9 @@
       "city": "Olten",
       "plz": "4600",
       "sources": [
-        "https://schuetzi.ch/"
+        "https://schuetzi.ch/",
+        "https://schuetzi.ch/faqs",
+        "https://cdn.prod.website-files.com/6aa799e09125b60eef7394f2/6b1803891d4e3130908a43fc_Hausordnung_Schu%CC%88tzi.pdf"
       ],
       "profile": {
         "website": "https://schuetzi.ch/",
@@ -1070,7 +1578,17 @@
         "link_social_2": "https://www.facebook.com/schuetzi.olten",
         "venue_type": "cultural_centre",
         "status": "active",
-        "capacity": 600
+        "capacity": 600,
+        "food": "sometimes"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Das rollstuhlgängige WC befindet sich im Backstage.",
+        "earplugs_available": "yes",
+        "public_transport_notes": "Rund 10 Gehminuten ab Bahnhof Olten; nächste Bushaltestelle in rund 2 Minuten.",
+        "additional_notes": "Laut Schützi barrierefrei, ausser dem Balkon (Galerie).\nWeitere Quellen / autres sources: https://cdn.prod.website-files.com/6aa799e09125b60eef7394f2/6b1803891d4e3130908a43fc_Hausordnung_Schu%CC%88tzi.pdf",
+        "source_url": "https://schuetzi.ch/faqs",
+        "source_checked": "2026-12-18"
       }
     },
     {
@@ -1097,7 +1615,878 @@
         "website": "https://www.district28.ch/",
         "link_social_1": "https://www.facebook.com/district28siebnen",
         "venue_type": "bar",
+        "status": "active",
+        "food": "yes"
+      }
+    },
+    {
+      "name": "Espace Noir",
+      "city": "St. Imier",
+      "plz": "2610",
+      "sources": [
+        "https://www.espacenoir.ch/a-propos",
+        "https://www.espacenoir.ch/taverne"
+      ],
+      "profile": {
+        "website": "https://www.espacenoir.ch/",
+        "link_social_2": "https://www.facebook.com/collectifespacenoir",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "food": "yes"
+      }
+    },
+    {
+      "name": "Musigburg",
+      "city": "Aarburg",
+      "plz": "4663",
+      "sources": [
+        "https://musigburg.ch/",
+        "https://musigburg.ch/anreise/",
+        "https://musigburg.ch/vermietung/"
+      ],
+      "profile": {
+        "website": "https://musigburg.ch/",
+        "link_social_1": "https://www.instagram.com/musigburgaarburg",
+        "link_social_2": "https://www.facebook.com/musigburg",
+        "venue_type": "club",
+        "status": "active",
+        "capacity": 500
+      }
+    },
+    {
+      "name": "Red Carpet Bandroom",
+      "city": "Baden",
+      "plz": "5400",
+      "sources": [
+        "https://www.rcbr.ch/",
+        "https://www.rcbr.ch/js/header_and_footer.js"
+      ],
+      "profile": {
+        "website": "https://www.rcbr.ch/",
+        "link_social_1": "https://www.instagram.com/rcbr_underground/",
+        "link_social_2": "https://www.facebook.com/groups/1397683687142658/"
+      }
+    },
+    {
+      "name": "La Bas",
+      "city": "Biel/Bienne",
+      "plz": "",
+      "sources": [
+        "https://quaidubas30.ch/de/projects/la-bas/",
+        "https://quaidubas30.ch/de/events/",
+        "https://quaidubas30.ch/de/contact/"
+      ],
+      "venue": {
+        "plz": "2503"
+      },
+      "profile": {
+        "website": "https://quaidubas30.ch/de/projects/la-bas/",
+        "venue_type": "cultural_centre",
         "status": "active"
+      },
+      "accessibility": {
+        "additional_notes": "Das Lokal ist barrierefrei für alle zugänglich.",
+        "source_url": "https://quaidubas30.ch/de/projects/la-bas/",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Le Singe",
+      "city": "Biel/Bienne",
+      "plz": "2502",
+      "sources": [
+        "https://kartellculturel.ch/de/locations/le-singe-1",
+        "https://kartellculturel.ch/de",
+        "https://kartellculturel.ch/upload/Downloads/KTC-2027-01_Dez_Jan_Flyer.pdf",
+        "https://kartellculturel.ch/upload/Locations/lesinge/Techrider_Version_1.3.pdf"
+      ],
+      "profile": {
+        "website": "https://kartellculturel.ch/de/locations/le-singe-1",
+        "link_social_1": "https://www.instagram.com/kartellculturel/",
+        "link_social_2": "https://www.facebook.com/kartellculturel",
+        "venue_type": "club",
+        "status": "active",
+        "capacity": 230
+      }
+    },
+    {
+      "name": "OldCapitol",
+      "city": "Langenthal",
+      "plz": "4900",
+      "sources": [
+        "https://oldcapitol.ch/",
+        "https://oldcapitol.io/oldcapitol/",
+        "https://www.songkick.com/venues/3626914-old-capitol",
+        "https://oldcapitol.io/wp-content/uploads/2024/08/20240828_Allgemeine-Geschaeftsbedingungen-Kulturverein-OldCapitol.pdf",
+        "https://oldcapitol.io/info/",
+        "https://oldcapitol.io/wp-content/uploads/2024/08/20240828_Hausordnung-Kulturverein-OldCapitol.pdf",
+        "https://oldcapitol.io/anreise/"
+      ],
+      "profile": {
+        "website": "https://oldcapitol.ch/",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "age_limit": "varies",
+        "food": "no"
+      },
+      "accessibility": {
+        "earplugs_available": "yes",
+        "guide_dogs_welcome": "yes",
+        "public_transport_notes": "Haltestelle Tell/Kantonalbank 1 Min., Löwenplatz 3 Min., Hauptbahnhof 11 Min. zu Fuss.",
+        "additional_notes": "Weitere Quellen / autres sources: https://oldcapitol.io/wp-content/uploads/2024/08/20240828_Hausordnung-Kulturverein-OldCapitol.pdf , https://oldcapitol.io/anreise/",
+        "source_url": "https://oldcapitol.io/wp-content/uploads/2024/08/20240828_Allgemeine-Geschaeftsbedingungen-Kulturverein-OldCapitol.pdf",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Mühle Hunziken",
+      "city": "Rubigen",
+      "plz": "3113",
+      "sources": [
+        "https://www.muehlehunziken.ch/muehle/geschichte",
+        "https://www.muehlehunziken.ch/",
+        "https://www.muehlehunziken.ch/programm/kunz-2026-12-18",
+        "https://www.muehlehunziken.ch/muehle/info"
+      ],
+      "profile": {
+        "website": "https://www.muehlehunziken.ch/",
+        "link_social_1": "https://www.instagram.com/muhle_hunziken",
+        "link_social_2": "https://www.facebook.com/MuhleHunziken",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "food": "yes"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Im Aussenbereich.",
+        "accessible_parking": "no",
+        "earplugs_available": "yes",
+        "public_transport_notes": "An ausgewählten Konzertabenden kostenpflichtiger Shuttle (CHF 5.-) ab Bahnhof Rubigen.",
+        "additional_notes": "Nicht ganz barrierefrei. Der Zugang zum EG ist laut Mühle mit dem Rollstuhl kein Problem; mit breitem Elektrorollstuhl vorab per Mail melden. Ein naher Parkplatz wird auf Anfrage freigehalten.",
+        "source_url": "https://www.muehlehunziken.ch/muehle/info",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Château d'Erguël",
+      "city": "Sonvilier",
+      "plz": "2615",
+      "sources": [
+        "https://www.toxoplasmose.ch/"
+      ],
+      "profile": {
+        "venue_type": "outdoor"
+      }
+    },
+    {
+      "name": "Soho Kosmos",
+      "city": "Wiedlisbach / Wangen a.A.",
+      "plz": "4537",
+      "sources": [
+        "https://www.soho-kosmos.ch/club/infos/",
+        "https://www.soho-kosmos.ch/club/programm",
+        "https://www.soho-kosmos.ch/app/uploads/2024/11/CashFree-Info-A4.pdf",
+        "https://www.soho-kosmos.ch/restaurant/soho-restaurant-infos/"
+      ],
+      "profile": {
+        "website": "https://www.soho-kosmos.ch/",
+        "link_social_1": "https://instagram.com/sohokosmosclub",
+        "link_social_2": "https://facebook.com/sohokosmosclub",
+        "venue_type": "club",
+        "status": "active",
+        "payment": "cashless",
+        "food": "yes"
+      }
+    },
+    {
+      "name": "Ziegelhof-Areal",
+      "city": "Liestal",
+      "plz": "4410",
+      "sources": [
+        "https://www.hilmig.ch/"
+      ],
+      "profile": {
+        "website": "https://www.hilmig.ch/",
+        "link_social_1": "https://www.instagram.com/__hilmig__/",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "a_way",
+      "city": "Liestal",
+      "plz": "4410",
+      "sources": [
+        "https://plekvetica.ch/veranstalter/a-way-liestal/"
+      ],
+      "profile": {
+        "link_social_2": "https://www.facebook.com/a.way.liestal"
+      }
+    },
+    {
+      "name": "Kik",
+      "city": "Sissach",
+      "plz": "4450",
+      "sources": [
+        "https://kik-sissach.ch/contacts.html",
+        "https://kik-sissach.ch/",
+        "https://eventfrog.ch/de/events/sissach.html"
+      ],
+      "profile": {
+        "website": "https://kik-sissach.ch/",
+        "link_social_1": "https://www.instagram.com/kiksissach/",
+        "link_social_2": "https://www.facebook.com/kiksissach/",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Le Groove",
+      "city": "Genève",
+      "plz": "1205",
+      "sources": [
+        "https://legroove.ch/contact/",
+        "https://legroove.ch/",
+        "https://legroove.ch/le-lieu/",
+        "https://legroove.ch/decouvrez-notre-nouvelle-charte/",
+        "https://legroove.ch/wp-content/uploads/2025/08/FICHE-TECHNIQUE-GROOVE-2025-Version-Septembre-2025.pdf"
+      ],
+      "profile": {
+        "website": "https://legroove.ch/",
+        "link_social_1": "https://www.instagram.com/legroove_gva/",
+        "link_social_2": "https://www.facebook.com/legroovegva",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 350
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "hearing_loop": "yes",
+        "public_transport_notes": "Tram 14 ou bus 80 : arrêt Palladium. Tram 15 : arrêt Stand.",
+        "additional_notes": "Le lieu se dit entièrement accessible aux personnes à mobilité réduite. Un ascenseur utilisable de manière autonome (max. 600 kg) relie l'entrée à la salle en sous-sol. L'équipe d'accueil aide à trouver un emplacement ; besoins particuliers : contact@legroove.ch.\nWeitere Quellen / autres sources: https://legroove.ch/contact/",
+        "source_url": "https://legroove.ch/le-lieu/",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Le Rez - L'Usine",
+      "city": "Genève",
+      "plz": "1204",
+      "sources": [
+        "https://www.usine.ch/espaces/le-rez",
+        "https://rez-usine.ch/",
+        "https://rez-usine.ch/infos-pratiques/",
+        "https://www.usine.ch/espaces",
+        "https://culture-accessible.ch/lieux/le-rez-lusine"
+      ],
+      "profile": {
+        "website": "https://rez-usine.ch/",
+        "link_social_1": "https://www.instagram.com/lerez_usine/",
+        "link_social_2": "https://www.facebook.com/lerezusine",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "age_limit": "varies"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_entrance_notes": "Entrée côté barrage du Seujet (Rhône), puis rampe d'accès du sas à la salle. Les personnes en fauteuil roulant peuvent éviter la file en s'annonçant à la sortie.",
+        "step_free_interior": "yes",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "À gauche du bar. Ouverture avec une Eurokey, ou par une personne de la sécurité.",
+        "accessible_parking": "nearby",
+        "hearing_loop": "no",
+        "seating_areas": "no",
+        "public_transport_notes": "Arrêts Palladium et Stand.",
+        "additional_notes": "État des informations: octobre 2024.",
+        "source_url": "https://culture-accessible.ch/lieux/le-rez-lusine",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Toms Beer Box",
+      "city": "Chur",
+      "plz": "7000",
+      "sources": [
+        "https://wanderlog.com/place/details/3119576/toms-beer-box"
+      ],
+      "profile": {
+        "venue_type": "bar"
+      }
+    },
+    {
+      "name": "BOX",
+      "city": "Davos",
+      "plz": "7260",
+      "sources": [
+        "https://www.boxdavos.ch/wegweiser.html",
+        "https://www.boxdavos.ch/",
+        "https://www.boxdavos.ch/nachrichten.html"
+      ],
+      "profile": {
+        "website": "https://www.boxdavos.ch/",
+        "link_social_1": "https://www.instagram.com/boxdavos/",
+        "venue_type": "concert_hall",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Schwellisee Kiosk",
+      "city": "Malters",
+      "plz": "6102",
+      "sources": [
+        "https://schwellisee-kiosk.ch/",
+        "https://schwellisee-kiosk.ch/diverses"
+      ],
+      "profile": {
+        "website": "https://schwellisee-kiosk.ch/",
+        "venue_type": "outdoor",
+        "status": "occasional"
+      }
+    },
+    {
+      "name": "Stage am Bach",
+      "city": "Mels",
+      "plz": "8887",
+      "sources": [
+        "https://stageambach.ch/",
+        "https://stageambach.ch/event/andy-egert-blues-band/",
+        "https://stageambach.ch/infos/",
+        "https://stageambach.ch/hausordnung/"
+      ],
+      "profile": {
+        "website": "https://stageambach.ch/",
+        "link_social_1": "https://www.instagram.com/stageambach/",
+        "link_social_2": "https://www.facebook.com/stageambach",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 180,
+        "age_limit": "varies"
+      }
+    },
+    {
+      "name": "Palace",
+      "city": "St. Gallen",
+      "plz": "9000",
+      "sources": [
+        "https://www.palace.sg/",
+        "https://www.facebook.com/palacestgallen",
+        "https://www.palace.sg/index/house",
+        "https://www.palace.sg/medium/download/xMedium/5710",
+        "https://www.palace.sg/index/info",
+        "https://www.palace.sg/index/contact"
+      ],
+      "profile": {
+        "website": "https://www.palace.sg/",
+        "link_social_1": "https://www.instagram.com/palacestgallen/",
+        "link_social_2": "https://www.facebook.com/palacestgallen",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 400,
+        "age_limit": "all_ages"
+      },
+      "accessibility": {
+        "step_free_interior": "partial",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Der Schlüssel kann an der Bar verlangt werden.",
+        "accessible_parking": "no",
+        "public_transport_notes": "Vom Bahnhof zu Fuss in fünf Minuten der Rosenbergstrasse entlang.",
+        "additional_notes": "Zugang für Menschen mit Mobilitätsbehinderungen über den Nebeneingang auf der rechten Seite des Gebäudes, mit Klingel bei der Türe.\nWeitere Quellen / autres sources: https://www.palace.sg/index/contact",
+        "source_url": "https://www.palace.sg/index/info",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "flon",
+      "city": "St. Gallen",
+      "plz": "9000",
+      "sources": [
+        "https://www.flon-sg.ch/ueber-uns",
+        "https://www.facebook.com/flonsg",
+        "https://www.flon-sg.ch/programm"
+      ],
+      "profile": {
+        "website": "https://www.flon-sg.ch/",
+        "link_social_2": "https://www.facebook.com/flonsg",
+        "venue_type": "youth_centre",
+        "status": "active"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "accessible_toilet": "yes",
+        "additional_notes": "Das flonatelier ist über einen Lift barrierefrei zugänglich; ausserhalb der Öffnungszeiten bitte vorher melden.",
+        "source_url": "https://www.flon-sg.ch/ueber-uns",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Gare De Lion",
+      "city": "Wil",
+      "plz": "9500",
+      "sources": [
+        "https://garedelion.ch/",
+        "https://garedelion.ch/ueber-uns",
+        "https://garedelion.ch/events/betriebspause-sanierung/"
+      ],
+      "profile": {
+        "website": "https://garedelion.ch/",
+        "link_social_1": "https://www.instagram.com/gare_de_lion",
+        "link_social_2": "https://www.facebook.com/garedelion",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "status_note": "Wegen Sanierung ab 1. Januar 2027 geschlossen, Wiedereröffnung voraussichtlich 2028.",
+        "age_limit": "varies"
+      }
+    },
+    {
+      "name": "Halt de Lade",
+      "city": "Schaffhausen",
+      "plz": "8200",
+      "sources": [
+        "https://haltdelade.ch/",
+        "https://www.instagram.com/haltdelade/",
+        "https://www.facebook.com/haltdelade",
+        "https://schaffhausen24.ch/articles/395411-quartierkiosk-halt-de-lade"
+      ],
+      "profile": {
+        "website": "https://haltdelade.ch/",
+        "link_social_1": "https://www.instagram.com/haltdelade/",
+        "link_social_2": "https://www.facebook.com/haltdelade",
+        "venue_type": "other",
+        "status": "occasional"
+      }
+    },
+    {
+      "name": "Radio RaSA",
+      "city": "Schaffhausen",
+      "plz": "8200",
+      "sources": [
+        "https://www.rasa.ch/",
+        "https://www.rasa.ch/mitmachen/mitmachen.html"
+      ],
+      "profile": {
+        "website": "https://www.rasa.ch/",
+        "link_social_1": "https://www.instagram.com/radio_rasa/",
+        "link_social_2": "https://www.facebook.com/pages/Radio-RaSA/204751756207695",
+        "venue_type": "other",
+        "status": "active"
+      }
+    },
+    {
+      "name": "TapTab",
+      "city": "Schaffhausen",
+      "plz": "8200",
+      "sources": [
+        "https://taptab.ch/",
+        "https://taptab.ch/info/vermietung",
+        "https://taptab.ch/weihnachtstanz-24-12-2026",
+        "https://taptab.ch/info/awareness",
+        "https://taptab.ch/info/besuch"
+      ],
+      "profile": {
+        "website": "https://taptab.ch/",
+        "link_social_1": "https://www.instagram.com/taptab_schaffhausen/",
+        "link_social_2": "https://www.facebook.com/taptabschaffhausen/",
+        "venue_type": "club",
+        "status": "active",
+        "capacity": 200,
+        "age_limit": "varies",
+        "awareness_team": "yes"
+      },
+      "accessibility": {
+        "step_free_entrance": "partial",
+        "step_free_entrance_notes": "Rampe zum Erdgeschoss (Bar und Galerie), wird vom Personal angebracht.",
+        "step_free_interior": "partial",
+        "accessible_toilet": "no",
+        "accessible_toilet_notes": "Rollstuhl-WC gegenüber in der Kammgarn; Schlüssel (Eurokey) auf Anfrage an der TapTab-Bar.",
+        "earplugs_available": "yes",
+        "public_transport_notes": "Bus Linie 6 (Richtung Buchthalen) bis «Rhybadi/IWC»; zu Fuss rund 10 Minuten ab Bahnhof Schaffhausen.",
+        "additional_notes": "Laut TapTab (noch) nicht barrierefrei rollstuhlgängig: Bar und Galerie im Erdgeschoss sind über eine Rampe erreichbar, der Bereich direkt vor der Bühne im Untergeschoss nicht. Das Personal hilft gerne.",
+        "source_url": "https://taptab.ch/info/besuch",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Estri.ch",
+      "city": "Heinrichswil-Winistorf",
+      "plz": "4558",
+      "sources": [
+        "https://www.estri.ch/",
+        "https://www.estri.ch/estrich_clubinfo.php",
+        "https://www.estri.ch/estrich_hausordnung.php",
+        "https://www.estri.ch/estrich_food.php"
+      ],
+      "profile": {
+        "website": "https://www.estri.ch/",
+        "link_social_1": "https://www.instagram.com/estrichwinistorf/",
+        "link_social_2": "https://www.facebook.com/rockundertheroof/",
+        "venue_type": "club",
+        "status": "active",
+        "payment": "cash_twint",
+        "age_limit": "16",
+        "food": "yes"
+      },
+      "accessibility": {
+        "earplugs_available": "yes",
+        "guide_dogs_welcome": "yes",
+        "source_url": "https://www.estri.ch/estrich_hausordnung.php",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Garage8",
+      "city": "OLTEN",
+      "plz": "4600",
+      "sources": [
+        "https://garage8.ch/ueber-uns",
+        "https://garage8.ch/",
+        "https://garage8.ch/veranstalten",
+        "https://garage8.ch/anfahrt"
+      ],
+      "profile": {
+        "website": "https://garage8.ch/",
+        "link_social_1": "https://www.instagram.com/garage8olten/",
+        "link_social_2": "https://www.facebook.com/Garage8olten/",
+        "venue_type": "youth_centre",
+        "status": "active",
+        "capacity": 250,
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "additional_notes": "Der Veranstaltungssaal liegt im Erdgeschoss und ist laut Garage8 auch mit Rollstuhl zugänglich.\nWeitere Quellen / autres sources: https://garage8.ch/anfahrt",
+        "public_transport_notes": "Ab Bahnhof Olten 14 Minuten zu Fuss oder 7 Minuten mit dem Bus (Haltestellen Rötzmattweg, Schützenmatt oder Leberngasse).",
+        "source_url": "https://garage8.ch/veranstalten",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "APA KultA - Aktion Platz Für Alle",
+      "city": "Olten",
+      "plz": "4600",
+      "sources": [
+        "https://www.apa-olten.ch/kontakt/",
+        "https://www.apa-olten.ch/wer-ist-apa/",
+        "https://www.apa-olten.ch/",
+        "https://www.apa-olten.ch/kulta/"
+      ],
+      "profile": {
+        "website": "https://www.apa-olten.ch/",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "capacity": 50,
+        "payment": "cash_twint"
+      }
+    },
+    {
+      "name": "Heavy Sound Bar",
+      "city": "Olten",
+      "plz": "4600",
+      "sources": [
+        "https://www.heavysound.ch/Kontakt.htm",
+        "https://www.heavysound.ch/"
+      ],
+      "profile": {
+        "website": "https://www.heavysound.ch/",
+        "link_social_2": "https://www.facebook.com/profile.php?id=61567481912600",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Kult-Turm",
+      "city": "Seewen",
+      "plz": "6423",
+      "sources": [
+        "https://www.kult-turm.ch/"
+      ],
+      "profile": {
+        "website": "https://www.kult-turm.ch/",
+        "link_social_1": "https://www.instagram.com/kultturm/",
+        "link_social_2": "https://www.facebook.com/kult.turm/",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      }
+    },
+    {
+      "name": "DREIEGG",
+      "city": "Frauenfeld",
+      "plz": "8500",
+      "sources": [
+        "https://dreiegg.ch/"
+      ],
+      "profile": {
+        "website": "https://dreiegg.ch/",
+        "link_social_1": "https://www.instagram.com/dreieggbar/",
+        "link_social_2": "https://www.facebook.com/dreiegg",
+        "venue_type": "bar",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Kultur im Eisenwerk",
+      "city": "Frauenfeld",
+      "plz": "8500",
+      "sources": [
+        "https://www.eisenwerk.ch/kontakt/",
+        "https://www.eisenwerk.ch/ueber-uns/",
+        "https://www.eisenwerk.ch/"
+      ],
+      "profile": {
+        "website": "https://www.eisenwerk.ch/",
+        "link_social_1": "https://www.instagram.com/eisenwerkfrauenfeld/",
+        "link_social_2": "https://www.facebook.com/eisenwerkfrauenfeld/",
+        "venue_type": "cultural_centre",
+        "status": "active",
+        "food": "sometimes"
+      },
+      "accessibility": {
+        "step_free_interior": "partial",
+        "accessible_toilet": "yes",
+        "accessible_parking": "yes",
+        "hearing_loop": "yes",
+        "public_transport_notes": "Zu Fuss 5 Minuten vom Bahnhof; Bushaltestelle unmittelbar neben dem Eisenwerk.",
+        "additional_notes": "Laut Eisenwerk (Angaben von Pro Infirmis) sind Saal und Shedhalle barrierefrei zugänglich, das Theater nur über eine Treppe. Beiz im Parterre barrierefrei zugänglich, die Galerie nur über eine Treppe. Aussentreppen beleuchtet, Stufen mit Trittkantenmarkierungen. Begleitpersonen können eine Freikarte erhalten (mindestens 5 Arbeitstage vorher anmelden).",
+        "source_url": "https://www.eisenwerk.ch/kontakt/",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Place des Feuilles",
+      "city": "1854",
+      "plz": "Leysin",
+      "sources": [
+        "https://hautesfrequences.ch/a-propos/"
+      ],
+      "profile": {
+        "venue_type": "outdoor",
+        "status": "occasional"
+      }
+    },
+    {
+      "name": "Ned Music Club",
+      "city": "Montreux",
+      "plz": "1820",
+      "sources": [
+        "https://ned.ch/",
+        "https://ned.ch/le-ned/",
+        "https://ned.ch/nous-contacter/"
+      ],
+      "profile": {
+        "website": "https://ned.ch/",
+        "link_social_1": "https://www.instagram.com/nedmusicclub/",
+        "link_social_2": "https://www.facebook.com/ned.musicclub",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 270,
+        "age_limit": "varies"
+      }
+    },
+    {
+      "name": "Rocking Chair",
+      "city": "Vevey",
+      "plz": "1800",
+      "sources": [
+        "https://www.rocking-chair.ch/contact/",
+        "https://www.rocking-chair.ch/location-rkc/",
+        "https://www.rocking-chair.ch/"
+      ],
+      "profile": {
+        "website": "https://www.rocking-chair.ch/",
+        "link_social_1": "https://www.instagram.com/rkc_vevey/",
+        "link_social_2": "https://www.facebook.com/rkcvevey/",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 500
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "public_transport_notes": "Bus VMCV 202 ou 215, arrêt Gilamont, depuis Vevey Gare.",
+        "additional_notes": "Accès facilité pour les personnes à mobilité réduite; annoncer sa venue à l’avance par téléphone ou email.",
+        "source_url": "https://www.rocking-chair.ch/contact/",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Moshpit Club",
+      "city": "Naters",
+      "plz": "3904",
+      "sources": [
+        "https://www.moshpit.ch/geschichte",
+        "https://www.moshpit.ch/",
+        "https://www.moshpit.ch/programm"
+      ],
+      "profile": {
+        "website": "https://www.moshpit.ch/",
+        "link_social_1": "https://www.instagram.com/moshpit_club/",
+        "link_social_2": "https://www.facebook.com/moshpitmusicclub/",
+        "venue_type": "club",
+        "status": "active",
+        "capacity": 299
+      }
+    },
+    {
+      "name": "Le Port Franc",
+      "city": "Sion",
+      "plz": "1950",
+      "sources": [
+        "https://www.leportfranc.ch/pages/20",
+        "https://agenda.culturevalais.ch/fr/institution/show/443",
+        "https://www.leportfranc.ch/pages/16",
+        "https://www.leportfranc.ch/concerts/761-nouvel-an-get-shreky"
+      ],
+      "profile": {
+        "website": "https://www.leportfranc.ch/",
+        "link_social_1": "https://www.instagram.com/leportfranc/",
+        "link_social_2": "https://www.facebook.com/leportfranc",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 500,
+        "payment": "cash_cards",
+        "age_limit": "16"
+      },
+      "accessibility": {
+        "additional_notes": "La salle est accessible pour les personnes à mobilité réduite. Questions : info@leportfranc.ch",
+        "public_transport_notes": "Bus navettes gratuites Sion Gare – Le Port Franc (horaires selon l'événement). À 20 minutes à pied de la gare de Sion.",
+        "source_url": "https://www.leportfranc.ch/pages/20",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Bogen F",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://www.bogenf.ch/kontakt",
+        "https://www.bogenf.ch/",
+        "https://www.bogenf.ch/booking",
+        "https://www.bogenf.ch/konzerte/fat-dog",
+        "https://www.bogenf.ch/ueber-uns/barrierefrei"
+      ],
+      "profile": {
+        "website": "https://www.bogenf.ch/",
+        "link_social_1": "https://www.instagram.com/bogenf/",
+        "link_social_2": "https://www.facebook.com/bogenf/",
+        "venue_type": "club",
+        "status": "active",
+        "capacity": 300
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_interior": "partial",
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Im Erdgeschoss, kein Schlüssel nötig.",
+        "additional_notes": "Zum grössten Teil barrierefrei; nur die Galerie ist ausschliesslich über eine Treppe erreichbar.",
+        "source_url": "https://www.bogenf.ch/ueber-uns/barrierefrei",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Boschbar",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://www.boschbar.ch/about",
+        "https://www.boschbar.ch/"
+      ],
+      "profile": {
+        "website": "https://www.boschbar.ch/",
+        "link_social_1": "https://www.instagram.com/boschbarzureich/",
+        "venue_type": "bar",
+        "status": "active"
+      },
+      "accessibility": {
+        "step_free_entrance": "yes",
+        "step_free_entrance_notes": "No steps; slightly heavy door at the entrance.",
+        "additional_notes": "A four-step stair with railings leads to the outside terrace.\nDie Boschbar findet im Provitreff statt; siehe auch die Angaben dort, auch zur Toilette.",
+        "source_url": "https://www.boschbar.ch/about",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Halle 622",
+      "city": "Zürich",
+      "plz": "8050",
+      "sources": [
+        "https://www.halle622.ch/622/de.html",
+        "https://www.halle622.ch/622/de/events.html",
+        "https://www.halle622.ch/622/de/eventhalle.html",
+        "https://www.halle622.ch/622/de/verbotene-gegenstaende.html",
+        "https://www.halle622.ch/622/de/anfahrt.html"
+      ],
+      "profile": {
+        "website": "https://www.halle622.ch/",
+        "link_social_1": "https://www.instagram.com/halle622_zurich/",
+        "link_social_2": "https://www.facebook.com/halle622/",
+        "venue_type": "concert_hall",
+        "status": "active",
+        "capacity": 3500
+      },
+      "accessibility": {
+        "guide_dogs_welcome": "yes",
+        "public_transport_notes": "Nur wenige Gehminuten vom Bahnhof Zürich-Oerlikon (Bahn, Tram, Bus).",
+        "additional_notes": "Weitere Quellen / autres sources: https://www.halle622.ch/622/de/anfahrt.html",
+        "source_url": "https://www.halle622.ch/622/de/verbotene-gegenstaende.html",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Helsinki",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://www.helsinkiklub.ch/",
+        "https://turnverein-helsinkiklub.ch/"
+      ],
+      "profile": {
+        "website": "https://www.helsinkiklub.ch/",
+        "link_social_1": "https://t.me/helsinkiklub",
+        "venue_type": "club",
+        "status": "active"
+      }
+    },
+    {
+      "name": "Mehrspur",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://www.mehrspur.ch/",
+        "https://www.mehrspur.ch/about/mehrspur",
+        "https://www.mehrspur.ch/contact"
+      ],
+      "profile": {
+        "website": "https://www.mehrspur.ch/",
+        "link_social_1": "https://www.instagram.com/mehrspur_zurich/",
+        "link_social_2": "https://www.facebook.com/Mehrspur",
+        "venue_type": "club",
+        "status": "active"
+      },
+      "accessibility": {
+        "additional_notes": "Die Bar Mehrspur ist barrierefrei zugänglich. Der Club kann über einen Aufzug in Begleitung eines Mitarbeitenden besucht werden.",
+        "public_transport_notes": "Zu Fuss erreichbar von den Tramhaltestellen Toni-Areal (Tram 4) und Fischerweg (Tram 8, 17).",
+        "source_url": "https://www.mehrspur.ch/contact",
+        "source_checked": "2026-12-18"
+      }
+    },
+    {
+      "name": "Photobastei",
+      "city": "Zürich",
+      "plz": "8005",
+      "sources": [
+        "https://portal.photobastei.ch/homepage",
+        "https://portal.photobastei.ch/api/public-homepage-program"
+      ],
+      "profile": {
+        "website": "https://www.photobastei.ch/",
+        "link_social_1": "https://www.instagram.com/photobastei/",
+        "venue_type": "cultural_centre",
+        "status": "active"
+      },
+      "accessibility": {
+        "accessible_toilet": "yes",
+        "accessible_toilet_notes": "Im Erdgeschoss (Veranstaltungsräume im 2. und 3. Stock).",
+        "additional_notes": "Zugang über die Rampe im Innenhof und den Lift; der Weg ist nicht überall selbsterklärend, die Lifttür kann Unterstützung erfordern. Kurze Voranmeldung empfohlen.\nEin zugänglicher Parkplatz im Innenhof kann nur nach vorgängiger Absprache bereitgestellt werden.",
+        "source_url": "https://portal.photobastei.ch/homepage",
+        "source_checked": "2026-12-18"
       }
     }
   ]

@@ -14,6 +14,28 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 - **The review queue keeps your place.** Approving, deleting or bulk-removing an entry reloads `/queue`, and the page used to start at the top again, so working through a long queue meant scrolling back down after every row. The scroll position is now remembered across that reload, on `/queue` and on `/queue/duplicates` (`static/js/keep_scroll.js`). It is kept per browser tab, used once, and dropped after ten minutes, so opening the queue later still starts at the top. The confirmation message for the action is at the top of the page as before, so it is out of view when you are far down.
 
+- **27 more venue scrapers**, for venues that are usually busy but had nothing announced: Sedel, Ebrietas, Südpol, Sudhaus, Böröm pöm pöm, ISC, ZAK, SAS, Fri-Son, Sägegasse, Hirscheneck, Manoir Pub, Flösserplatz, Camäleon, Dynamo (Saal and Werk21), AKuT, Mundwerk, Satellite, Estri.ch, Kult-Turm, Boschbar, Helsinki, District 28, APA, Heavysound Bar and Valhalla. They read concerts only, not party nights.
+  - Rümpeltum and Safari Bar work again after their sites changed. KuZeB still returns nothing: its server leaves out a certificate.
+
+- **Auto-approval, as a trial run** (migration `0016_auto_approval`). The queue marks the shows that could be published without a person looking, and says why the others couldn't. Shows that fit but have unchecked bands are flagged with the names. Nothing is published until `AUTO_APPROVE=on` is set.
+  - It wants small, local shows: every band checked by a person, at least one local band, and a genre and venue that usually get approved. Large houses and promoters need at least half local bands.
+  - `/admin/auto-approval` (backstage nav, under "More") has the blocklist for bands, venues and organizers, the list of large houses and promoters, the bands waiting for a check, and how the trial compares with the admins' decisions. Blocked names also get a warning in the queue.
+  - **Server-side:** run the migration. Catalogs updated (de/fr/it).
+
+- **The queue asks "which venue?" less often.** If every earlier approval of the same venue name went to the same venue, that answer is used again.
+
+- **More venue data.** `data/venue_profiles.json` now covers 116 venues (was 74): every venue with two or more shows where something could be found. New are 39 capacities, 30 age limits, 14 payment answers, 39 websites, and accessibility info for 55.
+  - `flask venues seed` now **fills blanks** in existing profiles instead of skipping them. Stored values are never changed; where the file says something else, it prints "kept".
+  - **Researched accessibility info** (migration `0015_accessibility_source`) comes only from a venue's own website or an accessibility organisation. The page names the source and the date, and says the venue hasn't filled it in itself. It is never added to a venue that has answered, and saving the venue's form clears the source. When venues are merged, a venue's own answers beat researched ones.
+  - New `flask venues geocode`: coordinates for venues with an address but no place on the map, from the federal address register (swisstopo, no key). Only exact matches are stored; the rest are listed.
+  - **Server-side:** run the migration, then `venues seed data/venue_profiles.json` and `venues geocode`, each with `--dry-run` first. Catalogs updated (de/fr/it).
+
+- **A page for helping without code** at `/contribute/` (`/fr/contribute/`, `/it/…`, `/en/…`), so people can help without a GitHub account. Linked from the footer, `/about`, the sitemap and `llms.txt`.
+  - Three tasks have lists built from the data that shrink as answers go in: venues with shows that lack an age limit, payment or capacity; bands with enough shows whose origin is unknown; cantons with no venue that has ever had a show. The other tasks are fixed texts: missing crews, asking venues for accessibility info, testing calendar subscriptions, a phone test and proofreading.
+  - Each answer is stored (migration `0014_help_answers`) and mailed to info@diytracker.ch with the subject `Mithelfen: <task>`, with Reply-To set when the sender left an address. If the mail fails, the answer is still stored. Honeypot and 10 posts an hour, as on `/about`.
+  - `/admin/help` (backstage nav: "Help answers") lists open answers, oldest first, and marks them done or open again; both are in the audit log.
+  - **Server-side:** run the migration. Catalogs updated (de/fr/it). The privacy page doesn't mention this form yet: answers can include a name and an email address.
+
 - **Venue profiles** (migration `0013_venue_profiles`): a venue page can now show a website and social links, a description, a picture, the type of place, the capacity, and a "Good to know" block (payment, age limit, awareness team, food, getting home at night). All of it is optional and edited on the venue's page under `/admin/venues`. The options are translated; the description is shown as written in every language.
   - **Closed and moved venues:** the page stays up with a notice, but the venue leaves the map and the "more venues" lists and goes to the end of `/venues/`. If a show is still announced there, the show wins and the venue stays listed and on the map.
   - `/admin/venues` shows each venue's status and can list the ones missing a website, coordinates or a status. Merging venues fills the kept venue's blank profile fields from the deleted one; profile edits are in the audit log (`venue.profile`).

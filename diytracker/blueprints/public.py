@@ -21,7 +21,11 @@ from flask_babel import gettext as _
 from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
-from diytracker.forms import AccessibilityForm, CollaboratorRequestForm
+from diytracker.forms import (
+    AccessibilityForm,
+    CollaboratorRequestForm,
+    HelpAnswerForm,
+)
 from diytracker.models import (
     Event,
     Label,
@@ -32,7 +36,7 @@ from diytracker.models import (
     utcnow,
 )
 from diytracker.services import bands as band_service
-from diytracker.services import seasonal, venue_profiles
+from diytracker.services import help_tasks, seasonal, venue_profiles
 from diytracker.services.acts import act_links, band_pages, canonical_slug
 from diytracker.services.archive import (
     adjacent_months,
@@ -66,6 +70,7 @@ from diytracker.services.i18n import (
 )
 from diytracker.services.ics import build_calendar
 from diytracker.services.limits import limiter
+from diytracker.services.mail import build_logger
 from diytracker.services.page_texts import get_page_text
 from diytracker.services.redirects import lookup_redirect
 from diytracker.services.scrape_detection import HONEYPOT_PATH
@@ -295,6 +300,63 @@ def about():
     return render_template("about.html", form=form)
 
 
+_help_logger = None
+
+
+def _get_help_logger():
+    global _help_logger
+    if _help_logger is None:
+        _help_logger = build_logger("help", "help_answers.log")
+    return _help_logger
+
+
+@localized_route("/contribute/", methods=["GET", "POST"])
+# Same reasoning as /about: a public POST that sends mail. A little looser,
+# since one person may answer several small questions in a row.
+@limiter.limit("10 per hour", methods=["POST"])
+def contribute():
+    form = HelpAnswerForm()
+    if form.validate_on_submit():
+        task = form.task.data
+        honeypot_filled = bool((form.website.data or "").strip())
+        logger = _get_help_logger()
+        if honeypot_filled:
+            logger.info("honeypot task=%r answer=%r", task, form.answer.data[:200])
+        else:
+            with unit_of_work():
+                row = help_tasks.record_answer(
+                    task,
+                    form.answer.data,
+                    item=form.item.data,
+                    link=form.link.data,
+                    name=form.name.data,
+                    email=form.email.data,
+                    locale=g.get("locale", DEFAULT_LOCALE),
+                )
+            # Stored first, so a mail failure loses nothing: the answer is
+            # on /admin/help either way.
+            try:
+                help_tasks.send_answer_email(
+                    row, admin_url=url_for("admin.help_answers", _external=True)
+                )
+            except Exception:
+                logger.exception("send_failed id=%s task=%r", row.id, task)
+            else:
+                logger.info("sent id=%s task=%r", row.id, task)
+        flash(_("Thank you! Your answer has reached us."))
+        return redirect(url_for("public.contribute", _anchor=task))
+    failed = form if request.method == "POST" else None
+    return render_template(
+        "contribute.html",
+        tasks=help_tasks.TASKS,
+        task_titles=help_tasks.TASK_TITLES,
+        lists=help_tasks.task_lists(),
+        list_limit=help_tasks.LIST_LIMIT,
+        failed=failed,
+        canton_names={code: _(name) for code, name in CANTONS.items()},
+    )
+
+
 @localized_route("/calendars/")
 def calendars():
     return render_template("calendars.html", groups=calendars_by_country())
@@ -324,6 +386,8 @@ def accessibility_form(token):
             form.populate_obj(info)
             info.venue_id = venue.id
             info.updated_at = utcnow()
+            # From here on these are the venue's own answers, not ours.
+            info.source_url = info.source_checked = None
             db.session.add(info)
         flash(_("Accessibility info saved — thank you!"))
         return redirect(url_for("public.accessibility_form", token=token))
@@ -1208,6 +1272,7 @@ def sitemap():
     pages += _sitemap_entries("public.venue_map", "weekly")
     pages += _sitemap_entries("public.venues_index", "daily")
     pages += _sitemap_entries("public.calendars", "monthly")
+    pages += _sitemap_entries("public.contribute", "weekly")
     for doc in ("impressum", "agb", "datenschutz"):
         pages += _sitemap_entries("public.legal", "yearly", doc=doc)
 

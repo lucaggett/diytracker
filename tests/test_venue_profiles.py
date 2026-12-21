@@ -9,9 +9,20 @@ import pytest
 from flask_migrate import downgrade, upgrade
 from PIL import Image
 
-from diytracker.models import ActionLog, VenueProfile, db
+from diytracker.models import (
+    ActionLog,
+    VenueAccessibility,
+    VenueProfile,
+    db,
+    utcnow,
+)
+from diytracker.services import venue_geocode
 from diytracker.services.transaction import unit_of_work
 from diytracker.services.venue import delete_venue, merge_venues
+from diytracker.services.venue_accessibility import (
+    accessibility_problems,
+    add_researched,
+)
 from diytracker.services.venue_profiles import profile_problems, save_profile
 
 # Reused as a fixture: an app on an empty database, schema from migrations.
@@ -226,11 +237,34 @@ class TestSeed:
             "city": "Zürich",
             "profile": {"website": "https://kasheme.ch"},
         }
-        assert "1 profiles to write" in seed(entry, dry_run=True)
+        assert "1 venues to fill in" in seed(entry, dry_run=True)
         assert VenueProfile.query.count() == 0
-        assert "1 profiles written" in seed(entry)
+        assert "1 venues filled in" in seed(entry)
         assert venue.profile.website == "https://kasheme.ch"
-        assert "already has a profile" in seed(entry)
+        assert "0 venues filled in" in seed(entry)
+
+    def test_fills_blanks_and_keeps_the_rest(self, seed, make_venue, set_profile):
+        venue = make_venue(address=None)
+        set_profile(venue, capacity=80, status="active")
+        output = seed(
+            {
+                "name": "Kasheme",
+                "city": "Zürich",
+                "venue": {"address": "Neugasse 56", "plz": "9999"},
+                "profile": {
+                    "capacity": 120,
+                    "status": "closed",
+                    "status_note": "gone",
+                    "age_limit": "18",
+                },
+            }
+        )
+        assert "kept capacity 80 (file: 120)" in output
+        assert venue.address == "Neugasse 56"
+        assert venue.plz != "9999"
+        assert venue.profile.capacity == 80
+        assert (venue.profile.status, venue.profile.status_note) == ("active", None)
+        assert venue.profile.age_limit == "18"
 
     def test_bad_and_unknown_entries_are_skipped(self, seed, make_venue):
         make_venue()
@@ -253,9 +287,127 @@ class TestSeed:
         entries = json.loads(path.read_text(encoding="utf-8"))["venues"]
         for entry in entries:
             assert profile_problems(entry["profile"]) == [], entry["name"]
+            if "accessibility" in entry:
+                problems = accessibility_problems(entry["accessibility"])
+                assert problems == [], entry["name"]
             assert entry["sources"], entry["name"]
         keys = [(entry["name"], entry["city"]) for entry in entries]
         assert len(keys) == len(set(keys))
+
+
+ACCESS = {
+    "accessible_toilet": "yes",
+    "source_url": "https://kasheme.ch/info",
+    "source_checked": "2026-12-18",
+}
+
+
+class TestResearchedAccessibility:
+    def add(self, venue):
+        with unit_of_work():
+            return add_researched(venue, ACCESS, "test")
+
+    def test_page_names_the_source_until_the_venue_answers(self, client, make_venue):
+        venue = make_venue()
+        assert self.add(venue)
+        url = f"/venues/{venue.id}/accessibility"
+        html = client.get(url).data.decode()
+        assert 'href="https://kasheme.ch/info"' in html
+        assert "18.12.2026" in html
+
+        with unit_of_work():
+            token = venue.generate_accessibility_token()
+        client.post(f"/accessibility/{token}", data={"accessible_toilet": "no"})
+        assert venue.accessibility.accessible_toilet == "no"
+        assert venue.accessibility.source_url is None
+        assert venue.accessibility.source_checked is None
+        assert "kasheme.ch/info" not in client.get(url).data.decode()
+
+    def test_venue_answers_are_never_touched(self, make_venue):
+        venue = make_venue()
+        with unit_of_work():
+            db.session.add(
+                VenueAccessibility(
+                    venue=venue, accessible_toilet="no", updated_at=utcnow()
+                )
+            )
+        assert not self.add(venue)
+        assert venue.accessibility.accessible_toilet == "no"
+
+    def test_merge_prefers_the_venues_own_answers(self, make_venue):
+        keep, lose = make_venue(), make_venue(name="Kasheme Bar")
+        self.add(keep)
+        with unit_of_work():
+            db.session.add(
+                VenueAccessibility(
+                    venue=lose, accessible_toilet="no", updated_at=utcnow()
+                )
+            )
+        with unit_of_work():
+            merge_venues(keep, [lose], "test")
+        rows = VenueAccessibility.query.all()
+        assert [(r.venue_id, r.accessible_toilet) for r in rows] == [(keep.id, "no")]
+
+    def test_problems(self):
+        assert accessibility_problems(ACCESS) == []
+        assert len(accessibility_problems({"accessible_toilet": "maybe"})) == 3
+        assert accessibility_problems(ACCESS | {"colour": "red"})
+
+
+def hit(street, plz="8005", city="Zürich", lat=47.38, lon=8.52):
+    return {"label": f"{street} <b>{plz} {city}</b>", "lat": lat, "lon": lon}
+
+
+class TestGeocode:
+    @pytest.fixture
+    def geocode(self, app, monkeypatch):
+        def _run(*hits, args=()):
+            monkeypatch.setattr(venue_geocode, "search", lambda text: list(hits))
+            result = app.test_cli_runner().invoke(args=["venues", "geocode", *args])
+            assert result.exit_code == 0, result.output
+            return result.output
+
+        return _run
+
+    @pytest.mark.parametrize(
+        ("address", "expected"),
+        [
+            ("Hauptgasse 25, 4600 Olten, CH", ("Hauptgasse", "25")),
+            ("1, rue César Soulié", ("rue César Soulié", "1")),
+            ("Rue de la Grotte, 3", ("Rue de la Grotte", "3")),
+            ("Toni-Areal, Förrlibuckstrasse 109", ("Förrlibuckstrasse", "109")),
+            ("Murtenstrasse 141A", ("Murtenstrasse", "141a")),
+            ("Theaterplatz", None),
+            ("4600 Olten", None),
+        ],
+    )
+    def test_split_address(self, address, expected):
+        assert venue_geocode.split_address(address) == expected
+
+    def test_exact_match_only(self, geocode, make_venue):
+        venue = make_venue(address="Neugasse 56", plz="8005", coords=None)
+        assert "no exact match" in geocode(
+            hit("Neugasse 5"), hit("Neugasse 56", plz="9000")
+        )
+        assert not venue.coords
+        exact = hit("Neugasse 56")
+        assert "1 of 1 venues can be placed" in geocode(exact, args=["--dry-run"])
+        assert not venue.coords
+        assert "1 of 1 venues placed" in geocode(exact, hit("Neugasse 57"))
+        assert venue.coords == "47.38000,8.52000"
+        assert "0 of 0" in geocode(exact)
+
+    def test_bilingual_street(self, geocode, make_venue):
+        venue = make_venue(address="Quai du Bas 30", city="Biel/Bienne", plz="")
+        geocode(hit("Quai du Bas / Unterer Quai 30", "2503", "Biel/Bienne"))
+        assert (venue.plz, venue.coords) == ("2503", "47.38000,8.52000")
+
+    def test_without_postcode(self, geocode, make_venue):
+        venue = make_venue(address="Neugasse 56", plz="", coords=None)
+        both = (hit("Neugasse 56"), hit("Neugasse 56", plz="8004"))
+        assert "several matches" in geocode(*both)
+        geocode(hit("Neugasse 56"), hit("Neugasse 56", plz="9000", city="St. Gallen"))
+        assert venue.plz == "8005"
 
 
 def test_migration_goes_down_and_up(migration_app):  # noqa: F811

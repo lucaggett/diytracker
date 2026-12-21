@@ -30,7 +30,8 @@ import hashlib
 import io
 import json
 import re
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -39,7 +40,9 @@ from diytracker.services.scrape_events import (
     fetch_url,
     html_to_text,
     logger,
+    parse_ical_feed,
     parse_rss_items,
+    to_swiss_local,
 )
 
 # Shows more than a day in the past are dropped: several of these sites keep
@@ -159,6 +162,93 @@ def _price(value: str) -> str:
         return "0"
     match = re.search(r"(\d+(?:[.,]\d{1,2})?)", text)
     return match.group(1).replace(",", ".") if match else ""
+
+
+# Regular fixtures that are clearly no concert. Only for sites that don't label
+# their entries; where a venue does, its own label decides.
+_NOT_A_SHOW = re.compile(
+    r"^keine?\b|^vv\b|^djs?\b|vollversammlung|stammtisch|fritigsbar|\bläso\b"
+    r"|theater|lesung|comedy|\bslam\b|kara(?:o|ö)ke|\bquiz|bingo|\blotto|bazar"
+    r"|flohmarkt|\bmarkt\b|art-market|repair|töggeli|ping ?pong|spielverein"
+    r"|spiel(?:e)?nachmittag|\bd&d\b|workshop|\bkurs\b|\bjam\b|open house"
+    r"|\bdisco\b|rollschuh|\bdrag\b|silvester|abgesagt: open|mäntigsbar"
+    r"|\bparty\b|geburtstag|offene bühne",
+    re.IGNORECASE,
+)
+
+
+def _not_a_show(title: str) -> bool:
+    title = title or ""
+    # "EP-Release & Christmas Party" is a concert with a party attached.
+    if re.search(r"release|taufe|konzert\b", title, re.IGNORECASE):
+        return False
+    return bool(_NOT_A_SHOW.search(title))
+
+
+# Month names as these sites abbreviate them, German and French. Longest
+# prefix first, so "juil" is not read as "jui(n)".
+_MONTH_PREFIXES = (
+    ("juil", 7), ("juin", 6), ("jan", 1), ("fév", 2), ("fev", 2), ("feb", 2),
+    ("mär", 3), ("mar", 3), ("avr", 4), ("apr", 4), ("mai", 5), ("jun", 6),
+    ("jul", 7), ("aoû", 8), ("aou", 8), ("aug", 8), ("sep", 9), ("okt", 10),
+    ("oct", 10), ("nov", 11), ("dez", 12), ("déc", 12), ("dec", 12),
+)  # fmt: skip
+
+
+def _month(name: str) -> int | None:
+    name = (name or "").strip().lower()
+    return next((n for prefix, n in _MONTH_PREFIXES if name.startswith(prefix)), None)
+
+
+def _coming_date(month: int | None, day: int) -> date | None:
+    """The date for a day and month on a page that only lists what is coming.
+
+    Unlike _year_nearest_today() this reaches almost a year ahead, because such
+    pages do. Up to a month back still counts as past, so an entry the venue
+    forgot to take down is dropped rather than moved to next year.
+    """
+    if not month:
+        return None
+    today = _today()
+    for year in (today.year - 1, today.year, today.year + 1):
+        try:
+            candidate = date(year, month, day)
+        except ValueError:
+            continue
+        if candidate >= today - timedelta(days=30):
+            return candidate
+    return None
+
+
+def _numeric_date(text: str) -> date | None:
+    """The first "13.2.27" or "13.02.2027" in a string."""
+    match = re.search(r"(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})\b", text or "")
+    if not match:
+        return None
+    day, month, year = (int(g) for g in match.groups())
+    try:
+        return date(year + 2000 if year < 100 else year, month, day)
+    except ValueError:
+        return None
+
+
+def _hours(text: str) -> list[str]:
+    """Clock times written "20 Uhr", "20.30 Uhr" or "19:30", in order."""
+    found = []
+    for hour, minute in re.findall(
+        r"\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:Uhr|h\b)|\b\d{1,2}:\d{2}\b", text or ""
+    ):
+        if hour:
+            found.append(f"{int(hour):02d}:{minute or '00'}")
+    return found or [
+        t for t in map(_clean_time, re.findall(r"\d{1,2}:\d{2}", text or "")) if t
+    ]
+
+
+def _part(tag, selector: str) -> str:
+    """Text of the first match below *tag*, whitespace collapsed, or ''."""
+    found = tag.select_one(selector)
+    return " ".join(found.get_text(" ", strip=True).split()) if found else ""
 
 
 def _row(source: str, **fields) -> dict[str, str]:
@@ -726,6 +816,8 @@ def fetch_kuzeb() -> list[dict[str, str]]:
                 end = None
         heading = modal.select_one(".modal-title, h1, h2, h3, h4")
         title = html_to_text(heading.get_text(" ", strip=True)) if heading else ""
+        if _not_a_show(title):
+            continue
         body = modal.select_one(".modal-body")
         description = html_to_text(body.get_text(" ", strip=True)) if body else ""
         clock = re.search(r"\b(\d{1,2}:\d{2})\b", text)
@@ -905,56 +997,42 @@ def parse_garedelion_event(url: str) -> dict[str, str] | None:
 
 
 # ---------------------------------------------------------------------------
-# Fragile layouts, kept last on purpose. These two have no structure worth the
-# name; they are expected to miss events and to break sooner than the rest.
+# Fragile layouts: no structure worth the name, expected to miss events and to
+# break sooner than the rest.
 # ---------------------------------------------------------------------------
 
 
 def fetch_ruempeltum() -> list[dict[str, str]]:
-    """Rümpeltum, St. Gallen — WPBakery layout with no per-event wrapper.
+    """Rümpeltum, St. Gallen — a portfolio grid, newest first, "31.12. – Band".
 
-    Fragile by nature: events are page-builder rows, so this keys off the
-    `.work-meta` title blocks and only keeps entries whose text contains a
-    parseable date. Expect it to return little and to need revisiting; that is
-    better than inventing structure the page does not have. robots.txt asks
-    for crawl-delay 10, and this makes a single request.
+    The grid holds the whole archive and prints no year, so a November entry
+    from three years ago looks like this year's. Order is the only clue:
+    reading stops at the first show that is over. The per-show pages are
+    reused for later shows ("/26-11-aufhebung/" became New Year's Eve), so
+    their URL can't identify a show and isn't passed on. robots.txt asks for
+    crawl-delay 10, and this makes a single request.
     """
     soup = _soup("https://rumpeltum.ch/programm/")
     if not soup:
         return []
     rows = []
-    for meta in soup.select(".work-meta"):
-        text = meta.get_text(" ", strip=True)
-        match = re.search(
-            r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})|(\d{1,2})\.\s*([A-Za-zäöü]+)", text
-        )
+    for item in soup.select(".col.element"):
+        text = _part(item, "h3") or _part(item, ".work-meta .title")
+        match = re.match(r"(\d{1,2})\.\s?(\d{1,2})\.?\s*[–-]\s*(.+)", text)
         if not match:
             continue
-        try:
-            if match.group(3):
-                start = date(
-                    int(match.group(3)), int(match.group(2)), int(match.group(1))
-                )
-            else:
-                month = GERMAN_MONTHS.get((match.group(5) or "").lower())
-                if not month:
-                    continue
-                start = date(_today().year, month, int(match.group(4)))
-                if start < _today() - _PAST_GRACE:
-                    start = date(start.year + 1, month, int(match.group(4)))
-        except ValueError:
-            continue
+        start = _year_nearest_today(int(match.group(2)), int(match.group(1)))
         if not _is_current(start):
-            continue
-        title_tag = meta.select_one(".title, h4")
-        title = html_to_text(title_tag.get_text(" ", strip=True)) if title_tag else ""
-        if not title:
-            continue
+            break
+        title = match.group(3).strip()
         rows.append(
             _row(
                 "ruempeltum",
                 title=title,
-                description=html_to_text(text),
+                styles=", ".join(
+                    w.replace("-", " ")
+                    for w in (item.get("data-project-cat") or "").split()
+                ),
                 start_date=_fmt_date(start),
                 source_id=_source_id("ruempeltum", start, title),
             )
@@ -962,55 +1040,1064 @@ def fetch_ruempeltum() -> list[dict[str, str]]:
     return rows
 
 
-def get_safaribar_event_urls() -> list[str]:
-    """Discover Safari Bar event pages from the homepage slider.
+def fetch_safaribar() -> list[dict[str, str]]:
+    """Safari Bar, Zürich — one "Konzerte & DJ" page with the whole programme.
 
-    The slider opens each event in a modal, so the real link lives in
-    `data-targeturl` rather than href (href is "#").
+    The homepage opens that page in a modal, and its slug is arbitrary, so it
+    is looked up there first (two requests). Dates are their own paragraph;
+    the first line after one is the act, the rest describes it. The opening
+    hours further down also carry dates, hence the .postContent scope.
     """
-    soup = _soup("https://www.safaribar.ch/")
+    home = _soup("https://www.safaribar.ch/")
+    link = home.select_one("a[data-targeturl]") if home else None
+    soup = _soup(link["data-targeturl"]) if link else None
+    content = soup.select_one(".postContent") if soup else None
+    if not content:
+        return []
+    rows = []
+    start, lines = None, []
+
+    def flush():
+        if not lines or not _is_current(start) or _not_a_show(lines[0]):
+            return
+        rows.append(
+            _row(
+                "safaribar",
+                title=lines[0],
+                description=" ".join(lines[1:]),
+                start_date=_fmt_date(start),
+                source_id=_source_id("safaribar", start, lines[0]),
+            )
+        )
+
+    for raw in content.get_text("\n", strip=True).split("\n"):
+        line = " ".join(raw.split())
+        dates = _german_dates(line)
+        if dates:
+            flush()
+            start, lines = dates[0], []
+        elif start and line:
+            # What follows "Aftershow" is the DJ, not part of the concert.
+            if line.lower().startswith("aftershow"):
+                flush()
+                start, lines = None, []
+            else:
+                lines.append(line)
+    flush()
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Added December 2026: venues that were busy but showed nothing upcoming.
+# Concerts only. Of the party and DJ nights the sources above bring in, almost
+# none was ever approved, so here a venue's own category decides, and
+# _not_a_show() where it has none.
+# ---------------------------------------------------------------------------
+
+
+def fetch_sedel() -> list[dict[str, str]]:
+    """Sedel, Emmenbrücke — Drupal grid with a UTC <time datetime>."""
+    soup = _soup("https://sedel.ch/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select("li.masonry-item"):
+        link = item.select_one("h3 a[href]")
+        stamp = item.select_one("time[datetime]")
+        if not link or not stamp:
+            continue
+        try:
+            start = to_swiss_local(datetime.fromisoformat(stamp["datetime"]))
+        except ValueError:
+            continue
+        title = " ".join(link.get_text(" ", strip=True).split())
+        if not _is_current(start.date()) or _not_a_show(title):
+            continue
+        rows.append(
+            _row(
+                "sedel",
+                url=urljoin("https://sedel.ch/", link["href"]),
+                title=title,
+                start_date=_fmt_date(start),
+                start_time=_fmt_time(start),
+            )
+        )
+    return rows
+
+
+def fetch_ebrietas() -> list[dict[str, str]]:
+    """Ebrietas, Zürich — one hand-formatted text block.
+
+    "FREITAG, 18.12." starts a show and every band follows a ♪. Doors, start
+    and price are printed once at the bottom, for all shows.
+    """
+    soup = _soup("https://ebrietas.ch/konzerte")
+    if not soup:
+        return []
+    text = " ".join(soup.get_text(" ", strip=True).split())
+    body, _, footer = text.partition("Bei allen Shows gilt")
+    doors = re.search(r"(\d{1,2})[.:](\d{2})\s*Türöffnung", footer)
+    begin = re.search(r"(\d{1,2})[.:](\d{2})\s*Konzertbeginn", footer)
+    price = re.search(r"(\d+)\.-", footer)
+    parts = re.split(
+        r"(?:MONTAG|DIENSTAG|MITTWOCH|DONNERSTAG|FREITAG|SAMSTAG|SONNTAG),?\s*"
+        r"(\d{1,2})\.\s?(\d{1,2})\.",
+        body,
+    )
+    rows = []
+    for day, month, block in zip(parts[1::3], parts[2::3], parts[3::3], strict=True):
+        start = _coming_date(int(month), int(day))
+        intro, *bands = (p.strip() for p in block.split("♪"))
+        bands = [b for b in bands if b]
+        if not bands or not _is_current(start):
+            continue
+        rows.append(
+            _row(
+                "ebrietas",
+                title=", ".join(bands),
+                performers=", ".join(bands),
+                description=intro,
+                start_date=_fmt_date(start),
+                doors_open=f"{int(doors[1]):02d}:{doors[2]}" if doors else "",
+                start_time=f"{int(begin[1]):02d}:{begin[2]}" if begin else "",
+                ticket_price=price[1] if price else "",
+                ticket_currency="CHF" if price else "",
+                source_id=_source_id("ebrietas", start, ", ".join(bands)),
+            )
+        )
+    return rows
+
+
+def fetch_sudpol() -> list[dict[str, str]]:
+    """Südpol, Kriens — a full-year list; data-date is the day, at midnight."""
+    soup = _soup("https://www.sudpol.ch/programm")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select(".event-list__item[data-date]"):
+        if "Konzert" not in _part(item, ".event-list__category"):
+            continue
+        start = to_swiss_local(datetime.fromtimestamp(int(item["data-date"]), UTC))
+        if not _is_current(start.date()):
+            continue
+        alias = item.get("data-event-alias")
+        rows.append(
+            _row(
+                "sudpol",
+                url=f"https://www.sudpol.ch/programm?event={alias}" if alias else "",
+                title=_part(item, ".event-list__title"),
+                description=_part(item, ".event-list__subtitle"),
+                start_date=_fmt_date(start),
+                source_id=item.get("data-event-id"),
+            )
+        )
+    return rows
+
+
+def fetch_sudhaus() -> list[dict[str, str]]:
+    """Sudhaus, Basel — tiles with "Fr 18.12.2026 19:00 - 23:00".
+
+    The links are signed and may change, so the event number inside them is
+    used as the id and no URL is passed on.
+    """
+    soup = _soup("https://sudhaus.ch/programm")
+    if not soup:
+        return []
+    rows = []
+    for tile in soup.select(".cd-tile-h-box"):
+        title = _part(tile, ".cd-tile-h-main-heading")
+        when = _part(tile, ".cd-tile-h-main-subheading")
+        start = _numeric_date(when)
+        if not title or not _is_current(start) or _not_a_show(title):
+            continue
+        number = re.search(r"c=(ED\d+)", tile.get("onclick") or "")
+        rows.append(
+            _row(
+                "sudhaus",
+                title=title,
+                start_date=_fmt_date(start),
+                start_time=_clean_time(when),
+                source_id=number[1] if number else _source_id("sudhaus", start, title),
+            )
+        )
+    return rows
+
+
+def fetch_boeroem() -> list[dict[str, str]]:
+    """Böröm pöm pöm, Oberentfelden — Elementor list on the homepage."""
+    soup = _soup("https://boeroem.ch/")
+    if not soup:
+        return []
+    rows = []
+    for stamp in soup.select(".event-liste-datum"):
+        dates = _german_dates(stamp.get_text(" ", strip=True))
+        link = stamp.select_one("a[href]")
+        card = stamp.find_parent(class_="e-con-inner")
+        if not dates or not link or not card or not _is_current(dates[0]):
+            continue
+        title = _part(card, "h2")
+        subtitle = _part(card, ".event-liste-untertitel")
+        if not title or _not_a_show(f"{title} {subtitle}"):
+            continue
+        ticket = card.select_one('a[href*="eventfrog"]')
+        rows.append(
+            _row(
+                "boeroem",
+                url=link["href"],
+                title=title,
+                description=subtitle,
+                start_date=_fmt_date(dates[0]),
+                ticket_url=ticket["href"] if ticket else "",
+            )
+        )
+    return rows
+
+
+def fetch_isc() -> list[dict[str, str]]:
+    """ISC, Bern — "Konzert - Post-Punk, Noise-Rock" above each title."""
+    soup = _soup("https://isc-club.ch/programm/")
+    if not soup:
+        return []
+    rows = []
+    for card in soup.select("a.event_preview[href]"):
+        kind, _, styles = _part(card, ".event_title_info").partition(" - ")
+        match = re.match(r"(\d{1,2})\.(\d{1,2})\.", _part(card, ".event_title_date"))
+        if not match or not re.search(r"konzert|soli", kind, re.IGNORECASE):
+            continue
+        start = _coming_date(int(match[2]), int(match[1]))
+        if not _is_current(start):
+            continue
+        rows.append(
+            _row(
+                "isc",
+                url=card["href"],
+                title=_part(card, ".event_title_title"),
+                styles=styles.replace(" - ", ", "),
+                start_date=_fmt_date(start),
+            )
+        )
+    return rows
+
+
+def _loose_time(value) -> str:
+    """ZAK types times by hand: "19:30", "19.00" or just "21"."""
+    match = re.match(r"\s*(\d{1,2})(?:[:.h](\d{2}))?\s*$", str(value or ""))
+    if not match or int(match[1]) > 23:
+        return ""
+    return f"{int(match[1]):02d}:{match[2] or '00'}"
+
+
+def fetch_zak() -> list[dict[str, str]]:
+    """ZAK, Jona — WP REST `zak_event`; date, times and price are in `meta`.
+
+    Only the "Live" and "Lokal" categories are concerts. KAZ is the youth club
+    in the same building.
+    """
+    data = fetch_json(
+        "https://zak-jona.ch/wp-json/wp/v2/zak_event"
+        "?per_page=40&_fields=id,link,title,meta,class_list"
+    )
+    if not isinstance(data, list):
+        return []
+    rows = []
+    for entry in data:
+        meta = entry.get("meta") or {}
+        if not {"category-live", "category-lokal"} & set(entry.get("class_list") or []):
+            continue
+        try:
+            start = datetime.strptime(meta.get("zak_event_date") or "", "%Y%m%d")
+        except ValueError:
+            continue
+        title = html_to_text((entry.get("title") or {}).get("rendered", ""))
+        if not title or not _is_current(start.date()):
+            continue
+        price = meta.get("zak_event_ak")
+        rows.append(
+            _row(
+                "zak",
+                url=entry.get("link") or "",
+                title=title,
+                description=html_to_text(meta.get("zak_subtitle") or ""),
+                start_date=_fmt_date(start),
+                doors_open=_loose_time(meta.get("zak_event_doors")),
+                start_time=_loose_time(meta.get("zak_event_showBegin")),
+                ticket_price=str(price) if price else "",
+                ticket_currency="CHF" if price else "",
+                ticket_url=meta.get("zak_event_vvkUrl") or "",
+                source_id=str(entry.get("id") or "") or None,
+            )
+        )
+    return rows
+
+
+def fetch_sas() -> list[dict[str, str]]:
+    """SAS, Delémont — cards reading "▽ CONCERT", "VEN. 25 12 2026", bands.
+
+    The next event is printed larger and without its category; it is kept, as
+    nothing on the page says what it is.
+    """
+    soup = _soup("https://www.sasdelemont.ch/programme.html")
+    if not soup:
+        return []
+    rows = []
+    for link in soup.select('a[href*="detail/"]'):
+        card = link.parent
+        kind = next(
+            (
+                s.get_text(strip=True)
+                for s in card.select("span.text-sm")
+                if "▽" in s.get_text()
+            ),
+            "",
+        )
+        if not re.search(r"concert|prochain", kind, re.IGNORECASE):
+            continue
+        dated = re.search(
+            r"(\d{1,2}) (\d{1,2}) (\d{4})", card.get_text(" ", strip=True)
+        )
+        if not dated:
+            continue
+        try:
+            start = date(int(dated[3]), int(dated[2]), int(dated[1]))
+        except ValueError:
+            continue
+        if not _is_current(start):
+            continue
+        # Date and price share the bands' classes but sit in a flex row.
+        bands = [
+            " ".join(s.get_text(" ", strip=True).split())
+            for s in card.select("span.text-2xl.font-bold")
+            if "justify-between" not in (s.parent.get("class") or [])
+        ]
+        price = _part(card, ".justify-between span:nth-of-type(2)")
+        image = link.select_one("img[alt]")
+        title = (image["alt"] if image else "").strip() or ", ".join(bands)
+        if not title:
+            continue
+        rows.append(
+            _row(
+                "sas",
+                url=urljoin("https://www.sasdelemont.ch/", link["href"]),
+                title=title,
+                performers=", ".join(b for b in bands if b),
+                start_date=_fmt_date(start),
+                ticket_price=_price(price),
+                ticket_currency="CHF" if _price(price) else "",
+            )
+        )
+    return rows
+
+
+def fetch_frison() -> list[dict[str, str]]:
+    """Fri-Son, Fribourg — Drupal programme, filtered to "Concerts"."""
+    soup = _soup("https://www.fri-son.ch/fr/programme?f%5B0%5D=category%3A1")
+    if not soup:
+        return []
+    rows = []
+    for card in soup.select("a[data-event-popup-trigger][href]"):
+        stamp = card.select_one("time[datetime]")
+        if not stamp:
+            continue
+        try:
+            # Stored as the last second of the day, in UTC.
+            start = to_swiss_local(datetime.fromisoformat(stamp["datetime"]))
+        except ValueError:
+            continue
+        if not _is_current(start.date()):
+            continue
+        bands = []
+        for tag in card.select(".performer"):
+            # <sup> holds the country.
+            origin = tag.sup.extract().get_text(strip=True) if tag.sup else ""
+            name = " ".join(tag.get_text(" ", strip=True).split())
+            name = re.sub(
+                r"^(?:support|special guest)s?\s*:\s*", "", name, flags=re.IGNORECASE
+            )
+            # Notes sit in the same list: "Only Swiss Show", "Solo Piano Tour".
+            if re.match(
+                r"only |after w/|total |«", name, re.IGNORECASE
+            ) or name.endswith(" Tour"):
+                continue
+            if name:
+                bands.append(f"{name} ({origin.strip('()')})" if origin else name)
+        if not bands:
+            continue
+        rows.append(
+            _row(
+                "frison",
+                url=urljoin("https://www.fri-son.ch/", card["href"]),
+                title=", ".join(bands),
+                performers=", ".join(bands),
+                styles=", ".join(
+                    g.get_text(strip=True)
+                    for g in card.select(".field--name-field-genre .field__item")
+                ),
+                start_date=_fmt_date(start),
+                doors_open=_clean_time(_part(card, ".field--name-field-time-doors")),
+            )
+        )
+    return rows
+
+
+def fetch_saegegasse() -> list[dict[str, str]]:
+    """Kulturhalle Sägegasse, Burgdorf — RSEvents! list with schema.org dates."""
+    soup = _soup("https://www.saegegasse.ch/programm")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select("li.rs_event_detail"):
+        link = item.select_one("a.rs_event_link[href]")
+        stamp = item.select_one('[itemprop="startDate"]')
+        title = _part(item, ".rsepro-title-block")
+        teaser = _part(item, ".rsepro-small-description-block")
+        if not link or not stamp or _not_a_show(f"{title} {teaser}"):
+            continue
+        try:
+            start = datetime.strptime(stamp.get("content", ""), "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+        if not title or not _is_current(start.date()):
+            continue
+        rows.append(
+            _row(
+                "saegegasse",
+                url=urljoin("https://www.saegegasse.ch/", link["href"]),
+                title=title,
+                description=teaser,
+                start_date=_fmt_date(start),
+                start_time=_fmt_time(start),
+            )
+        )
+    return rows
+
+
+def fetch_hirscheneck() -> list[dict[str, str]]:
+    """Hirscheneck, Basel — Webflow; "Konzert - Rap" above each title.
+
+    The sections' ids look like dates but some are years old, so the printed
+    date is read instead.
+    """
+    soup = _soup("https://www.hirscheneck.ch/veranstaltungen")
+    if not soup:
+        return []
+    rows = []
+    for section in soup.select("section.section-veranstaltung"):
+        kind, _, styles = _part(section, ".text-block-2.veranstaltung").partition(" - ")
+        start = _numeric_date(_part(section, ".text-block-4.gross"))
+        title = _part(section, ".text-block-3")
+        if "konzert" not in kind.lower() or not title or not _is_current(start):
+            continue
+        text = _part(section, ".text-veranstaltung")
+        doors = re.search(
+            r"(\d{1,2}(?::|h)?\d{0,2}) doors|doors:? (\d{1,2}(?::|h)?\d{0,2})",
+            text,
+            re.IGNORECASE,
+        )
+        rows.append(
+            _row(
+                "hirscheneck",
+                title=title,
+                styles=styles,
+                description=text[:1500],
+                start_date=_fmt_date(start),
+                doors_open=_loose_time((doors[1] or doors[2]).rstrip("h:"))
+                if doors
+                else "",
+                source_id=_source_id("hirscheneck", start, title),
+            )
+        )
+    return rows
+
+
+def fetch_manoirpub() -> list[dict[str, str]]:
+    """Manoir Pub, St-Maurice — an iCal feed the site offers for subscribing.
+
+    Summaries read "Concert : A + B". The events' URL is a Facebook page, so
+    the UID identifies them.
+    """
+    text = fetch_url("https://manoirpub.ch/programme.ics")
+    if not text:
+        return []
+    rows = []
+    for event in parse_ical_feed(text):
+        summary = str(event.get("summary") or "")
+        head, _, title = summary.rpartition("Concert :")
+        start = event.get("start")
+        if "Concert :" not in summary or not start or not _is_current(start.date()):
+            continue
+        info = str(event.get("description") or "")
+        doors = re.search(r"portes\s*:\s*(\d{1,2}h\d{2})", info)
+        begin = re.search(r"Début\s*:\s*(\d{1,2}h\d{2})", info)
+        status = ""
+        if re.search(r"annul", head, re.IGNORECASE):
+            status = "cancelled"
+        elif re.search(r"report", head, re.IGNORECASE):
+            status = "postponed"
+        rows.append(
+            _row(
+                "manoirpub",
+                title=title.strip(),
+                performers=title.strip(),
+                styles=info.split("\n", maxsplit=1)[0] if "\n" in info else "",
+                start_date=_fmt_date(start),
+                doors_open=_clean_time(doors[1]) if doors else "",
+                start_time=_clean_time(begin[1]) if begin else "",
+                event_status=status,
+                source_id=str(event.get("uid") or "")[:64] or None,
+            )
+        )
+    return rows
+
+
+def fetch_floesserplatz() -> list[dict[str, str]]:
+    """Flösserplatz, Aarau — Grav; each entry carries its category."""
+    soup = _soup("https://www.floesserplatz.ch/de/programm")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select(".event-item"):
+        link = item.select_one("a.b-box__link[href]")
+        start = _numeric_date(_part(item, ".c-box__headline"))
+        if (
+            "Konzert" not in (item.get("data-category") or "")
+            or not link
+            or not _is_current(start)
+        ):
+            continue
+        rows.append(
+            _row(
+                "floesserplatz",
+                url=urljoin("https://www.floesserplatz.ch/", link["href"]),
+                title=_part(item, ".c-box__title"),
+                start_date=_fmt_date(start),
+            )
+        )
+    return rows
+
+
+def fetch_camaleon() -> list[dict[str, str]]:
+    """Camäleon, Vaduz — "Open Stage | 12.12.2026" with a date line above."""
+    soup = _soup("https://camaleon.li/aktuelles/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select("#events .events"):
+        dates = _german_dates(_part(item, ".pre--title"))
+        link = item.select_one("a.read--more[href]")
+        title = re.sub(r"\s*\|?\s*\d{1,2}\.\d{1,2}\.\d{4}", "", _part(item, "h2"))
+        if (
+            not dates
+            or not link
+            or not title
+            or not _is_current(dates[0])
+            or _not_a_show(title)
+        ):
+            continue
+        rows.append(
+            _row(
+                "camaleon",
+                url=link["href"],
+                title=title,
+                start_date=_fmt_date(dates[0]),
+            )
+        )
+    return rows
+
+
+def _dynamo_events() -> list[dict]:
+    """The event objects in the Dynamo page's Next.js payload.
+
+    The page streams its data as JSON strings pushed to self.__next_f; joined,
+    they contain one complete Drupal object per event.
+    """
+    html = fetch_url("https://www.dynamo.ch/events-kurse")
+    if not html:
+        return []
+    chunks = []
+    for raw in re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', html):
+        with contextlib.suppress(ValueError):
+            chunks.append(json.loads(raw))
+    payload = "".join(chunks)
+    decoder = json.JSONDecoder()
+    events = {}
+    for match in re.finditer(r'\{"type":"node--event","id":"', payload):
+        try:
+            event, _end = decoder.raw_decode(payload, match.start())
+        except ValueError:
+            continue
+        if event.get("title") and event.get("field_event_date"):
+            events.setdefault(event["id"], event)
+    return list(events.values())
+
+
+def _names(value) -> set[str]:
+    """Every "name" inside a Drupal reference field, however it is nested."""
+    if isinstance(value, list):
+        return set().union(*map(_names, value))
+    if isinstance(value, dict):
+        own = {value["name"]} if isinstance(value.get("name"), str) else set()
+        return own.union(*map(_names, value.values()))
+    return set()
+
+
+def _fetch_dynamo(source: str, room: str) -> list[dict[str, str]]:
+    """Dynamo, Zürich, one room. The house has two, stored as two venues."""
+    rows = []
+    for event in _dynamo_events():
+        names = _names(event.get("field_categories")) | _names(
+            event.get("field_location")
+        )
+        if room not in names or "Konzert" not in names:
+            continue
+        try:
+            start = datetime.fromisoformat(event["field_event_date"]["value"])
+        except KeyError, TypeError, ValueError:
+            continue
+        if not _is_current(start.date()):
+            continue
+        # "ABGESAGT: The Buoys - 29.01.2027"
+        title = re.sub(r"\s*-\s*\d{1,2}\.\d{1,2}\.\d{4}\s*$", "", event["title"])
+        title, cancelled = re.subn(r"^ABGESAGT:?\s*", "", title)
+        title = re.sub(r"\s*\(AUSVERKAUFT\)", "", title)
+        alias = (event.get("path") or {}).get("alias")
+        about = event.get("field_event_description") or {}
+        rows.append(
+            _row(
+                source,
+                url=f"https://www.dynamo.ch{alias}" if alias else "",
+                title=title,
+                styles=", ".join(sorted(names - {room, "Konzert", "Party"})),
+                description=html_to_text(about.get("value") or "")[:2000],
+                start_date=_fmt_date(start),
+                start_time=_fmt_time(start),
+                event_status="cancelled" if cancelled else "",
+                source_id=str(event.get("drupal_internal__nid") or "") or None,
+            )
+        )
+    return rows
+
+
+def fetch_dynamo_saal() -> list[dict[str, str]]:
+    return _fetch_dynamo("dynamosaal", "Saal")
+
+
+def fetch_dynamo_werk21() -> list[dict[str, str]]:
+    return _fetch_dynamo("werk21", "Werk 21")
+
+
+def fetch_akut() -> list[dict[str, str]]:
+    """AKuT, Thun — EventON list; data-time is "start-end" in Unix time."""
+    soup = _soup("https://akut-thun.ch/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select(".eventon_list_event[data-time]"):
+        link = item.select_one(".evo_event_schema a[href]")
+        title, cancelled = re.subn(
+            r"^ABGESAGT:?\s*", "", _part(item, ".evcal_event_title")
+        )
+        stamp = item["data-time"].split("-")[0]
+        if not title or _not_a_show(title) or not stamp.isdigit():
+            continue
+        start = to_swiss_local(datetime.fromtimestamp(int(stamp), UTC))
+        if not _is_current(start.date()):
+            continue
+        rows.append(
+            _row(
+                "akut",
+                url=link["href"] if link else "",
+                title=title,
+                description=_part(item, ".eventon_desc_in"),
+                start_date=_fmt_date(start),
+                start_time=_fmt_time(start),
+                event_status="cancelled" if cancelled else "",
+                source_id=_source_id("akut", start, title),
+            )
+        )
+    return rows
+
+
+def fetch_mundwerk() -> list[dict[str, str]]:
+    """Mundwerk, Zürich — the homepage lists what is coming, without a year."""
+    soup = _soup("https://mw-club.ch/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select(".event-archive"):
+        day = _part(item, ".event-arc-day")
+        link = item.select_one(".event-arc-title a[href]")
+        if not day.isdigit() or not link:
+            continue
+        start = _coming_date(_month(_part(item, ".event-arc-month")), int(day))
+        title = link.get_text(" ", strip=True)
+        if not _is_current(start) or _not_a_show(title):
+            continue
+        text = _part(item, ".event-arc-text")
+        doors = re.search(r"Türöffnung:\s*(\d{1,2}:\d{2})", text)
+        begin = re.search(r"Shows?:\s*(\d{1,2}:\d{2})", text)
+        price = re.search(r"Preis:\s*(\d+)", text)
+        ticket = item.select_one('.event-tickets a[href^="http"]')
+        rows.append(
+            _row(
+                "mundwerk",
+                url=link["href"],
+                title=title,
+                start_date=_fmt_date(start),
+                doors_open=_clean_time(doors[1]) if doors else "",
+                start_time=_clean_time(begin[1]) if begin else "",
+                ticket_price=price[1] if price else "",
+                ticket_currency="CHF" if price else "",
+                ticket_url=ticket["href"] if ticket else "",
+            )
+        )
+    return rows
+
+
+def fetch_satellite() -> list[dict[str, str]]:
+    """Satellite, Lausanne (EPFL) — cards reading "Mercredi 03 Mars"."""
+    soup = _soup("https://satellite.bar/events/")
+    if not soup:
+        return []
+    rows = []
+    for link in soup.select("#eventList a.eventLink[href]"):
+        text = " ".join(link.get_text(" ", strip=True).split())
+        match = re.search(
+            r"(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+"
+            r"(\d{1,2})\s+(\w+)",
+            text,
+            re.IGNORECASE,
+        )
+        title = _part(link, ".card-title")
+        if (
+            not match
+            or not title
+            or not text.lower().startswith("concert")
+            or _not_a_show(title)
+        ):
+            continue
+        start = _coming_date(_month(match[2]), int(match[1]))
+        if not _is_current(start):
+            continue
+        rows.append(
+            _row(
+                "satellite",
+                url=urljoin("https://satellite.bar/events/", link["href"]),
+                title=title,
+                start_date=_fmt_date(start),
+            )
+        )
+    return rows
+
+
+def fetch_estrich() -> list[dict[str, str]]:
+    """Estri.ch, Winistorf — "15 Jan", a series title and the bands below."""
+    soup = _soup("https://www.estri.ch/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select(".event-small"):
+        day, _, month = _part(item, ".event-date").partition(" ")
+        if not day.isdigit():
+            continue
+        start = _coming_date(_month(month), int(day))
+        head, bands = _part(item, "h3"), _part(item, "h5")
+        if not head or not _is_current(start):
+            continue
+        title = f"{head}: {bands}" if bands else head
+        ticket = item.select_one('a[href*="eventfrog"]')
+        rows.append(
+            _row(
+                "estrich",
+                title=title,
+                performers=bands or head,
+                start_date=_fmt_date(start),
+                ticket_url=ticket["href"] if ticket else "",
+                source_id=_source_id("estrich", start, title),
+            )
+        )
+    return rows
+
+
+def fetch_kultturm() -> list[dict[str, str]]:
+    """Kult-Turm, Seewen SZ — cards and a "coming soon" list, with labels."""
+    soup = _soup("https://www.kult-turm.ch/programm/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select(".card-event, .coming-soon-list li"):
+        pills = [p.get_text(strip=True) for p in item.select(".pill")]
+        when = _part(item, ".event-datum")
+        start = _numeric_date(when)
+        link = item.select_one("a[href]")
+        title = _part(item, "h3") or _part(
+            item, ".coming-soon-list__titel > span:first-child"
+        )
+        if "Konzert" not in pills or not link or not title or not _is_current(start):
+            continue
+        support = _part(item, "h4") or _part(item, ".coming-soon-list__support")
+        rows.append(
+            _row(
+                "kultturm",
+                url=link["href"],
+                title=title,
+                description=support,
+                styles=", ".join(p for p in pills if p != "Konzert"),
+                start_date=_fmt_date(start),
+                start_time=_clean_time(when),
+            )
+        )
+    return rows
+
+
+def fetch_boschbar() -> list[dict[str, str]]:
+    """Boschbar, Zürich — one article per Monday, "Boschbar 21. Dezember 2026".
+
+    Articles are free text. The first line that isn't a time or decoration is
+    the act.
+    """
+    soup = _soup("https://www.boschbar.ch/")
+    if not soup:
+        return []
+    rows = []
+    for article in soup.select("article"):
+        dates = _german_dates(_part(article, ".title"))
+        if not dates or not _is_current(dates[0]):
+            continue
+        lines = [
+            " ".join(p.get_text(" ", strip=True).split())
+            for p in article.select("p:not(.title)")
+        ]
+        title = next(
+            (
+                line
+                for line in lines
+                if re.search(r"[^\W\d_]{3}", line)
+                and not re.match(
+                    r"doors|türe?n?\b|concert|konzert", line, re.IGNORECASE
+                )
+            ),
+            "",
+        )
+        if not title or _not_a_show(title):
+            continue
+        rows.append(
+            _row(
+                "boschbar",
+                title=title[:120],
+                description=" ".join(lines)[:2000],
+                start_date=_fmt_date(dates[0]),
+                source_id=_source_id("boschbar", dates[0]),
+            )
+        )
+    return rows
+
+
+def fetch_helsinki() -> list[dict[str, str]]:
+    """Helsinki, Zürich — div.event with day and month name, no year.
+
+    "Bar 20 Uhr / Show 20:45 Uhr" gives doors and start; a "DJ's 23 Uhr" entry
+    is a club night. Entries without a date are the gallery further down.
+    """
+    soup = _soup("https://www.helsinkiklub.ch/")
+    if not soup:
+        return []
+    rows = []
+    for item in soup.select("div.event[id]"):
+        day = _part(item, ".day")
+        if not day.isdigit():
+            continue
+        start = _coming_date(_month(_part(item, ".month")), int(day))
+        for extra in item.select(".support .addition"):
+            extra.decompose()
+        top, support = _part(item, ".top"), _part(item, ".support")
+        title = top or support
+        times = _part(item, ".showtime").replace("\xa0", " ")
+        if not title or not _is_current(start) or _not_a_show(title) or "DJ" in times:
+            continue
+        hours = _hours(times)
+        ticket = item.select_one('.tickets a[href^="http"]')
+        rows.append(
+            _row(
+                "helsinki",
+                title=title,
+                performers=", ".join(p for p in (top, support) if p),
+                description=_part(item, ".description")[:2000],
+                start_date=_fmt_date(start),
+                doors_open=hours[0] if hours else "",
+                start_time=hours[1] if len(hours) > 1 else "",
+                ticket_url=ticket["href"] if ticket else "",
+                source_id=item["id"],
+            )
+        )
+    return rows
+
+
+def _dated_blocks(soup, pattern: str):
+    """(match, following lines) for each text line matching *pattern*."""
+    blocks = []
+    for raw in soup.get_text("\n", strip=True).split("\n"):
+        line = " ".join(raw.split())
+        match = re.match(pattern, line, re.IGNORECASE)
+        if match:
+            blocks.append((match, []))
+        elif blocks and line:
+            blocks[-1][1].append(line)
+    return blocks
+
+
+def fetch_district28() -> list[dict[str, str]]:
+    """District 28, Siebnen — "18.12.2026:", then the bands, style and times."""
+    soup = _soup("https://www.district28.ch/")
+    if not soup:
+        return []
+    rows = []
+    for match, lines in _dated_blocks(soup, r"(\d{2}\.\d{2}\.\d{4}):"):
+        start = _numeric_date(match[1])
+        if not lines or not _is_current(start) or _not_a_show(lines[0]):
+            continue
+        # The last block runs into the rest of the page.
+        details = " ".join(lines[1:4])
+        hours = _hours(details)
+        rows.append(
+            _row(
+                "district28",
+                title=lines[0],
+                performers=lines[0],
+                description=details,
+                start_date=_fmt_date(start),
+                doors_open=hours[0] if hours else "",
+                start_time=hours[1] if len(hours) > 1 else "",
+                source_id=_source_id("district28", start, lines[0]),
+            )
+        )
+    return rows
+
+
+def fetch_apa() -> list[dict[str, str]]:
+    """APA KultA, Olten — "SA. 19. Dezember 2026", then bands and labels."""
+    soup = _soup("https://www.apa-olten.ch/")
+    if not soup:
+        return []
+    rows = []
+    for match, lines in _dated_blocks(
+        soup, r"(?:MO|DI|MI|DO|FR|SA|SO)\.?\s+(\d{1,2}\.\s*\w+\s+\d{4})"
+    ):
+        dates = _german_dates(match[1])
+        if not dates or not _is_current(dates[0]):
+            continue
+        bands, labels = [], {}
+        for line in lines:
+            label, colon, value = line.partition(":")
+            if colon:
+                labels[label.strip().lower()] = value.strip()
+                if label.strip().lower() == "tickets":
+                    break
+            elif not labels:
+                bands.append(line)
+        if not bands or _not_a_show(bands[0]):
+            continue
+        support = labels.get("support", "")
+        doors = _hours(labels.get("doors", ""))
+        begin = _hours(labels.get("show", ""))
+        rows.append(
+            _row(
+                "apa",
+                title=bands[0],
+                # With several lines, the first is the night's name.
+                performers=", ".join([*(bands[1:] or bands), *filter(None, [support])]),
+                start_date=_fmt_date(dates[0]),
+                doors_open=doors[0] if doors else "",
+                start_time=begin[0] if begin else "",
+                source_id=_source_id("apa", dates[0], bands[0]),
+            )
+        )
+    return rows
+
+
+def fetch_heavysound() -> list[dict[str, str]]:
+    """Heavysound Bar, Olten — the bar's page shows its next concert.
+
+    Often only one at a time, as a heading plus free text with the date in it.
+    """
+    soup = _soup("https://www.heavysound.ch/Heavysound-Bar.htm")
+    if not soup:
+        return []
+    rows = []
+    for heading in soup.find_all(["h1", "h2"]):
+        title = " ".join(heading.get_text(" ", strip=True).split())
+        title, live = re.subn(
+            r"\W*Live in der Heavysound Bar.*$", "", title, flags=re.IGNORECASE
+        )
+        text = heading.find_next(id="multi_galerie_main_text")
+        about = " ".join(text.get_text(" ", strip=True).split()) if text else ""
+        dates = _german_dates(about)
+        if not live or not title or not dates or not _is_current(dates[0]):
+            continue
+        rows.append(
+            _row(
+                "heavysound",
+                title=title,
+                performers=title.replace(" | ", ", "),
+                description=about[:2000],
+                start_date=_fmt_date(dates[0]),
+                source_id=_source_id("heavysound", dates[0], title),
+            )
+        )
+    return rows
+
+
+def get_valhalla_event_urls() -> list[str]:
+    """Valhalla, Basel — posters linking to Eventfrog, no text at all.
+
+    Only links in Eventfrog's concert category are followed. The site's
+    tracking parameters are dropped, so a link copied twice is one URL.
+    """
+    soup = _soup("https://valhalla-basel.ch/events/")
     if not soup:
         return []
     urls = []
-    for anchor in soup.select("a[data-targeturl]"):
-        target = (anchor.get("data-targeturl") or "").strip()
-        if target.startswith("http") and target not in urls:
-            urls.append(target)
+    for link in soup.select('a[href*="eventfrog.ch/"][href*="/konzerte/"]'):
+        url = re.split(r"[?#]", link["href"])[0]
+        if url not in urls:
+            urls.append(url)
     return urls
 
 
-def parse_safaribar_event(url: str) -> dict[str, str] | None:
-    """Parse one Safari Bar event page.
-
-    No structured data anywhere on these pages, so this reads the first
-    DD.MM.YYYY it finds in the content and the page's h1 as the title. Returns
-    None when there is no date, which is the common case for the non-event
-    pages the slider also links to.
-    """
+def parse_valhalla_event(url: str) -> dict[str, str] | None:
+    """One Valhalla concert, from the JSON-LD on its Eventfrog page."""
     soup = _soup(url)
     if not soup:
         return None
-    text = soup.get_text(" ", strip=True)
-    match = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
-    if not match:
+    event = None
+    for script in soup.select('script[type="application/ld+json"]'):
+        with contextlib.suppress(ValueError):
+            data = json.loads(script.get_text())
+            for entry in data if isinstance(data, list) else [data]:
+                if isinstance(entry, dict) and entry.get("@type") == "Event":
+                    event = event or entry
+    if not event:
         return None
     try:
-        start = date(int(match.group(3)), int(match.group(2)), int(match.group(1)))
-    except ValueError:
+        start = to_swiss_local(datetime.fromisoformat(event["startDate"]))
+    except KeyError, ValueError:
         return None
-    if not _is_current(start):
+    if not _is_current(start.date()):
         return None
-    heading = soup.find("h1")
-    title = html_to_text(heading.get_text(" ", strip=True)) if heading else ""
-    if not title:
-        return None
-    clock = re.search(r"\b(\d{1,2}:\d{2})\b", text)
+    title = html_to_text(event.get("name") or "")
+    offers = event.get("offers") or {}
+    price = offers.get("lowPrice") if isinstance(offers, dict) else ""
     return _row(
-        "safaribar",
+        "valhalla",
         url=url,
         title=title,
+        performers=", ".join(p.strip() for p in title.split("·")),
+        description=html_to_text(event.get("description") or ""),
         start_date=_fmt_date(start),
-        start_time=_clean_time(clock.group(1)) if clock else "",
+        start_time=_fmt_time(start),
+        ticket_price=(price or "").removesuffix(".00"),
+        ticket_currency="CHF" if price else "",
+        ticket_url=url,
+        event_status=event.get("eventStatus") or "",
     )
 
 

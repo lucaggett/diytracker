@@ -21,6 +21,7 @@ from datetime import datetime
 
 from diytracker.models import Event, ScrapedEvent, SkippedUrl, db
 from diytracker.paths import INSTANCE_DIR
+from diytracker.services.auto_approval import publish_approved
 from diytracker.services.ingest import ingest_event
 
 LAST_SCRAPE_FILE = INSTANCE_DIR / "last_scrape.txt"
@@ -284,7 +285,7 @@ def _scrape_and_import(app):
         # Listing sources: one request each returns the whole programme, so
         # they run outside the URL loop. A venue that throws or returns
         # nothing is logged by name and does not stop the others — with
-        # nineteen sources, a single broken site must not cost the whole run.
+        # dozens of sources, a single broken site must not cost the whole run.
         _update_progress(phase="Scraping venue listings")
         for source in get_sources():
             if not source.is_listing:
@@ -378,6 +379,9 @@ def _scrape_and_import(app):
                 f"{counts['duplicate']} duplicate, {counts['invalid']} invalid, "
                 f"{counts['skipped']} skipped (non-concert)"
             )
+            published = publish_approved()
+            if published:
+                app.logger.info(f"Auto-approval: {published} shows published")
         set_last_scrape_time(datetime.now())
     except Exception:
         app.logger.exception("Scrape failed")

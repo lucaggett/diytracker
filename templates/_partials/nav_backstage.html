@@ -18,9 +18,11 @@
     ('admin.venues', _('Venues')),
     ('admin.bands', _('Bands')),
     ('admin.scrape_suspects', _('Suspects')),
+    ('admin.help_answers', _('Help answers')),
   ] if _is_admin else [] %}
 {# Used less often: collapsed behind "More" so the bar stays one short row. #}
 {% set more_links = [
+    ('admin.auto_approval_page', _('Auto-approval')),
     ('admin.accounts', _('Accounts')),
     ('admin.labels', _('Labels')),
     ('admin.dedup_venues', _('Duplicate venues')),

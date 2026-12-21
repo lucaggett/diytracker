@@ -294,6 +294,11 @@ class VenueAccessibility(db.Model):
     quiet_entrance = db.Column(db.String(5), nullable=True)  # yes/no
     additional_notes = db.Column(db.Text, nullable=True)
 
+    # Set when we took the info from a public source; NULL when the venue
+    # filled it in itself. See services/venue_accessibility.py.
+    source_url = db.Column(db.String(300), nullable=True)
+    source_checked = db.Column(db.Date, nullable=True)
+
     venue = db.relationship("Venue", backref=db.backref("accessibility", uselist=False))
 
 
@@ -734,6 +739,10 @@ class ScrapedEvent(db.Model):
         db.Boolean, nullable=False, default=False, server_default=db.text("0")
     )
     review_reason = db.Column(db.String(300), nullable=True)
+    # What services/auto_approval.py would have said when an admin resolved
+    # the row ("approve", "flag", "hold", "blocked"), or "published" when it resolved
+    # the row itself. Blank while pending and for rows from before it existed.
+    auto_verdict = db.Column(db.String(10), nullable=True)
 
     # Metadata. server_default rather than default=utcnow because these rows are
     # also written by bulk inserts that bypass the ORM; SQLite's now() is UTC
@@ -742,6 +751,33 @@ class ScrapedEvent(db.Model):
 
     def __repr__(self):
         return f"<ScrapedEvent {self.id}: {self.title} on {self.start_date}>"
+
+
+class ScreenedName(db.Model):
+    """A band, venue or organizer an admin has judged, for auto-approval
+    (services/auto_approval.py). "blocked" names always stop a show, for any
+    problem with them; "large" houses and promoters need more local bands;
+    "cleared" bands have been checked and are fine. The note is for admins
+    only and never shown in public.
+    """
+
+    KINDS = ("band", "venue", "organizer")
+    CLEARED, BLOCKED, LARGE = VERDICTS = ("cleared", "blocked", "large")
+
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(10), nullable=False)
+    key = db.Column(db.String(200), nullable=False)  # auto_approval.name_key()
+    name = db.Column(db.String(200), nullable=False)
+    verdict = db.Column(db.String(10), nullable=False)
+    note = db.Column(db.String(300), nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
+
+    __table_args__ = (
+        db.Index("ux_screened_name_kind_key", "kind", "key", unique=True),
+    )
+
+    def __repr__(self):
+        return f"<ScreenedName {self.kind} {self.key}: {self.verdict}>"
 
 
 class SkippedUrl(db.Model):
@@ -837,3 +873,28 @@ class ActionLog(db.Model):
 
     def __repr__(self):
         return f"<ActionLog {self.action} {self.target_type}={self.target_id} by {self.actor}>"
+
+
+class HelpAnswer(db.Model):
+    """An answer sent through /contribute/, where anyone can help without a
+    GitHub account. task is a key from services/help_tasks.TASKS; item names
+    what the answer is about (a venue, a band) when the task has a list.
+    Each answer is also mailed to the contact address; done_at is set by an
+    admin once the answer is in the data, or dismissed.
+    """
+
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
+    task = db.Column(db.String(40), nullable=False)
+    item = db.Column(db.String(200), nullable=True)
+    answer = db.Column(db.Text, nullable=False)
+    link = db.Column(db.String(300), nullable=True)
+    name = db.Column(db.String(100), nullable=True)
+    email = db.Column(db.String(200), nullable=True)
+    locale = db.Column(db.String(5), nullable=False)
+    done_at = db.Column(db.DateTime, nullable=True)  # UTC
+
+    __table_args__ = (db.Index("ix_help_answer_done_at", "done_at"),)
+
+    def __repr__(self):
+        return f"<HelpAnswer {self.id}: {self.task}>"

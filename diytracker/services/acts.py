@@ -394,6 +394,7 @@ _FOREIGN_WORDS = frozenset(
 
 
 _ALL_CODES = _LOCAL_CODES | _FOREIGN_CODES | _AMBIGUOUS_CODES
+COUNTRY_AND_CANTON_CODES = _ALL_CODES
 # Codes that are also ordinary words (EN/DE/FR/IT/ES), so a bare one ending
 # an ALL-CAPS name is more likely part of it than a country tag. Bracketed,
 # "(IT)" is still a tag.
@@ -787,7 +788,18 @@ def _similar(slug, directory):
     return [(other, entry) for _r, _n, other, entry in scored[:_MAX_SUGGESTIONS]]
 
 
-def match_lineup(raw, event_name=None):
+def lineup_index():
+    """What match_lineup() looks names up in. Pass it in when matching many
+    line-ups: loading it from the cache is most of the work of one match.
+    """
+    directory, resolved = _directory()
+    by_compact = {}
+    for slug, entry in directory.items():
+        by_compact.setdefault(_compact(slug), entry["slug"])
+    return directory, resolved, by_compact, _kept_slugs()
+
+
+def match_lineup(raw, event_name=None, suggest=True, index=None):
     """What each act in a line-up that is about to be published matches.
 
     [{name, slug, tags, match, kind, suggestions, tag_origin, tag_place}] in
@@ -801,14 +813,12 @@ def match_lineup(raw, event_name=None):
       known bands, [(slug, entry)], which the admin may pick instead.
 
     *tag_origin* is what the line-up's own tag says ("(CH)" → "local"), so a
-    new band can be classified the moment it arrives.
+    new band can be classified the moment it arrives. Looking for close
+    spellings is the slow part; *suggest* turns it off.
     """
-    directory, resolved = _directory()
-    by_compact = {}
-    for slug, entry in directory.items():
-        by_compact.setdefault(_compact(slug), entry["slug"])
+    directory, resolved, by_compact, kept = index or lineup_index()
     out = []
-    for name, tags in split_lineup(raw, event_name, keep=_kept_slugs()):
+    for name, tags in split_lineup(raw, event_name, keep=kept):
         own = slugify(name)
         # A spelling no line-up has used yet still folds by its hyphens.
         default = [(name, by_compact.get(_compact(own), own))]
@@ -829,7 +839,7 @@ def match_lineup(raw, event_name=None):
             }
             if entry is not None:
                 item.update(match=entry, kind="known")
-            else:
+            elif suggest:
                 item["suggestions"] = _similar(slug, directory)
             out.append(item)
     return out

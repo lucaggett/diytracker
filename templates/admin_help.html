@@ -1,0 +1,45 @@
+{% extends 'base_backstage.html' %}
+{# Answers from /contribute/. Each one was also mailed to info@; mark it done
+   once it is in the data, or dismissed. #}
+{% block title %}{{ _('Help answers') }} · diytracker.ch{% endblock %}
+{% macro answer_row(row, done) %}
+  <li class="border border-ink p-4 text-sm">
+    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2 font-mono text-xs uppercase tracking-wider">
+      <span class="font-bold">{{ task_titles.get(row.task, row.task) }}</span>
+      {% if row.item %}<span>· {{ row.item }}</span>{% endif %}
+      <span class="text-smudge">{{ row.created_at.strftime('%Y-%m-%d %H:%M') }} UTC · {{ row.locale }}</span>
+      <form method="post" action="{{ url_for('admin.help_answer_done', answer_id=row.id) }}" class="ml-auto">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="done" value="{{ '0' if done else '1' }}">
+        <button type="submit" class="border border-ink px-3 py-1 text-xs uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors">
+          {{ _('Reopen') if done else _('Done') }}
+        </button>
+      </form>
+    </div>
+    <p class="whitespace-pre-line">{{ row.answer }}</p>
+    {% if row.link %}
+      <p class="mt-2 break-all">{% if is_safe_link(row.link) %}<a class="text-bleed underline" href="{{ row.link }}" rel="noopener noreferrer nofollow">{{ row.link }}</a>{% else %}{{ row.link }}{% endif %}</p>
+    {% endif %}
+    {% if row.name or row.email %}
+      <p class="mt-2 text-smudge">{{ row.name or '' }}{% if row.email %} · <a class="underline" href="mailto:{{ row.email }}">{{ row.email }}</a>{% endif %}</p>
+    {% endif %}
+  </li>
+{% endmacro %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-lg font-bold uppercase tracking-wider">{{ _('Help answers') }}</h1>
+  <a class="text-xs underline" href="{{ url_for('public.contribute') }}">{{ _('Public page') }} →</a>
+</div>
+
+<h2 class="text-xs font-bold uppercase tracking-wider mb-3">{{ _('Open (%(n)d)', n=open_rows|length) }}</h2>
+{% if open_rows %}
+<ul class="space-y-3 mb-10">{% for row in open_rows %}{{ answer_row(row, false) }}{% endfor %}</ul>
+{% else %}
+<p class="text-sm text-smudge mb-10">{{ _('Nothing open.') }}</p>
+{% endif %}
+
+{% if done_rows %}
+<h2 class="text-xs font-bold uppercase tracking-wider mb-3">{{ _('Done recently') }}</h2>
+<ul class="space-y-3 opacity-70">{% for row in done_rows %}{{ answer_row(row, true) }}{% endfor %}</ul>
+{% endif %}
+{% endblock %}

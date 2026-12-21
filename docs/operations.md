@@ -72,6 +72,24 @@ Venues that would end up identical to another one are skipped and listed:
 merge them in `/admin/dedup/venues`. Venues without a postcode are listed
 for fixing by hand.
 
+## Venue data
+
+`data/venue_profiles.json` holds researched venue facts, each entry with its
+sources. Both commands only fill blanks and are safe to run again; look at
+`--dry-run` first:
+
+```sh
+uv run flask --app diytracker.app:create_app venues seed data/venue_profiles.json --dry-run
+uv run flask --app diytracker.app:create_app venues geocode --dry-run
+```
+
+`seed` fills profiles, blank addresses and, for venues that have none,
+accessibility info. That needs a `source_url` and `source_checked`, and only
+a venue's own website or an accessibility organisation counts as a source.
+`geocode` sends the addresses of venues without coordinates to swisstopo's
+address search and stores exact matches; place the ones it lists by hand on
+`/admin/venues`.
+
 ## Flyer copies
 
 Every upload gets 400 px and 800 px WebP copies next to it (served via

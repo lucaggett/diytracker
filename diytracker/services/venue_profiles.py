@@ -166,6 +166,30 @@ def save_profile(venue, values, actor, *, image=None, remove_image=False):
     return changes
 
 
+def fill_profile(venue, values, actor):
+    """Stage those of *values* (already validated) whose field is still blank
+    in *venue*'s profile. The status and its note travel together. Returns
+    (changes as save_profile does, {field: (stored, offered)} that differ and
+    were kept).
+    """
+    stored = {
+        field: value
+        for field in FIELDS
+        if (value := getattr(venue.profile, field, None)) is not None
+    }
+    blank = {
+        field: value
+        for field, value in values.items()
+        if field not in stored and not (field == "status_note" and stored.get("status"))
+    }
+    kept = {
+        field: (stored[field], value)
+        for field, value in values.items()
+        if field in stored and stored[field] != _clean(value)
+    }
+    return save_profile(venue, blank, actor), kept
+
+
 def merge_profiles(survivor, losers):
     """Stage moving what *losers*' profiles say to *survivor*, as part of a
     venue merge: its blanks are filled, its own answers stay. The status and

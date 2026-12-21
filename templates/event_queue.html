@@ -96,6 +96,15 @@
           {# Strongly-flagged rows never reach this page (they are filtered out
              and triaged on /queue/duplicates), so a reason here means a weak
              match: something else the same night, usually a different show. #}
+          {% if event._auto and event._auto.outcome == 'blocked' %}
+            <div class="border-2 border-bleed bg-bleed/10 px-2 py-1 mb-2 text-xs font-semibold text-bleed">⚠ {{ event._auto.reasons[0][1] }}</div>
+          {% elif event._auto and event._auto.outcome == 'approve' %}
+            <div class="border border-ink px-2 py-1 mb-2 text-xs"><span class="font-semibold">✓ {{ _('Would be approved automatically') }}</span> · {{ event._auto.reasons[0][1] }}</div>
+          {% elif event._auto and event._auto.outcome == 'flag' %}
+            <div class="border border-bleed px-2 py-1 mb-2 text-xs"><span class="font-semibold text-bleed">⚑ {{ _('Fits, but check the bands:') }}</span> {{ (event._auto.unknown + event._auto.undecided)|map(attribute='name')|join(', ') }} · <a href="{{ url_for('admin.auto_approval_page') }}" class="text-bleed hover:underline">{{ _('Auto-approval') }} →</a></div>
+          {% elif event._auto %}
+            <div class="text-xs text-smudge mb-2">{{ _('Not automatic:') }} {{ event._auto.reasons|map(attribute=1)|join('; ') }}</div>
+          {% endif %}
           {% if event.review_reason %}
             <div class="border border-ink/40 px-2 py-1 mb-2">
               <div class="text-xs uppercase tracking-widest text-smudge font-semibold">{{ _('Also that night') }}</div>
