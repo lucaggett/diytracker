@@ -170,3 +170,7 @@
      class="font-mono text-xs uppercase tracking-widest text-smudge hover:text-bleed">&larr; {{ _('Back to the queue') }}</a>
 </p>
 {% endblock %}
+
+{% block scripts %}
+<script src="{{ static_url('js/keep_scroll.js') }}"></script>
+{% endblock %}

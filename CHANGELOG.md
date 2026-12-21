@@ -12,6 +12,8 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **The review queue keeps your place.** Approving, deleting or bulk-removing an entry reloads `/queue`, and the page used to start at the top again, so working through a long queue meant scrolling back down after every row. The scroll position is now remembered across that reload, on `/queue` and on `/queue/duplicates` (`static/js/keep_scroll.js`). It is kept per browser tab, used once, and dropped after ten minutes, so opening the queue later still starts at the top. The confirmation message for the action is at the top of the page as before, so it is out of view when you are far down.
+
 - **Venue profiles** (migration `0013_venue_profiles`): a venue page can now show a website and social links, a description, a picture, the type of place, the capacity, and a "Good to know" block (payment, age limit, awareness team, food, getting home at night). All of it is optional and edited on the venue's page under `/admin/venues`. The options are translated; the description is shown as written in every language.
   - **Closed and moved venues:** the page stays up with a notice, but the venue leaves the map and the "more venues" lists and goes to the end of `/venues/`. If a show is still announced there, the show wins and the venue stays listed and on the map.
   - `/admin/venues` shows each venue's status and can list the ones missing a website, coordinates or a status. Merging venues fills the kept venue's blank profile fields from the deleted one; profile edits are in the audit log (`venue.profile`).

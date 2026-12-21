@@ -450,6 +450,8 @@ class TestEventQueue:
         assert ">Black Metal<" in picker and ">crust<" in picker
         assert 'list="queue-venues"' in html
         assert "js/queue.js" in html
+        # Keeps the admin's place in a long queue after approve/delete.
+        assert "js/keep_scroll.js" in html
         assert "choices.min.js" in html
 
     def test_picked_genres_post_as_several_values(self, client, admin, login):
