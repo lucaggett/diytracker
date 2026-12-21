@@ -12,6 +12,8 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Event cards say who plays first.** Opening a card on the calendar (and on the canton, genre and label pages) used to list doors and address before the line-up, and the bands shared one line with the genres. The details now start with the bands, on their own line with their own icon, followed by doors and address; genres and tags stay where they were, below the address.
+
 - **The review queue keeps your place.** Approving, deleting or bulk-removing an entry reloads `/queue`, and the page used to start at the top again, so working through a long queue meant scrolling back down after every row. The scroll position is now remembered across that reload, on `/queue` and on `/queue/duplicates` (`static/js/keep_scroll.js`). It is kept per browser tab, used once, and dropped after ten minutes, so opening the queue later still starts at the top. The confirmation message for the action is at the top of the page as before, so it is out of view when you are far down.
 
 - **27 more venue scrapers**, for venues that are usually busy but had nothing announced: Sedel, Ebrietas, Südpol, Sudhaus, Böröm pöm pöm, ISC, ZAK, SAS, Fri-Son, Sägegasse, Hirscheneck, Manoir Pub, Flösserplatz, Camäleon, Dynamo (Saal and Werk21), AKuT, Mundwerk, Satellite, Estri.ch, Kult-Turm, Boschbar, Helsinki, District 28, APA, Heavysound Bar and Valhalla. They read concerts only, not party nights.

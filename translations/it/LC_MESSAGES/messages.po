@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 18:28+0100\n"
+"POT-Creation-Date: 2026-12-21 15:54+0100\n"
 "PO-Revision-Date: 2026-04-22 12:23+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -45,20 +45,20 @@ msgid "Doors Open Time"
 msgstr "Apertura porte"
 
 #: diytracker/forms.py:100 diytracker/forms.py:615
-#: templates/_partials/event_cards.html:87 templates/admin.html:88
+#: templates/_partials/event_cards.html:96 templates/admin.html:88
 #: templates/bands.html:42 templates/calendar.html:184
 #: templates/event_page.html:107 templates/event_queue.html:180
 #: templates/genre.html:17 templates/venues_index.html:67
 msgid "Genre"
 msgstr "Genere"
 
-#: diytracker/forms.py:104 templates/_partials/event_cards.html:94
+#: diytracker/forms.py:104 templates/_partials/event_cards.html:108
 #: templates/calendar.html:185 templates/event_page.html:120
 #: templates/genre_manage.html:59
 msgid "Tags"
 msgstr "Tag"
 
-#: diytracker/forms.py:106 templates/_partials/event_cards.html:87
+#: diytracker/forms.py:106 templates/_partials/event_cards.html:80
 #: templates/event_queue.html:189
 msgid "Acts"
 msgstr "Artisti"
@@ -1447,7 +1447,7 @@ msgid "Missing crews and labels"
 msgstr "Crew e label mancanti"
 
 #: diytracker/services/help_tasks.py:39
-#: templates/_partials/event_cards.html:104
+#: templates/_partials/event_cards.html:118
 msgid "Accessibility info"
 msgstr "Info sull'accessibilità"
 
@@ -2109,7 +2109,7 @@ msgstr "Organizzazione"
 msgid "Remove"
 msgstr "Rimuovi"
 
-#: templates/admin_auto_approval.html:26 templates/admin_auto_approval.html:62
+#: templates/admin_auto_approval.html:26 templates/admin_auto_approval.html:63
 #: templates/admin_auto_approval.html:88
 msgid "Nothing here yet."
 msgstr "Ancora niente."
@@ -2123,7 +2123,7 @@ msgstr "Motivo o fonte (solo admin)"
 msgid "Add"
 msgstr "Aggiungi"
 
-#: templates/admin_auto_approval.html:45
+#: templates/admin_auto_approval.html:46
 msgid "On: the shows below are published after the next scrape."
 msgstr "Attivo: i concerti qui sotto saranno pubblicati dopo la prossima raccolta."
 
@@ -2131,31 +2131,33 @@ msgstr "Attivo: i concerti qui sotto saranno pubblicati dopo la prossima raccolt
 msgid "Switched off."
 msgstr "Disattivato."
 
-#: templates/admin_auto_approval.html:51
+#: templates/admin_auto_approval.html:52
 msgid "Compared with your decisions"
 msgstr "Confronto con le vostre decisioni"
 
-#: templates/admin_auto_approval.html:53
+#: templates/admin_auto_approval.html:54
 #, python-format
 msgid "Would have approved: you approved %(yes)d and rejected %(no)d."
 msgstr "Avrebbe approvato: ne avete approvati %(yes)d e rifiutati %(no)d."
 
-#: templates/admin_auto_approval.html:54
+#: templates/admin_auto_approval.html:55
 #, python-format
 msgid "Flagged for a band check: you approved %(yes)d and rejected %(no)d."
-msgstr "Segnalati per il controllo delle band: ne avete approvati %(yes)d e rifiutati %(no)d."
+msgstr ""
+"Segnalati per il controllo delle band: ne avete approvati %(yes)d e "
+"rifiutati %(no)d."
 
-#: templates/admin_auto_approval.html:55
+#: templates/admin_auto_approval.html:56
 #, python-format
 msgid "Would have left in the queue: you approved %(yes)d and rejected %(no)d."
 msgstr "Avrebbe lasciato in coda: ne avete approvati %(yes)d e rifiutati %(no)d."
 
-#: templates/admin_auto_approval.html:58
+#: templates/admin_auto_approval.html:59
 #, python-format
 msgid "Would be approved (%(n)d)"
 msgstr "Sarebbero approvati (%(n)d)"
 
-#: templates/admin_auto_approval.html:65
+#: templates/admin_auto_approval.html:66
 #, python-format
 msgid "Waiting for a band check (%(n)d)"
 msgstr "In attesa di un controllo delle band (%(n)d)"
@@ -2819,7 +2821,7 @@ msgstr "Titolo facoltativo, ad es. Ascolta il nostro nuovo singolo"
 msgid "Bandcamp, Spotify, YouTube or SoundCloud link or embed code"
 msgstr "Link o codice di incorporamento di Bandcamp, Spotify, YouTube o SoundCloud"
 
-#: templates/_partials/event_cards.html:81 templates/band_edit.html:34
+#: templates/_partials/event_cards.html:90 templates/band_edit.html:34
 #: templates/event_page.html:97 templates/venue_page.html:50
 msgid "Address"
 msgstr "Indirizzo"
@@ -3598,7 +3600,7 @@ msgstr "altri show %(genre)s"
 msgid "Price"
 msgstr "Prezzo"
 
-#: templates/_partials/event_cards.html:115 templates/event_page.html:133
+#: templates/_partials/event_cards.html:129 templates/event_page.html:133
 msgid "Tickets"
 msgstr "Biglietti"
 
@@ -3746,7 +3748,7 @@ msgstr "Premi Invio per aggiungere"
 msgid "Search or type to add genres"
 msgstr "Cerca o digita generi"
 
-#: templates/event_queue.html:298
+#: templates/event_queue.html:299
 msgid "Remove this event from the queue? Reason (optional):"
 msgstr "Rimuovere questo evento dalla coda? Motivo (facoltativo):"
 
@@ -4959,15 +4961,15 @@ msgstr "Mostra dettagli"
 msgid "Hide details"
 msgstr "Nascondi dettagli"
 
-#: templates/_partials/event_cards.html:77
+#: templates/_partials/event_cards.html:86
 msgid "doors"
 msgstr "porte"
 
-#: templates/_partials/event_cards.html:126
+#: templates/_partials/event_cards.html:140
 msgid "Link copied!"
 msgstr "Link copiato!"
 
-#: templates/_partials/event_cards.html:131
+#: templates/_partials/event_cards.html:145
 msgid "Share"
 msgstr "Condividi"
 

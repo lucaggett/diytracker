@@ -72,6 +72,15 @@
                                    '(min-width: 672px) 576px, calc(100vw - 4.5rem)') }}
                       {# Compact icon rows: the collapsed header already shows
                          name + venue/city/canton, so only what's new appears here. #}
+                      {# Order: who plays, when and where, then what kind of
+                         night (genres, tags). #}
+                      {% if event.acts %}
+                        <p class="flex items-start gap-2">
+                          <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-note"/></svg>
+                          <span class="sr-only">{{ _('Acts') }}</span>
+                          <span>{{ event.acts }}</span>
+                        </p>
+                      {% endif %}
                       <p class="flex items-start gap-2">
                         <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-clock"/></svg>
                         <span>{{ _('doors') }} {{ event.doors.strftime('%H:%M') }}</span>
@@ -81,16 +90,21 @@
                         <span class="sr-only">{{ _('Address') }}</span>
                         <span>{% if event.venue.address %}{{ event.venue.address }}, {% endif %}{{ event.venue.plz }} {{ event.venue.city }}</span>
                       </p>
-                      {% if event.genre_names or event.acts %}
+                      {% if event.genre_names %}
                         <p class="flex items-start gap-2">
                           <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-tag"/></svg>
-                          <span class="sr-only">{{ _('Genre') }} / {{ _('Acts') }}</span>
-                          <span>{{ event.genre_names }}{% if event.genre_names and event.acts %} <span class="text-ink/40">·</span> {% endif %}{{ event.acts }}</span>
+                          <span class="sr-only">{{ _('Genre') }}</span>
+                          <span>{{ event.genre_names }}</span>
                         </p>
                       {% endif %}
                       {% if event.tag_links %}
                         <p class="flex items-start gap-2">
-                          <span class="w-3.5 shrink-0" aria-hidden="true"></span>
+                          {# The tag icon belongs to the genre row when there is one. #}
+                          {% if event.genre_names %}
+                            <span class="w-3.5 shrink-0" aria-hidden="true"></span>
+                          {% else %}
+                            <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-smudge" aria-hidden="true"><use href="#sym-tag"/></svg>
+                          {% endif %}
                           <span class="sr-only">{{ _('Tags') }}</span>
                           <span class="flex flex-wrap gap-1">
                             {% for tag in event.tags %}<span class="border border-ink/50 px-1.5 text-xs uppercase tracking-wider">{{ tag.name }}</span>{% endfor %}
