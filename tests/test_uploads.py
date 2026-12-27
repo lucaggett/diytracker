@@ -5,8 +5,11 @@ mocking it, since the resize/format handling is the point of the module.
 """
 
 import io
+from pathlib import Path
 
-from PIL import Image
+import pytest
+from PIL import ExifTags, Image
+from PIL.PngImagePlugin import PngInfo
 from werkzeug.datastructures import FileStorage
 
 from diytracker.services.uploads import save_flyer_file
@@ -244,3 +247,35 @@ class TestFlyerVariants:
         # Rerunning writes nothing new.
         result = runner.invoke(args=["flyers", "backfill"])
         assert "0 WebP cop(ies) written" in result.output
+
+
+class TestPhoneMetadata:
+    @pytest.mark.parametrize("fmt", ["JPEG", "PNG"])
+    @pytest.mark.parametrize("size", [(600, 400), (1600, 1200)])
+    def test_photo_is_upright_and_has_no_metadata(self, tmp_path, fmt, size):
+        exif = Image.Exif()
+        exif[ExifTags.Base.Orientation] = 6
+        exif.get_ifd(ExifTags.IFD.GPSInfo)[ExifTags.GPS.GPSLatitudeRef] = "N"
+        # Left half red: after the quarter turn it is the top half.
+        photo = Image.new("RGB", size, "blue")
+        photo.paste("red", (0, 0, size[0] // 2, size[1]))
+        buf = io.BytesIO()
+        if fmt == "JPEG":
+            extra = {"xmp": b"<x>secret-place</x>"}
+        else:
+            extra = {"pnginfo": PngInfo()}
+            extra["pnginfo"].add_text("Comment", "secret-place")
+        photo.save(buf, format=fmt, exif=exif, **extra)
+        assert b"secret-place" in buf.getvalue()
+        buf.seek(0)
+
+        name = "p.jpg" if fmt == "JPEG" else "p.png"
+        path = save_flyer_file(_filestorage(buf, name), str(tmp_path))
+
+        assert b"secret-place" not in Path(path).read_bytes()
+        with Image.open(path) as img:
+            assert not img.getexif()
+            assert img.height > img.width
+            red, _green, blue = img.convert("RGB").getpixel((img.width // 2, 20))
+            assert red > 200
+            assert blue < 50

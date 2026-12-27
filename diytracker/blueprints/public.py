@@ -100,7 +100,7 @@ from diytracker.services.venue_pages import (
     venue_local_bands,
 )
 from diytracker.services.venue_profiles import is_gone
-from diytracker.utils import CANTONS, is_safe_link, resolve_canton
+from diytracker.utils import CANTONS, MAX_EVENT_DAYS, is_safe_link, resolve_canton
 
 bp = Blueprint("public", __name__)
 
@@ -203,6 +203,8 @@ def _group_events_by_date(events):
     for event in events:
         start = event.date.date()
         last = event.end_date if event.end_date and event.end_date > start else start
+        # The form and the queue refuse longer spans; this covers older rows.
+        last = min(last, start + timedelta(days=MAX_EVENT_DAYS))
         day = start
         while day <= last:
             grouped_events[day].append(event)

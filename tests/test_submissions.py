@@ -1136,6 +1136,16 @@ class TestQueueApprovalKeepsFestivalSpan:
         assert ev.end_date is None
         assert ev.is_festival is False
 
+    def test_absurdly_late_end_date_is_dropped(self, client, admin, login):
+        login(admin)
+        start = date.today() + timedelta(days=23)
+        rec = self._stage(start, date(9999, 12, 31))
+
+        self._approve(client, rec)
+
+        ev = Event.query.filter_by(name="Three Day Festival").one()
+        assert ev.end_date is None
+
     def test_end_date_override_wins(self, client, admin, login):
         login(admin)
         start = date.today() + timedelta(days=22)

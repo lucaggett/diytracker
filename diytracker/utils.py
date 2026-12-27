@@ -522,6 +522,11 @@ def is_safe_link(url):
     return url.strip().lower().startswith(("http://", "https://"))
 
 
+# Longest a festival may run. The calendar lists an event under each of its
+# days, so a mistyped end year (2206) would render hundreds of MB of HTML.
+MAX_EVENT_DAYS = 60
+
+
 _URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 
 

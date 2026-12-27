@@ -681,3 +681,37 @@ class TestNavigation:
         assert "/about" in footer
         # The footer keeps its own language switcher too.
         assert 'hreflang="fr"' in footer
+
+
+class TestEndDateLimits:
+    """A mistyped end year rendered a 334 MB homepage, or a 500."""
+
+    @pytest.mark.parametrize(
+        ("days", "ok"), [(-1, False), (0, True), (60, True), (61, False)]
+    )
+    def test_form_checks_the_end_date(self, app, days, ok):
+        from werkzeug.datastructures import MultiDict
+
+        from diytracker.forms import EventForm
+
+        start = date(2027, 5, 1)
+        with app.test_request_context():
+            form = EventForm(
+                formdata=MultiDict(
+                    {
+                        "date": start.isoformat(),
+                        "end_date": (start + timedelta(days=days)).isoformat(),
+                    }
+                )
+            )
+            form.label_id.choices = [("", "")]
+            form.validate()
+            assert ("end_date" not in form.errors) is ok
+
+    def test_calendar_survives_a_stored_far_future_end_date(self, client, make_event):
+        event = make_event(name="Endless Fest")
+        event.end_date = date(9999, 12, 31)
+        db.session.commit()
+        resp = client.get("/")
+        assert resp.status_code == 200
+        assert resp.get_data(as_text=True).count('class="date-card') <= 61

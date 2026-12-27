@@ -43,7 +43,7 @@ from diytracker.services.venue import (
     normalize_name,
     resolve_existing_venue,
 )
-from diytracker.utils import is_safe_link
+from diytracker.utils import MAX_EVENT_DAYS, is_safe_link
 
 DEFAULT_DOORS = time_type(19, 0)
 
@@ -128,7 +128,12 @@ class ApprovalValues:
         end_date = parse_date(
             pick("end_date", rec.end_date.isoformat() if rec.end_date else None)
         )
-        if end_date and event_date and end_date <= event_date.date():
+        # The same goes for an end date too far off to be real.
+        if (
+            end_date
+            and event_date
+            and not 0 < (end_date - event_date.date()).days <= MAX_EVENT_DAYS
+        ):
             end_date = None
 
         typed_doors = (overrides.get("doors") or "").strip()

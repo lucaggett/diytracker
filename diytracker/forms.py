@@ -29,7 +29,7 @@ from wtforms.validators import (
 
 from diytracker.services import venue_profiles
 from diytracker.services.help_tasks import TASKS as HELP_TASKS
-from diytracker.utils import is_safe_link
+from diytracker.utils import MAX_EVENT_DAYS, is_safe_link
 
 try:
     from flask_babel import lazy_gettext as _l  # type: ignore[import-not-found]
@@ -139,6 +139,20 @@ class EventForm(FlaskForm):
     venue_canton = StringField(_l("Canton"), validators=[Optional()])
     venue_plz = StringField(_l("ZIP Code"), validators=[Optional()])
     venue_coords = StringField(_l("Coordinates"), validators=[Optional()])
+
+    def validate_end_date(self, field):
+        if not (field.data and self.date.data):
+            return
+        nights = (field.data - self.date.data.date()).days
+        if nights < 0:
+            raise ValidationError(_l("The end date is before the event date."))
+        if nights > MAX_EVENT_DAYS:
+            raise ValidationError(
+                _l(
+                    "The end date is more than %(num)d days after the event date.",
+                    num=MAX_EVENT_DAYS,
+                )
+            )
 
     def fill_from(self, event):
         """Prefill the edit page from *event*. Returns False when its venue

@@ -26,7 +26,7 @@ from pathlib import Path
 
 import anthropic
 from flask import current_app
-from PIL import Image
+from PIL import ExifTags, Image, ImageOps
 from pydantic import BaseModel, Field, ValidationError
 
 from diytracker.models import Venue, db
@@ -131,8 +131,10 @@ def prepare_image(data):
         with open_image(io.BytesIO(data)) as img:
             img.load()
             fmt = img.format
-            if fmt in ("JPEG", "PNG") and max(img.size) <= _MAX_SIDE:
+            upright = img.getexif().get(ExifTags.Base.Orientation, 1) == 1
+            if fmt in ("JPEG", "PNG") and upright and max(img.size) <= _MAX_SIDE:
                 return data, f"image/{fmt.lower()}"
+            img = ImageOps.exif_transpose(img)  # noqa: PLW2901 - upright copy
             rgb = img if img.mode in ("RGB", "L") else img.convert("RGB")
             rgb.thumbnail((_MAX_SIDE, _MAX_SIDE), Image.LANCZOS)
             out = io.BytesIO()

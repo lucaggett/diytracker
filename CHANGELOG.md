@@ -12,6 +12,10 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **A mistyped end date can no longer take down the calendar.** The calendar lists a festival under each of its days, and nothing checked the end date, so an end year of 2206 made the homepage 334 MB and 9999 made it an error page. The event form now refuses an end date before the start or more than 60 days after it. Approving a scraped show drops an end date that far off, and the calendar stops at 60 days for events already stored. Catalogs updated (de/fr/it).
+
+- **Uploaded photos are turned upright and lose their metadata.** Phones often save a photo unrotated with a note saying which way is up. Resizing dropped the note, so those flyers ended up sideways, and the flyer reader saw them sideways too. Smaller photos were stored exactly as uploaded, including the GPS position a phone writes into them. Every JPEG and PNG upload is now rotated and saved again without its metadata. GIFs are still stored as uploaded, and so are the images already on the server.
+
 - **Event cards say who plays first.** Opening a card on the calendar (and on the canton, genre and label pages) used to list doors and address before the line-up, and the bands shared one line with the genres. The details now start with the bands, on their own line with their own icon, followed by doors and address; genres and tags stay where they were, below the address.
 
 - **The review queue keeps your place.** Approving, deleting or bulk-removing an entry reloads `/queue`, and the page used to start at the top again, so working through a long queue meant scrolling back down after every row. The scroll position is now remembered across that reload, on `/queue` and on `/queue/duplicates` (`static/js/keep_scroll.js`). It is kept per browser tab, used once, and dropped after ten minutes, so opening the queue later still starts at the top. The confirmation message for the action is at the top of the page as before, so it is out of view when you are far down.

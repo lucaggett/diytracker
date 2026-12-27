@@ -11,7 +11,7 @@ from typing import ClassVar
 import anthropic
 import httpx2
 import pytest
-from PIL import Image
+from PIL import ExifTags, Image
 
 from diytracker.services import flyer_extract
 from diytracker.services.flyer_extract import (
@@ -96,6 +96,15 @@ class TestPrepareImage:
     def test_gif_is_sent_as_jpeg(self):
         _image, media_type = prepare_image(_image_bytes("GIF"))
         assert media_type == "image/jpeg"
+
+    def test_sideways_photo_is_turned_upright(self):
+        exif = Image.Exif()
+        exif[ExifTags.Base.Orientation] = 6
+        buf = io.BytesIO()
+        Image.new("RGB", (60, 40)).save(buf, format="JPEG", exif=exif)
+        image, _media_type = prepare_image(buf.getvalue())
+        with Image.open(io.BytesIO(image)) as img:
+            assert img.size == (40, 60)
 
     def test_garbage_is_not_an_image(self):
         with pytest.raises(ValueError, match="not a readable image"):

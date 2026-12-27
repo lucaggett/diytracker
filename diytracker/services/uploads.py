@@ -1,7 +1,7 @@
 import secrets
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 from werkzeug.datastructures import FileStorage
 
 from diytracker.paths import ROOT
@@ -54,7 +54,8 @@ def open_image(src):
 
 
 def _verify_and_resize_flyer(path):
-    """Fully decode the file to prove it is an image, then downscale it.
+    """Fully decode the file to prove it is an image, then rewrite it upright,
+    downscaled and without metadata (a phone photo carries its GPS position).
 
     The decode is half the point: validate_image_content() only inspects the
     first 8 bytes, so everything past the magic number is unverified until
@@ -71,13 +72,26 @@ def _verify_and_resize_flyer(path):
         # to its first frame. The load() above is what validates them.
         if fmt == "GIF":
             return
-        if img.width <= _MAX_FLYER_SIDE and img.height <= _MAX_FLYER_SIDE:
-            return
-        img.thumbnail((_MAX_FLYER_SIDE, _MAX_FLYER_SIDE), Image.LANCZOS)
-        save_kw = {"format": fmt, "optimize": True}
+        # MPO is a JPEG with extra frames, as some phones write it.
+        if fmt == "MPO":
+            fmt = "JPEG"
+        out = ImageOps.exif_transpose(img)
+        out.thumbnail((_MAX_FLYER_SIDE, _MAX_FLYER_SIDE), Image.LANCZOS)
+        # Pillow copies some of info (XMP, comments) into the new file. Only
+        # what the pixels need to look right stays.
+        out.info = {
+            key: value
+            for key, value in out.info.items()
+            if key in ("icc_profile", "transparency")
+        }
+        save_kw = {
+            "format": fmt,
+            "optimize": True,
+            "icc_profile": out.info.get("icc_profile"),
+        }
         if fmt == "JPEG":
             save_kw.update({"quality": 85, "progressive": True})
-        img.save(path, **save_kw)
+        out.save(path, **save_kw)
 
 
 def save_flyer_file(file_storage, upload_folder):
