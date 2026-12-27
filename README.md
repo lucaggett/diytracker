@@ -12,11 +12,11 @@
 | diytracker/blueprints/auth.py               |       54 |        5 |       18 |        3 |     86% |71, 76-78, 80 |
 | diytracker/blueprints/band.py               |       80 |        5 |       24 |        5 |     90% |38, 50, 69, 162, 166 |
 | diytracker/blueprints/promoter.py           |      166 |        5 |       34 |        4 |     96% |82, 180, 261-262, 296 |
-| diytracker/blueprints/public.py             |      542 |        8 |      148 |        3 |     98% |308-310, 433, 598-\>600, 1134-1136, 1451 |
+| diytracker/blueprints/public.py             |      543 |        8 |      148 |        3 |     98% |310-312, 435, 600-\>602, 1136-1138, 1453 |
 | diytracker/blueprints/submissions.py        |      301 |       18 |       76 |        8 |     93% |119-\>121, 205-206, 249-250, 277-\>280, 305, 323, 379, 387-389, 467, 507, 511-513, 530-\>540, 536-538 |
 | diytracker/cli.py                           |      399 |      146 |      114 |        8 |     64% |64, 75-88, 127, 143-150, 172, 205-226, 280-\>288, 335-343, 350-412, 455, 474, 511-512, 552-687, 715, 749, 756-758 |
 | diytracker/config.py                        |       62 |       17 |        4 |        0 |     71% |23, 87-114 |
-| diytracker/forms.py                         |      224 |        0 |        2 |        0 |    100% |           |
+| diytracker/forms.py                         |      232 |        1 |        8 |        1 |     99% |       145 |
 | diytracker/models.py                        |      415 |       17 |        4 |        1 |     96% |50-\>exit, 138, 246, 392, 420, 441, 475, 508, 540, 650, 753, 780, 796, 815, 832, 854, 875, 900 |
 | diytracker/paths.py                         |       13 |        0 |        2 |        0 |    100% |           |
 | diytracker/services/\_\_init\_\_.py         |        0 |        0 |        0 |        0 |    100% |           |
@@ -30,7 +30,7 @@
 | diytracker/services/auto\_approval.py       |      266 |       15 |      100 |       11 |     92% |169-175, 384, 391-\>395, 412, 437, 495, 583-584, 586-587, 603-\>596, 616, 620, 622-\>625 |
 | diytracker/services/bands.py                |      328 |       23 |      156 |       17 |     91% |214, 230, 249, 275, 277, 294, 298-\>290, 302, 312-\>290, 328, 360, 384, 403, 428-\>431, 432, 568-577, 595, 614 |
 | diytracker/services/cache.py                |        7 |        0 |        0 |        0 |    100% |           |
-| diytracker/services/calendar\_image.py      |      232 |       30 |       92 |       14 |     83% |48-57, 101-\>99, 108-\>107, 110, 122-\>121, 124, 156-158, 175-187, 248, 253, 315-316, 336, 340-\>348, 342-\>344 |
+| diytracker/services/calendar\_image.py      |      232 |       50 |       92 |       19 |     74% |48-57, 101-\>99, 108-\>107, 110, 115-\>114, 122-\>121, 124, 128-\>127, 129-\>128, 156-158, 175-187, 190-197, 200-207, 248, 253, 282-283, 297-298, 315-316, 336, 340-\>348, 342-\>344 |
 | diytracker/services/calendars.py            |       17 |        0 |        4 |        1 |     95% | 181-\>183 |
 | diytracker/services/cantons.py              |       35 |        2 |       10 |        2 |     91% |    41, 61 |
 | diytracker/services/cities.py               |       49 |        0 |       14 |        0 |    100% |           |
@@ -42,7 +42,7 @@
 | diytracker/services/event\_dedup.py         |       48 |        2 |       14 |        2 |     94% |53-\>51, 61-\>63, 85-86 |
 | diytracker/services/event\_views.py         |       61 |        2 |       18 |        0 |     97% |     65-66 |
 | diytracker/services/events.py               |      133 |        3 |       36 |        4 |     96% |40, 65-\>72, 83, 259 |
-| diytracker/services/flyer\_extract.py       |      119 |        1 |       18 |        0 |     99% |       279 |
+| diytracker/services/flyer\_extract.py       |      121 |        1 |       18 |        0 |     99% |       281 |
 | diytracker/services/genre\_catalog.py       |      277 |        6 |       98 |       10 |     96% |334-\>329, 366-\>360, 540, 557, 587, 589-\>597, 667, 669, 694, 726-\>728 |
 | diytracker/services/genres.py               |       45 |        0 |       12 |        2 |     96% |45-\>47, 61-\>47 |
 | diytracker/services/help\_tasks.py          |       56 |        0 |       12 |        1 |     99% | 182-\>184 |
@@ -57,7 +57,7 @@
 | diytracker/services/notifications.py        |       16 |        0 |        2 |        0 |    100% |           |
 | diytracker/services/page\_texts.py          |       13 |        0 |        0 |        0 |    100% |           |
 | diytracker/services/page\_views.py          |       66 |        1 |       18 |        1 |     98% |       107 |
-| diytracker/services/queue\_approval.py      |      131 |        2 |       38 |        4 |     96% |111-\>114, 219, 231-\>233, 388 |
+| diytracker/services/queue\_approval.py      |      131 |        2 |       38 |        4 |     96% |111-\>114, 224, 236-\>238, 393 |
 | diytracker/services/queue\_review.py        |       73 |        2 |       10 |        2 |     95% |  109, 111 |
 | diytracker/services/redirects.py            |       16 |        0 |        6 |        0 |    100% |           |
 | diytracker/services/scrape\_detection.py    |      156 |       16 |       62 |        9 |     86% |129, 143, 173, 194, 212, 229-232, 243-245, 247, 251, 269-271 |
@@ -70,7 +70,7 @@
 | diytracker/services/suspect\_report.py      |      120 |        3 |       28 |        5 |     95% |80, 83, 100, 105-\>97, 173-\>179 |
 | diytracker/services/tags.py                 |      121 |        1 |       38 |        2 |     98% |204, 247-\>249 |
 | diytracker/services/transaction.py          |       31 |        0 |        4 |        0 |    100% |           |
-| diytracker/services/uploads.py              |      123 |        5 |       38 |        3 |     94% |79, 121-123, 162, 223-\>221 |
+| diytracker/services/uploads.py              |      125 |        5 |       38 |        3 |     94% |77, 135-137, 176, 237-\>235 |
 | diytracker/services/venue.py                |      258 |        1 |      114 |        4 |     99% |75-\>79, 178, 189-\>185, 253-\>226 |
 | diytracker/services/venue\_accessibility.py |       53 |        5 |       26 |        4 |     86% |54, 56, 58-59, 63 |
 | diytracker/services/venue\_geocode.py       |       46 |        5 |       14 |        2 |     88% |61-74, 81, 85 |
@@ -78,8 +78,8 @@
 | diytracker/services/venue\_parsers.py       |     1071 |      344 |      464 |       65 |     66% |78, 112, 131-132, 149-150, 211, 216-217, 220, 231-232, 241-\>238, 308, 314, 355, 358, 399-401, 403, 444-445, 447, 484-485, 487, 526-530, 532, 565-566, 569-571, 592, 596, 600, 641-642, 644, 676, 682-683, 685, 717, 720-721, 724-731, 763, 766, 769-770, 772, 804, 807-808, 810, 815-816, 861, 864, 870-871, 910, 913-914, 916, 954, 964-986, 1019-\>1040, 1057-1087, 1108, 1111-1112, 1153, 1213-1214, 1231-1253, 1269, 1286, 1302-1330, 1359, 1362-1363, 1365, 1376, 1400, 1404-1405, 1407, 1421-\>1409, 1424, 1457-1458, 1460, 1521-1549, 1583-1604, 1616-1630, 1635-1640, 1647-1664, 1702-1705, 1730, 1734, 1780, 1801, 1805, 1882, 1908, 1937-1945, 1953-1973, 1981-2014, 2025-2046, 2058-2063, 2068-2089, 2113-2145, 2149 |
 | diytracker/services/venue\_profiles.py      |       82 |        1 |       28 |        1 |     98% |       122 |
 | diytracker/services/venue\_sources.py       |       67 |        0 |        0 |        0 |    100% |           |
-| diytracker/utils.py                         |      135 |        1 |       62 |        1 |     99% |       551 |
-| **TOTAL**                                   | **10091** |  **938** | **3106** |  **384** | **88%** |           |
+| diytracker/utils.py                         |      136 |        1 |       62 |        1 |     99% |       556 |
+| **TOTAL**                                   | **10105** |  **959** | **3112** |  **390** | **88%** |           |
 
 
 ## Setup coverage badge
