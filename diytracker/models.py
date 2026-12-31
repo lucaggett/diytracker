@@ -76,10 +76,6 @@ class Event(db.Model):
     flyer = db.Column(db.String(200), nullable=True)  # File path to the uploaded flyer
     submitter_id = db.Column(db.Integer, db.ForeignKey("submitter.id"), nullable=True)
     submitter = db.relationship("Submitter", backref=db.backref("events", lazy=True))
-    label_id = db.Column(
-        db.Integer, db.ForeignKey("label.id"), nullable=True, index=True
-    )
-    label = db.relationship("Label", backref=db.backref("events", lazy=True))
     # scheduled/cancelled/postponed — drives schema.org eventStatus and the
     # visible badge on the event page.
     status = db.Column(db.String(20), nullable=False, default="scheduled")
@@ -339,10 +335,9 @@ class Submitter(db.Model):
     submission_code = db.Column(db.String(100), unique=True, nullable=True)
     password_hash = db.Column(db.String(256), nullable=True)
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
-    is_promoter = db.Column(db.Boolean, nullable=False, default=False)
     # May publish events (/submit) and add genres/tags. Off for new accounts:
     # an account made only so a band can edit its page must not be able to
-    # put events on the live calendar. Admins and promoters pass regardless
+    # put events on the live calendar. Admins pass regardless
     # (see may_submit). Admins create accounts on /admin/accounts
     # (services/accounts.py), which sets this from the account type.
     can_submit = db.Column(
@@ -350,11 +345,6 @@ class Submitter(db.Model):
     )
     invite_token = db.Column(db.String(64), nullable=True)
     invite_token_expiry = db.Column(db.DateTime, nullable=True)
-    # Opt-out email when an admin edits an event carrying one of the user's
-    # labels. Default on: the userbase is tiny and invited.
-    notify_label_events = db.Column(
-        db.Boolean, nullable=False, default=True, server_default=db.text("1")
-    )
 
     # Unique indexes rather than UNIQUE constraints: that is how production
     # has them, and an index can be added without rebuilding the table.
@@ -369,7 +359,7 @@ class Submitter(db.Model):
 
     @property
     def may_submit(self):
-        return self.can_submit or self.is_admin or self.is_promoter
+        return self.can_submit or self.is_admin
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -390,34 +380,6 @@ class Submitter(db.Model):
 
     def __repr__(self):
         return f"{self.email} ({self.submission_code})"
-
-
-class Label(db.Model):
-    """A record label / collective owned by a promoter account. Events can
-    optionally carry a label; each label gets a public /label/<slug>/ page.
-    """
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False, unique=True)
-    # Stored (not derived like genre slugs): names are arbitrary user input,
-    # so collisions get -2/-3 suffixes at write time. Regenerated on rename.
-    slug = db.Column(db.String(120), nullable=False, unique=True, index=True)
-    logo = db.Column(db.String(200), nullable=True)  # same convention as Event.flyer
-    # Plain text, shown on the public label page's hero header.
-    description = db.Column(db.Text, nullable=True)
-    # Public profile links, all optional; URLs are SafeLink-validated at the
-    # form and re-checked with is_safe_link() before rendering.
-    website = db.Column(db.String(300), nullable=True)
-    link_social_1 = db.Column(db.String(300), nullable=True)
-    link_social_2 = db.Column(db.String(300), nullable=True)
-    contact_email = db.Column(db.String(200), nullable=True)
-    promoter_id = db.Column(db.Integer, db.ForeignKey("submitter.id"), nullable=False)
-    promoter = db.relationship("Submitter", backref=db.backref("labels", lazy=True))
-    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
-    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
-
-    def __repr__(self):
-        return f"<Label {self.id}: {self.name} ({self.slug})>"
 
 
 class PageText(db.Model):
@@ -855,7 +817,7 @@ class EventDailyViews(db.Model):
 
 
 class ActionLog(db.Model):
-    """Append-only record of moderation and promoter actions, written via
+    """Append-only record of moderation actions, written via
     services/audit.py. target_id is deliberately not a foreign key: log
     rows must outlive the events, queue entries and labels they describe.
     actor is a snapshot (email, or "tui" for the admin tool) so the row

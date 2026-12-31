@@ -396,31 +396,6 @@ class TestStatisticsPage:
         assert b">42<" in resp.data
 
 
-class TestEditEventLabel:
-    def test_edit_event_assigns_and_clears_label(
-        self, client, admin, login, make_event, make_user, make_label
-    ):
-        label = make_label(make_user(email="promo@example.com", is_promoter=True))
-        login(admin)
-        ev = make_event()
-        base = {
-            "name": ev.name,
-            "date": ev.date.strftime("%Y-%m-%d"),
-            "doors": "19:00",
-            "acts": ev.acts,
-            "ticket_price": ev.ticket_price,
-            "venue_id": str(ev.venue_id),
-        }
-        client.post(
-            f"/admin/edit_event/{ev.id}", data={**base, "label_id": str(label.id)}
-        )
-        db.session.refresh(ev)
-        assert ev.label_id == label.id
-        client.post(f"/admin/edit_event/{ev.id}", data={**base, "label_id": ""})
-        db.session.refresh(ev)
-        assert ev.label_id is None
-
-
 class TestEditEventDuplicates:
     """Editing used to recompute an exact-values hash and refuse the save when
     it collided. The hash is gone: the edit always saves, and an admin who
@@ -437,7 +412,6 @@ class TestEditEventDuplicates:
             "ticket_price": event.ticket_price,
             "ticket_link": "",
             "status": "scheduled",
-            "label_id": "",
             "venue_id": str(event.venue_id),
         }
         data.update(overrides)

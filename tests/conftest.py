@@ -151,12 +151,10 @@ def make_user(app):
         email="user@example.com",
         password="password123",
         is_admin=False,
-        is_promoter=False,
         can_submit=True,
     ):
         user = Submitter(email=email)
         user.is_admin = is_admin
-        user.is_promoter = is_promoter
         # Most tests act as a submitter; band-only accounts opt out.
         user.can_submit = can_submit
         if password:
@@ -217,20 +215,6 @@ def make_event(app, make_venue):
         db.session.add(ev)
         db.session.commit()
         return ev
-
-    return _make
-
-
-@pytest.fixture
-def make_label(app):
-    from diytracker.models import Label
-    from diytracker.services.labels import unique_slug
-
-    def _make(promoter, name="Cool Label", **kw):
-        label = Label(name=name, slug=unique_slug(name), promoter_id=promoter.id, **kw)
-        db.session.add(label)
-        db.session.commit()
-        return label
 
     return _make
 

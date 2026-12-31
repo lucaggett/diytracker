@@ -21,7 +21,7 @@ next to this checkout rather than installed into it:
 
 Everything the web admin can do stays here: editing events and venues
 (`/admin`, `/edit_event/<id>`, `/edit_venue/<id>`), the flagged-duplicate
-queue (`/queue/duplicates`), labels (`/admin/labels`), merging duplicate
+queue (`/queue/duplicates`), merging duplicate
 venues and events (`/admin/dedup/venues`, `/admin/dedup/events`) and
 non-admin accounts (`/admin/accounts`).
 
@@ -29,13 +29,12 @@ non-admin accounts (`/admin/accounts`).
 
 There is no signup. Admins create accounts on `/admin/accounts`, which emails
 the invite link (Schwiizerdütsch, English or French) through this app's SMTP
-settings. An account has one of three types:
+settings. An account has one of two types:
 
 - **band only**: can log in and edit the band pages granted to it on
   `/admin/bands`, but can't submit events or add genres and tags
   (`can_submit` off);
-- **regular**: can also submit events (`can_submit` on);
-- **promoter**: can submit and own labels (`is_promoter` on).
+- **regular**: can also submit events (`can_submit` on).
 
 The page can switch an account between these types and resend an invite
 until it has been accepted. It never shows an invite link, can't make anyone
@@ -142,8 +141,8 @@ new band (local/foreign) or as another spelling of a known one right there.
 The submit page (`/submit`) has the same picker. Picks by a non-admin
 submitter are stored like a line-up tag, the weakest source, so they never
 overwrite a research or admin decision. Tags in the line-up ("(CH)")
-classify new bands as they arrive. Shows added on the admin edit page or
-the promoter pages still rely on `flask acts classify`.
+classify new bands as they arrive. Shows added on the admin edit page
+still rely on `flask acts classify`.
 
 Spellings that differ only in hyphens or spaces are merged automatically. For
 a real misspelling, give the row an `alias_of` (the slug of the band it

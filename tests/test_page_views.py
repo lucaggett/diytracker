@@ -57,7 +57,7 @@ class TestCanonicalPagePath:
             "/events/archive/",  # scrape honeypot
             "/accessibility/secret-token",  # private credential URL
             "/queue",
-            "/promoter/",
+            "/label/gone/",  # retired, redirects
             "/login",
             "/wp-login.php",
             "/events/12",  # slash redirect

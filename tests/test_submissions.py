@@ -500,86 +500,6 @@ class TestEventQueue:
         assert "/login" in resp.headers["Location"]
 
 
-class TestSubmitWithLabel:
-    def test_submit_with_own_label_sets_label_id(
-        self, client, make_user, make_label, make_venue, login
-    ):
-        promoter = make_user(email="promo@example.com", is_promoter=True)
-        label = make_label(promoter)
-        login(promoter)
-        venue = make_venue()
-        client.post(
-            "/submit",
-            data={
-                "name": "Labelled Show",
-                "date": _future(),
-                "doors": "20:00",
-                "ticket_price": "15",
-                "venue_id": str(venue.id),
-                "label_id": str(label.id),
-            },
-        )
-        ev = Event.query.filter_by(name="Labelled Show").one()
-        assert ev.label_id == label.id
-
-    def test_submit_with_foreign_label_is_rejected(
-        self, client, make_user, make_label, make_venue, login
-    ):
-        label = make_label(make_user(email="promo@example.com", is_promoter=True))
-        login(make_user())
-        venue = make_venue()
-        client.post(
-            "/submit",
-            data={
-                "name": "Hijacked Show",
-                "date": _future(),
-                "doors": "20:00",
-                "ticket_price": "15",
-                "venue_id": str(venue.id),
-                "label_id": str(label.id),
-            },
-        )
-        assert Event.query.filter_by(name="Hijacked Show").count() == 0
-
-    def test_admin_cannot_submit_under_foreign_label(
-        self, client, make_user, make_label, make_venue, admin, login
-    ):
-        label = make_label(make_user(email="promo@example.com", is_promoter=True))
-        login(admin)
-        venue = make_venue()
-        client.post(
-            "/submit",
-            data={
-                "name": "Admin Hijack",
-                "date": _future(),
-                "doors": "20:00",
-                "ticket_price": "15",
-                "venue_id": str(venue.id),
-                "label_id": str(label.id),
-            },
-        )
-        assert Event.query.filter_by(name="Admin Hijack").count() == 0
-
-    def test_submit_without_label_leaves_it_null(
-        self, client, make_user, make_venue, login
-    ):
-        login(make_user())
-        venue = make_venue()
-        client.post(
-            "/submit",
-            data={
-                "name": "Plain Show",
-                "date": _future(),
-                "doors": "20:00",
-                "ticket_price": "15",
-                "venue_id": str(venue.id),
-                "label_id": "",
-            },
-        )
-        ev = Event.query.filter_by(name="Plain Show").one()
-        assert ev.label_id is None
-
-
 class TestManageGenres:
     def test_requires_login(self, client):
         assert client.get("/genres").status_code == 302
@@ -972,7 +892,6 @@ class TestSubmitDuplicateNeedsConfirmation:
             "ticket_price": "15",
             "ticket_link": "",
             "venue_id": str(venue.id),
-            "label_id": "",
         }
         data.update(overrides)
         return data
@@ -1050,7 +969,6 @@ class TestSubmitLeavesNoOrphanedFlyers:
             "ticket_price": "15",
             "ticket_link": "",
             "venue_id": str(venue_id),
-            "label_id": "",
         }
 
     def test_unknown_venue_saves_no_flyer(self, app, client, make_user, login):

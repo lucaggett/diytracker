@@ -54,7 +54,6 @@ from diytracker.services.genre_catalog import delete_genre as delete_catalog_gen
 from diytracker.services.ingest_dedup import (
     find_calendar_duplicates,
 )
-from diytracker.services.labels import owned_label_choices
 from diytracker.services.search import like_patterns, normalise_query
 from diytracker.services.transaction import unit_of_work
 from diytracker.services.uploads import UPLOAD_FOLDER, save_flyer_file
@@ -419,7 +418,6 @@ def _render_submit(form, **context):
 def submit_event_link():
     form = EventForm()
     submitter = current_user()
-    form.label_id.choices = owned_label_choices(submitter)
 
     if form.validate_on_submit():
         with unit_of_work():

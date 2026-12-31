@@ -117,10 +117,6 @@ class EventForm(FlaskForm):
         default="scheduled",
     )
 
-    # Optional label attribution. Choices must be set by every view that
-    # instantiates the form (before validate_on_submit), "" means no label.
-    label_id = SelectField(_l("Label"), choices=[], validators=[Optional()])
-
     # Ticket Details
     ticket_price = StringField(_l("Ticket Price"), validators=[DataRequired()])
     # The link ends up in an href, so the scheme is validated here as well as
@@ -158,7 +154,6 @@ class EventForm(FlaskForm):
         """Prefill the edit page from *event*. Returns False when its venue
         no longer exists (the venue fields are then left empty).
         """
-        self.label_id.data = str(event.label_id) if event.label_id else ""
         self.venue_id.data = str(event.venue_id)
         self.genre.data = [genre.name for genre in event.genres]
         self.tags.data = [tag.name for tag in event.tags]
@@ -216,13 +211,12 @@ class RemoveBandMemberForm(FlaskForm):
     pass
 
 
-# /admin/accounts. The type choices are the three non-admin types on
+# /admin/accounts. The type choices are the two non-admin types on
 # purpose: there is no way to post "admin" (services/accounts.py refuses
 # admin accounts as well).
 _ACCOUNT_TYPE_CHOICES = [
     ("band", _l("Band only")),
     ("regular", _l("Regular")),
-    ("promoter", _l("Promoter")),
 ]
 _INVITE_LANG_CHOICES = [
     ("gsw", "Schwiizerdütsch"),
@@ -243,22 +237,6 @@ class AccountTypeForm(FlaskForm):
 
 class AccountInviteForm(FlaskForm):
     lang = SelectField(choices=_INVITE_LANG_CHOICES, default="gsw")
-
-
-# /admin/labels. Length and uniqueness are checked in services/labels.py.
-class LabelCreateForm(FlaskForm):
-    name = StringField(validators=[DataRequired(), Length(max=100)])
-    promoter_email = StringField(validators=[DataRequired(), Length(max=100)])
-
-
-class LabelEditForm(FlaskForm):
-    name = StringField(validators=[DataRequired(), Length(max=100)])
-    description = TextAreaField(validators=[Optional(), Length(max=2000)])
-    promoter_email = StringField(validators=[DataRequired(), Length(max=100)])
-
-
-class LabelDeleteForm(FlaskForm):
-    pass
 
 
 class MergeForm(FlaskForm):
@@ -344,45 +322,6 @@ class BandProfileForm(FlaskForm):
 
 class DeleteScrapedEventForm(FlaskForm):
     pass
-
-
-class LabelForm(FlaskForm):
-    name = StringField(_l("Label Name"), validators=[DataRequired(), Length(max=100)])
-    description = TextAreaField(
-        _l("Description"), validators=[Optional(), Length(max=1000)]
-    )
-    website = StringField(
-        _l("Website"), validators=[Optional(), SafeLink(), Length(max=300)]
-    )
-    link_social_1 = StringField(
-        _l("Social link"), validators=[Optional(), SafeLink(), Length(max=300)]
-    )
-    link_social_2 = StringField(
-        _l("Second social link"), validators=[Optional(), SafeLink(), Length(max=300)]
-    )
-    contact_email = StringField(
-        _l("Contact email"), validators=[Optional(), Email(), Length(max=200)]
-    )
-    logo = FileField(_l("Logo"), validators=[Optional()])
-    remove_logo = BooleanField(_l("Remove the current logo"))
-
-
-class DeleteLabelForm(FlaskForm):
-    pass
-
-
-class UnclaimEventForm(FlaskForm):
-    pass
-
-
-class NotifyToggleForm(FlaskForm):
-    pass
-
-
-class ClaimEventForm(FlaskForm):
-    # Choices must be set to the claiming promoter's labels by every view
-    # that instantiates the form (before validate_on_submit).
-    label_id = SelectField(_l("Label"), choices=[], validators=[DataRequired()])
 
 
 class SetPasswordForm(FlaskForm):

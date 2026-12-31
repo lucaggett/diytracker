@@ -1,4 +1,4 @@
-"""Admin pages moved over from the diytracker-admin TUI: labels, duplicate
+"""Admin pages moved over from the diytracker-admin TUI: duplicate
 venues and events, and non-admin accounts."""
 
 import pytest
@@ -8,7 +8,6 @@ from diytracker.models import (
     ActionLog,
     Event,
     EventDailyViews,
-    Label,
     ScrapedEvent,
     Submitter,
     UrlRedirect,
@@ -17,8 +16,6 @@ from diytracker.models import (
 )
 
 ADMIN_PAGES = [
-    ("get", "/admin/labels"),
-    ("post", "/admin/labels"),
     ("get", "/admin/dedup/venues"),
     ("post", "/admin/dedup/venues/merge"),
     ("get", "/admin/dedup/events"),
@@ -30,7 +27,7 @@ ADMIN_PAGES = [
 
 @pytest.mark.parametrize(("method", "path"), ADMIN_PAGES)
 def test_non_admins_are_refused(client, login, make_user, method, path):
-    login(make_user(is_promoter=True))
+    login(make_user())
     response = getattr(client, method)(path)
     assert response.status_code == 403
 
@@ -41,97 +38,6 @@ def test_non_admins_are_refused(client, login, make_user, method, path):
 def test_admin_pages_load(client, login, admin, path):
     login(admin)
     assert client.get(path).status_code == 200
-
-
-# --- Labels ------------------------------------------------------------------
-
-
-@pytest.fixture
-def promoter(make_user):
-    return make_user(email="promo@example.com", is_promoter=True)
-
-
-class TestLabels:
-    def test_create_for_a_promoter(self, client, login, admin, promoter):
-        login(admin)
-        client.post(
-            "/admin/labels",
-            data={"name": "Noise Coop", "promoter_email": "PROMO@example.com"},
-        )
-        label = Label.query.filter_by(name="Noise Coop").one()
-        assert label.promoter_id == promoter.id
-        log = ActionLog.query.filter_by(action="label.create").one()
-        assert log.actor == admin.email
-
-    def test_owner_must_be_a_promoter(self, client, login, admin, make_user):
-        login(admin)
-        make_user(email="plain@example.com")
-        response = client.post(
-            "/admin/labels",
-            data={"name": "Noise Coop", "promoter_email": "plain@example.com"},
-            follow_redirects=True,
-        )
-        assert b"is not a promoter" in response.data
-        assert Label.query.count() == 0
-
-    def test_duplicate_name_refused(self, client, login, admin, promoter, make_label):
-        login(admin)
-        make_label(promoter, name="Noise Coop")
-        client.post(
-            "/admin/labels",
-            data={"name": "noise coop", "promoter_email": promoter.email},
-        )
-        assert Label.query.count() == 1
-
-    def test_rename_and_reassign(
-        self, client, login, admin, promoter, make_user, make_label
-    ):
-        login(admin)
-        label = make_label(promoter, name="Old Name")
-        other = make_user(email="other@example.com", is_promoter=True)
-        client.post(
-            f"/admin/labels/{label.id}",
-            data={
-                "name": "New Name",
-                "description": "",
-                "promoter_email": other.email,
-            },
-        )
-        db.session.refresh(label)
-        assert label.name == "New Name"
-        assert label.slug == "new-name"
-        assert label.promoter_id == other.id
-        log = ActionLog.query.filter_by(action="label.edit").one()
-        assert "reassigned" in log.detail
-        assert log.actor == admin.email
-
-    def test_search_covers_name_slug_and_owner(
-        self, client, login, admin, promoter, make_label
-    ):
-        login(admin)
-        make_label(promoter, name="Kaputt Records")
-        make_label(promoter, name="Sunny Tapes")
-        from diytracker.services.labels import list_labels
-
-        assert [label.name for label, _n in list_labels("kaputt")] == ["Kaputt Records"]
-        assert [label.name for label, _n in list_labels("sunny-tapes")] == [
-            "Sunny Tapes"
-        ]
-        assert len(list_labels("promo@example")) == 2
-        page = client.get("/admin/labels?q=sunny").get_data(as_text=True)
-        assert "Sunny Tapes" in page and "Kaputt Records" not in page
-
-    def test_delete_detaches_events(
-        self, client, login, admin, promoter, make_label, make_event
-    ):
-        login(admin)
-        label = make_label(promoter)
-        event = make_event(label_id=label.id)
-        client.post(f"/admin/labels/{label.id}/delete")
-        assert Label.query.count() == 0
-        assert db.session.get(Event, event.id).label_id is None
-        log = ActionLog.query.filter_by(action="label.delete").one()
-        assert "detached_events=1" in log.detail
 
 
 # --- Duplicate venues and events ---------------------------------------------
@@ -272,11 +178,11 @@ def _sent_bodies(fake_smtp):
 
 class TestAccounts:
     @pytest.mark.parametrize(
-        ("kind", "can_submit", "is_promoter"),
-        [("band", False, False), ("regular", True, False), ("promoter", True, True)],
+        ("kind", "can_submit"),
+        [("band", False), ("regular", True)],
     )
     def test_create_sets_flags_and_emails_invite(
-        self, client, login, admin, fake_smtp, kind, can_submit, is_promoter
+        self, client, login, admin, fake_smtp, kind, can_submit
     ):
         login(admin)
         response = client.post(
@@ -285,11 +191,7 @@ class TestAccounts:
             follow_redirects=True,
         )
         user = Submitter.query.filter_by(email="new@example.com").one()
-        assert (user.can_submit, user.is_promoter, user.is_admin) == (
-            can_submit,
-            is_promoter,
-            False,
-        )
+        assert (user.can_submit, user.is_admin) == (can_submit, False)
         assert user.password_hash is None
         # The link goes to the account's own address and never to the page.
         assert user.invite_token not in response.get_data(as_text=True)
@@ -335,11 +237,11 @@ class TestAccounts:
     def test_change_type(self, client, login, admin, make_user):
         login(admin)
         user = make_user(email="band@example.com", can_submit=False)
-        client.post(f"/admin/accounts/{user.id}/type", data={"kind": "promoter"})
+        client.post(f"/admin/accounts/{user.id}/type", data={"kind": "regular"})
         db.session.refresh(user)
-        assert user.is_promoter and user.can_submit
+        assert user.can_submit
         log = ActionLog.query.filter_by(action="account.type").one()
-        assert "band -> promoter" in log.detail
+        assert "band -> regular" in log.detail
 
     def test_admin_accounts_cannot_be_changed(
         self, client, login, admin, make_user, fake_smtp

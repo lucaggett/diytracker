@@ -1,7 +1,7 @@
 """One SMTP path and one log-file convention for every mail the app sends.
 
-Three call sites used to carry their own copy of this: the contact form, the
-promoter notifications and the invite emails each opened their own
+Several call sites used to carry their own copy of this: the contact form
+and the invite emails, for example, each opened their own
 ``SMTP_SSL`` on ``EMAIL_SERVER``, logged in with ``os.environ`` lookups and
 built their own ``FileHandler``. Only the message bodies actually differed,
 and those stay with their callers — the German/Schwiizerdütsch texts belong

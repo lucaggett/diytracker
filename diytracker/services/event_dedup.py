@@ -13,7 +13,7 @@ from diytracker.services.events import delete_event, upcoming_filter
 from diytracker.services.venue import normalize_name
 
 # The same show is sometimes entered twice (e.g. once scraped, once submitted
-# by a promoter under a slightly different title). Sharing this many distinct
+# by hand under a slightly different title). Sharing this many distinct
 # name words on the same date is treated as a candidate worth a human look —
 # always confirmed by hand, since name overlap alone doesn't prove duplication.
 MIN_SHARED_WORDS = 3

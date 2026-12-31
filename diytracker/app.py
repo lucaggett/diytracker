@@ -173,7 +173,7 @@ def create_app(config: Config | None = None) -> Flask:
 
     @app.context_processor
     def _inject_current_user():
-        # Templates only see the session; the header needs the promoter/admin
+        # Templates only see the session; the header needs the account's
         # flags to decide which nav links to render. Passed as the callable so
         # it stays lazy — most pages never touch it.
         return {"current_user": current_user}
@@ -213,7 +213,6 @@ def create_app(config: Config | None = None) -> Flask:
     from diytracker.blueprints.api import bp as api_bp
     from diytracker.blueprints.auth import bp as auth_bp
     from diytracker.blueprints.band import bp as band_bp
-    from diytracker.blueprints.promoter import bp as promoter_bp
     from diytracker.blueprints.public import bp as public_bp
     from diytracker.blueprints.submissions import bp as submissions_bp
 
@@ -222,7 +221,6 @@ def create_app(config: Config | None = None) -> Flask:
     app.register_blueprint(submissions_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
-    app.register_blueprint(promoter_bp)
     app.register_blueprint(band_bp)
 
     # Background jobs: one-shot `flask` commands run by systemd timers.

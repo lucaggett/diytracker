@@ -15,7 +15,6 @@ from diytracker.services.acts import set_origin
 from diytracker.services.events import EventData, create_event
 from diytracker.services.genre_catalog import resolve_genres
 from diytracker.services.ingest import ingest_event
-from diytracker.services.labels import create_label
 from diytracker.services.seo import slugify
 from diytracker.services.tags import resolve_tags
 from diytracker.services.venue import get_or_create_venue
@@ -25,7 +24,6 @@ from diytracker.services.venue_profiles import save_profile
 DEV_PASSWORD = "diytracker-dev"  # noqa: S105
 ACCOUNTS = [
     ("admin@example.com", {"is_admin": True}),
-    ("promoter@example.com", {"is_promoter": True, "can_submit": True}),
     ("submitter@example.com", {"can_submit": True}),
 ]
 
@@ -66,13 +64,13 @@ FOREIGN_BANDS = {"The Placeholder Kids": "Leeds (UK)", "Lorem Doom": "Leipzig (D
 # (days from today, title, venue, genres, tags, acts, price, extra fields)
 EVENTS = [
     (0, "Tonight in the Cellar", "keller", "Punk, Hardcore", "all ages",
-     "Rostige Nägel, Kellerkinder", "15", {"on_label": True}),
+     "Rostige Nägel, Kellerkinder", "15", {}),
     (3, "Doom Night", "halle", "Doom Metal, Sludge", "",
      "Lorem Doom, Nebelgrenze", "20", {}),
     (7, "Soirée punk", "cave", "Punk Rock", "benefit",
      "Les Faux Amis, Rostige Nägel", "10-20", {}),
     (12, "Benefit for the Rehearsal Room", "hafen", "Post-punk, Darkwave",
-     "benefit, free entry", "Nebelgrenze", "free", {"on_label": True}),
+     "benefit, free entry", "Nebelgrenze", "free", {}),
     (20, "Testfest", "halle", "Metal, Hardcore, Punk", "all ages",
      "Kellerkinder, Les Faux Amis, Lorem Doom, The Placeholder Kids", "45",
      {"is_festival": True, "nights": 2}),
@@ -83,7 +81,7 @@ EVENTS = [
     (45, "A Show with a Rather Long Name to See How the Cards Wrap", "hafen",
      "Indie, Shoegaze", "free entry", "Les Faux Amis", "free", {}),
     (-10, "Last Week's Show", "cave", "Punk", "",
-     "Les Faux Amis, Kellerkinder", "10", {"on_label": True}),
+     "Les Faux Amis, Kellerkinder", "10", {}),
     (-40, "Last Month's Show", "keller", "Black Metal", "",
      "Nebelgrenze, Lorem Doom", "20", {}),
 ]  # fmt: skip
@@ -119,9 +117,7 @@ def _account(email, rights):
 def seed():
     """Stage the sample data; the caller commits."""
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    admin, promoter, submitter = (_account(*account) for account in ACCOUNTS)
-    label = create_label("Crew Beispiel", promoter.email, admin)
-    label.description = "An invented crew, so there is a label page to look at."
+    admin, submitter = (_account(*account) for account in ACCOUNTS)
 
     venues = {key: get_or_create_venue(*row)[0] for key, row in VENUES.items()}
     for key, values in VENUE_PROFILES.items():
@@ -134,7 +130,6 @@ def seed():
     for days, name, venue, genres, tags, acts, price, extra in EVENTS:
         date = today + timedelta(days=days)
         nights = extra.get("nights", 0)
-        on_label = extra.get("on_label", False)
         data = EventData(
             name=name,
             date=date,
@@ -146,12 +141,11 @@ def seed():
             acts=acts,
             ticket_price=price,
             status=extra.get("status", "scheduled"),
-            label_id=label.id if on_label else None,
         )
         create_event(
             data,
             venue=venues[venue],
-            submitter=promoter if on_label else submitter,
+            submitter=submitter,
         )
     db.session.flush()
 

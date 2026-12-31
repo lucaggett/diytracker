@@ -12,6 +12,10 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Promoter accounts and labels are gone** (migration `0017_remove_promoters`). That covers the dashboard, claiming shows, label pages, `/admin/labels`, the label field on the event form and the edit notifications. Former promoters are regular accounts and can still submit. Shows stay on the calendar.
+  - `/label/...` links redirect to the calendar. Calendar subscriptions to a label (`/calendar.ics?label=...`) answer 410 instead of silently turning into the full calendar.
+  - **Server-side:** the migration deletes the labels, who owned them and which shows carried them; only the pre-deploy backup still has that. `flask db downgrade` restores the tables, but empty. Update diytracker-admin at the same time: its copy of the models still expects the old columns. Catalogs updated (de/fr/it).
+
 - **A mistyped end date can no longer take down the calendar.** The calendar lists a festival under each of its days, and nothing checked the end date, so an end year of 2206 made the homepage 334 MB and 9999 made it an error page. The event form now refuses an end date before the start or more than 60 days after it. Approving a scraped show drops an end date that far off, and the calendar stops at 60 days for events already stored. Catalogs updated (de/fr/it).
 
 - **Uploaded photos are turned upright and lose their metadata.** Phones often save a photo unrotated with a note saying which way is up. Resizing dropped the note, so those flyers ended up sideways, and the flyer reader saw them sideways too. Smaller photos were stored exactly as uploaded, including the GPS position a phone writes into them. Every JPEG and PNG upload is now rotated and saved again without its metadata. GIFs are still stored as uploaded, and so are the images already on the server.

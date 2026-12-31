@@ -53,7 +53,6 @@ _PAGE_ENDPOINTS = frozenset(
         "public.venues_index",
         "public.canton_page",
         "public.genre_page",
-        "public.label_page",
         "public.search",
         "public.archive_index",
         "public.archive_month",

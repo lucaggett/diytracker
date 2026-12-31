@@ -105,7 +105,7 @@ picks its language, and the matching blueprint handles it.
   `/en/...`, and the bare URL is German. One URL is one page, whatever the
   browser or session prefers. The footer switcher links straight to the other
   versions.
-- **Backstage pages** (admin, queue, submit, promoter) have no language in the
+- **Backstage pages** (admin, queue, submit) have no language in the
   URL. They use the language of the last public page a logged-in user viewed
   (kept in the session), then the browser's `Accept-Language`.
 

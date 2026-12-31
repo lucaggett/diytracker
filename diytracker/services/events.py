@@ -204,7 +204,6 @@ class EventData:
     end_date: object = None  # datetime.date
     is_festival: bool = False
     status: str = "scheduled"
-    label_id: int | None = None
     description: str | None = None
     source_url: str | None = None
     # A saved upload's path; None keeps the current flyer on update.
@@ -235,7 +234,6 @@ def event_data_from_form(form, actor, *, flyer=None, with_status=False):
         ticket_price=form.ticket_price.data,
         ticket_link=form.ticket_link.data,
         status=form.status.data if with_status else "scheduled",
-        label_id=int(form.label_id.data) if form.label_id.data else None,
         flyer=flyer,
     )
 
@@ -253,7 +251,6 @@ def _apply(event, data, venue):
     event.ticket_price = data.ticket_price
     event.ticket_link = strip_tracking_params(squash_ws(data.ticket_link))
     event.status = data.status
-    event.label_id = data.label_id
     event.venue_id = venue.id
     if data.description is not None:
         event.description = data.description
@@ -279,25 +276,16 @@ def create_event(data, *, venue, submitter):
 
 
 def update_event(event, data, *, venue, actor):
-    """Stage an edit of *event* and its audit entry. Returns the label id it
-    had before, so the caller can tell the label's promoter after the commit.
-    """
-    old_label_id = event.label_id
+    """Stage an edit of *event* and its audit entry."""
     _apply(event, data, venue)
-    label_note = (
-        f" label {old_label_id}->{event.label_id}"
-        if event.label_id != old_label_id
-        else ""
-    )
     record(
         "event.edit",
         "event",
         event.id,
         actor=actor,
-        detail=f"name={event.name!r} date={event.date}{label_note}",
+        detail=f"name={event.name!r} date={event.date}",
     )
     after_commit(bust_cache)
-    return old_label_id
 
 
 def delete_event(event, actor, replaced_by=None):

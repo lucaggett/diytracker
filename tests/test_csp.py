@@ -39,10 +39,8 @@ def _assert_csp_clean(resp, path, expect=()):
 
 
 @pytest.fixture
-def content(make_user, make_venue, make_event, make_label):
-    promoter = make_user(email="promoter@example.com", is_promoter=True)
-    label = make_label(promoter)
-    event = make_event(name="Doom Night", genre="Metal", label_id=label.id)
+def content(make_venue, make_event):
+    event = make_event(name="Doom Night", genre="Metal")
     db.session.add(
         ScrapedEvent(
             source="eventbot",
@@ -69,11 +67,11 @@ def content(make_user, make_venue, make_event, make_label):
     )
     make_venue(name="Empty Room", city="Bern", plz="3000", canton="BE")
     db.session.commit()
-    return {"event": event, "label": label, "promoter": promoter}
+    return {"event": event}
 
 
 def test_public_pages(client, content):
-    event, label = content["event"], content["label"]
+    event = content["event"]
     _assert_csp_clean(client.get("/"), "/", expect=('id="close-filters"', "event-item"))
     paths = [
         "/fr/",
@@ -82,7 +80,6 @@ def test_public_pages(client, content):
         f"/events/{event.id}/",
         f"/venues/{event.venue_id}/",
         "/map",
-        f"/label/{label.slug}/",
         "/archive/",
         "/help",
         "/about",
@@ -107,11 +104,6 @@ def test_backstage_pages(client, admin, login, content):
     }
     for path, expect in pages.items():
         _assert_csp_clean(client.get(path), path, expect)
-
-
-def test_promoter_dashboard(client, login, content):
-    login(content["promoter"])
-    _assert_csp_clean(client.get("/promoter/"), "/promoter/", ("data-confirm",))
 
 
 def test_csp_report_is_logged(client, caplog):

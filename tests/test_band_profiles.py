@@ -716,10 +716,6 @@ class TestBandOnlyAccounts:
         assert 'href="/submit"' not in html
         assert 'href="/band/"' in html
 
-    def test_promoter_may_submit_without_the_flag(self, client, login, make_user):
-        login(make_user(is_promoter=True, can_submit=False))
-        assert client.get("/submit").status_code == 200
-
     def test_new_account_defaults_to_no_submit(self, app):
         from diytracker.models import Submitter
 

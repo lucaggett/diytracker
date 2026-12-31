@@ -70,11 +70,6 @@
     </datalist>
   {% endif %}
 
-  {# Only rendered once at least one label exists ("" is always a choice). #}
-  {% if form.label_id.choices|length > 1 %}
-    {{ field(form.label_id, hint=_("Optional. The show will appear on the label's page.")) }}
-  {% endif %}
-
   <h3 class="font-bold uppercase tracking-wider text-sm border-b border-ink pb-1 mb-4 mt-6">{{ _('Ticket Details') }}</h3>
 
   {{ field(form.ticket_price, placeholder=_('Enter the ticket price')) }}

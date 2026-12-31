@@ -1,7 +1,7 @@
 """Non-admin accounts, managed by admins on /admin/accounts.
 
-Admins can create band-only, regular and promoter accounts, switch an
-account between those three types and resend its invite. Anything about
+Admins can create band-only and regular accounts, switch an
+account between those two types and resend its invite. Anything about
 admin rights, passwords or deleting accounts stays in the diytracker-admin
 tool, behind SSH: no function here reads or writes ``is_admin``, and the
 ones that change an account refuse admin accounts outright.
@@ -19,13 +19,12 @@ from diytracker.services.audit import record
 from diytracker.services.mail import send_mail
 from diytracker.services.search import like_patterns, normalise_query
 
-# type -> (can_submit, is_promoter). A band-only account can log in and edit
+# type -> can_submit. A band-only account can log in and edit
 # the band pages granted to it on /admin/bands, but can't put events on the
-# calendar or add genres and tags. Promoters can always submit and own labels.
+# calendar or add genres and tags.
 ACCOUNT_TYPES = {
-    "band": (False, False),
-    "regular": (True, False),
-    "promoter": (True, True),
+    "band": False,
+    "regular": True,
 }
 
 # Invite emails are sent, not rendered in a request, so they are not
@@ -78,11 +77,9 @@ class AccountError(ValueError):
 
 
 def account_type(user):
-    """'admin', 'promoter', 'regular' or 'band'."""
+    """'admin', 'regular' or 'band'."""
     if user.is_admin:
         return "admin"
-    if user.is_promoter:
-        return "promoter"
     return "regular" if user.can_submit else "band"
 
 
@@ -97,7 +94,7 @@ def list_accounts(search=None):
 def _apply_type(user, kind):
     if kind not in ACCOUNT_TYPES:
         raise AccountError(_("Unknown account type."))
-    user.can_submit, user.is_promoter = ACCOUNT_TYPES[kind]
+    user.can_submit = ACCOUNT_TYPES[kind]
 
 
 def _check_lang(lang):
@@ -136,7 +133,7 @@ def _refuse_admin(user):
 
 
 def set_account_type(user, kind, actor):
-    """Switch a non-admin account between band, regular and promoter.
+    """Switch a non-admin account between band and regular.
     Returns False when it already had that type.
     """
     _refuse_admin(user)

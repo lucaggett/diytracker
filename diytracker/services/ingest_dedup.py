@@ -58,7 +58,7 @@ def _similar(a, b):
 
 
 def name_similarity(a, b):
-    """Public fuzzy name compare for other callers (label claim suggestions):
+    """Public fuzzy name compare for other callers (auto-approval):
     same normalization + matching rules as the konzibot dedup.
     """
     return _similar(normalize_name(a), normalize_name(b))

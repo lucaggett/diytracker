@@ -55,7 +55,6 @@ RESERVED_SLUGS = frozenset(
         "login",
         "logout",
         "map",
-        "promoter",
         "queue",
         "robots.txt",
         "search",
@@ -417,7 +416,7 @@ def venue_json_ld(venue, coords=None, events=()):
 
 
 def collection_json_ld(name, description, url, events):
-    """CollectionPage + ItemList JSON-LD for genre/canton/label landing pages:
+    """CollectionPage + ItemList JSON-LD for genre/canton landing pages:
     a list of the upcoming events shown on that page, each pointing back at
     its own event page (which carries the full MusicEvent JSON-LD).
     """

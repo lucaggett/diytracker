@@ -2,13 +2,13 @@
 
 {% block title %}{{ _('Accounts') }} · diytracker.ch{% endblock %}
 
-{% set type_labels = {'admin': _('Admin'), 'promoter': _('Promoter'), 'regular': _('Regular'), 'band': _('Band only')} %}
+{% set type_labels = {'admin': _('Admin'), 'regular': _('Regular'), 'band': _('Band only')} %}
 
 {% block content %}
 <header class="mb-6">
   <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('ACCOUNTS') }}</h1>
   <p class="text-sm text-smudge mt-2 max-w-prose">
-    {{ _('Band-only accounts can edit the band pages granted to them on Bands. Regular accounts can also submit events. Promoters can submit and own labels. Admin rights, passwords and deleting accounts are handled in diytracker-admin.') }}
+    {{ _('Band-only accounts can edit the band pages granted to them on Bands. Regular accounts can also submit events. Admin rights, passwords and deleting accounts are handled in diytracker-admin.') }}
   </p>
 </header>
 

@@ -47,17 +47,16 @@ class TestForeignKeyEnforcement:
         assert rec.approved_event_id is None
         assert rec.status == ScrapedEvent.STATUS_PUBLISHED
 
-    def test_raw_delete_of_a_user_owning_labels_is_rejected(
-        self, app, make_user, make_label
+    def test_raw_delete_of_a_user_with_events_is_rejected(
+        self, app, make_user, make_event
     ):
-        # The admin tool refuses this with a readable message before it gets
-        # here (diytracker-admin, users.delete_user); what the app owns is the
+        # Accounts are deleted from diytracker-admin; what the app owns is the
         # constraint underneath, which has to hold whoever issues the DELETE.
-        promoter = make_user(email="promo@example.com", is_promoter=True)
-        make_label(promoter)
+        user = make_user()
+        make_event(submitter_id=user.id)
         with pytest.raises(IntegrityError):
             db.session.execute(
-                text("DELETE FROM submitter WHERE id = :id"), {"id": promoter.id}
+                text("DELETE FROM submitter WHERE id = :id"), {"id": user.id}
             )
         db.session.rollback()
-        assert db.session.get(type(promoter), promoter.id) is not None
+        assert db.session.get(type(user), user.id) is not None

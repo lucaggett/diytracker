@@ -74,10 +74,7 @@ class TestQueueAudit:
 
 
 class TestEventAudit:
-    def test_admin_edit_logs_label_change(
-        self, client, admin, login, make_event, make_user, make_label
-    ):
-        label = make_label(make_user(email="promo@example.com", is_promoter=True))
+    def test_admin_edit_is_logged(self, client, admin, login, make_event):
         event = make_event()
         login(admin)
         client.post(
@@ -89,12 +86,11 @@ class TestEventAudit:
                 "ticket_price": "10",
                 "status": "scheduled",
                 "venue_id": str(event.venue_id),
-                "label_id": str(label.id),
             },
         )
         row = ActionLog.query.filter_by(action="event.edit").one()
         assert row.target_id == event.id
-        assert f"label None->{label.id}" in row.detail
+        assert event.name in row.detail
 
     def test_admin_delete_logs_snapshot(self, client, admin, login, make_event):
         event = make_event(name="Doomed Show")
@@ -106,19 +102,3 @@ class TestEventAudit:
         assert "Doomed Show" in row.detail
         # The log row outlives its target.
         assert db.session.get(Event, event_id) is None
-
-
-class TestLabelAudit:
-    def test_claim_logs(self, client, make_user, make_label, make_event, login):
-        promoter = make_user(email="promo@example.com", is_promoter=True)
-        label = make_label(promoter)
-        event = make_event()
-        login(promoter)
-        client.post(
-            f"/promoter/events/{event.id}/claim", data={"label_id": str(label.id)}
-        )
-        row = ActionLog.query.filter_by(action="label.claim").one()
-        assert row.actor == promoter.email
-        assert row.target_type == "event"
-        assert row.target_id == event.id
-        assert f"label_id={label.id}" in row.detail

@@ -13,8 +13,8 @@ Each item is independent. Fix it with a regression test, and keep
 
 ## Data and schema
 - **Foreign keys to `submitter` have no `ondelete`** (`action_log.actor_id`,
-  `tag.added_by_id`, `genre.added_by_id`, `event.submitter_id`,
-  `label.promoter_id`): with `foreign_keys=ON`, deleting an account that ever
+  `tag.added_by_id`, `genre.added_by_id`, `event.submitter_id`):
+  with `foreign_keys=ON`, deleting an account that ever
   moderated or added something fails. Decide SET NULL per column.
 - **Tag names are unique only by exact case** (`ux_tag_name`); "All ages" and
   "all ages" can both be stored by two concurrent requests. Add a unique index
@@ -51,11 +51,10 @@ Each item is independent. Fix it with a regression test, and keep
   from `__table__`.
 
 ## Services and module boundaries
-- **Still committing outside `unit_of_work`:** the label routes
-  (`promoter.py`, to become `services/labels.py` mutations), auth, promoter
-  claims, page texts, clearing scrape suspects, and the view/suspect
+- **Still committing outside `unit_of_work`:** auth, page texts,
+  clearing scrape suspects, and the view/suspect
   counters. No `IntegrityError` handling exists yet for the check-then-insert
-  races (label name/slug, genre name).
+  races (genre name).
 - **Still in routes:** the Excel export (`admin.py`), sitemap queries and ICS
   filter building (`public.py`).
 - **Request middleware lives in `services/`** (`auth` decorators, `i18n`,

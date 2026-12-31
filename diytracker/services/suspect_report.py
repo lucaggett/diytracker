@@ -16,7 +16,7 @@ human, who acts on it via BLOCKED_IPS / BLOCKED_USER_AGENTS or
 /admin/scrape-suspects.
 
 Like the other mails it is plain German text and bypasses the Babel catalogs
-(see services/notifications.py). Timestamps are UTC throughout: ScrapeSuspect
+(see services/mail.py). Timestamps are UTC throughout: ScrapeSuspect
 columns are audit columns (models.utcnow), and nginx logs in UTC.
 """
 

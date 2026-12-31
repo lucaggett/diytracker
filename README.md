@@ -52,12 +52,6 @@ You don't need an account to browse. To add shows yourself, write to
 With one you can:
 
 - **Add shows.** They go straight into the calendar, no approval needed.
-- **Run a label page** for your crew, collective or label: logo,
-  description, links, and all your upcoming shows.
-- **Claim shows** that were already collected automatically, so they appear
-  on your label page.
-- **See how often** each of your shows' pages was opened, with bots
-  filtered out.
 
 Venues whose programme is read automatically are asked first, and the
 scraper identifies itself, follows `robots.txt` and stops when it is

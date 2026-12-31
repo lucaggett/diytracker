@@ -310,6 +310,56 @@ def test_concept_genres_no_op_in_new_database(migration_app):
     assert _sql("SELECT COUNT(*) FROM tag").scalar() == 0
 
 
+def test_promoters_become_submitters_and_events_survive(migration_app):
+    upgrade(revision="0016_auto_approval")
+    now = "2026-01-01 00:00:00"
+    for uid, email, promoter, can_submit in (
+        (1, "promoter@example.com", 1, 0),
+        (2, "band@example.com", 0, 0),
+        (3, "regular@example.com", 0, 1),
+    ):
+        _sql(
+            "INSERT INTO submitter (id, email, is_admin, is_promoter, can_submit, "
+            "notify_label_events) VALUES (?, ?, 0, ?, ?, 1)",
+            a=uid,
+            b=email,
+            c=promoter,
+            d=can_submit,
+        )
+    _sql(
+        "INSERT INTO venue (id, name, city, canton, plz, updated_at) "
+        "VALUES (1, 'Kiff', 'Aarau', 'AG', '5000', ?)",
+        a=now,
+    )
+    _sql(
+        "INSERT INTO label (id, name, slug, promoter_id, created_at, updated_at) "
+        "VALUES (1, 'Crew', 'crew', 1, ?, ?)",
+        a=now,
+        b=now,
+    )
+    _sql(
+        "INSERT INTO event (id, name, date, venue_id, ticket_price, doors, "
+        "submitter_id, label_id, is_festival, status, created_at, updated_at) "
+        "VALUES (1, 'Show', ?, 1, '10', '20:00:00', 1, 1, 0, 'scheduled', ?, ?)",
+        a=now,
+        b=now,
+        c=now,
+    )
+    _sql("INSERT INTO tag (id, name, created_at) VALUES (1, 'benefit', ?)", a=now)
+    # ON DELETE CASCADE: lost if the event table were rebuilt with FKs on.
+    _sql("INSERT INTO event_tag (event_id, tag_id, position) VALUES (1, 1, 0)")
+
+    upgrade()
+
+    assert _sql("SELECT id, can_submit FROM submitter ORDER BY id").fetchall() == [
+        (1, 1),
+        (2, 0),
+        (3, 1),
+    ]
+    assert _sql("SELECT name, submitter_id FROM event").fetchall() == [("Show", 1)]
+    assert _sql("SELECT COUNT(*) FROM event_tag").scalar() == 1
+
+
 def test_failed_foreign_key_check_rolls_the_whole_upgrade_back(migration_app):
     """The foreign key check ran after the migration had committed, and
     SQLite DDL committed statement by statement anyway: a failure left the

@@ -28,7 +28,6 @@ from diytracker.forms import (
 )
 from diytracker.models import (
     Event,
-    Label,
     Venue,
     VenueAccessibility,
     VenueProfile,
@@ -1021,34 +1020,9 @@ def band_page(act_slug):
 
 
 @localized_route("/label/<label_slug>/")
-def label_page(label_slug):
-    # Label pages stay live even with no upcoming events (unlike genre
-    # pages): promoters share the URL before their first show is posted.
-    label = Label.query.filter_by(slug=label_slug).first_or_404()
-    events = (
-        Event.query.options(joinedload(Event.venue))
-        .filter(Event.label_id == label.id, upcoming_filter())
-        .order_by(Event.date.asc())
-        .all()
-    )
-    # Label names are proper nouns, identical across locales — not wrapped in _().
-    page_description = _(
-        "Upcoming shows by %(label)s — dates, venues, prices and accessibility info.",
-        label=label.name,
-    )
-    return render_template(
-        "label_page.html",
-        label=label,
-        grouped_events=_group_events_by_date(events),
-        page_title=label.name,
-        page_description=page_description,
-        label_ld=collection_json_ld(
-            label.name,
-            page_description,
-            canonical_url(),
-            events,
-        ),
-    )
+def retired_label_page(label_slug):  # noqa: ARG001 - part of the URL
+    # Label pages were removed; links to them (flyers, search results) still work.
+    return redirect(url_for("public.calendar_view"), code=301)
 
 
 # --- Calendar export --------------------------------------------------------
@@ -1092,7 +1066,7 @@ def _ics_feed_cache_key():
 def calendar_ics():
     """Subscribable feed of upcoming shows, optionally filtered.
 
-    ?canton=, ?city=, ?genre=, ?label= and ?band= take slugs and resolve
+    ?canton=, ?city=, ?genre= and ?band= take slugs and resolve
     through the same directories the landing pages use; ?venue= takes the
     venue's ID. An unknown value 404s rather than silently returning the
     unfiltered feed, so a shared subscription URL can never quietly widen into
@@ -1131,11 +1105,10 @@ def calendar_ics():
         query = query.filter(parent_filter(info["name"]))
         name_parts.append(info["name"])
 
-    label_slug = request.args.get("label")
-    if label_slug:
-        label = Label.query.filter_by(slug=label_slug).first_or_404()
-        query = query.filter(Event.label_id == label.id)
-        name_parts.append(label.name)
+    # Label feeds were removed. Refuse old subscriptions instead of widening
+    # them to every show ("label" stays in the cache key for the same reason).
+    if request.args.get("label"):
+        abort(410)
 
     band_slug = request.args.get("band")
     if band_slug:
@@ -1287,14 +1260,6 @@ def sitemap():
     for slug in sorted(known_genre_directory()):
         pages += _sitemap_entries("public.genre_page", "daily", genre_slug=slug)
 
-    for label in Label.query.order_by(Label.slug.asc()).all():
-        pages += _sitemap_entries(
-            "public.label_page",
-            "daily",
-            label.updated_at.date().isoformat() if label.updated_at else None,
-            label_slug=label.slug,
-        )
-
     pages += _sitemap_entries("public.bands_index", "daily")
     for slug, info in sorted(band_pages().items()):
         pages += _sitemap_entries(
@@ -1419,10 +1384,7 @@ def llms_txt():
     cantons = sorted(canton_directory().items(), key=lambda kv: kv[1]["name"])
     genres = sorted(genre_directory().items(), key=lambda kv: kv[1]["name"])
     cities = sorted(city_directory().items(), key=lambda kv: kv[1]["name"])
-    labels = Label.query.order_by(Label.name.asc()).all()
-    body = render_template(
-        "llms.txt", cantons=cantons, cities=cities, genres=genres, labels=labels
-    )
+    body = render_template("llms.txt", cantons=cantons, cities=cities, genres=genres)
     return Response(body, mimetype="text/plain")
 
 

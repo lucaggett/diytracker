@@ -28,14 +28,13 @@ uv run flask --app diytracker.app:create_app seed-dev    # sample data and login
 uv run python app.py
 ```
 
-Open <http://localhost:5001>. `seed-dev` adds invented venues, bands, shows, a
-label and a review queue, plus three accounts for `/login`. The password is
-`diytracker-dev` for all of them:
+Open <http://localhost:5001>. `seed-dev` adds invented venues, bands, shows and a
+review queue, plus two accounts for `/login`. The password is
+`diytracker-dev` for both:
 
 | Account | Can |
 |---|---|
 | `admin@example.com` | do everything: `/admin`, `/queue` |
-| `promoter@example.com` | submit shows and run a label page: `/promoter/` |
 | `submitter@example.com` | submit shows: `/submit` |
 
 Good to know:

@@ -543,13 +543,13 @@ class TestHelpPage:
         # The bare URL is German even though the test client prefers English.
         resp = client.get("/help")
         assert resp.status_code == 200
-        assert "Labels anlegen und verwalten" in resp.data.decode()
+        assert "Eine Show eintragen" in resp.data.decode()
 
     def test_help_page_renders_each_locale(self, client):
         expected = {
-            "/en/help": "Creating and managing labels",
-            "/fr/help": "Créer et gérer un label",
-            "/it/help": "Creare e gestire un'etichetta",
+            "/en/help": "Adding a show",
+            "/fr/help": "Ajouter un concert",
+            "/it/help": "Inserire un concerto",
         }
         for path, heading in expected.items():
             html = client.get(path).data.decode()
@@ -579,77 +579,20 @@ class TestHelpPage:
         assert b"/help" in client.get("/sitemap.xml").data
 
 
-class TestLabelPage:
-    def test_label_page_lists_upcoming_event(
-        self, client, make_user, make_label, make_event
+class TestRetiredLabels:
+    def test_label_page_redirects_to_the_calendar(self, client):
+        for path, target in (("/label/crew/", "/"), ("/fr/label/crew/", "/fr/")):
+            resp = client.get(path)
+            assert resp.status_code == 301
+            assert resp.headers["Location"] == target
+
+    def test_label_feed_is_refused_even_with_the_full_feed_cached(
+        self, client, make_event
     ):
-        label = make_label(make_user(is_promoter=True))
-        make_event(name="Label Show", label_id=label.id)
-        make_event(name="Unrelated Show")
-        resp = client.get(f"/label/{label.slug}/")
-        assert resp.status_code == 200
-        assert b"Label Show" in resp.data
-        assert b"Unrelated Show" not in resp.data
-        assert label.name.encode() in resp.data
-
-    def test_label_page_uses_calendar_cards(
-        self, client, make_user, make_label, make_event
-    ):
-        label = make_label(make_user(is_promoter=True))
-        make_event(name="Label Show", label_id=label.id)
-        html = client.get(f"/label/{label.slug}/").data.decode()
-        assert 'class="date-card' in html
-        assert 'class="event-item' in html
-
-    def test_label_page_renders_description(self, client, make_user, make_label):
-        label = make_label(make_user(is_promoter=True))
-        label.description = "Basement shows since 2019."
-        db.session.commit()
-        html = client.get(f"/label/{label.slug}/").data.decode()
-        assert "Basement shows since 2019." in html
-
-    def test_label_page_without_events_stays_live(self, client, make_user, make_label):
-        label = make_label(make_user(is_promoter=True))
-        resp = client.get(f"/en/label/{label.slug}/")
-        assert resp.status_code == 200
-        assert b"No upcoming shows yet" in resp.data
-
-    def test_unknown_label_404s(self, client):
-        assert client.get("/label/nope/").status_code == 404
-
-    def test_label_meta_description_matches_json_ld(
-        self, client, make_user, make_label, make_event
-    ):
-        # Both used to be written out by hand in two places and had drifted.
-        # They now come from one page_description built in the view.
-        import json
-        import re
-
-        label = make_label(make_user(is_promoter=True))
-        make_event(name="Label Show", label_id=label.id)
-        html = client.get(f"/en/label/{label.slug}/").data.decode()
-
-        meta = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
-        ld = json.loads(
-            re.search(
-                r'<script type="application/ld\+json"[^>]*>(.*?)</script>',
-                html,
-                re.DOTALL,
-            ).group(1)
-        )
-        assert meta == ld["description"]
-        assert "accessibility info" in meta
-
-    def test_sitemap_includes_label_pages(self, client, make_user, make_label):
-        label = make_label(make_user(is_promoter=True))
-        resp = client.get("/sitemap.xml")
-        assert f"/label/{label.slug}/".encode() in resp.data
-
-    def test_label_slug_is_reserved_for_cantons(self):
-        from diytracker.services.seo import RESERVED_SLUGS
-
-        assert "label" in RESERVED_SLUGS
-        assert "promoter" in RESERVED_SLUGS
+        # Dropping the filter would hand old subscribers every show.
+        make_event()
+        assert client.get("/calendar.ics").status_code == 200
+        assert client.get("/calendar.ics?label=crew").status_code == 410
 
 
 class TestDisplayFontPreload:
@@ -704,7 +647,6 @@ class TestEndDateLimits:
                     }
                 )
             )
-            form.label_id.choices = [("", "")]
             form.validate()
             assert ("end_date" not in form.errors) is ok
 
