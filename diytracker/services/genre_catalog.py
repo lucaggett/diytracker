@@ -32,7 +32,6 @@ from diytracker.models import (
     Genre,
     GenreAlias,
     GenreSlugRedirect,
-    PageText,
     ParentGenre,
     db,
 )
@@ -577,8 +576,8 @@ def create_parent(name, actor):
 
 
 def rename_parent(parent, new_name, actor):
-    """Rename a parent. When its slug changes, the landing-page texts move to
-    the new slug and the old address keeps working as a 301.
+    """Rename a parent. When its slug changes, the old address keeps working
+    as a 301.
     """
     new_name = _clean_name(new_name)
     new_slug = _check_parent_name(new_name, exclude_id=parent.id)
@@ -588,9 +587,6 @@ def rename_parent(parent, new_name, actor):
     parent.name = new_name
     if new_slug != old_slug:
         parent.slug = new_slug
-        PageText.query.filter_by(kind="genre", key=old_slug).update(
-            {"key": new_slug}, synchronize_session=False
-        )
         # Renaming back onto a former slug: that redirect would now loop.
         GenreSlugRedirect.query.filter_by(slug=new_slug).delete()
         db.session.add(GenreSlugRedirect(slug=old_slug, parent_id=parent.id))
@@ -606,13 +602,10 @@ def rename_parent(parent, new_name, actor):
 
 
 def delete_parent(parent, actor):
-    """Delete a parent. Its genres become unassigned (Other) and its landing
-    page texts are dropped. Returns the number of genres unassigned.
-    """
+    """Delete a parent. Its genres become unassigned (Other). Returns how many."""
     orphaned = Genre.query.filter_by(parent_id=parent.id).update(
         {"parent_id": None}, synchronize_session=False
     )
-    PageText.query.filter_by(kind="genre", key=parent.slug).delete()
     record(
         "parent_genre_delete",
         "parent_genre",

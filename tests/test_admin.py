@@ -240,24 +240,10 @@ class TestVenueManagement:
 
 
 class TestExportsAndStatus:
-    def test_excel_export(self, client, admin, login, make_event):
-        login(admin)
-        make_event()
-        resp = client.get("/admin/export-excel")
-        assert resp.status_code == 200
-        assert "spreadsheetml" in resp.headers["Content-Type"]
-        assert resp.headers["Content-Disposition"].startswith("attachment")
-        # XLSX is a zip archive -> starts with PK.
-        assert resp.data[:2] == b"PK"
-
     def test_scrape_status_idle(self, client, admin, login):
         login(admin)
         resp = client.get("/admin/scrape-status")
         assert resp.get_json() == {"running": False}
-
-    def test_export_requires_admin(self, client, make_user, login):
-        login(make_user(is_admin=False))
-        assert client.get("/admin/export-excel").status_code == 403
 
 
 class TestAnalyticsStats:
@@ -319,81 +305,6 @@ class TestAnalyticsStats:
         assert resp.status_code == 200
         assert resp.get_json()["age_seconds"] > 86000
         assert threading.active_count() == threads_before
-
-
-class TestStatisticsPage:
-    def test_requires_admin(self, client):
-        resp = client.get("/admin/statistics")
-        assert resp.status_code == 302
-
-    def test_renders_sections(self, client, admin, login, make_event):
-        login(admin)
-        make_event(name="Some Show", ticket_price="15.-")
-        resp = client.get("/admin/statistics")
-        assert resp.status_code == 200
-        assert b"Most viewed events" in resp.data
-        assert b"Events over time" in resp.data
-        assert b"By genre" in resp.data
-        assert b"By canton" in resp.data
-        assert b"Top venues" in resp.data
-        assert b"Ticket prices" in resp.data
-        # No view data yet — the popularity table shows its empty state.
-        assert b"No upcoming events with view data yet." in resp.data
-
-    def test_shows_popularity_rows(self, client, admin, login, make_event):
-        from datetime import date
-
-        from diytracker.services.event_views import persist_event_day_counts
-
-        login(admin)
-        ev = make_event(name="Viewed Show", days_from_now=5)
-        persist_event_day_counts({(ev.id, date(2026, 7, 1)): (12, 7)})
-        resp = client.get("/admin/statistics")
-        assert b"Viewed Show" in resp.data
-        # The test client browses in English (Accept-Language), so public
-        # links carry the locale prefix.
-        assert f'href="/en/events/{ev.id}/"'.encode() in resp.data
-
-    def test_past_events_only_with_toggle(self, client, admin, login, make_event):
-        from datetime import date
-
-        from diytracker.services.event_views import persist_event_day_counts
-
-        login(admin)
-        ev = make_event(name="Bygone Show", days_from_now=-5)
-        persist_event_day_counts({(ev.id, date(2026, 7, 1)): (12, 7)})
-
-        resp = client.get("/admin/statistics")
-        assert b"Bygone Show" not in resp.data
-        assert b'aria-checked="false"' in resp.data
-
-        resp = client.get("/admin/statistics?past=1")
-        assert b"Bygone Show" in resp.data
-        assert b'aria-checked="true"' in resp.data
-
-    def test_most_visited_pages(self, client, admin, login, tmp_path, monkeypatch):
-        import json
-
-        from diytracker.services import page_views
-
-        path = tmp_path / "page_views.json"
-        monkeypatch.setattr(page_views, "PAGE_VIEWS_PATH", path)
-        login(admin)
-
-        resp = client.get("/admin/statistics")
-        assert b"Most visited pages" in resp.data
-
-        path.write_text(
-            json.dumps(
-                {
-                    "window_days": 30,
-                    "pages": [{"path": "/events/7/", "hits": 42, "visitors": 17}],
-                }
-            )
-        )
-        resp = client.get("/admin/statistics")
-        assert b'href="/events/7/"' in resp.data
-        assert b">42<" in resp.data
 
 
 class TestEditEventDuplicates:

@@ -179,7 +179,7 @@ and the other bands on the bill.
   two-show threshold from a single real show entered twice: Bl!mey and
   Reality Shift (Post Squat, 11.07), the KuZeB night (04.09), Servant and
   Spere (KiFF, 02.10), Flirt (Ebrietas, 15.06) and Primate Anthem (Stellwerk,
-  09.10). Worth a pass with `scripts/scan_queue_duplicates.py`, or a
+  09.10). Worth a pass on `/admin/dedup/events`, or a
   same-venue, same-day check in the threshold.
 - **Line-up typos:** "Flirtan" and "Firtan" (KiFF, 02.10) are the German black
   metal band Firtan. "Chi'qaq" and "Chi'q'aq" already fold into one act.

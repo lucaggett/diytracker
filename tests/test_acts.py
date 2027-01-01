@@ -336,12 +336,12 @@ class TestBandPage:
 class TestAdminBands:
     def test_backstage_nav_links_bands(self, client, admin, login):
         login(admin)
-        html = client.get("/admin/statistics").data.decode()
+        html = client.get("/admin/analytics").data.decode()
         assert 'href="/admin/bands"' in html
-        # Page texts, analytics and statistics sit behind "More", which is
+        # Auto-approval and analytics sit behind "More", which is
         # marked active when one of them is the current page.
         more = html[html.index("<details") : html.index("</details>")]
-        for path in ("/admin/page-texts", "/admin/analytics", "/admin/statistics"):
+        for path in ("/admin/auto-approval", "/admin/analytics"):
             assert f'href="{path}"' in more
         assert "text-bleed underline" in more[: more.index("</summary>")]
 

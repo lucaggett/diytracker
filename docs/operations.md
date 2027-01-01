@@ -104,8 +104,7 @@ uv run flask --app diytracker.app:create_app flyers backfill
 A venue merged into another, or an event deleted as a duplicate, keeps its
 URL: the `url_redirect` table maps the old ID to the one that replaced it, and
 `/venues/<id>/` / `/events/<id>/` answer 301. The app writes these rows itself
-in `merge_group` (so `scripts/merge_duplicate_venues.py` and
-`/admin/dedup/venues`), when events are merged on `/admin/dedup/events`, and
+in `merge_group` (`/admin/dedup/venues`), when events are merged on `/admin/dedup/events`, and
 when an event is deleted from `/admin` with "dup of #" filled in.
 
 Anything that deletes venues or events straight in the database writes no

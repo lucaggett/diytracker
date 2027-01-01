@@ -20,7 +20,7 @@
 {% endblock %}
 
 {% macro chip(label, href, active) -%}
-  <a href="{{ href }}"
+  <a href="{{ href }}" rel="nofollow"
      class="inline-block border-2 border-ink px-2 py-0.5 {{ 'bg-ink text-paper' if active else 'hover:bg-ink hover:text-paper' }}"
      {% if active %}aria-current="true"{% endif %}>{{ label }}</a>
 {%- endmacro %}

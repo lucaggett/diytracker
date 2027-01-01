@@ -25,7 +25,7 @@ def safe_redirect_target(target):
 
 def is_logged_in():
     """Whether the session names a logged-in user. No database lookup: for
-    hot paths (rate limiting, scrape detection, cache decisions) that only
+    hot paths (rate limiting, cache decisions) that only
     need to know the visitor has a session, not who they are.
     """
     return "user_id" in session

@@ -24,7 +24,6 @@ from sqlalchemy.orm import joinedload
 from diytracker.forms import (
     AccessibilityForm,
     CollaboratorRequestForm,
-    HelpAnswerForm,
 )
 from diytracker.models import (
     Event,
@@ -35,7 +34,7 @@ from diytracker.models import (
     utcnow,
 )
 from diytracker.services import bands as band_service
-from diytracker.services import help_tasks, seasonal, venue_profiles
+from diytracker.services import seasonal, venue_profiles
 from diytracker.services.acts import act_links, band_pages, canonical_slug
 from diytracker.services.archive import (
     adjacent_months,
@@ -69,10 +68,7 @@ from diytracker.services.i18n import (
 )
 from diytracker.services.ics import build_calendar
 from diytracker.services.limits import limiter
-from diytracker.services.mail import build_logger
-from diytracker.services.page_texts import get_page_text
 from diytracker.services.redirects import lookup_redirect
-from diytracker.services.scrape_detection import HONEYPOT_PATH
 from diytracker.services.search import (
     normalise_query,
     search_events,
@@ -299,63 +295,6 @@ def about():
         flash(_("Thanks! We will get back to you as soon as possible."))
         return redirect(url_for("public.about"))
     return render_template("about.html", form=form)
-
-
-_help_logger = None
-
-
-def _get_help_logger():
-    global _help_logger
-    if _help_logger is None:
-        _help_logger = build_logger("help", "help_answers.log")
-    return _help_logger
-
-
-@localized_route("/contribute/", methods=["GET", "POST"])
-# Same reasoning as /about: a public POST that sends mail. A little looser,
-# since one person may answer several small questions in a row.
-@limiter.limit("10 per hour", methods=["POST"])
-def contribute():
-    form = HelpAnswerForm()
-    if form.validate_on_submit():
-        task = form.task.data
-        honeypot_filled = bool((form.website.data or "").strip())
-        logger = _get_help_logger()
-        if honeypot_filled:
-            logger.info("honeypot task=%r answer=%r", task, form.answer.data[:200])
-        else:
-            with unit_of_work():
-                row = help_tasks.record_answer(
-                    task,
-                    form.answer.data,
-                    item=form.item.data,
-                    link=form.link.data,
-                    name=form.name.data,
-                    email=form.email.data,
-                    locale=g.get("locale", DEFAULT_LOCALE),
-                )
-            # Stored first, so a mail failure loses nothing: the answer is
-            # on /admin/help either way.
-            try:
-                help_tasks.send_answer_email(
-                    row, admin_url=url_for("admin.help_answers", _external=True)
-                )
-            except Exception:
-                logger.exception("send_failed id=%s task=%r", row.id, task)
-            else:
-                logger.info("sent id=%s task=%r", row.id, task)
-        flash(_("Thank you! Your answer has reached us."))
-        return redirect(url_for("public.contribute", _anchor=task))
-    failed = form if request.method == "POST" else None
-    return render_template(
-        "contribute.html",
-        tasks=help_tasks.TASKS,
-        task_titles=help_tasks.TASK_TITLES,
-        lists=help_tasks.task_lists(),
-        list_limit=help_tasks.LIST_LIMIT,
-        failed=failed,
-        canton_names={code: _(name) for code, name in CANTONS.items()},
-    )
 
 
 @localized_route("/calendars/")
@@ -707,7 +646,6 @@ def canton_page(canton_slug):
         grouped_events=_group_events_by_date(events),
         page_title=page_title,
         page_description=page_description,
-        intro_text=get_page_text("canton", canton_slug),
         canton_ld=collection_json_ld(
             page_title,
             page_description,
@@ -834,7 +772,6 @@ def genre_page(genre_slug):
         grouped_events=_group_events_by_date(events),
         page_title=page_title,
         page_description=page_description,
-        intro_text=get_page_text("genre", genre_slug),
         genre_ld=collection_json_ld(
             page_title,
             page_description,
@@ -1186,8 +1123,6 @@ def search():
 
 @localized_route("/archive/")
 def archive_index():
-    # Not to be confused with /events/archive/, the scrape-detection
-    # honeypot below — this is the real, visible archive.
     return render_template(
         "archive_index.html", directory=archive_directory(), datetime=datetime
     )
@@ -1247,7 +1182,6 @@ def sitemap():
     pages += _sitemap_entries("public.venue_map", "weekly")
     pages += _sitemap_entries("public.venues_index", "daily")
     pages += _sitemap_entries("public.calendars", "monthly")
-    pages += _sitemap_entries("public.contribute", "weekly")
     for doc in ("impressum", "agb", "datenschutz"):
         pages += _sitemap_entries("public.legal", "yearly", doc=doc)
 
@@ -1341,8 +1275,6 @@ def sitemap():
 
 @bp.route("/robots.txt")
 def robots():
-    # The honeypot disallow doubles as bait: polite crawlers skip it,
-    # scrapers that parse robots.txt for "interesting" paths walk into it.
     body = "\n".join(
         [
             # Awario's brand-monitoring crawler was the single heaviest
@@ -1352,10 +1284,15 @@ def robots():
             "User-agent: AwarioBot",
             "User-agent: AwarioRssBot",
             "User-agent: AwarioSmartBot",
+            # SEO crawlers, also refused by services/abuse.py.
+            "User-agent: AhrefsBot",
+            "User-agent: SERankingBacklinksBot",
+            "User-agent: Barkrowler",
+            "User-agent: serpstatbot",
+            "User-agent: MJ12bot",
             "Disallow: /",
             "",
             "User-agent: *",
-            f"Disallow: {HONEYPOT_PATH}",
             "Disallow: /admin",
             "Disallow: /login",
             # Unbounded query space: every ?q= is a distinct URL with no value
@@ -1364,6 +1301,13 @@ def robots():
             "Disallow: /fr/search",
             "Disallow: /it/search",
             "Disallow: /en/search",
+            # Canton x genre filters: thousands of URLs whose canonical is the
+            # plain page anyway.
+            *(
+                f"Disallow: {prefix}/{page}/?"
+                for prefix in ("", "/fr", "/it", "/en")
+                for page in ("bands", "venues")
+            ),
             # Retired language-switch redirects (now 410 Gone); harvested
             # copies of these URLs still circulate.
             "Disallow: /set-language/",
@@ -1386,14 +1330,6 @@ def llms_txt():
     cities = sorted(city_directory().items(), key=lambda kv: kv[1]["name"])
     body = render_template("llms.txt", cantons=cantons, cities=cities, genres=genres)
     return Response(body, mimetype="text/plain")
-
-
-@bp.route(HONEYPOT_PATH)
-def events_archive():
-    # Scrape-detection honeypot (services/scrape_detection.py flags the hit
-    # in its before_request hook). Render something plausible so scrapers
-    # don't realise they've been spotted.
-    return render_template("errors/404.html"), 200
 
 
 @bp.route("/set-language/<path:_rest>")

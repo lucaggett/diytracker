@@ -2,13 +2,12 @@
 # Started by the timers next to this file, never enabled on its own:
 #   diytracker-job@scrape.timer          every 6 hours
 #   diytracker-job@stats.timer           every 15 minutes
-#   diytracker-job@suspect-report.timer  hourly (sends only when a report is due)
 #
 # Install (see deploy/README.md):
 #   sudo cp deploy/diytracker-job@* /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now diytracker-job@scrape.timer \
-#       diytracker-job@stats.timer diytracker-job@suspect-report.timer
+#       diytracker-job@stats.timer
 #
 # Run one by hand:   sudo systemctl start diytracker-job@scrape.service
 #                    (the full name: deploy/sudoers-diytracker matches it literally)

@@ -15,7 +15,6 @@ dependencies = [
     "brotli>=1.2.1",
     "python-dotenv>=1.2.4",
     "email-validator>=2.4.0",
-    "openpyxl>=3.1",
     "pillow>=13.0.0",
     "requests>=2.28",
     "beautifulsoup4>=4.12",
@@ -137,7 +136,6 @@ ignore = [
 
 # Decorative randomness (image layout jitter) and local drawing constants
 # (W, H, BG, RED) -- neither is security-sensitive or a naming mistake.
-"diytracker/services/calendar_image.py" = ["S311", "N806"]
 
 # These two double as standalone CLIs (`main()` at the bottom, run by hand to
 # debug a venue parser); `print` is that interface, not stray debug output.

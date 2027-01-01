@@ -387,105 +387,6 @@ class TestIngestDedup:
         assert res.record.region == "ZH"
 
 
-class TestScanQueueDuplicates:
-    """scripts/scan_queue_duplicates re-derives the flag across the whole staged
-    queue: what a row collides with changes as the queue around it moves."""
-
-    def _seed_pair(self):
-        # Two eventbot rows for the same show, as ingest used to leave them: the
-        # second flagged, the first not. Ingest flags both now, but rows staged
-        # before that still look like this, and closing that gap retroactively
-        # is the whole job of the backfill.
-        common = {
-            "city": "Basel",
-            "venue_name": "Sommercasino",
-            "title": "Backfill Gig",
-        }
-        a = ingest_event(
-            _payload(
-                source="eventbot", source_id="p-a", start_date=_day_in(18), **common
-            )
-        ).record
-        b = ingest_event(
-            _payload(
-                source="eventbot", source_id="p-b", start_date=_day_in(18), **common
-            )
-        ).record
-        a.needs_review = False
-        a.review_reason = None
-        db.session.commit()
-        assert b.needs_review is True
-        return a, b
-
-    def test_dry_run_writes_nothing(self, app):
-        from scripts.scan_queue_duplicates import scan_queue
-
-        a, b = self._seed_pair()
-        result = scan_queue(dry_run=True)
-        assert result.strong == 2
-        db.session.refresh(a)
-        db.session.refresh(b)
-        assert a.needs_review is False
-
-    def test_flags_the_earlier_row_and_converges(self, app):
-        from scripts.scan_queue_duplicates import scan_queue
-
-        a, b = self._seed_pair()
-        result = scan_queue()
-        assert result.strong == 2
-        db.session.refresh(a)
-        db.session.refresh(b)
-        assert a.needs_review is True and b.needs_review is True
-        assert a.review_reason and b.review_reason
-        # Re-running recomputes the same verdict rather than accumulating.
-        again = scan_queue()
-        assert (again.strong, again.weak, again.cleared) == (2, 0, 0)
-
-    def test_clears_a_row_that_no_longer_collides(self, app):
-        from scripts.scan_queue_duplicates import scan_queue
-
-        a, b = self._seed_pair()
-        # `b` was flagged against `a`. Reject `a` and nothing collides with `b`
-        # any more — a stale flag would hide it from the queue forever.
-        a.status = ScrapedEvent.STATUS_REJECTED
-        db.session.commit()
-        result = scan_queue()
-        assert result.cleared == 1
-        db.session.refresh(b)
-        assert b.needs_review is False
-        assert b.review_reason is None
-
-    def test_weak_collision_leaves_the_row_in_the_queue(self, app):
-        from scripts.scan_queue_duplicates import scan_queue
-
-        day = _day_in(19)
-        ingest_event(
-            _payload(
-                source="petzi",
-                source_id="w-a",
-                title="One",
-                city="Chur",
-                venue_name="Beerbox",
-                start_date=day,
-            )
-        )
-        rec = ingest_event(
-            _payload(
-                source="petzi",
-                source_id="w-b",
-                title="Two",
-                city="Chur",
-                venue_name="Werkstatt",
-                start_date=day,
-            )
-        ).record
-        result = scan_queue()
-        assert result.weak == 2 and result.strong == 0
-        db.session.refresh(rec)
-        assert rec.needs_review is False
-        assert rec.review_reason
-
-
 @pytest.fixture
 def ingest_token(app):
     app.config["INGEST_TOKEN"] = "test-ingest-token"
@@ -724,7 +625,7 @@ class TestForwarder:
 
 class TestEventbotMapping:
     def test_record_maps_to_payload(self, app):
-        import scripts.import_eventbot as imp
+        import scripts.eventbot_forwarder as fwd
 
         rec = {
             "source": "signal:abc123group",
@@ -748,7 +649,7 @@ class TestEventbotMapping:
                 "links": [],
             },
         }
-        payload = imp.eventbot_to_payload(rec)
+        payload = fwd.eventbot_to_payload(rec)
         assert payload["source"] == "eventbot"
         assert payload["source_id"] == "e229ea0c5de4"
         assert payload["performers"] == "Archagathus, Skunk"

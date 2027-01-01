@@ -258,7 +258,7 @@ class TestAdminPanel:
     def test_stats_run_reaches_the_admin_page(
         self, app, client, admin, login, tmp_path, monkeypatch
     ):
-        from diytracker.services import event_views, page_views
+        from diytracker.services import event_views
 
         stats_path = tmp_path / "analytics_stats.json"
         monkeypatch.setattr(analytics, "STATS_PATH", stats_path)
@@ -272,9 +272,8 @@ class TestAdminPanel:
                 for n in range(50)
             )
         )
-        for module in (human_traffic, event_views, page_views):
+        for module in (human_traffic, event_views):
             monkeypatch.setattr(module, "find_log_files", lambda: [log])
-        monkeypatch.setattr(page_views, "PAGE_VIEWS_PATH", tmp_path / "page_views.json")
 
         assert analytics.generate_stats(app)
 

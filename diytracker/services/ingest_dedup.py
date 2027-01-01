@@ -85,8 +85,7 @@ def is_strong_match(match):
 
     This is the line between the two levels: strong matches set needs_review at
     ingest and block an approval, weak ones only warn. Also used by
-    scripts/scan_queue_duplicates.py and by the queue-duplicates page to
-    separate real collisions from same-night context.
+    the queue-duplicates page to separate real collisions from same-night context.
     """
     signals = set(match["signals"])
     return "title" in signals or {"venue", "city"} <= signals

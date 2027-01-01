@@ -10,9 +10,6 @@ than typing the field by hand.
 
 Off without ANTHROPIC_API_KEY. Every failure (no key, a refusal, a timeout,
 an undecodable image) ends as "nothing read", never as an error page.
-
-`flask eval-flyers` (diytracker/cli.py) runs the same call over published
-events' flyers to measure how often each field comes back right.
 """
 
 import base64
@@ -149,9 +146,8 @@ def read_flyer(image, media_type, *, model, api_key, today=None, system=None):
 
     None on any failure: a refusal, a cut-off answer, a timeout or another
     API error. *usage* is the response's token usage (None without one),
-    which `flask eval-flyers` adds up. *system* is the prompt from
-    system_prompt(), built here when not given; pass it to call this
-    outside an app context (eval-flyers' worker threads).
+    *system* is the prompt from system_prompt(),
+    built here when not given (that needs an app context).
     """
     today = today or date.today()
     client = anthropic.Anthropic(api_key=api_key, timeout=_TIMEOUT_S, max_retries=0)

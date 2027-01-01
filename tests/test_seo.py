@@ -482,25 +482,6 @@ class TestSitemapSeo:
         assert f"/events/{old.id}/".encode() not in data
 
 
-class TestCrawlerSafety:
-    def test_sitemap_and_robots_never_scored(self, client, app):
-        from diytracker.models import ScrapeSuspect
-        from diytracker.services.scrape_detection import detector
-
-        detector.enabled = True
-        detector.reset()
-        try:
-            # No browser headers, high rate — would normally accumulate score.
-            for _ in range(60):
-                client.get("/sitemap.xml")
-                client.get("/robots.txt")
-                client.get("/llms.txt")
-            assert ScrapeSuspect.query.count() == 0
-        finally:
-            detector.enabled = False
-            detector.reset()
-
-
 class TestLlmsTxt:
     def test_llms_txt_lists_cantons_and_genres(self, client, make_venue, make_event):
         make_event(genre="Hardcore", venue=make_venue(city="Winterthur", canton="ZH"))

@@ -22,10 +22,6 @@ Each item is independent. Fix it with a regression test, and keep
 - **No retention** on `event_daily_views`, `action_log`, `skipped_url`.
 - **`0004_event_genres` has no `downgrade()`**: `flask db downgrade` past it
   fails with an AttributeError instead of the "restore the backup" message.
-- **Scrape suspects are never pruned.** `scrape_suspect` was 45% of the
-  database (43k rows, mostly two-request IPs over `FLAG_THRESHOLD`). Add a
-  retention command on the job timer and a minimum request count before a row
-  is stored.
 - **Empty strings stand in for NULL** (`venue.coords`, `venue.canton`,
   `venue.plz`, `event.ticket_price`). Fix with a data migration.
 - **Venue names with trailing spaces** (`Kaschemme `, `Sedel `, …). The
@@ -34,16 +30,13 @@ Each item is independent. Fix it with a regression test, and keep
   write, and match identities on the normalized name.
 - **Structured data stored as strings:**
   - `Venue.coords` is `"lat,lon"` text; it should be `lat`/`lon` floats.
-  - `Event.ticket_price` is free text, parsed back into a number in `seo.py`
-    and `db_stats.py`. Add `price_kind` + `price_chf` next to the display
+  - `Event.ticket_price` is free text, parsed back into a number in `seo.py`. Add `price_kind` + `price_chf` next to the display
     text.
   - `ScrapedEvent.review_reason` is a `"; "`-joined list capped at 300
     characters. Compute it when needed.
-  - `ScrapeSuspect.signals`/`sample_paths` hold JSON in Text columns; use
-    `db.JSON`.
   - Sentinels: `"Unknown venue"` placeholder rows (`venue.PLACEHOLDER_VENUE_NAME`).
 - **Value sets as bare strings.** `Event.status`, the `VenueAccessibility`
-  value sets, `ActionLog.action` and `PageText.kind` have no single source.
+  value sets, and `ActionLog.action` have no single source.
   Introduce `StrEnum`s, derive form choices, JSON-LD and ICS mappings from
   them, and add CHECK constraints. (`events.EVENT_STATUSES` exists but
   nothing reads it yet.)
@@ -51,22 +44,21 @@ Each item is independent. Fix it with a regression test, and keep
   from `__table__`.
 
 ## Services and module boundaries
-- **Still committing outside `unit_of_work`:** auth, page texts,
-  clearing scrape suspects, and the view/suspect
-  counters. No `IntegrityError` handling exists yet for the check-then-insert
+- **Still committing outside `unit_of_work`:** auth
+  and the view counters. No `IntegrityError` handling exists yet for the check-then-insert
   races (genre name).
-- **Still in routes:** the Excel export (`admin.py`), sitemap queries and ICS
+- **Still in routes:** sitemap queries and ICS
   filter building (`public.py`).
 - **Request middleware lives in `services/`** (`auth` decorators, `i18n`,
-  `abuse`, `scrape_detection`, `limits`, `security`, `seo`). Move it to a
+  `abuse`, `limits`, `security`, `seo`). Move it to a
   `diytracker/web/` package.
-- **Import cycles:** `analytics` ↔ `human_traffic`/`event_views`/`page_views`,
+- **Import cycles:** `analytics` ↔ `human_traffic`/`event_views`,
   and `venue_parsers` ↔ `venue_sources`.
 - **`utils.py`** is mostly canton/geo data. Move it to a `geo` module with
   `services/cantons.py`, and move `clean_ticket_url` (which hard-codes
   metalgigs) into ingest.
 - **Traffic analysis parses the nginx logs in several places,** each with
-  its own bot filter (`event_views`, `human_traffic`, `scrape_detection`, and
+  its own bot filter (`event_views`, `human_traffic`, and
   the 270-line awk in `deploy/traffic_audit.sh`). Write one `logparse` module
   with a single `is_bot()`.
 
@@ -133,8 +125,8 @@ Each item is independent. Fix it with a regression test, and keep
 - **No lock against concurrent deploys** (`deploy.sh` from CI and
   `deploy_remote.sh` at once); add `flock`. A deploy also migrates while a
   scrape may be running on the old code.
-- **Stats panels disagree on day boundaries** (`event_views.py`/`page_views.py`
-  local time, `human_traffic.py` Swiss time, `suspect_report.py` UTC).
+- **Stats panels disagree on day boundaries** (`event_views.py`
+  local time, `human_traffic.py` Swiss time).
 - **pytest ignores every `DeprecationWarning`**, so APIs going away in 3.15
   won't show up in CI.
 - **`bands seed` follows redirects** when fetching avatars (`bands.py`
@@ -143,9 +135,8 @@ Each item is independent. Fix it with a regression test, and keep
 - **goaccess report served from the app origin, CSP-exempt**
   (`admin.analytics_view`): a goaccess escaping bug would be stored XSS in an
   admin session. Serve it sandboxed or from another origin.
-- Seven scripts add the repo to `sys.path` because `package = false`. Make
-  the project a package, and turn `merge_duplicate_venues.py` and
-  `import_eventbot.py` into `flask` commands with smoke tests.
+- Scripts add the repo to `sys.path` because `package = false`. Make the
+  project a package.
 - CI auto-commits formatting fixes to main. Gate on `ruff format --check`
   plus a pre-commit hook instead.
 - `static/css/output.css` is committed; CI rebuilds and commits it on `main`

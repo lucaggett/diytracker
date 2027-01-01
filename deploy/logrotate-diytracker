@@ -1,5 +1,5 @@
 # Rotate the app's own logs in logs/ (gunicorn access/error logs, contact
-# form, notifications, scraper, suspect report). Without this they grow
+# form, notifications, scraper). Without this they grow
 # forever, and the privacy policy (templates/legal/datenschutz_*.html)
 # promises that server logs, which hold IPs and contact-form messages, are
 # kept at most 90 days. Change both together.

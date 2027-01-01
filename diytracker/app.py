@@ -39,7 +39,6 @@ from diytracker.services.i18n import (
     select_locale,
 )
 from diytracker.services.limits import limiter
-from diytracker.services.scrape_detection import detector
 from diytracker.services.security import init_security_headers
 from diytracker.services.seo import (
     CantonSlugConverter,
@@ -96,10 +95,7 @@ def create_app(config: Config | None = None) -> Flask:
     db.init_app(app)
     cache.init_app(app)
     limiter.init_app(app)
-    # Before the detector: a rejected request short-circuits the remaining
-    # before_request hooks, so blocked clients never enter its scoring state.
     init_abuse_guard(app)
-    detector.init_app(app)
     Babel(app, locale_selector=select_locale)
     init_security_headers(app)
 

@@ -12,6 +12,13 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Less scraper traffic, and unused features removed** (migration `0018_drop_unused_tables`). In December 2026 under 1% of requests were people viewing pages; the same logs and the database showed which features nobody used.
+  - **Refused with a 429:** five SEO crawlers (Ahrefs, SE Ranking, Barkrowler, serpstat, MJ12) and clients that claim to be Chrome but send neither `Accept-Language` nor `sec-ch-ua`. Crawlers are also told to stay out of the canton and genre filters on `/bands/` and `/venues/`; the filters still work for visitors. Search engines, link previews, AI crawlers and calendar subscriptions are unaffected.
+  - **Scrape detector removed,** with its suspects page, weekly mail and honeypot link. It only recorded what is now refused.
+  - **Pages removed:** `/contribute/` and its admin inbox, the intro texts for canton and genre pages (neither held any data), the weekly calendar image, the Excel export (and with it `openpyxl`) and `/admin/statistics`. The Traffic panel on `/admin` stays, and views per event are still counted for diytracker-admin.
+  - **Scripts removed:** `merge_duplicate_venues`, `import_eventbot`, `scan_queue_duplicates` and `flask eval-flyers`. Use `/admin/dedup/venues` for duplicate venues.
+  - **Server-side:** before deploying, run `sudo systemctl disable --now diytracker-job@suspect-report.timer`, or it fails every hour. Afterwards install the new `deploy/sudoers-diytracker`. The migration deletes the detector's records; only the pre-deploy backup still has them. diytracker-admin reads `scrape_suspect` and needs updating too. Catalogs updated (de/fr/it).
+
 - **Promoter accounts and labels are gone** (migration `0017_remove_promoters`). That covers the dashboard, claiming shows, label pages, `/admin/labels`, the label field on the event form and the edit notifications. Former promoters are regular accounts and can still submit. Shows stay on the calendar.
   - `/label/...` links redirect to the calendar. Calendar subscriptions to a label (`/calendar.ics?label=...`) answer 410 instead of silently turning into the full calendar.
   - **Server-side:** the migration deletes the labels, who owned them and which shows carried them; only the pre-deploy backup still has that. `flask db downgrade` restores the tables, but empty. Update diytracker-admin at the same time: its copy of the models still expects the old columns. Catalogs updated (de/fr/it).

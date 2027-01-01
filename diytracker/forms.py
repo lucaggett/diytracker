@@ -17,7 +17,6 @@ from wtforms import (
 from wtforms.fields.datetime import DateTimeField
 from wtforms.fields.simple import BooleanField, HiddenField
 from wtforms.validators import (
-    AnyOf,
     DataRequired,
     Email,
     EqualTo,
@@ -28,7 +27,6 @@ from wtforms.validators import (
 )
 
 from diytracker.services import venue_profiles
-from diytracker.services.help_tasks import TASKS as HELP_TASKS
 from diytracker.utils import MAX_EVENT_DAYS, is_safe_link
 
 try:
@@ -403,17 +401,6 @@ class DeleteVenueForm(FlaskForm):
     pass
 
 
-class PageTextForm(FlaskForm):
-    """Per-locale intro texts for a canton/genre landing page. All fields
-    optional: blanking a locale deletes its row (de then serves as fallback).
-    """
-
-    text_de = TextAreaField(_l("German"), validators=[Optional()])
-    text_fr = TextAreaField(_l("French"), validators=[Optional()])
-    text_it = TextAreaField(_l("Italian"), validators=[Optional()])
-    text_en = TextAreaField(_l("English"), validators=[Optional()])
-
-
 _YPN = [("", "—"), ("yes", "Yes"), ("partial", "Partial"), ("no", "No")]
 _YN = [("", "—"), ("yes", "Yes"), ("no", "No")]
 _YNU = [("", "—"), ("yes", "Yes"), ("no", "No"), ("unknown", "Unknown")]
@@ -566,24 +553,3 @@ class CollaboratorRequestForm(FlaskForm):
 
 class GenreForm(FlaskForm):
     name = StringField(_l("Genre"), validators=[DataRequired(), Length(max=100)])
-
-
-class HelpAnswerForm(FlaskForm):
-    """One answer on /contribute/. Only the answer is required: people can
-    help without leaving a name or an address.
-    """
-
-    task = HiddenField(validators=[DataRequired(), AnyOf(HELP_TASKS)])
-    item = StringField(_l("Which one?"), validators=[Optional(), Length(max=200)])
-    answer = TextAreaField(
-        _l("Your answer"), validators=[DataRequired(), Length(min=2, max=2000)]
-    )
-    link = StringField(
-        _l("Link (optional)"), validators=[Optional(), Length(max=300), SafeLink()]
-    )
-    name = StringField(_l("Name (optional)"), validators=[Optional(), Length(max=100)])
-    email = StringField(
-        _l("Email (optional)"), validators=[Optional(), Email(), Length(max=200)]
-    )
-    # Honeypot, as on CollaboratorRequestForm: deliberately not validated.
-    website = StringField("Website", validators=[Optional(), Length(max=200)])

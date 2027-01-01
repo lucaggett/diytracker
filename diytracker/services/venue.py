@@ -531,8 +531,7 @@ def merge_group(survivor, losers):
     # Bulk UPDATE bypasses the ORM onupdate, so bump updated_at by hand —
     # the sitemap <lastmod> must reflect the venue change on these events.
     # Two events that were the same show at the two venues end up side by
-    # side; scripts/merge_duplicate_venues.py reports those
-    # (_find_event_collisions) so they can be resolved by hand.
+    # side; /admin/dedup/events finds those.
     stats["events_repointed"] = Event.query.filter(
         Event.venue_id.in_(loser_ids)
     ).update(

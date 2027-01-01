@@ -33,8 +33,6 @@ class TestLocalePrefixRouting:
     def test_meta_routes_are_never_prefixed(self, client):
         assert client.get("/fr/robots.txt", follow_redirects=True).status_code == 404
         assert client.get("/fr/sitemap.xml", follow_redirects=True).status_code == 404
-        # The scrape honeypot exists only at its bare path.
-        assert client.get("/fr/events/archive/").status_code == 404
 
     def test_links_stay_in_locale(self, client, make_event):
         ev = make_event()

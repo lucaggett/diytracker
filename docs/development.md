@@ -79,7 +79,7 @@ required. Optional features such as mail and the flyer reader are off until
 their variables are set. The code reads them in one place, `Config.from_env()`
 in `diytracker/config.py`.
 
-The scraper, the traffic stats and the suspect report are `flask` commands that systemd timers
+The scraper and the traffic stats are `flask` commands that systemd timers
 run in production (see [Background work](architecture.md#background-work)), so they will not run on a test instance unless manully called
 
 ## Schema changes

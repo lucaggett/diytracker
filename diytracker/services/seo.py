@@ -41,7 +41,6 @@ RESERVED_SLUGS = frozenset(
         "api",
         "calendar.ics",
         "calendars",
-        "contribute",
         "csp-report",
         "datenschutz",
         "events",
@@ -73,7 +72,7 @@ RESERVED_SLUGS = frozenset(
 class CantonSlugConverter(BaseConverter):
     """URL converter for /<canton-slug>/ landing pages: lowercase slugs only,
     with reserved segments excluded at routing time so paths like /logout
-    keep their original behavior (405, honeypot, ...) instead of being
+    keep their original behavior (405, ...) instead of being
     slash-redirected into the canton route.
     """
 

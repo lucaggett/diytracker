@@ -312,11 +312,9 @@ def generate_stats(app):
     # and scripts import analytics without an app.
     from diytracker.services.event_views import generate_event_view_stats
     from diytracker.services.human_traffic import generate_traffic_stats
-    from diytracker.services.page_views import generate_page_view_stats
 
     results = [
         _run_stats_job(app, "Analytics stats", generate_traffic_stats),
         _run_stats_job(app, "Event view stats", generate_event_view_stats),
-        _run_stats_job(app, "Page view stats", generate_page_view_stats),
     ]
     return all(results)
