@@ -517,21 +517,6 @@ class TestArchive:
         month_url = f"/archive/{past.date.year}/{past.date.month}/"
         assert month_url.encode() in resp.data
 
-    def test_honeypot_route_is_untouched(self, client, app):
-        """Regression: the real archive must not displace the scrape-detection
-        honeypot at /events/archive/ (which fake-404s with status 200)."""
-        from flask import url_for
-
-        resp = client.get("/events/archive/")
-        assert resp.status_code == 200
-        assert b"404" in resp.data
-        with app.test_request_context():
-            # lang_prefix=None pins the default-locale URL (g.locale may
-            # still be 'en' from the client request in this shared context).
-            assert url_for("public.archive_index", lang_prefix=None) == "/archive/"
-            # The honeypot is never localized, so no prefix regardless of locale.
-            assert url_for("public.events_archive") == "/events/archive/"
-
     def test_archive_slug_is_reserved_for_cantons(self):
         from diytracker.services.seo import RESERVED_SLUGS
 

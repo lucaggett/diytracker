@@ -51,7 +51,7 @@ fi
 # and whatever it wrote afterwards was lost. Their timers are paused and any
 # running job stopped for the duration. One unit per systemctl call: sudoers
 # matches each command line literally (deploy/sudoers-diytracker).
-jobs=(scrape stats suspect-report)
+jobs=(scrape stats)
 service_stopped=0
 timers_stopped=0
 restart_service() {

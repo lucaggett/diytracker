@@ -41,15 +41,15 @@ checkout alongside this one; everything else is on the web admin.
 
 ## Background jobs (`diytracker-job@.service` + timers)
 
-The scraper, the traffic stats and the suspect report are one-shot `flask`
-commands (`diytracker/cli.py`) started by systemd timers, each run in a
-fresh process. Install once:
+The scraper and the traffic stats are one-shot `flask` commands
+(`diytracker/cli.py`) started by systemd timers, each run in a fresh process.
+Install once:
 
 ```bash
 sudo cp deploy/diytracker-job@.service deploy/diytracker-job@*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now diytracker-job@scrape.timer \
-    diytracker-job@stats.timer diytracker-job@suspect-report.timer
+    diytracker-job@stats.timer
 systemctl list-timers 'diytracker-job@*'
 ```
 
@@ -168,15 +168,14 @@ rm -f instance/events.db-wal instance/events.db-shm   # stale WAL must not be ap
 # copy the new file to instance/events.db, then:
 uv run flask --app diytracker.app:create_app db current   # prints the revision
 sudo systemctl start diytracker
-sudo systemctl start diytracker-job@scrape.timer diytracker-job@stats.timer diytracker-job@suspect-report.timer
+sudo systemctl start diytracker-job@scrape.timer diytracker-job@stats.timer
 ```
 
 ## Log rotation (`logrotate-diytracker`)
 
 The privacy policy promises that server logs are kept at most 90 days. The
 app's own logs in `logs/` (gunicorn access/error logs, contact form,
-notifications, scraper, suspect report) rotate daily and are deleted after
-90 days:
+notifications, scraper) rotate daily and are deleted after 90 days:
 
 ```bash
 sudo install -m 644 deploy/logrotate-diytracker /etc/logrotate.d/diytracker

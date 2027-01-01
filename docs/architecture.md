@@ -18,7 +18,7 @@ diytracker/              The application package.
   app.py                 Flask app factory: config, extensions, blueprints,
                          and the `flask` job commands.
   cli.py                 Background jobs as one-shot `flask` commands
-                         (scrape, stats, suspect-report), run by systemd timers.
+                         (scrape, stats), run by systemd timers.
   paths.py               Single source of truth for repo-anchored paths
                          (instance/, logs/, static/, templates/, translations/)
                          so nothing depends on the process CWD.
@@ -36,8 +36,8 @@ diytracker/              The application package.
     submissions.py       The "submit an event" flow for non-admins, plus the
                          scraped-event approval queue.
     auth.py              Login, logout, invite-token password setup.
-    admin.py             Admin dashboard: event/venue editing, Excel export,
-                         analytics, weekly calendar image.
+    admin.py             Admin dashboard: event/venue editing,
+                         analytics.
     api.py               JSON endpoints: genre/tag/venue lookups,
                          POST /api/ingest.
 
@@ -62,8 +62,6 @@ diytracker/              The application package.
     venue.py             Venue matching, creation, edits, deletion, merging.
     venue_pages.py       Local bands and nearby venues for the venue pages.
     calendars.py         The hand-picked list on /calendars/, and what belongs on it.
-    help_tasks.py        The /contribute/ page: tasks, their lists from the data,
-                         and storing and mailing the answers.
     cities.py            Which cities get a landing page, and their venues.
     ingest_dedup.py      Fuzzy same-day duplicate matching for everything
                          entering the queue (ingest.md).
@@ -73,11 +71,10 @@ diytracker/              The application package.
     analytics.py         goaccess-style log report glue.
     human_traffic.py     Admin Traffic panel: human visitors and page views
                          counted from the nginx logs, bots removed.
-    calendar_image.py    OG-image generation for calendar pages.
     scrape_events.py     Source-specific scraping (scrapers.md).
     dev_seed.py          Sample data for development (`flask seed-dev`).
 
-scripts/                 Operational tools: eventbot forwarder/importer, i18n
+scripts/                 Operational tools: eventbot forwarder, i18n
                          extraction, email config checks, etc.
                          Run with `uv run python scripts/<name>.py`.
 
@@ -142,9 +139,8 @@ exits non-zero on failure:
 |---|---|---|
 | `scrape` | `diytracker-job@scrape.timer`, every 6 h | `services.scraper.run_scrape_now` |
 | `stats` | `diytracker-job@stats.timer`, every 15 min | `services.analytics.generate_stats` |
-| `suspect-report` | `diytracker-job@suspect-report.timer`, hourly | mails the report when due |
 
-All three run through the one template unit `deploy/diytracker-job@.service`.
+Both run through the one template unit `deploy/diytracker-job@.service`.
 systemd owns the schedule and never overlaps a job with itself; logs go to
 `journalctl -u diytracker-job@<name>`. The web workers only read what the
 jobs leave in `instance/`: the scrape holds `scrape.lock` while it runs

@@ -8,7 +8,8 @@ without a migration fails here instead of on the server.
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from flask_migrate import upgrade
+from flask_migrate import downgrade, upgrade
+from sqlalchemy import inspect
 
 from diytracker import config as app_config
 from diytracker.app import create_app
@@ -358,6 +359,37 @@ def test_promoters_become_submitters_and_events_survive(migration_app):
     ]
     assert _sql("SELECT name, submitter_id FROM event").fetchall() == [("Show", 1)]
     assert _sql("SELECT COUNT(*) FROM event_tag").scalar() == 1
+
+
+def test_unused_tables_go_and_a_downgrade_brings_back_the_same_schema(migration_app):
+    def schema():
+        names = ("scrape_suspect", "help_answer", "page_text")
+        with db.engine.connect() as conn:
+            inspector = inspect(conn)
+            return {
+                name: (
+                    [
+                        (c["name"], str(c["type"]), c["nullable"])
+                        for c in inspector.get_columns(name)
+                    ],
+                    [i["column_names"] for i in inspector.get_indexes(name)],
+                    [u["column_names"] for u in inspector.get_unique_constraints(name)],
+                )
+                for name in names
+                if inspector.has_table(name)
+            }
+
+    upgrade(revision="0017_remove_promoters")
+    before = schema()
+    assert len(before) == 3
+    _sql(
+        "INSERT INTO scrape_suspect (ip, first_seen, last_seen, score, request_count) "
+        "VALUES ('192.0.2.1', '2026-01-01', '2026-01-01', 4, 2)"
+    )
+    upgrade()
+    assert schema() == {}
+    downgrade(revision="0017_remove_promoters")
+    assert schema() == before
 
 
 def test_failed_foreign_key_check_rolls_the_whole_upgrade_back(migration_app):

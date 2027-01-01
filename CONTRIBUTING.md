@@ -5,13 +5,8 @@ and underground shows in Switzerland. You don't have to write code to help.
 
 ## Without code
 
-The [Help out](https://diytracker.ch/en/contribute/) page on the site lists
-small jobs that need no account at all: venues and bands we are missing
-details for, regions we know nothing about, testing and proofreading. Answer
-in the form under each task; it goes straight to us.
-
 Issues labelled [`No Code`](https://github.com/lucaggett/diytracker/labels/No%20Code)
-are the same kind of job, for people who prefer GitHub. **Answer in a comment
+are small jobs such as missing venue details or proofreading. **Answer in a comment
 on the issue** and someone else puts it into the repo.
 
 Missing show or wrong details on the site? Write to info@diytracker.ch.

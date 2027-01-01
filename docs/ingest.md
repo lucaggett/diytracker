@@ -26,9 +26,7 @@ on any staged row it collides with, which pulls both out of `/queue` and
 onto `/queue/duplicates` for triage; a **weak**
 one (the same night in the same town, nothing more — usually two
 unrelated bands) only records `review_reason`, and the row stays in the
-queue behind an inline notice. `scripts/scan_queue_duplicates.py`
-re-derives both across the existing backlog and is safe to re-run.
-
+queue behind an inline notice.
 Pending rows whose show is over, flagged or not, are rejected with the
 reason `past` when `/queue` or `/queue/duplicates` loads
 (`queue_review.purge_past`). Queue rows are never deleted: the row is what
@@ -75,11 +73,9 @@ and 201 as success and 422 as a permanent rejection.
 
 The eventbot runs on a separate machine, where it
 watches a Signal flyer group and keeps a source-agnostic store of
-parsed events plus the original flyer images. Two scripts connect it:
+parsed events plus the original flyer images. One script connects it:
 
 - `scripts/eventbot_forwarder.py` runs on the eventbot box via cron
   and POSTs each new record (content + flyer) to `/api/ingest` once,
   tracking delivery in a state file. It uses only the stdlib, so you
   can just copy it over.
-- `scripts/import_eventbot.py` is a one-shot local backfill from an
-  rsync'd copy of the store (see its docstring).

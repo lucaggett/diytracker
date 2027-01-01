@@ -382,27 +382,6 @@ class Submitter(db.Model):
         return f"{self.email} ({self.submission_code})"
 
 
-class PageText(db.Model):
-    """Admin-editable intro paragraph for a landing page, one row per locale.
-    kind is 'canton' or 'genre'; key is the page slug (zuerich, metal, ...).
-    Lookup falls back to the default locale; no row means no paragraph.
-    """
-
-    id = db.Column(db.Integer, primary_key=True)
-    kind = db.Column(db.String(20), nullable=False)
-    key = db.Column(db.String(120), nullable=False)
-    locale = db.Column(db.String(5), nullable=False)
-    text = db.Column(db.Text, nullable=False)
-    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
-
-    __table_args__ = (
-        db.UniqueConstraint("kind", "key", "locale", name="ux_page_text"),
-    )
-
-    def __repr__(self):
-        return f"<PageText {self.kind}/{self.key} [{self.locale}]>"
-
-
 class Genre(db.Model):
     """One genre in the catalog. Events link to it through event_genre.
 
@@ -758,25 +737,6 @@ class SkippedUrl(db.Model):
         return f"<SkippedUrl {self.url}: {self.reason}>"
 
 
-class ScrapeSuspect(db.Model):
-    """IPs flagged by services/scrape_detection.py as likely scrapers.
-    Detection-only: rows are evidence for the admin view, nothing is blocked.
-    """
-
-    id = db.Column(db.Integer, primary_key=True)
-    ip = db.Column(db.String(45), nullable=False, unique=True)  # v6 max length
-    first_seen = db.Column(db.DateTime, nullable=False, default=utcnow)
-    last_seen = db.Column(db.DateTime, nullable=False, default=utcnow)
-    score = db.Column(db.Float, nullable=False, default=0.0)
-    request_count = db.Column(db.Integer, nullable=False, default=0)
-    signals = db.Column(db.Text, nullable=True)  # JSON list of signal names
-    user_agent = db.Column(db.String(300), nullable=True)
-    sample_paths = db.Column(db.Text, nullable=True)  # JSON list of paths
-
-    def __repr__(self):
-        return f"<ScrapeSuspect {self.ip} score={self.score}>"
-
-
 class IpHostname(db.Model):
     """Cached reverse-DNS answers for the admin traffic views.
 
@@ -835,28 +795,3 @@ class ActionLog(db.Model):
 
     def __repr__(self):
         return f"<ActionLog {self.action} {self.target_type}={self.target_id} by {self.actor}>"
-
-
-class HelpAnswer(db.Model):
-    """An answer sent through /contribute/, where anyone can help without a
-    GitHub account. task is a key from services/help_tasks.TASKS; item names
-    what the answer is about (a venue, a band) when the task has a list.
-    Each answer is also mailed to the contact address; done_at is set by an
-    admin once the answer is in the data, or dismissed.
-    """
-
-    id = db.Column(db.Integer, primary_key=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)  # UTC
-    task = db.Column(db.String(40), nullable=False)
-    item = db.Column(db.String(200), nullable=True)
-    answer = db.Column(db.Text, nullable=False)
-    link = db.Column(db.String(300), nullable=True)
-    name = db.Column(db.String(100), nullable=True)
-    email = db.Column(db.String(200), nullable=True)
-    locale = db.Column(db.String(5), nullable=False)
-    done_at = db.Column(db.DateTime, nullable=True)  # UTC
-
-    __table_args__ = (db.Index("ix_help_answer_done_at", "done_at"),)
-
-    def __repr__(self):
-        return f"<HelpAnswer {self.id}: {self.task}>"

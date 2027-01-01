@@ -16,8 +16,6 @@
     ('admin.admin', _('Events')),
     ('admin.venues', _('Venues')),
     ('admin.bands', _('Bands')),
-    ('admin.scrape_suspects', _('Suspects')),
-    ('admin.help_answers', _('Help answers')),
   ] if _is_admin else [] %}
 {# Used less often: collapsed behind "More" so the bar stays one short row. #}
 {% set more_links = [
@@ -25,9 +23,7 @@
     ('admin.accounts', _('Accounts')),
     ('admin.dedup_venues', _('Duplicate venues')),
     ('admin.dedup_events', _('Duplicate events')),
-    ('admin.page_texts', _('Page Texts')),
     ('admin.analytics', _('Analytics')),
-    ('admin.statistics', _('Statistics')),
   ] if _is_admin else [] %}
 {% set _more_active = _active in more_links|map('first')|list %}
 {% macro nav_item(endpoint, label, active) -%}

@@ -59,7 +59,7 @@
   </p>
 </section>
 
-{# Action bar — export, weekly image. #}
+{# Action bar. #}
 <section class="border-2 border-ink bg-paper p-4 mb-6 flex flex-wrap items-center gap-4">
 
   <div class="ml-auto flex items-end gap-3">
@@ -73,32 +73,6 @@
       {{ _('Bands') }}
     </a>
 
-    <a href="{{ url_for('admin.export_excel') }}"
-       class="bg-paper text-ink border-2 border-ink text-xs uppercase tracking-widest px-4 py-2 hover:bg-ink hover:text-paper transition-colors">
-      {{ _('Export Excel') }}
-    </a>
-
-    <form action="{{ url_for('admin.weekly_calendar_image') }}" method="GET" class="flex items-end gap-2">
-      <div>
-        <label class="block text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Week of') }}</label>
-        <input type="date" name="week" value="{{ current_monday }}"
-               class="border-2 border-ink bg-paper px-2 py-1 text-sm focus:outline-hidden focus:border-bleed">
-      </div>
-      <div>
-        <label class="block text-xs uppercase tracking-widest text-smudge mb-1">{{ _('Genre') }}</label>
-        <select name="genre"
-                class="border-2 border-ink bg-paper px-2 py-1 text-sm focus:outline-hidden focus:border-bleed">
-          <option value="">{{ _('All') }}</option>
-          {% for g in parent_genres_order %}
-          <option value="{{ g }}">{{ g }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <button type="submit"
-              class="bg-paper text-ink border-2 border-ink text-xs uppercase tracking-widest px-4 py-2 hover:bg-bleed hover:text-paper hover:border-bleed transition-colors">
-        {{ _('Weekly Image') }}
-      </button>
-    </form>
   </div>
 </section>
 

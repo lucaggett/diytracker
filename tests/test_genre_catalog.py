@@ -5,7 +5,6 @@ import pytest
 from diytracker.models import (
     Genre,
     GenreSlugRedirect,
-    PageText,
     ParentGenre,
     db,
 )
@@ -129,16 +128,13 @@ class TestEdits:
         gc.set_genre_parent(_genre("Shoegaze"), _parent("Pop"), admin)
         assert make_event(genre="Shoegaze").parent_genre_names == ["Pop"]
 
-    def test_rename_moves_texts_and_redirects(self, client, admin, make_event):
-        db.session.add(PageText(kind="genre", key="hip-hop", locale="de", text="Hi"))
-        db.session.commit()
+    def test_rename_redirects_the_old_slug(self, client, admin, make_event):
         ev = make_event(genre="Rap")
 
         gc.rename_parent(_parent("Hip-Hop"), "Rap & Hip Hop", admin)
         assert ev.parent_genre_names == ["Rap & Hip Hop"]
         parent = _parent("Rap & Hip Hop")
         assert parent.slug == "rap-hip-hop"
-        assert PageText.query.filter_by(kind="genre").one().key == "rap-hip-hop"
         assert GenreSlugRedirect.query.one().slug == "hip-hop"
 
         resp = client.get("/genre/hip-hop/")
@@ -166,14 +162,10 @@ class TestEdits:
 
     def test_delete_unassigns_genres(self, app, admin, make_event):
         ev = make_event(genre="Reggae")
-        db.session.add(PageText(kind="genre", key="reggae-ska", locale="de", text="x"))
-        db.session.commit()
-
         gc.delete_parent(_parent("Reggae/Ska"), admin)
         db.session.refresh(ev)
         assert ev.parent_genre_names == ["Other"]
         assert _genre("Reggae").parent_id is None
-        assert PageText.query.count() == 0
 
     def test_move_swaps_neighbours(self, app):
         gc.move_parent(_parent("Hardcore"), "up")
@@ -421,9 +413,3 @@ class TestGenrePage:
         login(make_user())
         resp = client.post("/admin/genres/merge", data={"source": "a", "target": "b"})
         assert resp.status_code == 403
-
-    def test_weekly_image_accepts_db_parent(self, client, admin, login):
-        login(admin)
-        gc.create_parent("Noise Rock", admin)
-        resp = client.get("/admin/weekly-image?genre=Noise+Rock")
-        assert resp.status_code == 200

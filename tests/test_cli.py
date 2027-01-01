@@ -7,7 +7,7 @@ import json
 import os
 import subprocess
 
-from diytracker.services import analytics, scraper, suspect_report
+from diytracker.services import analytics, scraper
 
 COUNTS = {"created": 2, "duplicate": 1, "invalid": 0, "skipped": 3}
 
@@ -107,7 +107,7 @@ class TestScrapeProgress:
 
 class TestStatsCommand:
     def test_runs_every_generator_even_after_a_failure(self, app, monkeypatch):
-        from diytracker.services import event_views, human_traffic, page_views
+        from diytracker.services import event_views, human_traffic
 
         def boom():
             raise RuntimeError("goaccess missing")
@@ -119,34 +119,13 @@ class TestStatsCommand:
             "generate_event_view_stats",
             lambda: ran.append("ev") or (True, ""),
         )
-        monkeypatch.setattr(
-            page_views,
-            "generate_page_view_stats",
-            lambda: ran.append("pv") or (True, ""),
-        )
         result = app.test_cli_runner().invoke(args=["stats"])
-        assert ran == ["ev", "pv"]
+        assert ran == ["ev"]
         assert result.exit_code != 0
 
     def test_succeeds_when_every_generator_does(self, app, monkeypatch):
         monkeypatch.setattr(analytics, "_run_stats_job", lambda *a: True)
         assert app.test_cli_runner().invoke(args=["stats"]).exit_code == 0
-
-
-class TestSuspectReportCommand:
-    def test_not_due_does_nothing(self, app, monkeypatch):
-        sent = []
-        monkeypatch.setattr(suspect_report, "report_due", lambda a: False)
-        monkeypatch.setattr(suspect_report, "maybe_send_report", sent.append)
-        result = app.test_cli_runner().invoke(args=["suspect-report"])
-        assert result.exit_code == 0
-        assert sent == []
-
-    def test_failed_send_exits_non_zero(self, app, monkeypatch):
-        monkeypatch.setattr(suspect_report, "report_due", lambda a: True)
-        monkeypatch.setattr(suspect_report, "maybe_send_report", lambda a: False)
-        result = app.test_cli_runner().invoke(args=["suspect-report"])
-        assert result.exit_code != 0
 
 
 class TestSeedDev:

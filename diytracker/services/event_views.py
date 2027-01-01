@@ -19,21 +19,17 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import func
 from sqlalchemy.dialects.sqlite import insert
-from sqlalchemy.orm import joinedload
 
-from diytracker.models import Event, EventDailyViews, db
+from diytracker.models import EventDailyViews, db
 from diytracker.services.analytics import (
     STATS_WINDOW_DAYS,
     _build_valid_dates,
     _iter_filtered_lines,
     find_log_files,
 )
-from diytracker.services.events import upcoming_filter
 
 # Combined log format: IP ident user [date] "request" status size "ref" "ua".
-# Only successful GETs of event detail pages count; the path regex mirrors
-# _EVENT_PAGE_RE in services/scrape_detection.py (trailing slash required, so
-# the /events/archive/ honeypot never matches).
+# Only successful GETs of event detail pages count.
 _LINE_RE = re.compile(
     r"^(?P<ip>\S+) \S+ \S+ \[(?P<day>[^:\]]+)[^\]]*\] "
     r'"GET /events/(?P<event_id>\d+)/ HTTP[^"]*" (?P<status>\d{3}) \S+ '
@@ -126,45 +122,3 @@ def generate_event_view_stats() -> tuple[bool, str]:
 
     persist_event_day_counts(counts)
     return True, f"Event view counts updated for {len(counts)} event-day(s)"
-
-
-def event_popularity(limit=25, include_past=True):
-    """Events ranked by total recorded hits, most viewed first.
-
-    Returns [{"event_id", "event" (None when deleted), "hits", "visitors"}].
-    Visitors are sums of daily uniques, like the Traffic panel.
-
-    With include_past=False only events still to come are ranked, so the list
-    stays `limit` long instead of thinning out — deleted events drop out too,
-    since there's no date left to judge them by.
-    """
-    q = db.session.query(
-        EventDailyViews.event_id,
-        func.sum(EventDailyViews.hits).label("hits"),
-        func.sum(EventDailyViews.visitors).label("visitors"),
-    )
-    if not include_past:
-        q = q.join(Event, Event.id == EventDailyViews.event_id).filter(
-            upcoming_filter()
-        )
-    rows = (
-        q.group_by(EventDailyViews.event_id)
-        .order_by(func.sum(EventDailyViews.hits).desc())
-        .limit(limit)
-        .all()
-    )
-    events = {
-        event.id: event
-        for event in Event.query.options(joinedload(Event.venue)).filter(
-            Event.id.in_([row.event_id for row in rows])
-        )
-    }
-    return [
-        {
-            "event_id": row.event_id,
-            "event": events.get(row.event_id),
-            "hits": row.hits,
-            "visitors": row.visitors,
-        }
-        for row in rows
-    ]

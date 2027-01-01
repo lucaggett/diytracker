@@ -33,12 +33,9 @@ class TestParseLine:
         assert event_views._parse_line(_line(status=302)) is None
         assert event_views._parse_line(_line(method="POST")) is None
 
-    def test_ignores_other_paths_and_honeypot(self):
+    def test_ignores_other_paths(self):
         assert event_views._parse_line(_line(path="/")) is None
         assert event_views._parse_line(_line(path="/venues/3/")) is None
-        # The scrape-detection honeypot lives at /events/archive/ — it must
-        # never be counted as an event view.
-        assert event_views._parse_line(_line(path="/events/archive/")) is None
         # Missing trailing slash (nginx logs the redirect separately).
         assert event_views._parse_line(_line(path="/events/12", status=308)) is None
 
@@ -132,33 +129,3 @@ class TestGenerateEventViewStats:
         success, _message = event_views.generate_event_view_stats()
         assert success is True
         assert EventDailyViews.query.count() == 0
-
-
-class TestEventPopularity:
-    def test_ranks_by_total_hits_and_joins_events(self, app, make_event):
-        popular = make_event(name="Popular Show")
-        quiet = make_event(name="Quiet Show")
-        event_views.persist_event_day_counts(
-            {
-                (popular.id, date(2026, 7, 9)): (10, 4),
-                (popular.id, date(2026, 7, 10)): (5, 2),
-                (quiet.id, date(2026, 7, 9)): (3, 3),
-            }
-        )
-        ranking = event_views.event_popularity()
-        assert [row["event_id"] for row in ranking] == [popular.id, quiet.id]
-        assert ranking[0]["hits"] == 15
-        assert ranking[0]["visitors"] == 6
-        assert ranking[0]["event"].name == "Popular Show"
-
-    def test_tolerates_deleted_event_ids(self, app):
-        event_views.persist_event_day_counts({(424242, date(2026, 7, 9)): (9, 9)})
-        ranking = event_views.event_popularity()
-        assert ranking[0]["event_id"] == 424242
-        assert ranking[0]["event"] is None
-
-    def test_respects_limit(self, app):
-        counts = {(i, date(2026, 7, 9)): (i, 1) for i in range(1, 6)}
-        event_views.persist_event_day_counts(counts)
-        assert len(event_views.event_popularity(limit=2)) == 2
-        assert event_views.event_popularity(limit=2)[0]["event_id"] == 5

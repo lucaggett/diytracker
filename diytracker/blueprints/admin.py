@@ -1,5 +1,3 @@
-import io
-import json
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -29,7 +27,6 @@ from diytracker.forms import (
     DeleteVenueForm,
     EventEditForm,
     MergeForm,
-    PageTextForm,
     RemoveBandMemberForm,
     VenueEditForm,
     get_canton_choices,
@@ -39,11 +36,8 @@ from diytracker.models import (
     BandMember,
     Event,
     Genre,
-    HelpAnswer,
-    PageText,
     ParentGenre,
     ScrapedEvent,
-    ScrapeSuspect,
     ScreenedName,
     Submitter,
     Tag,
@@ -54,9 +48,7 @@ from diytracker.models import (
 from diytracker.services import accounts as account_service
 from diytracker.services import (
     auto_approval,
-    db_stats,
     event_dedup,
-    help_tasks,
     venue_profiles,
 )
 from diytracker.services import bands as band_service
@@ -82,8 +74,6 @@ from diytracker.services.auth import (
     safe_redirect_target,
 )
 from diytracker.services.cache import bust_cache
-from diytracker.services.calendar_image import generate_weekly_calendar_image
-from diytracker.services.event_views import event_popularity
 from diytracker.services.events import delete_event as delete_event_service
 from diytracker.services.events import (
     event_data_from_form,
@@ -97,18 +87,13 @@ from diytracker.services.genre_catalog import (
     create_parent,
     delete_parent,
     find_genre,
-    genre_slugs,
     merge_genre,
     move_parent,
-    parent_genre_names,
     rename_parent,
 )
 from diytracker.services.genre_catalog import set_genre_parent as assign_genre_parent
-from diytracker.services.i18n import SUPPORTED_LOCALES
 from diytracker.services.ingest_dedup import find_calendar_duplicates
 from diytracker.services.limits import limiter
-from diytracker.services.page_texts import valid_page_text_keys
-from diytracker.services.page_views import read_page_views
 from diytracker.services.scraper import (
     SCRAPE_INTERVAL_HOURS,
     get_last_scrape_time,
@@ -130,18 +115,8 @@ from diytracker.services.venue import (
 from diytracker.services.venue import delete_venue as delete_venue_service
 from diytracker.services.venue import merge_venues as merge_venues_service
 from diytracker.services.venue import scan_duplicates as venue_dedup_scan
-from diytracker.utils import CANTONS
 
 bp = Blueprint("admin", __name__)
-
-
-def _excel_safe(value):
-    """Neutralise spreadsheet formula injection: user/scraper strings starting
-    with a formula trigger character would otherwise execute when opened.
-    """
-    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@"):
-        return "'" + value
-    return value
 
 
 def _fmt_duration(td):
@@ -190,8 +165,6 @@ def admin():
         if next_scrape and next_scrape > now
         else "soon"
     )
-    today = now.date()
-    current_monday = (today - timedelta(days=today.weekday())).isoformat()
     return render_template(
         "admin.html",
         events=events,
@@ -202,8 +175,6 @@ def admin():
         time_since_last=time_since_last,
         time_until_next=time_until_next,
         scrape_running=is_running(),
-        current_monday=current_monday,
-        parent_genres_order=[*parent_genre_names(), OTHER],
         analytics_stats=read_stats(),
     )
 
@@ -569,96 +540,6 @@ def scrape_status():
     )
 
 
-@bp.route("/admin/export-excel")
-@admin_required
-def export_excel():
-    import openpyxl
-    from openpyxl.styles import Font
-
-    events = (
-        Event.query.options(joinedload(Event.venue)).order_by(Event.date.asc()).all()
-    )
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Events"
-
-    headers = [
-        "Date",
-        "Name",
-        "Acts",
-        "Genre",
-        "Venue",
-        "City",
-        "Canton",
-        "Doors",
-        "Ticket Price",
-        "Ticket Link",
-        "Source URL",
-    ]
-    bold = Font(bold=True)
-
-    current_date = None
-    row_num = 1
-
-    for event in events:
-        event_date = event.date.date() if event.date else None
-        if event_date != current_date:
-            if current_date is not None:
-                row_num += 1
-            cell = ws.cell(
-                row=row_num,
-                column=1,
-                value=event_date.strftime("%A, %d %B %Y") if event_date else "Unknown",
-            )
-            cell.font = bold
-            row_num += 1
-            for col, h in enumerate(headers, 1):
-                cell = ws.cell(row=row_num, column=col, value=h)
-                cell.font = bold
-            row_num += 1
-            current_date = event_date
-
-        venue = event.venue
-        ws.cell(
-            row=row_num,
-            column=1,
-            value=event_date.strftime("%Y-%m-%d") if event_date else "",
-        )
-        ws.cell(row=row_num, column=2, value=_excel_safe(event.name))
-        ws.cell(row=row_num, column=3, value=_excel_safe(event.acts))
-        ws.cell(row=row_num, column=4, value=_excel_safe(event.genre_names))
-        ws.cell(row=row_num, column=5, value=_excel_safe(venue.name) if venue else "")
-        ws.cell(row=row_num, column=6, value=_excel_safe(venue.city) if venue else "")
-        ws.cell(row=row_num, column=7, value=_excel_safe(venue.canton) if venue else "")
-        ws.cell(
-            row=row_num,
-            column=8,
-            value=event.doors.strftime("%H:%M") if event.doors else "",
-        )
-        ws.cell(row=row_num, column=9, value=_excel_safe(event.ticket_price))
-        ws.cell(row=row_num, column=10, value=_excel_safe(event.ticket_link))
-        ws.cell(row=row_num, column=11, value=_excel_safe(event.source_url))
-        row_num += 1
-
-    for col in ws.columns:
-        max_len = 0
-        col_letter = col[0].column_letter
-        for cell in col:
-            if cell.value:
-                max_len = max(max_len, len(str(cell.value)))
-        ws.column_dimensions[col_letter].width = min(max_len + 2, 50)
-
-    buf = io.BytesIO()
-    wb.save(buf)
-    buf.seek(0)
-    return send_file(
-        buf,
-        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        as_attachment=True,
-        download_name=f"events_{datetime.now().strftime('%Y%m%d')}.xlsx",
-    )
-
-
 @bp.route("/admin/analytics", methods=["GET", "POST"])
 @admin_required
 def analytics():
@@ -701,49 +582,6 @@ def analytics_stats():
     if stats is None:
         return jsonify({"status": "pending"}), 202
     return jsonify({"status": "ok", "age_seconds": age, **stats})
-
-
-@bp.route("/admin/statistics")
-@admin_required
-def statistics():
-    show_past = request.args.get("past") == "1"
-    return render_template(
-        "admin_statistics.html",
-        popularity=event_popularity(include_past=show_past),
-        show_past=show_past,
-        page_views=read_page_views(),
-        monthly=db_stats.monthly_series(),
-        yearly=db_stats.events_per_year(),
-        by_genre=db_stats.events_by_parent_genre(),
-        by_canton=db_stats.events_by_canton(),
-        top_venues=db_stats.top_venues(),
-        price_stats=db_stats.ticket_price_stats(),
-    )
-
-
-@bp.route("/admin/scrape-suspects", methods=["GET"])
-@admin_required
-def scrape_suspects():
-
-    suspects = ScrapeSuspect.query.order_by(ScrapeSuspect.last_seen.desc()).all()
-    rows = [
-        {
-            "suspect": s,
-            "signals": json.loads(s.signals or "[]"),
-            "sample_paths": json.loads(s.sample_paths or "[]"),
-        }
-        for s in suspects
-    ]
-    return render_template("scrape_suspects.html", rows=rows)
-
-
-@bp.route("/admin/scrape-suspects/clear", methods=["POST"])
-@admin_required
-def clear_scrape_suspects():
-    deleted = ScrapeSuspect.query.delete()
-    db.session.commit()
-    flash(_("Cleared %(n)d suspect(s).", n=deleted), "success")
-    return redirect(url_for("admin.scrape_suspects"))
 
 
 @bp.route("/admin/auto-approval")
@@ -814,126 +652,6 @@ def unscreen_name(name_id):
     with unit_of_work():
         auto_approval.unlist(row, current_user())
     return redirect(url_for("admin.auto_approval_page"))
-
-
-@bp.route("/admin/help")
-@admin_required
-def help_answers():
-    # Answers from /contribute/: open ones first, oldest first so nothing
-    # waits forever; the last 50 done ones below for reference.
-    open_rows = (
-        db.session.query(HelpAnswer)
-        .filter(HelpAnswer.done_at.is_(None))
-        .order_by(HelpAnswer.created_at)
-        .all()
-    )
-    done_rows = (
-        db.session.query(HelpAnswer)
-        .filter(HelpAnswer.done_at.isnot(None))
-        .order_by(HelpAnswer.done_at.desc())
-        .limit(50)
-        .all()
-    )
-    return render_template(
-        "admin_help.html",
-        open_rows=open_rows,
-        done_rows=done_rows,
-        task_titles=help_tasks.TASK_TITLES,
-    )
-
-
-@bp.route("/admin/help/<int:answer_id>/done", methods=["POST"])
-@admin_required
-def help_answer_done(answer_id):
-    row = db.get_or_404(HelpAnswer, answer_id)
-    done = request.form.get("done", "1") == "1"
-    with unit_of_work():
-        help_tasks.set_done(row, done)
-        action = "help_answer_done" if done else "help_answer_reopened"
-        record(action, "help_answer", row.id, current_user())
-    return redirect(url_for("admin.help_answers"))
-
-
-@bp.route("/admin/weekly-image")
-@admin_required
-def weekly_calendar_image():
-    week_param = request.args.get("week", "")
-    try:
-        ref = datetime.strptime(week_param, "%Y-%m-%d").date()
-    except ValueError:
-        ref = datetime.now().date()
-    monday = ref - timedelta(days=ref.weekday())
-
-    genre_param = (request.args.get("genre") or "").strip() or None
-    if genre_param not in [*parent_genre_names(), OTHER]:
-        genre_param = None
-
-    img = generate_weekly_calendar_image(monday, parent_genre=genre_param)
-    buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    buf.seek(0)
-    suffix = f"_{genre_param.lower().replace('/', '-')}" if genre_param else ""
-    return send_file(
-        buf,
-        mimetype="image/png",
-        as_attachment=True,
-        download_name=f"events_week_{monday.strftime('%Y-%m-%d')}{suffix}.png",
-    )
-
-
-# --- Landing-page intro texts ------------------------------------------------
-
-
-@bp.route("/admin/page-texts")
-@admin_required
-def page_texts():
-
-    # Which locales already have a text, per page: {(kind, key): {locales}}.
-    locales_by_page = {}
-    for row in PageText.query.all():
-        locales_by_page.setdefault((row.kind, row.key), set()).add(row.locale)
-    cantons = sorted((slugify(name), name) for name in CANTONS.values())
-    genres = sorted(genre_slugs().items())
-    return render_template(
-        "page_texts.html",
-        cantons=cantons,
-        genres=genres,
-        locales_by_page=locales_by_page,
-    )
-
-
-@bp.route("/admin/page-texts/<kind>/<key>", methods=["GET", "POST"])
-@admin_required
-def edit_page_text(kind, key):
-
-    if kind not in ("canton", "genre") or key not in valid_page_text_keys()[kind]:
-        abort(404)
-
-    rows = {row.locale: row for row in PageText.query.filter_by(kind=kind, key=key)}
-    form = PageTextForm()
-    if request.method == "POST" and form.validate_on_submit():
-        for locale in SUPPORTED_LOCALES:
-            text = (getattr(form, f"text_{locale}").data or "").strip()
-            row = rows.get(locale)
-            if text:
-                if row is None:
-                    db.session.add(
-                        PageText(kind=kind, key=key, locale=locale, text=text)
-                    )
-                elif row.text != text:
-                    row.text = text
-            elif row is not None:
-                # Blanking a locale deletes its row so the de-fallback applies.
-                db.session.delete(row)
-        db.session.commit()
-        bust_cache()
-        flash(_("Page text saved."))
-        return redirect(url_for("admin.page_texts"))
-    if request.method == "GET":
-        for locale in SUPPORTED_LOCALES:
-            if locale in rows:
-                getattr(form, f"text_{locale}").data = rows[locale].text
-    return render_template("edit_page_text.html", form=form, kind=kind, key=key)
 
 
 # --- Genre taxonomy ----------------------------------------------------------
