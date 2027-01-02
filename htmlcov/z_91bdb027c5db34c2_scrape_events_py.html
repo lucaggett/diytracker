@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for diytracker/services/scrape_events.py: 81%</title>
+    <title>Coverage for diytracker/services/scrape_events.py: 82%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
     <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -12,7 +12,7 @@
     <div class="content">
         <h1>
             <span class="text">Coverage for </span><b>diytracker<span class="sep">/</span>services<span class="sep">/</span>scrape_events.py</b>:
-            <span class="pc_cov">81%</span>
+            <span class="pc_cov">82%</span>
         </h1>
         <aside id="help_panel_wrapper">
             <input id="help_panel_state" type="checkbox">
@@ -56,8 +56,8 @@
         </aside>
         <h2>
             <span class="text">540 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">476<span class="text"> run</span></button>
-            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">64<span class="text"> missing</span></button>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">480<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">60<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">3<span class="text"> excluded</span></button>
             <button type="button" class="par run show_par button_toggle_par" value="par" data-shortcut="p" title="Toggle lines partially run">68<span class="text"> partial</span></button>
         </h2>
@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_91bdb027c5db34c2_scraper_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2027-01-01 22:57 +0000
+            created at 2027-01-02 16:42 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -864,12 +864,12 @@
     <p class="run"><span class="n"><a id="t780" href="#t780">780</a></span><span class="t">        <span class="key">if</span> <span class="nam">value</span><span class="op">.</span><span class="nam">endswith</span><span class="op">(</span><span class="str">&quot;Z&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t781" href="#t781">781</a></span><span class="t">            <span class="nam">parsed</span> <span class="op">=</span> <span class="nam">datetime</span><span class="op">.</span><span class="nam">strptime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="str">&quot;%Y%m%dT%H%M%SZ&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t782" href="#t782">782</a></span><span class="t">            <span class="key">return</span> <span class="nam">to_swiss_local</span><span class="op">(</span><span class="nam">parsed</span><span class="op">.</span><span class="nam">replace</span><span class="op">(</span><span class="nam">tzinfo</span><span class="op">=</span><span class="nam">UTC</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="par run show_par"><span class="n"><a id="t783" href="#t783">783</a></span><span class="t">        <span class="key">if</span> <span class="str">&quot;T&quot;</span> <span class="key">in</span> <span class="nam">value</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">783&#x202F;&#x219B;&#x202F;787</span><span class="annotate long">line 783 didn't jump to line 787 because the condition on line 783 was always true</span></span></p>
+    <p class="run"><span class="n"><a id="t783" href="#t783">783</a></span><span class="t">        <span class="key">if</span> <span class="str">&quot;T&quot;</span> <span class="key">in</span> <span class="nam">value</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t784" href="#t784">784</a></span><span class="t">            <span class="key">return</span> <span class="nam">datetime</span><span class="op">.</span><span class="nam">strptime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="str">&quot;%Y%m%dT%H%M%S&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t785" href="#t785">785</a></span><span class="t">            <span class="com"># A TZID we don&#x27;t recognise is still far likelier to be local</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t786" href="#t786">786</a></span><span class="t">            <span class="com"># Swiss time than UTC for these venues, so take it as-is.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t787" href="#t787">787</a></span><span class="t">        <span class="key">if</span> <span class="str">&quot;VALUE=DATE&quot;</span> <span class="key">in</span> <span class="nam">params</span> <span class="key">or</span> <span class="nam">len</span><span class="op">(</span><span class="nam">value</span><span class="op">)</span> <span class="op">==</span> <span class="num">8</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t788" href="#t788">788</a></span><span class="t">            <span class="key">return</span> <span class="nam">datetime</span><span class="op">.</span><span class="nam">strptime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="str">&quot;%Y%m%d&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="par run show_par"><span class="n"><a id="t787" href="#t787">787</a></span><span class="t">        <span class="key">if</span> <span class="str">&quot;VALUE=DATE&quot;</span> <span class="key">in</span> <span class="nam">params</span> <span class="key">or</span> <span class="nam">len</span><span class="op">(</span><span class="nam">value</span><span class="op">)</span> <span class="op">==</span> <span class="num">8</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">787&#x202F;&#x219B;&#x202F;791</span><span class="annotate long">line 787 didn't jump to line 791 because the condition on line 787 was always true</span></span></p>
+    <p class="run"><span class="n"><a id="t788" href="#t788">788</a></span><span class="t">            <span class="key">return</span> <span class="nam">datetime</span><span class="op">.</span><span class="nam">strptime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="str">&quot;%Y%m%d&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t789" href="#t789">789</a></span><span class="t">    <span class="key">except</span> <span class="nam">ValueError</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t790" href="#t790">790</a></span><span class="t">        <span class="nam">logger</span><span class="op">.</span><span class="nam">debug</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">Unparseable iCal datetime </span><span class="op">{</span><span class="nam">value</span><span class="op">!</span><span class="nam">r</span><span class="op">}</span><span class="fst"> (params </span><span class="op">{</span><span class="nam">params</span><span class="op">!</span><span class="nam">r</span><span class="op">}</span><span class="fst">)</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t791" href="#t791">791</a></span><span class="t">    <span class="key">return</span> <span class="key">None</span>&nbsp;</span><span class="r"></span></p>
@@ -909,10 +909,10 @@
     <p class="mis show_mis"><span class="n"><a id="t825" href="#t825">825</a></span><span class="t">            <span class="nam">current</span><span class="op">[</span><span class="str">&quot;url&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">value</span><span class="op">.</span><span class="nam">strip</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="par run show_par"><span class="n"><a id="t826" href="#t826">826</a></span><span class="t">        <span class="key">elif</span> <span class="nam">name</span> <span class="op">==</span> <span class="str">&quot;LOCATION&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">826&#x202F;&#x219B;&#x202F;827</span><span class="annotate long">line 826 didn't jump to line 827 because the condition on line 826 was never true</span></span></p>
     <p class="mis show_mis"><span class="n"><a id="t827" href="#t827">827</a></span><span class="t">            <span class="nam">current</span><span class="op">[</span><span class="str">&quot;location&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">_unescape_ical</span><span class="op">(</span><span class="nam">value</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="par run show_par"><span class="n"><a id="t828" href="#t828">828</a></span><span class="t">        <span class="key">elif</span> <span class="nam">name</span> <span class="op">==</span> <span class="str">&quot;DTSTART&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">828&#x202F;&#x219B;&#x202F;830</span><span class="annotate long">line 828 didn't jump to line 830 because the condition on line 828 was always true</span></span></p>
+    <p class="run"><span class="n"><a id="t828" href="#t828">828</a></span><span class="t">        <span class="key">elif</span> <span class="nam">name</span> <span class="op">==</span> <span class="str">&quot;DTSTART&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t829" href="#t829">829</a></span><span class="t">            <span class="nam">current</span><span class="op">[</span><span class="str">&quot;start&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">_parse_ical_datetime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="nam">params</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t830" href="#t830">830</a></span><span class="t">        <span class="key">elif</span> <span class="nam">name</span> <span class="op">==</span> <span class="str">&quot;DTEND&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t831" href="#t831">831</a></span><span class="t">            <span class="nam">current</span><span class="op">[</span><span class="str">&quot;end&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">_parse_ical_datetime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="nam">params</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="par run show_par"><span class="n"><a id="t830" href="#t830">830</a></span><span class="t">        <span class="key">elif</span> <span class="nam">name</span> <span class="op">==</span> <span class="str">&quot;DTEND&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">830&#x202F;&#x219B;&#x202F;804</span><span class="annotate long">line 830 didn't jump to line 804 because the condition on line 830 was always true</span></span></p>
+    <p class="run"><span class="n"><a id="t831" href="#t831">831</a></span><span class="t">            <span class="nam">current</span><span class="op">[</span><span class="str">&quot;end&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">_parse_ical_datetime</span><span class="op">(</span><span class="nam">value</span><span class="op">,</span> <span class="nam">params</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t832" href="#t832">832</a></span><span class="t">    <span class="nam">logger</span><span class="op">.</span><span class="nam">debug</span><span class="op">(</span><span class="fst">f&quot;</span><span class="fst">Parsed </span><span class="op">{</span><span class="nam">len</span><span class="op">(</span><span class="nam">events</span><span class="op">)</span><span class="op">}</span><span class="fst"> VEVENTs from iCal feed</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t833" href="#t833">833</a></span><span class="t">    <span class="key">return</span> <span class="nam">events</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t834" href="#t834">834</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -1093,7 +1093,7 @@
             <a class="nav" href="z_91bdb027c5db34c2_scraper_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2027-01-01 22:57 +0000
+            created at 2027-01-02 16:42 +0000
         </p>
     </div>
 </footer>
