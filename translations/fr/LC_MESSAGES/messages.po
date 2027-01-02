@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: diytracker 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 23:50+0100\n"
+"POT-Creation-Date: 2027-01-02 11:52+0100\n"
 "PO-Revision-Date: 2026-04-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -42,11 +42,11 @@ msgstr "Festival"
 msgid "Doors Open Time"
 msgstr "Heure d'ouverture des portes"
 
-#: diytracker/forms.py:98 diytracker/forms.py:555
+#: diytracker/forms.py:98 diytracker/forms.py:563
 #: templates/_partials/event_cards.html:96 templates/bands.html:42
 #: templates/calendar.html:184 templates/event_page.html:107
 #: templates/event_queue.html:180 templates/genre.html:17
-#: templates/venues_index.html:67
+#: templates/scraper_blocklist.html:4 templates/venues_index.html:67
 msgid "Genre"
 msgstr "Genre"
 
@@ -104,7 +104,8 @@ msgstr "Adresse du lieu"
 #: diytracker/forms.py:132 diytracker/forms.py:335 templates/city.html:15
 #: templates/event_queue.html:201 templates/queue_approve_confirm.html:50
 #: templates/queue_approve_confirm.html:130 templates/queue_duplicates.html:64
-#: templates/queue_duplicates.html:105 templates/venues.html:48
+#: templates/queue_duplicates.html:105 templates/scraper_blocklist.html:4
+#: templates/venues.html:48
 msgid "City"
 msgstr "Ville"
 
@@ -132,7 +133,7 @@ msgstr "La date de fin est antérieure à la date de l'événement."
 msgid "The end date is more than %(num)d days after the event date."
 msgstr "La date de fin est plus de %(num)d jours après la date de l'événement."
 
-#: diytracker/forms.py:174 diytracker/forms.py:541
+#: diytracker/forms.py:174 diytracker/forms.py:549
 #: templates/admin_accounts.html:19 templates/admin_accounts.html:43
 msgid "Email"
 msgstr "E-mail"
@@ -314,7 +315,7 @@ msgid "Capacity"
 msgstr "Capacité"
 
 #: diytracker/forms.py:372 templates/event_page.html:148
-#: templates/event_queue.html:229
+#: templates/event_queue.html:229 templates/scraper_blocklist.html:4
 msgid "Description"
 msgstr "Description"
 
@@ -367,121 +368,135 @@ msgstr "Restauration"
 msgid "Getting home at night"
 msgstr "Rentrer la nuit"
 
-#: diytracker/forms.py:442 templates/venue_accessibility.html:78
+#: diytracker/forms.py:406
+msgid "Address of the programme page"
+msgstr "Adresse de la page du programme"
+
+#: diytracker/forms.py:409 templates/admin.html:125
+#: templates/admin_auto_approval.html:5 templates/admin_scrapers.html:17
+#: templates/edit_venue.html:9 templates/event_page.html:92
+#: templates/event_queue.html:82 templates/queue_approve_confirm.html:49
+#: templates/queue_approve_confirm.html:129 templates/queue_duplicates.html:63
+#: templates/queue_duplicates.html:104 templates/scraper_blocklist.html:4
+#: templates/venue_page.html:28
+msgid "Venue"
+msgstr "Lieu"
+
+#: diytracker/forms.py:450 templates/venue_accessibility.html:78
 msgid "Step-free entrance"
 msgstr "Entrée sans marches"
 
-#: diytracker/forms.py:445
+#: diytracker/forms.py:453
 msgid "Entrance notes"
 msgstr "Remarques sur l'entrée"
 
-#: diytracker/forms.py:448 templates/venue_accessibility.html:79
+#: diytracker/forms.py:456 templates/venue_accessibility.html:79
 msgid "Step-free throughout interior"
 msgstr "Intérieur entièrement accessible sans marches"
 
-#: diytracker/forms.py:451 templates/venue_accessibility.html:80
+#: diytracker/forms.py:459 templates/venue_accessibility.html:80
 msgid "Accessible toilet"
 msgstr "Toilettes accessibles"
 
-#: diytracker/forms.py:454
+#: diytracker/forms.py:462
 msgid "Toilet notes"
 msgstr "Remarques sur les toilettes"
 
-#: diytracker/forms.py:457 templates/venue_accessibility.html:83
+#: diytracker/forms.py:465 templates/venue_accessibility.html:83
 msgid "Dedicated wheelchair spaces"
 msgstr "Places réservées aux fauteuils roulants"
 
-#: diytracker/forms.py:460
+#: diytracker/forms.py:468
 msgid "Number of wheelchair spaces"
 msgstr "Nombre de places fauteuil roulant"
 
-#: diytracker/forms.py:463 templates/venue_accessibility.html:90
+#: diytracker/forms.py:471 templates/venue_accessibility.html:90
 msgid "Floor surface"
 msgstr "Type de sol"
 
-#: diytracker/forms.py:468 templates/venue_accessibility.html:100
+#: diytracker/forms.py:476 templates/venue_accessibility.html:100
 msgid "Strobe / flashing lights"
 msgstr "Stroboscopes / lumières clignotantes"
 
-#: diytracker/forms.py:471
+#: diytracker/forms.py:479
 msgid "Warning given before strobes"
 msgstr "Avertissement avant les stroboscopes"
 
-#: diytracker/forms.py:474 templates/venue_accessibility.html:102
+#: diytracker/forms.py:482 templates/venue_accessibility.html:102
 msgid "Smoke / haze machines"
 msgstr "Machines à fumée / brume"
 
-#: diytracker/forms.py:477 templates/venue_accessibility.html:103
+#: diytracker/forms.py:485 templates/venue_accessibility.html:103
 msgid "Typical sound level"
 msgstr "Niveau sonore habituel"
 
-#: diytracker/forms.py:480
+#: diytracker/forms.py:488
 msgid "Quiet / low-stimulation room available"
 msgstr "Salle calme / peu stimulante disponible"
 
-#: diytracker/forms.py:485
+#: diytracker/forms.py:493
 msgid "Free earplugs provided"
 msgstr "Bouchons d'oreilles gratuits disponibles"
 
-#: diytracker/forms.py:488
+#: diytracker/forms.py:496
 msgid "Sensory-friendly events / nights"
 msgstr "Événements / soirées à faible stimulation sensorielle"
 
-#: diytracker/forms.py:493
+#: diytracker/forms.py:501
 msgid "Hearing loop (induction loop)"
 msgstr "Boucle magnétique (boucle d'induction)"
 
-#: diytracker/forms.py:496
+#: diytracker/forms.py:504
 msgid "Sign language interpretation at events"
 msgstr "Interprétation en langue des signes lors des événements"
 
-#: diytracker/forms.py:503 templates/venue_accessibility.html:119
+#: diytracker/forms.py:511 templates/venue_accessibility.html:119
 msgid "Refrigerator for medication"
 msgstr "Réfrigérateur pour médicaments"
 
-#: diytracker/forms.py:506
+#: diytracker/forms.py:514
 msgid "First aid kit on site"
 msgstr "Trousse de premiers secours sur place"
 
-#: diytracker/forms.py:509
+#: diytracker/forms.py:517
 msgid "AED (defibrillator) on site"
 msgstr "DEA (défibrillateur) sur place"
 
-#: diytracker/forms.py:514 templates/venue_accessibility.html:132
+#: diytracker/forms.py:522 templates/venue_accessibility.html:132
 msgid "Accessible parking"
 msgstr "Parking accessible"
 
-#: diytracker/forms.py:517
+#: diytracker/forms.py:525
 msgid "Public transport access"
 msgstr "Accès aux transports en commun"
 
-#: diytracker/forms.py:520 templates/venue_accessibility.html:139
+#: diytracker/forms.py:528 templates/venue_accessibility.html:139
 msgid "Gender-neutral toilets"
 msgstr "Toilettes non genrées"
 
-#: diytracker/forms.py:523
+#: diytracker/forms.py:531
 msgid "Rest / seating areas inside"
 msgstr "Zones de repos / sièges à l'intérieur"
 
-#: diytracker/forms.py:526
+#: diytracker/forms.py:534
 msgid "Guide dogs & assistance animals welcome"
 msgstr "Chiens guides & animaux d'assistance bienvenus"
 
-#: diytracker/forms.py:531
+#: diytracker/forms.py:539
 msgid "Quiet / alternative entrance option"
 msgstr "Entrée calme / alternative disponible"
 
-#: diytracker/forms.py:534
+#: diytracker/forms.py:542
 msgid "Additional accessibility notes"
 msgstr "Informations d'accessibilité supplémentaires"
 
-#: diytracker/forms.py:539 templates/admin.html:94 templates/admin.html:123
+#: diytracker/forms.py:547 templates/admin.html:94 templates/admin.html:123
 #: templates/admin_auto_approval.html:37 templates/admin_bands.html:56
 #: templates/venues.html:47
 msgid "Name"
 msgstr "Nom"
 
-#: diytracker/forms.py:544
+#: diytracker/forms.py:552
 msgid "Message"
 msgstr "Message"
 
@@ -941,6 +956,44 @@ msgstr "%(num)d concerts passés de %(band)s — dates, lieux et line-ups."
 #: diytracker/blueprints/public.py:1080
 msgid "DIY, punk and underground concerts in Switzerland."
 msgstr "Concerts DIY, punk et underground en Suisse."
+
+#: diytracker/blueprints/scrapers.py:336
+msgid "Scraper saved. It runs with the next scrape."
+msgstr "Scraper enregistré. Il tournera au prochain passage."
+
+#: diytracker/blueprints/scrapers.py:338
+msgid "Scraper saved. It is switched off."
+msgstr "Scraper enregistré. Il est désactivé."
+
+#: diytracker/blueprints/scrapers.py:343
+#, python-format
+msgid ""
+"%(venue)s also has a coded scraper. Switch one of the two off, or its "
+"shows arrive twice."
+msgstr ""
+"%(venue)s a aussi un scraper programmé. Désactive l’un des deux, sinon "
+"ses concerts arriveront en double."
+
+#: diytracker/blueprints/scrapers.py:373 diytracker/blueprints/scrapers.py:432
+msgid "This scraper is not finished yet."
+msgstr "Ce scraper n’est pas encore terminé."
+
+#: diytracker/blueprints/scrapers.py:420
+msgid "Blocklist saved. It applies from the next scrape."
+msgstr "Liste de blocage enregistrée. Elle s’applique dès le prochain passage."
+
+#: diytracker/blueprints/scrapers.py:436
+msgid "A scrape is running right now. Try again when it is done."
+msgstr "Un scrape est en cours. Réessaie quand il sera terminé."
+
+#: diytracker/blueprints/scrapers.py:442
+#, python-format
+msgid "%(found)d events found, %(new)d new in the queue."
+msgstr "%(found)d événements trouvés, %(new)d nouveaux dans la file d’attente."
+
+#: diytracker/blueprints/scrapers.py:465
+msgid "Scraper deleted. Events it found are kept."
+msgstr "Scraper supprimé. Les événements trouvés sont conservés."
 
 #: diytracker/blueprints/submissions.py:192
 msgid "That venue no longer exists."
@@ -1695,21 +1748,14 @@ msgid "Date"
 msgstr "Date"
 
 #: templates/admin.html:96 templates/admin.html:126
-#: templates/event_queue.html:84 templates/venues.html:54
+#: templates/admin_scrapers.html:23 templates/event_queue.html:84
+#: templates/venues.html:54
 msgid "Actions"
 msgstr "Actions"
 
 #: templates/admin.html:107
 msgid "Fix"
 msgstr "Corriger"
-
-#: templates/admin.html:125 templates/admin_auto_approval.html:5
-#: templates/edit_venue.html:9 templates/event_page.html:92
-#: templates/event_queue.html:82 templates/queue_approve_confirm.html:49
-#: templates/queue_approve_confirm.html:129 templates/queue_duplicates.html:63
-#: templates/queue_duplicates.html:104 templates/venue_page.html:28
-msgid "Venue"
-msgstr "Lieu"
 
 #: templates/admin.html:138 templates/admin_auto_approval.html:106
 #: templates/event_queue.html:148 templates/queue_approve_confirm.html:119
@@ -1735,9 +1781,10 @@ msgid "Delete this event?"
 msgstr "Supprimer cet événement ?"
 
 #: templates/admin.html:147 templates/admin_merge_confirm.html:15
-#: templates/event_queue.html:156 templates/genre_manage.html:50
-#: templates/genre_manage.html:151 templates/genre_manage.html:283
-#: templates/venues.html:94 templates/venues.html:100
+#: templates/admin_scrapers.html:56 templates/event_queue.html:156
+#: templates/genre_manage.html:50 templates/genre_manage.html:151
+#: templates/genre_manage.html:283 templates/venues.html:94
+#: templates/venues.html:100
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -1782,7 +1829,7 @@ msgstr "Collecte…"
 msgid "left"
 msgstr "restant"
 
-#: templates/_partials/nav_backstage.html:23 templates/admin_accounts.html:3
+#: templates/_partials/nav_backstage.html:24 templates/admin_accounts.html:3
 msgid "Accounts"
 msgstr "Comptes"
 
@@ -1845,7 +1892,7 @@ msgid "Type of %(email)s"
 msgstr "Type de %(email)s"
 
 #: templates/admin_accounts.html:64 templates/admin_bands.html:67
-#: templates/band_edit.html:168
+#: templates/band_edit.html:168 templates/scraper_blocklist.html:20
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -1870,7 +1917,7 @@ msgstr "Renvoyer l'invitation"
 msgid "No accounts."
 msgstr "Aucun compte."
 
-#: templates/_partials/nav_backstage.html:22
+#: templates/_partials/nav_backstage.html:23
 #: templates/admin_auto_approval.html:4 templates/admin_auto_approval.html:43
 #: templates/event_queue.html:104
 msgid "Auto-approval"
@@ -1881,7 +1928,7 @@ msgstr "Approbation automatique"
 msgid "Band"
 msgstr "Groupe"
 
-#: templates/admin_auto_approval.html:5
+#: templates/admin_auto_approval.html:5 templates/scraper_blocklist.html:4
 msgid "Organizer"
 msgstr "Organisation"
 
@@ -1964,7 +2011,8 @@ msgstr "OK, pas un groupe"
 msgid "Block"
 msgstr "Bloquer"
 
-#: templates/admin_auto_approval.html:92
+#: templates/admin_auto_approval.html:92 templates/admin_scrapers.html:52
+#: templates/scraper_blocklist.html:6
 msgid "Blocklist"
 msgstr "Liste de blocage"
 
@@ -2105,7 +2153,7 @@ msgstr "Attribuer"
 msgid "edit page"
 msgstr "modifier la page"
 
-#: templates/_partials/nav_backstage.html:25
+#: templates/_partials/nav_backstage.html:26
 #: templates/admin_dedup_events.html:4
 msgid "Duplicate events"
 msgstr "Événements en double"
@@ -2157,7 +2205,7 @@ msgstr "Garder #%(id)d"
 msgid "None found."
 msgstr "Aucun trouvé."
 
-#: templates/_partials/nav_backstage.html:24
+#: templates/_partials/nav_backstage.html:25
 #: templates/admin_dedup_venues.html:4
 msgid "Duplicate venues"
 msgstr "Lieux en double"
@@ -2270,6 +2318,89 @@ msgstr ""
 #: templates/admin_merge_confirm.html:41
 msgid "Merge now? This cannot be undone."
 msgstr "Fusionner maintenant ? C'est irréversible."
+
+#: templates/_partials/nav_backstage.html:22 templates/admin_scrapers.html:3
+msgid "Scrapers"
+msgstr "Scrapers"
+
+#: templates/admin_scrapers.html:18
+msgid "State"
+msgstr "État"
+
+#: templates/admin_scrapers.html:19
+msgid "Last run (UTC)"
+msgstr "Dernier passage (UTC)"
+
+#: templates/admin_scrapers.html:20
+msgid "Found"
+msgstr "Trouvés"
+
+#: templates/admin_scrapers.html:21
+msgid "Queued ever"
+msgstr "Mis en file au total"
+
+#: templates/admin_scrapers.html:22
+msgid "Published"
+msgstr "Publiés"
+
+#: templates/admin_scrapers.html:38
+msgid "Not finished"
+msgstr "Pas terminé"
+
+#: templates/admin_scrapers.html:38
+msgid "On"
+msgstr "Activé"
+
+#: templates/admin_scrapers.html:38
+msgid "Off"
+msgstr "Désactivé"
+
+#: templates/admin_scrapers.html:40
+#, python-format
+msgid "Found nothing; it used to find %(n)d"
+msgstr "Rien trouvé ; auparavant %(n)d"
+
+#: templates/admin_scrapers.html:48
+msgid "Turn off"
+msgstr "Désactiver"
+
+#: templates/admin_scrapers.html:48
+msgid "Turn on"
+msgstr "Activer"
+
+#: templates/admin_scrapers.html:55
+msgid "Run now"
+msgstr "Lancer maintenant"
+
+#: templates/admin_scrapers.html:56
+msgid "Delete this scraper?"
+msgstr "Supprimer ce scraper ?"
+
+#: templates/admin_scrapers.html:61
+msgid "No scrapers yet."
+msgstr "Pas encore de scrapers."
+
+#: templates/admin_scrapers.html:71
+msgid "SCRAPERS"
+msgstr "SCRAPERS"
+
+#: templates/admin_scrapers.html:72
+msgid "All that are on are read every six hours. New shows wait in the queue."
+msgstr ""
+"Tous ceux qui sont activés sont lus toutes les six heures. Les nouveaux "
+"concerts attendent dans la file d’attente."
+
+#: templates/admin_scrapers.html:74 templates/scraper_new.html:5
+msgid "New scraper"
+msgstr "Nouveau scraper"
+
+#: templates/admin_scrapers.html:77
+msgid "Built here"
+msgstr "Créés ici"
+
+#: templates/admin_scrapers.html:79
+msgid "Written in code"
+msgstr "Programmés"
 
 #: templates/_partials/footer_public.html:31 templates/archive_index.html:3
 #: templates/archive_month.html:3
@@ -3479,6 +3610,42 @@ msgstr "Rien de signalé pour le moment."
 msgid "Back to the queue"
 msgstr "Retour à la file"
 
+#: templates/scraper_blocklist.html:4
+msgid "Title"
+msgstr "Titre"
+
+#: templates/scraper_blocklist.html:4
+msgid "Performers"
+msgstr "Artistes"
+
+#: templates/scraper_blocklist.html:9
+msgid "BLOCKLIST"
+msgstr "LISTE DE BLOCAGE"
+
+#: templates/scraper_blocklist.html:11
+msgid ""
+"Shows with one of these texts in the field are dropped before they reach "
+"the queue. Separate texts with commas; case and accents do not matter. "
+"Parts of words count too: \"bar\" also matches \"Barbara\". Shows already"
+" in the queue stay there."
+msgstr "Les concerts dont un champ contient un de ces textes sont écartés avant d’arriver dans la file d’attente. Sépare les textes par des virgules ; la casse et les accents ne comptent pas. Les parties de mots comptent aussi : \"bar\" correspond aussi à \"Barbara\". Les concerts déjà dans la file y restent."
+
+#: templates/scraper_new.html:8
+msgid "NEW SCRAPER"
+msgstr "NOUVEAU SCRAPER"
+
+#: templates/scraper_new.html:12
+msgid "Missing? A venue is added when its first show is published."
+msgstr "Absente ? Une salle est ajoutée quand son premier concert est publié."
+
+#: templates/scraper_new.html:13
+msgid "The page that lists the coming shows, or an iCal or RSS feed."
+msgstr "La page qui liste les prochains concerts, ou un flux iCal ou RSS."
+
+#: templates/scraper_new.html:14
+msgid "Load the page"
+msgstr "Charger la page"
+
 #: templates/search.html:3
 #, python-format
 msgid "Search: %(query)s"
@@ -4171,8 +4338,8 @@ msgid "Validation"
 msgstr "Validation"
 
 #: templates/_partials/header_nav.html:7
-#: templates/_partials/nav_backstage.html:44
-#: templates/_partials/nav_backstage.html:64
+#: templates/_partials/nav_backstage.html:45
+#: templates/_partials/nav_backstage.html:65
 msgid "Calendar"
 msgstr "Calendrier"
 
@@ -4186,7 +4353,7 @@ msgid "Submit"
 msgstr "Soumettre"
 
 #: templates/_partials/header_nav.html:24
-#: templates/_partials/nav_backstage.html:36
+#: templates/_partials/nav_backstage.html:37
 msgid "Logout"
 msgstr "Déconnexion"
 
@@ -4198,15 +4365,15 @@ msgstr "Comment utiliser cette page"
 msgid "Help"
 msgstr "Aide"
 
-#: templates/_partials/nav_backstage.html:26
+#: templates/_partials/nav_backstage.html:27
 msgid "Analytics"
 msgstr "Analytics"
 
-#: templates/_partials/nav_backstage.html:53
+#: templates/_partials/nav_backstage.html:54
 msgid "More"
 msgstr "Plus"
 
-#: templates/_partials/nav_backstage.html:66
+#: templates/_partials/nav_backstage.html:67
 msgid "Menu"
 msgstr "Menu"
 

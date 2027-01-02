@@ -1,0 +1,16 @@
+{% extends 'base_backstage.html' %}
+{% from '_partials/forms.html' import field, form_errors, submit_row with context %}
+{% set nav_active = 'scrapers.index' %}
+
+{% block title %}{{ _('New scraper') }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<h1 class="font-richEatin text-4xl mis-reg leading-none mb-6">{{ _('NEW SCRAPER') }}</h1>
+{{ form_errors(form) }}
+<form method="POST" class="max-w-xl">
+  {{ form.csrf_token }}
+  {{ field(form.venue_id, hint=_('Missing? A venue is added when its first show is published.')) }}
+  {{ field(form.url, type='url', placeholder='https://', hint=_('The page that lists the coming shows, or an iCal or RSS feed.')) }}
+  {{ submit_row(_('Load the page'), url_for('scrapers.index')) }}
+</form>
+{% endblock %}

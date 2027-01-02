@@ -1,0 +1,62 @@
+{% extends 'base_backstage.html' %}
+{% set nav_active = 'scrapers.index' %}
+
+{% block title %}Scraper for {{ scraper.venue.name }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<h1 class="font-richEatin text-4xl mis-reg leading-none">Scraper for {{ scraper.venue.name }}</h1>
+<div class="text-sm my-4 flex flex-wrap gap-4">
+  <a class="underline break-all" href="{{ scraper.url }}" rel="noopener noreferrer" target="_blank">{{ scraper.url }}</a>
+  <form method="POST" action="{{ url_for('scrapers.refresh', scraper_id=scraper.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest cursor-pointer">Load the page again</button>
+  </form>
+</div>
+
+<div id="builder" class="text-sm" lang="en"
+  data-saved="{{ {'kind': scraper.kind, 'feed_url': scraper.feed_url, 'config': scraper.config} | tojson | forceescape }}"
+  data-preview="{{ url_for('scrapers.preview', scraper_id=scraper.id) }}"
+  data-save="{{ url_for('scrapers.save', scraper_id=scraper.id) }}"
+  data-page="{{ url_for('scrapers.page', scraper_id=scraper.id) }}"
+  data-detail="{{ url_for('scrapers.open_detail', scraper_id=scraper.id) }}"
+  data-csrf="{{ csrf_token() }}">
+
+  {% if feeds %}
+  <section class="border-2 border-ink p-4 mb-4 space-y-2">
+    <p>This site publishes its events as data, which is more reliable than reading the page.</p>
+    {% for f in feeds %}
+    <p><button type="button" data-feed-kind="{{ f.kind }}" data-feed-url="{{ f.url }}" aria-pressed="false">Use {{ {'jsonld': 'the data inside the page', 'ical': 'the iCal feed', 'rss': 'the RSS feed'}[f.kind] }}</button> {{ f.count }} events <small class="break-all">{{ f.url }}</small></p>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% if empty %}
+  <p class="border-2 border-bleed p-4 mb-4">Almost no text here. Events loaded by JavaScript can't be read; look for another page or a feed on the site.</p>
+  {% endif %}
+
+  <div class="scraper-builder">
+    <section aria-label="Selectors">
+      <p id="hint" role="status" class="font-bold"></p>
+      {% for name in ('item',) + fields %}
+      <div class="pick" data-field="{{ name }}"{% if name in detail_fields %} data-on-detail{% endif %}>
+        <button type="button" data-do="pick" aria-pressed="false">{{ {'item': 'Event block *', 'title': 'Title *', 'date': 'Date *', 'end_date': 'Last day'}.get(name, name | capitalize) }}</button>
+        <input type="text" aria-label="Selector for {{ name | replace('_', ' ') }}" spellcheck="false" autocomplete="off" placeholder="not set">
+        <button type="button" data-do="wider" title="Select the element around it">Wider</button>
+        <button type="button" data-do="narrower" title="Select the element inside it">Narrower</button>
+        <button type="button" data-do="clear">Clear</button>
+        <small hidden>event's page</small>
+        {% if name != 'item' %}<input type="text" data-block aria-label="Blocklist for {{ name | replace('_', ' ') }}" placeholder="block: text, text" title="Drops events that contain one of these, separated by commas" autocomplete="off">{% endif %}
+      </div>
+      {% endfor %}
+      <p class="mt-4"><button type="button" id="detail">Open an event's page</button> <button type="button" id="list" hidden>Back to the list</button></p>
+    </section>
+    <iframe id="page" title="The venue's page" sandbox="allow-scripts" src="{{ url_for('scrapers.page', scraper_id=scraper.id) }}"></iframe>
+  </div>
+
+  <section class="mt-6" aria-label="Result">
+    <p id="summary" role="status"></p>
+    <div class="overflow-x-auto my-4"><table id="rows" class="min-w-full text-xs" hidden><thead></thead><tbody></tbody></table></div>
+    <p><button type="button" id="save" disabled>Save scraper</button></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ static_url('js/scraper_builder.js') }}" defer></script>{% endblock %}

@@ -70,7 +70,7 @@ def _csp(nonce):
             f"img-src 'self' data: {_TILES}",
             "font-src 'self' data:",
             "connect-src 'self'",
-            f"frame-src {_PLAYERS}",
+            f"frame-src 'self' {_PLAYERS}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

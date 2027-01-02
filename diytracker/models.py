@@ -694,6 +694,45 @@ class ScrapedEvent(db.Model):
         return f"<ScrapedEvent {self.id}: {self.title} on {self.start_date}>"
 
 
+class Scraper(db.Model):
+    """One event source on /admin/scrapers: its switch and how its last run
+    went. Coded sources (services/venue_sources.py, metalgigs, petzi) have kind
+    "code" and get their row at the first run or switch; no row means on.
+    The others were built in the browser and are read by services/built_scrapers.
+    """
+
+    BUILT_PREFIX = "web-"  # keeps the keys of built scrapers apart from coded ones
+
+    id = db.Column(db.Integer, primary_key=True)
+    key = db.Column(db.String(20), nullable=False)  # ScrapedEvent.source
+    # None until the builder has saved it, then "html", "jsonld", "ical" or "rss".
+    kind = db.Column(db.String(10), nullable=True)
+    enabled = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=db.text("0")
+    )
+    last_run_at = db.Column(db.DateTime, nullable=True)
+    last_count = db.Column(db.Integer, nullable=True)
+    last_good_count = db.Column(db.Integer, nullable=True)  # last that was not 0
+    last_error = db.Column(db.String(300), nullable=True)
+
+    # Built scrapers only, except for config.
+    venue_id = db.Column(
+        db.Integer, db.ForeignKey("venue.id", ondelete="CASCADE"), nullable=True
+    )
+    url = db.Column(db.String(500), nullable=True)
+    feed_url = db.Column(db.String(500), nullable=True)  # ical and rss
+    # html: {"item": selector, "fields": {name: selector}, "detail": {...}}
+    # Every kind, coded ones too: {"block": {field: [text, ...]}}
+    config = db.Column(db.JSON, nullable=False, default=dict, server_default="{}")
+
+    venue = db.relationship("Venue")
+
+    __table_args__ = (db.Index("ux_scraper_key", "key", unique=True),)
+
+    def __repr__(self):
+        return f"<Scraper {self.key}>"
+
+
 class ScreenedName(db.Model):
     """A band, venue or organizer an admin has judged, for auto-approval
     (services/auto_approval.py). "blocked" names always stop a show, for any

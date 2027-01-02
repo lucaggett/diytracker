@@ -12,6 +12,12 @@ in git history (`git log -p -- CHANGELOG.md`).
 
 ## [Unreleased]
 
+- **Scrapers can be managed and built at `/admin/scrapers`** (migration `0019_scrapers`; backstage nav, under "More"). The page lists every source with an on/off switch, its last run, the last error, and how many of its shows were queued and published so far.
+  - **Builder:** open a venue's programme page, click an event, its title and its date, check the preview, save. It uses iCal, RSS or schema.org data where the site has it, can read details from events' own pages, and has a blocklist per field. Ported from BaseTracker; its own texts are English only.
+  - **Blocklists for the coded scrapers too,** metalgigs and petzi included: drop shows by title, performers, genre, description, venue, city or organizer.
+  - New dependency: `html5lib`, which reads pages the way browsers do.
+  - **Server-side:** run the migration. diytracker-admin merges and deletes venues itself: until it knows the `scraper` table, a scraper built for a merged venue is deleted with it. Catalogs updated (de/fr/it).
+
 - **Less scraper traffic, and unused features removed** (migration `0018_drop_unused_tables`). In December 2026 under 1% of requests were people viewing pages; the same logs and the database showed which features nobody used.
   - **Refused with a 429:** five SEO crawlers (Ahrefs, SE Ranking, Barkrowler, serpstat, MJ12) and clients that claim to be Chrome but send neither `Accept-Language` nor `sec-ch-ua`. Crawlers are also told to stay out of the canton and genre filters on `/bands/` and `/venues/`; the filters still work for visitors. Search engines, link previews, AI crawlers and calendar subscriptions are unaffected.
   - **Scrape detector removed,** with its suspects page, weekly mail and honeypot link. It only recorded what is now refused.
