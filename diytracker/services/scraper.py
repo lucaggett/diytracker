@@ -19,9 +19,12 @@ import os
 import subprocess
 from datetime import datetime
 
-from diytracker.models import Event, ScrapedEvent, SkippedUrl, db
+from diytracker.models import Event, ScrapedEvent, Scraper, SkippedUrl, db, utcnow
 from diytracker.paths import INSTANCE_DIR
 from diytracker.services.auto_approval import publish_approved
+from diytracker.services.built_scrapers.extract import ConfigError, is_blocked
+from diytracker.services.built_scrapers.fetch import WAIT_SECONDS, FetchError
+from diytracker.services.built_scrapers.run import collect
 from diytracker.services.ingest import ingest_event
 
 LAST_SCRAPE_FILE = INSTANCE_DIR / "last_scrape.txt"
@@ -41,6 +44,12 @@ SCRAPE_INTERVAL_HOURS = 6
 # submission. Chunking also makes progress durable: a failure partway through
 # keeps what came before instead of discarding the run.
 IMPORT_CHUNK_SIZE = 50
+
+# SkippedUrl.reason of events a blocklist dropped; forgotten when it changes.
+BLOCKED = "blocklist"
+
+# For one built scraper in a scheduled run: its listing and events' own pages.
+BUILT_SECONDS = 600
 
 # This process's view of the run in progress; mirrored to PROGRESS_FILE.
 _progress = {}
@@ -200,6 +209,110 @@ def _record_skipped(url, source, reason, seen):
     )
 
 
+def _record_outcomes(outcomes):
+    """Stage how each source's run went: {key: (events found, error or None)}."""
+    rows = {row.key: row for row in Scraper.query}
+    for key, (count, error) in outcomes.items():
+        row = rows.get(key)
+        if row is None:
+            if key.startswith(Scraper.BUILT_PREFIX):
+                continue  # deleted during the run
+            row = Scraper(key=key, kind="code", enabled=True)
+            db.session.add(row)
+        row.last_run_at = utcnow()
+        row.last_error = error[:300] if error else None
+        if not error:
+            row.last_count = count
+            row.last_good_count = count or row.last_good_count
+
+
+def _read_built(app, scraper, known_urls, seconds):
+    """(rows, outcome) of one scraper built in the browser. Never raises: one
+    odd page must not stop the other sources.
+    """
+    key = scraper.key
+    try:
+        rows, count = collect(scraper, known_urls, seconds)
+    except (FetchError, ConfigError) as exc:
+        return [], (0, str(exc))
+    except Exception as exc:
+        app.logger.exception(f"Scrape: {key} failed")
+        return [], (0, _failure(exc))
+    return rows, (count, None)
+
+
+def _failure(exc):
+    return f"{type(exc).__name__}: {exc}"
+
+
+def _import_rows(app, events):
+    """Stage *events* in the queue, committing in chunks; returns the counts."""
+    counts = {"created": 0, "duplicate": 0, "invalid": 0, "skipped": 0}
+    staged = 0
+    skipped_seen = {r.url for r in SkippedUrl.query.with_entities(SkippedUrl.url).all()}
+    # Built scrapers apply theirs while reading (built_scrapers/run.py).
+    blocklists = {s.key: s.config for s in Scraper.query.filter_by(kind="code")}
+    for row in events:
+        if is_blocked(row, blocklists.get(row.get("source"), {})):
+            _record_skipped(row.get("url"), row["source"], BLOCKED, skipped_seen)
+            counts["skipped"] += 1
+            continue
+        raw_styles = row.get("styles") or ""
+        # petzi sitemap mixes concerts with theatre/workshop/club-night
+        # rows; the raw 'concert' token is the only signal, so filter
+        # on it before ingest's genre cleanup strips the token.
+        if row.get("source") == "petzi" and "concert" not in raw_styles.lower():
+            _record_skipped(row.get("url"), "petzi", "not a concert", skipped_seen)
+            counts["skipped"] += 1
+            continue
+        # ingest_event only stages: this job is the entry point and
+        # commits in chunks below. In-batch url dupes are still
+        # caught because ingest's dedup queries autoflush.
+        # Guarded per row for the same reason the parsers above are:
+        # one unexpected payload must not cost every row staged
+        # before it, which is what an escape to the outer handler
+        # (skipping the commit) used to do.
+        try:
+            result = ingest_event(row)
+        except Exception:
+            app.logger.exception(
+                f"Scrape: ingest failed for {row.get('source')} "
+                f"{row.get('url') or row.get('title')!r}"
+            )
+            counts["invalid"] += 1
+            # A failed flush leaves the session unusable: without a
+            # rollback every later row raised PendingRollbackError
+            # and the final commit failed the run. Rows staged since
+            # the last chunk commit go with it; SQLite savepoints are
+            # not reliable under pysqlite's default transaction mode.
+            if not db.session.is_active:
+                db.session.rollback()
+                skipped_seen = {
+                    r.url for r in SkippedUrl.query.with_entities(SkippedUrl.url)
+                }
+                app.logger.warning(
+                    "Scrape: session rolled back after the failure "
+                    "above; rows staged since the last commit are lost"
+                )
+            continue
+        counts[result.status] += 1
+        if result.status == "invalid":
+            _record_skipped(
+                row.get("url"),
+                row.get("source"),
+                f"invalid: {result.reason}",
+                skipped_seen,
+            )
+            app.logger.warning(
+                f"Scrape: dropped invalid row {row.get('url')}: {result.reason}"
+            )
+        staged += 1
+        if staged % IMPORT_CHUNK_SIZE == 0:
+            db.session.commit()
+    db.session.commit()
+    return counts
+
+
 def _scrape_and_import(app):
     """Run one scrape+import. Returns the ingest counts, or None if the run
     failed (the exception is logged, never raised: `flask scrape`
@@ -223,19 +336,33 @@ def _scrape_and_import(app):
 
         _start_progress("Fetching sitemaps")
 
-        mg_urls = get_sitemap_event_urls(
-            "https://metalgigs.ch/sitemap.xml",
-            "/konzerte/",
-            sub_sitemap_hints=["concert"],
-        )
-        petzi_urls = get_sitemap_event_urls(
-            "https://www.petzi.ch/en/sitemap.xml", "/en/events/"
-        )
-        if not petzi_urls:
-            petzi_urls = get_petzi_event_urls()
-
         with app.app_context():
             known_urls = _get_known_urls()
+            switched_off = {
+                key
+                for (key,) in Scraper.query.with_entities(Scraper.key).filter_by(
+                    enabled=False
+                )
+            }
+        sources = [s for s in get_sources() if s.key not in switched_off]
+        outcomes = {}
+
+        mg_urls = petzi_urls = []
+        if "metalgigs" not in switched_off:
+            mg_urls = get_sitemap_event_urls(
+                "https://metalgigs.ch/sitemap.xml",
+                "/konzerte/",
+                sub_sitemap_hints=["concert"],
+            )
+            outcomes["metalgigs"] = (len(mg_urls), None)
+        if "petzi" not in switched_off:
+            petzi_urls = (
+                get_sitemap_event_urls(
+                    "https://www.petzi.ch/en/sitemap.xml", "/en/events/"
+                )
+                or get_petzi_event_urls()
+            )
+            outcomes["petzi"] = (len(petzi_urls), None)
         all_urls = [
             ("metalgigs", url, parse_metalgigs_event)
             for url in mg_urls
@@ -248,14 +375,16 @@ def _scrape_and_import(app):
 
         # Venue sources that need one request per event join the same list, so
         # the URL dedup above applies to them too.
-        for source in get_sources():
+        for source in sources:
             if source.is_listing:
                 continue
             try:
                 discovered = source.discover() or []
-            except Exception:
+            except Exception as exc:
                 app.logger.exception(f"Scrape: discovery failed for {source.key}")
+                outcomes[source.key] = (0, _failure(exc))
                 continue
+            outcomes[source.key] = (len(discovered), None)
             all_urls += [
                 (source.key, url, source.parser)
                 for url in discovered
@@ -275,8 +404,9 @@ def _scrape_and_import(app):
             # one event page had markup its parser didn't expect.
             try:
                 parsed = parser(url)
-            except Exception:
+            except Exception as exc:
                 app.logger.exception(f"Scrape: {source_key} failed to parse {url}")
+                outcomes[source_key] = (0, f"{_failure(exc)} ({url})")
                 parsed = None
             if parsed:
                 events.append(parsed)
@@ -287,14 +417,16 @@ def _scrape_and_import(app):
         # nothing is logged by name and does not stop the others — with
         # dozens of sources, a single broken site must not cost the whole run.
         _update_progress(phase="Scraping venue listings")
-        for source in get_sources():
+        for source in sources:
             if not source.is_listing:
                 continue
             try:
                 rows = source.fetcher() or []
-            except Exception:
+            except Exception as exc:
                 app.logger.exception(f"Scrape: {source.key} failed")
+                outcomes[source.key] = (0, _failure(exc))
                 continue
+            outcomes[source.key] = (len(rows), None)
             if not rows:
                 app.logger.warning(f"Scrape: {source.key} returned no events")
             else:
@@ -304,80 +436,29 @@ def _scrape_and_import(app):
         # Venue identity comes from the registry, not from whatever the site
         # prints, so ingest matches the venue row that already exists instead
         # of creating a near-duplicate next to it.
-        venue_fields = {s.key: s.venue.as_fields() for s in get_sources()}
+        venue_fields = {s.key: s.venue.as_fields() for s in sources}
         for row in events:
             fields = venue_fields.get(row.get("source"))
             if fields:
                 row.update(fields)
 
+        with app.app_context():
+            for scraper in Scraper.query.filter(
+                Scraper.enabled, Scraper.kind != "code"
+            ).all():
+                rows, outcome = _read_built(app, scraper, known_urls, BUILT_SECONDS)
+                outcomes[scraper.key] = outcome
+                events += rows
+
         _update_progress(phase="Importing to database")
         with app.app_context():
-            counts = {"created": 0, "duplicate": 0, "invalid": 0, "skipped": 0}
-            staged = 0
-            skipped_seen = {
-                r.url for r in SkippedUrl.query.with_entities(SkippedUrl.url).all()
-            }
-            for row in events:
-                raw_styles = row.get("styles") or ""
-                # petzi sitemap mixes concerts with theatre/workshop/club-night
-                # rows; the raw 'concert' token is the only signal, so filter
-                # on it before ingest's genre cleanup strips the token.
-                if row.get("source") == "petzi" and "concert" not in raw_styles.lower():
-                    _record_skipped(
-                        row.get("url"), "petzi", "not a concert", skipped_seen
-                    )
-                    counts["skipped"] += 1
-                    continue
-                # ingest_event only stages: this job is the entry point and
-                # commits in chunks below. In-batch url dupes are still
-                # caught because ingest's dedup queries autoflush.
-                # Guarded per row for the same reason the parsers above are:
-                # one unexpected payload must not cost every row staged
-                # before it, which is what an escape to the outer handler
-                # (skipping the commit) used to do.
-                try:
-                    result = ingest_event(row)
-                except Exception:
-                    app.logger.exception(
-                        f"Scrape: ingest failed for {row.get('source')} "
-                        f"{row.get('url') or row.get('title')!r}"
-                    )
-                    counts["invalid"] += 1
-                    # A failed flush leaves the session unusable: without a
-                    # rollback every later row raised PendingRollbackError
-                    # and the final commit failed the run. Rows staged since
-                    # the last chunk commit go with it; SQLite savepoints are
-                    # not reliable under pysqlite's default transaction mode.
-                    if not db.session.is_active:
-                        db.session.rollback()
-                        skipped_seen = {
-                            r.url
-                            for r in SkippedUrl.query.with_entities(SkippedUrl.url)
-                        }
-                        app.logger.warning(
-                            "Scrape: session rolled back after the failure "
-                            "above; rows staged since the last commit are lost"
-                        )
-                    continue
-                counts[result.status] += 1
-                if result.status == "invalid":
-                    _record_skipped(
-                        row.get("url"),
-                        row.get("source"),
-                        f"invalid: {result.reason}",
-                        skipped_seen,
-                    )
-                    app.logger.warning(
-                        f"Scrape: dropped invalid row {row.get('url')}: {result.reason}"
-                    )
-                staged += 1
-                if staged % IMPORT_CHUNK_SIZE == 0:
-                    db.session.commit()
+            _record_outcomes(outcomes)
             db.session.commit()
+            counts = _import_rows(app, events)
             app.logger.info(
                 f"Scrape complete: {counts['created']} new, "
                 f"{counts['duplicate']} duplicate, {counts['invalid']} invalid, "
-                f"{counts['skipped']} skipped (non-concert)"
+                f"{counts['skipped']} skipped (non-concert or blocklist)"
             )
             published = publish_approved()
             if published:
@@ -403,3 +484,16 @@ def run_scrape_now(app):
         if not acquired:
             return False, None
         return True, _scrape_and_import(app)
+
+
+def run_built_now(app, scraper):
+    """Run one built scraper while someone waits. Returns (started, counts) as
+    run_scrape_now() does; the reason for a failure is scraper.last_error.
+    """
+    with _run_lock() as acquired:
+        if not acquired:
+            return False, None
+        rows, outcome = _read_built(app, scraper, _get_known_urls(), WAIT_SECONDS)
+        _record_outcomes({scraper.key: outcome})
+        db.session.commit()
+        return True, None if outcome[1] else _import_rows(app, rows)

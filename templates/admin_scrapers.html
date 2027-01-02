@@ -1,0 +1,81 @@
+{% extends 'base_backstage.html' %}
+
+{% block title %}{{ _('Scrapers') }} · diytracker.ch{% endblock %}
+
+{% macro button(action, label, confirm=none) %}
+<form method="POST" action="{{ action }}" class="inline"{% if confirm %} data-confirm="{{ confirm|forceescape }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="text-bleed hover:underline uppercase text-xs tracking-widest cursor-pointer">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro table(entries) %}
+<div class="overflow-x-auto border-2 border-ink mb-8">
+  <table class="min-w-full text-sm">
+    <thead class="bg-ink text-paper uppercase tracking-widest text-xs">
+      <tr>
+        <th class="px-3 py-2 text-left">{{ _('Venue') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('State') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('Last run (UTC)') }}</th>
+        <th class="px-3 py-2 text-right">{{ _('Found') }}</th>
+        <th class="px-3 py-2 text-right">{{ _('Queued ever') }}</th>
+        <th class="px-3 py-2 text-right">{{ _('Published') }}</th>
+        <th class="px-3 py-2 text-left">{{ _('Actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      {% set row = e.row %}
+      {% set is_built = row and row.kind != 'code' %}
+      {% set on = not row or row.enabled %}
+      <tr class="border-t border-ink/30 align-top">
+        <td class="px-3 py-2">
+          {% if is_built %}<a class="font-semibold underline hover:text-bleed" href="{{ url_for('scrapers.build', scraper_id=row.id) }}">{{ e.name }}</a>
+          {% else %}<span class="font-semibold">{{ e.name }}</span>{% endif %}
+          <div class="text-xs text-smudge break-all">{{ e.key }}{% if is_built %} · {{ row.url }}{% endif %}</div>
+        </td>
+        <td class="px-3 py-2">
+          {% if is_built and not row.kind %}{{ _('Not finished') }}{% elif on %}{{ _('On') }}{% else %}<span class="text-smudge">{{ _('Off') }}</span>{% endif %}
+          {% if row and row.last_error %}<div class="text-xs text-bleed max-w-xs break-words">{{ row.last_error }}</div>
+          {% elif row and row.last_count == 0 and row.last_good_count %}<div class="text-xs text-bleed">{{ _('Found nothing; it used to find %(n)d', n=row.last_good_count) }}</div>{% endif %}
+        </td>
+        <td class="px-3 py-2 whitespace-nowrap">{{ row.last_run_at.strftime('%Y-%m-%d %H:%M') if row and row.last_run_at else '—' }}</td>
+        <td class="px-3 py-2 text-right">{{ row.last_count if row and row.last_count is not none else '—' }}</td>
+        <td class="px-3 py-2 text-right">{{ e.total }}</td>
+        <td class="px-3 py-2 text-right">{{ e.published }}</td>
+        <td class="px-3 py-2 space-x-2 whitespace-nowrap">
+          {% if not is_built or row.kind %}
+          {{ button(url_for('scrapers.switch', key=e.key, on=0 if on else 1), _('Turn off') if on else _('Turn on')) }}
+          {% endif %}
+          {% if not is_built %}
+          {% set blocked = (row.config.get('block', {}) if row else {}).values()|map('length')|sum %}
+          <a href="{{ url_for('scrapers.blocklist', key=e.key) }}" class="text-bleed hover:underline uppercase text-xs tracking-widest">{{ _('Blocklist') }}{% if blocked %} ({{ blocked }}){% endif %}</a>
+          {% endif %}
+          {% if is_built %}
+          {% if row.kind %}{{ button(url_for('scrapers.run', scraper_id=row.id), _('Run now')) }}{% endif %}
+          {{ button(url_for('scrapers.delete', scraper_id=row.id), _('Delete'), _('Delete this scraper?')) }}
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="px-3 py-4 text-smudge">{{ _('No scrapers yet.') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% block content %}
+<header class="mb-6 flex items-end justify-between gap-4">
+  <div>
+    <h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('SCRAPERS') }}</h1>
+    <p class="text-sm text-smudge mt-2 max-w-prose">{{ _('All that are on are read every six hours. New shows wait in the queue.') }}</p>
+  </div>
+  <a href="{{ url_for('scrapers.new') }}" class="bg-ink text-paper text-xs uppercase tracking-widest px-4 py-2 hover:bg-bleed whitespace-nowrap">{{ _('New scraper') }}</a>
+</header>
+
+<h2 class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('Built here') }}</h2>
+{{ table(built) }}
+<h2 class="text-xs uppercase tracking-widest text-smudge mb-2">{{ _('Written in code') }}</h2>
+{{ table(coded) }}
+{% endblock %}

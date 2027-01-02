@@ -596,3 +596,19 @@
     .band-zone .band-btn { transition: none; }
     .band-zone[data-buttons="stamp"] .band-btn:hover { transform: none; }
 }
+
+/* Scraper builder (/admin/scrapers): selectors on the left, the venue's page
+   on the right. It needs the whole width of the window. */
+main:has(.scraper-builder) { max-width: none; }
+.scraper-builder { display: grid; grid-template-columns: minmax(20rem, 28rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.scraper-builder iframe { width: 100%; height: 75vh; border: 2px solid var(--ink); background: #fff; }
+.scraper-builder .pick { display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.25rem; margin: 0.5rem 0; }
+.scraper-builder .pick > button:first-child { grid-column: 1 / -1; text-align: left; }
+.scraper-builder .pick input { min-width: 0; border: 1px solid var(--ink); padding: 0 0.5rem; }
+.scraper-builder .pick [data-block] { grid-column: 1 / -1; }
+#builder button { border: 1px solid var(--ink); padding: 0.15rem 0.5rem; cursor: pointer; }
+#builder button:disabled { opacity: 0.4; cursor: default; }
+#builder button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+#builder td, #builder th { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-top: 1px solid var(--ink); overflow-wrap: anywhere; }
+#builder .error { color: var(--bleed); }
+@media (max-width: 55rem) { .scraper-builder { grid-template-columns: 1fr; } }

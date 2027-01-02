@@ -1,0 +1,22 @@
+{% extends 'base_backstage.html' %}
+{% from '_partials/forms.html' import LBL, INP, submit_row with context %}
+{% set nav_active = 'scrapers.index' %}
+{% set labels = {'title': _('Title'), 'performers': _('Performers'), 'styles': _('Genre'), 'description': _('Description'), 'venue_name': _('Venue'), 'city': _('City'), 'organizer': _('Organizer')} %}
+
+{% block title %}{{ _('Blocklist') }}: {{ name }} · diytracker.ch{% endblock %}
+
+{% block content %}
+<h1 class="font-richEatin text-4xl mis-reg leading-none">{{ _('BLOCKLIST') }}</h1>
+<p class="font-bold mt-2">{{ name }}</p>
+<p class="text-sm text-smudge mt-2 mb-6 max-w-prose">{{ _('Shows with one of these texts in the field are dropped before they reach the queue. Separate texts with commas; case and accents do not matter. Parts of words count too: "bar" also matches "Barbara". Shows already in the queue stay there.') }}</p>
+<form method="POST" class="max-w-xl">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for field in fields %}
+  <div class="mb-4">
+    <label for="{{ field }}" class="{{ LBL }}">{{ labels[field] }}</label>
+    <input type="text" id="{{ field }}" name="{{ field }}" value="{{ block.get(field, [])|join(', ') }}" autocomplete="off" class="{{ INP }}">
+  </div>
+  {% endfor %}
+  {{ submit_row(_('Save'), url_for('scrapers.index')) }}
+</form>
+{% endblock %}

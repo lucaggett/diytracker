@@ -288,7 +288,7 @@ class TestPublicPage:
     def test_csp_allows_only_the_player_hosts(self, client, vorax):
         csp = client.get("/en/bands/vorax/").headers["Content-Security-Policy"]
         assert (
-            "frame-src https://bandcamp.com https://open.spotify.com "
+            "frame-src 'self' https://bandcamp.com https://open.spotify.com "
             "https://www.youtube-nocookie.com https://w.soundcloud.com;" in csp
         )
 

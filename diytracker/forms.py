@@ -401,6 +401,14 @@ class DeleteVenueForm(FlaskForm):
     pass
 
 
+class ScraperForm(FlaskForm):
+    url = StringField(
+        _l("Address of the programme page"),
+        validators=[DataRequired(), Length(max=500), SafeLink()],
+    )
+    venue_id = SelectField(_l("Venue"), coerce=int)
+
+
 _YPN = [("", "—"), ("yes", "Yes"), ("partial", "Partial"), ("no", "No")]
 _YN = [("", "—"), ("yes", "Yes"), ("no", "No")]
 _YNU = [("", "—"), ("yes", "Yes"), ("no", "No"), ("unknown", "Unknown")]

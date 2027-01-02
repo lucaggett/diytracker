@@ -4,7 +4,7 @@ from difflib import SequenceMatcher
 from flask_babel import gettext
 from sqlalchemy import func
 
-from diytracker.models import Event, Venue, VenueAccessibility, db, utcnow
+from diytracker.models import Event, Scraper, Venue, VenueAccessibility, db, utcnow
 from diytracker.services.audit import record
 from diytracker.services.cache import bust_cache
 from diytracker.services.redirects import record_redirect
@@ -472,6 +472,9 @@ def merge_group(survivor, losers):
     for field, value, _source_id in stats["backfilled"]:
         setattr(survivor, field, value)
     stats["profile"] = merge_profiles(survivor, losers)
+    Scraper.query.filter(Scraper.venue_id.in_(loser_ids)).update(
+        {"venue_id": survivor.id}
+    )
 
     survivor_acc = VenueAccessibility.query.filter_by(venue_id=survivor.id).first()
     loser_accs = (

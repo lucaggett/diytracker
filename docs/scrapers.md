@@ -45,6 +45,39 @@ Adding a venue means one entry in the registry and one fetcher; `scraper.py`
 picks it up with no change. [`venue_permission_emails.md`](venue_permission_emails.md) holds the drafts
 for asking a venue whether scraping is okay.
 
+## Scrapers built in the browser
+
+Admins can build a scraper for a venue on `/admin/scrapers` without writing code
+(ported from [BaseTracker](https://github.com/lucaggett/BaseTracker)): open the
+venue's programme page, click an event, its title and its date, check the
+preview, save. Saving turns a new scraper on. Try this first; write a parser
+only for sites it can't read.
+
+- If the site has schema.org data, iCal or RSS, the builder offers that.
+- Details that stand only on an event's own page can be picked there; title and
+  date have to be on the list. The scraper then opens the page of each new event.
+- Each field has a blocklist. Events that contain one of its texts are dropped,
+  ignoring case and accents. It works on new events only: what is already in
+  the queue stays there.
+- It can't read pages drawn by JavaScript, lists over several pages, dates in a
+  month heading above the events, or repeating iCal events (first date only).
+  A site whose loading screen only goes away with JavaScript (ISC) shows that
+  screen; selectors can then still be typed by hand.
+  Pictures are not taken over.
+
+The code is in `diytracker/services/built_scrapers/`, the pages in
+`diytracker/blueprints/scrapers.py`. Fetching refuses addresses that are not on
+the public internet, because the address is typed in. The fetched page is shown
+without its scripts in a sandboxed frame. Events get the source `web-<venue>`.
+
+Coded sources, metalgigs and petzi included, have a blocklist too: the link next
+to their switch. It looks at title, performers, genre, description, venue, city
+and organizer. Changing it has dropped events judged again at the next scrape.
+
+`/admin/scrapers` also lists the coded sources. The `scraper` table holds the
+switch and the outcome of the last run for both kinds; a coded source without a
+row is on. If a venue has one of each, switch one off.
+
 ## Adding a new scraper
 
 1. **Write a parser in `diytracker/services/scrape_events.py`.** It should take an
@@ -81,8 +114,10 @@ for asking a venue whether scraping is okay.
    `python diytracker/services/scrape_events.py` to also include the
    new source.
 
-No schema or admin-side changes are needed; new rows show up in the
-admin event queue on the next scrape tick.
+No schema changes are needed; new rows show up in the admin event queue on
+the next scrape tick. Add an aggregator's key to `AGGREGATORS` in
+`diytracker/blueprints/scrapers.py` so it is listed there, and check
+`switched_off` before reading it.
 
 ## Auto-approval
 
